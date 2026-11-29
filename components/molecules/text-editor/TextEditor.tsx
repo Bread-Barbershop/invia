@@ -138,6 +138,23 @@ const getTextStyleAttributesFromMarks = (
   return marks?.find(mark => mark.type.name === 'textStyle')?.attrs ?? {};
 };
 
+/**
+ * 저장된 mark의 textStyle attrs가 원하는 값과 이미 같은지 비교한다.
+ * 같다면 굳이 트랜잭션을 다시 디스패치하지 않기 위한 가드.
+ */
+const areTextStyleAttributesEqual = (
+  current: Record<string, unknown> | undefined,
+  next: Record<string, unknown>
+) => {
+  if (!current) return false;
+
+  const keys = new Set([...Object.keys(current), ...Object.keys(next)]);
+  for (const key of keys) {
+    if ((current[key] ?? null) !== (next[key] ?? null)) return false;
+  }
+  return true;
+};
+
 const getTextStyleAttributesAtSelection = (
   editor: Editor,
   pendingStoredMarkPosition?: number | null
@@ -422,6 +439,28 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
       [defaultAlign, editorBaseStyles, selectedColor]
     );
 
+    // ProseMirror의 트랜잭션 콜백은 에디터 emit 루프 안에서 동기로 실행된다. 이때
+    // React가 커밋 중이면(예: effect에서 setContent/ setStoredMarks를 디스패치한 경우)
+    // setState가 중첩 업데이트로 처리되어 50회를 넘기면 React가
+    // "Maximum update depth exceeded"로 중단한다 (Sentry /editor, onTransaction).
+    // 그래서 툴바 동기화는 emit 스택 밖으로 미루고, 같은 틱의 여러 트랜잭션은
+    // 마이크로태스크 하나로 합쳐 한 번만 반영한다.
+    const syncToolbarStateRef = useRef(syncToolbarState);
+    syncToolbarStateRef.current = syncToolbarState;
+    const toolbarSyncQueuedRef = useRef(false);
+
+    const scheduleToolbarSync = useCallback((target: Editor) => {
+      if (target.isDestroyed) return;
+      if (toolbarSyncQueuedRef.current) return;
+
+      toolbarSyncQueuedRef.current = true;
+      queueMicrotask(() => {
+        toolbarSyncQueuedRef.current = false;
+        if (target.isDestroyed || editorRef.current !== target) return;
+        syncToolbarStateRef.current(target);
+      });
+    }, []);
+
     const editorContentStyle = useMemo<CSSProperties>(
       () => ({
         backgroundColor: darkBackgroundColor,
@@ -458,26 +497,24 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
       onCreate({ editor }) {
         editorRef.current = editor;
         saveSelection(editor);
-        syncToolbarState(editor);
-        forceUpdate();
+        scheduleToolbarSync(editor);
       },
       onUpdate({ editor }) {
         saveSelection(editor);
-        syncToolbarState(editor);
+        scheduleToolbarSync(editor);
         onChange?.(editor.getJSON());
-        forceUpdate();
       },
       onSelectionUpdate({ editor }) {
         saveSelection(editor);
-        syncToolbarState(editor);
-        forceUpdate();
+        scheduleToolbarSync(editor);
       },
       onTransaction({ editor }) {
-        syncToolbarState(editor);
-        forceUpdate();
+        // 트랜잭션마다 툴바를 다시 맞추되, setState는 emit 루프 밖(마이크로태스크)에서만
+        // 일어나게 한다. 트랜잭션 자체로 이미 리렌더되므로 forceUpdate는 두지 않는다.
+        scheduleToolbarSync(editor);
       },
       onFocus({ editor }) {
-        syncToolbarState(editor);
+        scheduleToolbarSync(editor);
         forceUpdate();
       },
       onBlur() {
@@ -502,8 +539,7 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
       if (isSameAsEditorContent) return;
 
       editor.commands.setContent(value ?? null, { emitUpdate: false });
-      syncToolbarState(editor);
-      forceUpdate();
+      scheduleToolbarSync(editor);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [value, editor]);
 
@@ -515,18 +551,26 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
       if (editor.isEmpty) {
         const textStyleType = editor.schema.marks.textStyle;
         if (textStyleType) {
-          const mark = textStyleType.create({
+          const nextAttributes = {
             fontFamily: fallbackStyle.fontFamily,
             fontWeight: fallbackStyle.fontWeight,
             fontSize: fallbackStyle.fontSize,
             color: bodyFontInfo.isColorAutomatic ? null : fallbackStyle.color,
-          });
-          editor.view.dispatch(editor.state.tr.setStoredMarks([mark]));
+          };
+          const currentAttributes = editor.state.storedMarks?.find(
+            mark => mark.type === textStyleType
+          )?.attrs;
+
+          // 이미 같은 값이면 디스패치하지 않는다. 불필요한 트랜잭션이 쌓이면
+          // 툴바 동기화와 리렌더가 서로를 계속 깨우는 원인이 된다.
+          if (!areTextStyleAttributesEqual(currentAttributes, nextAttributes)) {
+            const mark = textStyleType.create(nextAttributes);
+            editor.view.dispatch(editor.state.tr.setStoredMarks([mark]));
+          }
         }
       }
 
-      syncToolbarState(editor);
-      forceUpdate();
+      scheduleToolbarSync(editor);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [fallbackStyle, editor, bodyFontInfo.isColorAutomatic]);
 
