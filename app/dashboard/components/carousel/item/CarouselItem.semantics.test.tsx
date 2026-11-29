@@ -1,0 +1,189 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ComponentProps } from 'react';
+
+import type { InviteListItem } from '@/app/dashboard/types';
+
+import CarouselItem from './CarouselItem';
+
+jest.mock('@/shared/assets/icons/edit.svg', () => () => null);
+jest.mock('@/shared/assets/icons/kakao2.svg', () => () => null);
+jest.mock('@/shared/assets/icons/link.svg', () => () => null);
+jest.mock('@/shared/assets/icons/preview.svg', () => () => null);
+
+const realFetch = global.fetch;
+const mockFetch = jest.fn();
+
+const folderNamedInvite: InviteListItem = {
+  folderId: 'folder-generic',
+  name: '초대장 - 2026년 11월 18일 01시 06분',
+  createdTime: '2026-11-17T16:06:00Z',
+  published: false,
+  readiness: 'ready',
+};
+
+const titledInvite: InviteListItem = {
+  ...folderNamedInvite,
+  folderId: 'folder-titled',
+  name: '민서·지훈 결혼식',
+  displayTitle: '민서·지훈 결혼식',
+  published: true,
+};
+
+function renderCard(
+  invite: InviteListItem = folderNamedInvite,
+  overrides: Partial<ComponentProps<typeof CarouselItem>> = {}
+) {
+  const onSelect = jest.fn();
+  const result = render(
+    <CarouselItem
+      item={{
+        id: invite.folderId,
+        image: '/cover.webp',
+        alt: '초대장',
+        invite,
+      }}
+      index={0}
+      isSelected
+      showHeader
+      showSideActions
+      showCenterActions
+      onSelect={onSelect}
+      onClone={jest.fn()}
+      onDelete={jest.fn()}
+      onPreview={jest.fn()}
+      onUpdate={jest.fn()}
+      onToggleVisibility={jest.fn()}
+      guestUrl={null}
+      isDeleting={false}
+      isSharing={false}
+      isVisibilityUpdating={false}
+      visibilityError={null}
+      {...overrides}
+    />
+  );
+
+  return { ...result, onSelect };
+}
+
+beforeEach(() => {
+  mockFetch.mockReset();
+  global.fetch = mockFetch;
+});
+
+afterEach(() => {
+  global.fetch = realFetch;
+});
+
+describe('대시보드 카드 시맨틱 구조', () => {
+  it('카드 선택은 실제 버튼 하나이고, 그 안에 다른 인터랙티브 요소가 없다', () => {
+    renderCard();
+
+    const card = screen.getByRole('button', {
+      name: '초대장, 비공개, 2026년 11월 18일 생성',
+    });
+
+    expect(card.tagName).toBe('BUTTON');
+    expect(card).toHaveAttribute('type', 'button');
+    expect(card.closest('h3')).not.toBeNull();
+    expect(
+      card.querySelectorAll(
+        'button, a, input, select, textarea, [role="button"], [role="link"]'
+      )
+    ).toHaveLength(0);
+  });
+
+  it('복사·미리보기·삭제·공개 범위 버튼은 카드 버튼의 형제로 남아 모두 조작할 수 있다', () => {
+    renderCard();
+
+    const card = screen.getByRole('button', {
+      name: '초대장, 비공개, 2026년 11월 18일 생성',
+    });
+    const slide = card.closest('[data-carousel-card]') as HTMLElement;
+
+    for (const name of ['초대장 복사', '초대장 미리보기', '초대장 삭제', '비공개']) {
+      const action = screen.getByRole('button', { name });
+      expect(action).toBeVisible();
+      expect(card.contains(action)).toBe(false);
+      expect(slide.contains(action)).toBe(true);
+    }
+  });
+
+  it('키보드 탭으로 카드 선택 뒤에 카드 액션이 이어진다', async () => {
+    const user = userEvent.setup();
+    renderCard();
+
+    const card = screen.getByRole('button', {
+      name: '초대장, 비공개, 2026년 11월 18일 생성',
+    });
+    card.focus();
+    expect(card).toHaveFocus();
+
+    await user.tab();
+
+    const slide = card.closest('[data-carousel-card]') as HTMLElement;
+    expect(card).not.toHaveFocus();
+    expect(document.activeElement?.closest('[data-carousel-card]')).toBe(slide);
+    expect(document.activeElement?.tagName).toBe('BUTTON');
+  });
+
+  it('카드 버튼을 누르면 해당 카드를 선택한다', async () => {
+    const user = userEvent.setup();
+    const { onSelect } = renderCard(folderNamedInvite, {
+      isSelected: false,
+      showSideActions: false,
+      showCenterActions: false,
+    });
+
+    await user.click(
+      screen.getByRole('button', {
+        name: '초대장, 비공개, 2026년 11월 18일 생성',
+      })
+    );
+
+    expect(onSelect).toHaveBeenCalledWith(0);
+  });
+});
+
+describe('제목으로 구분되지 않는 카드', () => {
+  it('기본 폴더명은 "초대장"으로 보이고 생성일이 아래 줄에 함께 보인다', () => {
+    renderCard();
+
+    const card = screen.getByRole('button', {
+      name: '초대장, 비공개, 2026년 11월 18일 생성',
+    });
+
+    expect(within(card).getByText('초대장')).toBeVisible();
+    expect(within(card).getByText('2026년 11월 18일 생성')).toBeVisible();
+    expect(within(card).queryByText(/01시 06분/)).not.toBeInTheDocument();
+  });
+
+  it('사람이 붙인 제목은 그대로 읽고 생성일은 설명으로 붙인다', () => {
+    renderCard(titledInvite);
+
+    const card = screen.getByRole('button', { name: '민서·지훈 결혼식' });
+
+    expect(card).toHaveAccessibleDescription('2026년 11월 18일 생성');
+    expect(card).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', {
+      name: '공개',
+    })).toBeVisible();
+  });
+});
+
+describe('홈 쇼케이스 카드', () => {
+  it('카드 전체가 미리보기 버튼 하나로 동작한다', () => {
+    renderCard(folderNamedInvite, {
+      showHeader: false,
+      showSideActions: false,
+      showCenterActions: false,
+      showPreviewLabel: true,
+    });
+
+    const card = screen.getByRole('button', { name: '초대장 미리보기' });
+
+    expect(card).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(card).not.toHaveAttribute('aria-pressed');
+    expect(card.closest('h3')).toBeNull();
+  });
+});

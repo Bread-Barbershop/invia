@@ -3,7 +3,7 @@
   opacity: 0;
 }
 
-.slide[aria-pressed='true'] .date,
+.slide:has([data-card-select][aria-pressed='true']) .date,
 .slide:focus-within .date {
   visibility: visible;
   opacity: 1;

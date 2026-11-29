@@ -127,7 +127,9 @@ function CarouselBase({
 
     focusedCardIdRef.current = focusCardId;
     emblaApi.scrollTo(index, true);
-    emblaApi.slideNodes()[index]?.focus({ preventScroll: true });
+    const slide = emblaApi.slideNodes()[index];
+    const cardButton = slide?.querySelector<HTMLElement>('[data-card-select]');
+    (cardButton ?? slide)?.focus({ preventScroll: true });
   }, [emblaApi, focusCardId, items]);
 
   const handleSelect = useCallback(
