@@ -108,18 +108,28 @@ describe('편집기에서 사용자 배경음악 저장', () => {
   });
 
   it('같은 파일명의 다른 곡은 한 번 업로드하고 삭제하면 파일 참조도 지운다', async () => {
+    act(() => useEditorStore.getState().addBlock('wedding', 'bgm', 'bgm'));
     selectTrack('opening');
     const save = openEditor();
     await save();
     selectTrack('ending');
     expect((await save()).userBgmFileId).toBe('audio-2');
     expect((await save()).userBgmFileId).toBe('audio-2');
-    act(() => useBgmStore.getState().clearUserFile());
+    act(() => useEditorStore.getState().deleteBlock('bgm'));
     expect(await save()).toMatchObject({
       selectedBgmId: null,
       userBgmFileId: null,
+      userBgmTitle: null,
+      userBgmDuration: null,
     });
     expect(upload).toHaveBeenCalledTimes(2);
+    act(() => useEditorStore.getState().addBlock('wedding', 'bgm', 'new-bgm'));
+    expect(useBgmStore.getState()).toMatchObject({
+      selectedBgmId: null,
+      userFile: null,
+    });
+    selectTrack('new song');
+    expect((await save()).userBgmFileId).toBe('audio-3');
   });
 
   it('하객 그룹 편집기를 다시 열고 저장하면 복원한 음원을 추가 업로드 없이 사용한다', async () => {

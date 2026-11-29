@@ -1,5 +1,6 @@
 import { StateCreator } from 'zustand';
 
+import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
 import { componentCls } from '@/shared/data/componentsInfo/componentInfo';
 import { BlockSlice, EditorState } from '@/shared/types/block';
 import { cloneBlockProps, createBlockId } from '@/shared/utils/blockManagement';
@@ -44,10 +45,15 @@ export const createBlockSlice: StateCreator<EditorState, [], [], BlockSlice> = (
           : block
       ),
     })),
-  deleteBlock: (id: string) =>
-    set(state => ({
-      block: state.block.filter(items => items.id !== id),
-    })),
+  deleteBlock: (id: string) => {
+    const blocks = get().block;
+    const removesLastBgm =
+      blocks.some(block => block.id === id && block.component === 'bgm') &&
+      !blocks.some(block => block.id !== id && block.component === 'bgm');
+
+    if (removesLastBgm) useBgmStore.getState().reset();
+    set({ block: blocks.filter(block => block.id !== id) });
+  },
   duplicateBlock: (id: string) => {
     const source = get().block.find(block => block.id === id);
     if (!source) return null;
