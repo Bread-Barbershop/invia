@@ -11,6 +11,7 @@ import BackGroundColorEdit from './BackGroundColorEdit';
 import BackgroundTextureEdit from './BackgroundTextureEdit';
 import BodyEdit from './BodyEdit';
 import { InvitationEffectsControls } from './InvitationEffectsControls';
+import { StylePresetPicker } from './StylePresetPicker';
 import TitleEdit from './TitleEdit';
 
 function BulkEdit() {
@@ -25,6 +26,7 @@ function BulkEdit() {
         ariaLabel="전체 스타일 편집"
         className="overflow-x-hidden max-h-158"
       >
+        <StylePresetPicker />
         <TitleEdit
           activeColorPickerId={activeColorPickerId}
           onActiveColorPickerChange={setActiveColorPickerId}
