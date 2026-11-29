@@ -116,4 +116,8 @@ export const SHOWCASE_PHOTOS = {
     'https://lh3.googleusercontent.com/d/1QRp-EDUNrdgtu5AGHHs_lM3J07MVKkEn',
   exhibitionCup:
     'https://lh3.googleusercontent.com/d/1tk19XEpk6nQ94zceBt2027-eq7ZRz3Rl',
+  alumniTable: '/images/showcase/alumni-table.webp',
+  alumniGlasses: '/images/showcase/alumni-glasses.webp',
+  alumniHall: '/images/showcase/alumni-hall.webp',
+  alumniPrints: '/images/showcase/alumni-prints.webp',
 } as const;
