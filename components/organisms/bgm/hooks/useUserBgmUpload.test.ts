@@ -15,7 +15,9 @@ describe('사용자 배경음악 업로드', () => {
     const originalRevoke = URL.revokeObjectURL;
     URL.createObjectURL = jest.fn(() => 'blob:pending');
     URL.revokeObjectURL = jest.fn();
-    let resolveDuration!: (duration: number) => void;
+    let resolveDuration = (duration: number): void => {
+      throw new Error(`메타데이터 대기 상태가 초기화되지 않았습니다: ${duration}`);
+    };
     jest.mocked(getAudioDurationFromUrl).mockReturnValueOnce(
       new Promise(resolve => {
         resolveDuration = resolve;
