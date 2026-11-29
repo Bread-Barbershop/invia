@@ -25,9 +25,17 @@ jest.mock('./GuestRenderer', () => {
   );
   return {
     __esModule: true,
-    default: function GuestRendererMock() {
+    default: function GuestRendererMock({
+      checklistStorageScope,
+    }: {
+      checklistStorageScope?: string;
+    }) {
       const isGuestSurface = useIsGuestSurface();
-      return <p>{isGuestSurface ? '하객 표면 본문' : '편집 표면 본문'}</p>;
+      return (
+        <p data-checklist-scope={checklistStorageScope}>
+          {isGuestSurface ? '하객 표면 본문' : '편집 표면 본문'}
+        </p>
+      );
     },
   };
 });
@@ -70,9 +78,17 @@ describe('GuestInvitationView - 하객 표면', () => {
   });
 
   it('본문 블록을 하객 표면으로 렌더해 편집 안내문이 새지 않게 한다', () => {
-    render(<GuestInvitationView payload={payloadWith(undefined)} />);
+    render(
+      <GuestInvitationView
+        payload={payloadWith(undefined)}
+        checklistStorageScope="invitation-1"
+      />
+    );
 
-    expect(screen.getByText('하객 표면 본문')).toBeInTheDocument();
+    expect(screen.getByText('하객 표면 본문')).toHaveAttribute(
+      'data-checklist-scope',
+      'invitation-1'
+    );
     expect(screen.queryByText('편집 표면 본문')).not.toBeInTheDocument();
   });
 
