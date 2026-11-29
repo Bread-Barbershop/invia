@@ -466,7 +466,7 @@ export const familyCelebrationCollection: ShowcaseInvitation[] = [
     ],
   },
   {
-    id: 'showcase-52',
+    id: 'showcase-58',
     type: 'birthday',
     name: '어머니의 일흔 번째 겨울',
     description: '겨울 한옥의 긴 식탁에 가족이 모여 어머니의 칠순을 축하해요.',

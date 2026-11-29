@@ -63,7 +63,7 @@ describe('초대장 카드 미리보기', () => {
     );
     expectCurrentInvitation('정갈한 혼례 초대', 'showcase-44');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
-    expectCurrentInvitation('어머니의 일흔 번째 겨울', 'showcase-52');
+    expectCurrentInvitation('어머니의 일흔 번째 겨울', 'showcase-58');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('샴페인 가든 브런치', 'showcase-45');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));

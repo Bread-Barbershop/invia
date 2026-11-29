@@ -104,7 +104,7 @@ export const showcaseItems = [
   { id: 'showcase-42', image: seventiethCover },
   { id: 'showcase-43', image: eightiethCover },
   { id: 'showcase-44', image: weddingLetterCover },
-  { id: 'showcase-52', image: chilsunCover },
+  { id: 'showcase-58', image: chilsunCover },
   { id: 'showcase-45', image: gardenBrunchCover },
   { id: 'showcase-46', image: hotelPajamaCover },
   { id: 'showcase-47', image: whiteRibbonCover },
