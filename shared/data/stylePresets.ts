@@ -119,7 +119,7 @@ export const STYLE_PRESETS: readonly StylePreset[] = [
     bodyData: {
       font: 'Noto Sans KR',
       fontSize: '14px',
-      fontWeight: '300',
+      fontWeight: '400',
       color: '#E2E6ED',
       colorMode: 'automatic',
     },
