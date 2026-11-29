@@ -50,6 +50,9 @@ describe('분위기 프리셋 선택', () => {
     expect(state.bodyData.font).toBe(midnight.bodyData.font);
     expect(state.backgroundTexture).toEqual(midnight.backgroundTexture);
     expect(state.sectionStyle).toBe(midnight.sectionStyle);
+    expect(
+      screen.getByRole('button', { name: '미드나잇 분위기 적용' })
+    ).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('적용한 프리셋을 눌린 상태로 표시하고 안내를 읽어 준다', () => {

@@ -79,6 +79,18 @@ describe('buildStylePresetState', () => {
     });
   });
 
+  it('어두운 프리셋은 자동 글자색으로 풀려 카드까지 어두워진다', () => {
+    const preset = getStylePreset('midnight');
+    const next = buildStylePresetState(preset!, [greetingBlock]);
+
+    // usesDarkInvitationCards가 카드를 어둡게 바꾸려면 colorMode가 automatic이어야 한다.
+    expect(next.titleData.colorMode).toBe('automatic');
+    expect(next.bodyData.colorMode).toBe('automatic');
+    expect(next.titleData.color).toBe('#FFFAF2');
+    expect(next.bodyData.color).toBe('#E2E6ED');
+    expect(firstTextMark(next.block[0])?.color).toBe('#E2E6ED');
+  });
+
   it('바꿀 내용이 없으면 블록 배열을 그대로 둔다', () => {
     const preset = getStylePreset('modern');
     const next = buildStylePresetState(preset!, []);

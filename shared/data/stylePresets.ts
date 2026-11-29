@@ -18,7 +18,13 @@ export type StylePresetId =
   | 'kids'
   | 'forest';
 
-export type StylePresetText = Omit<BulkData, 'isDefault'>;
+export type StylePresetText = Omit<BulkData, 'isDefault'> & {
+  /**
+   * 'automatic'이면 배경 밝기에 맞춰 글자색과 카드 색을 앱이 정한다.
+   * (어두운 배경에서 카드가 어두워지는 기존 규칙과 같은 경로)
+   */
+  colorMode: 'automatic' | 'custom';
+};
 
 export type StylePreset = {
   id: StylePresetId;
@@ -42,12 +48,14 @@ export const STYLE_PRESETS: readonly StylePreset[] = [
       fontSize: '22px',
       fontWeight: '600',
       color: '#4A3B2E',
+      colorMode: 'custom',
     },
     bodyData: {
       font: 'Noto Serif KR',
       fontSize: '14px',
       fontWeight: '400',
       color: '#5C4F45',
+      colorMode: 'custom',
     },
     backgroundColor: '#F7F1E7',
     backgroundTexture: { material: 'linen', strength: 35 },
@@ -62,12 +70,14 @@ export const STYLE_PRESETS: readonly StylePreset[] = [
       fontSize: '22px',
       fontWeight: '700',
       color: '#141414',
+      colorMode: 'custom',
     },
     bodyData: {
       font: 'Pretendard',
       fontSize: '14px',
       fontWeight: '400',
       color: '#3A3A3A',
+      colorMode: 'custom',
     },
     backgroundColor: '#FFFFFF',
     backgroundTexture: { material: 'none', strength: 0 },
@@ -82,12 +92,14 @@ export const STYLE_PRESETS: readonly StylePreset[] = [
       fontSize: '26px',
       fontWeight: '600',
       color: '#A85B52',
+      colorMode: 'custom',
     },
     bodyData: {
       font: 'Noto Sans KR',
       fontSize: '14px',
       fontWeight: '400',
       color: '#5A4A46',
+      colorMode: 'custom',
     },
     backgroundColor: '#FBEDEA',
     backgroundTexture: { material: 'floral', strength: 25 },
@@ -101,13 +113,15 @@ export const STYLE_PRESETS: readonly StylePreset[] = [
       font: 'Cormorant Garamond',
       fontSize: '26px',
       fontWeight: '600',
-      color: '#F2E7D8',
+      color: '#FFFAF2',
+      colorMode: 'automatic',
     },
     bodyData: {
       font: 'Noto Sans KR',
       fontSize: '14px',
       fontWeight: '300',
-      color: '#D9D4CC',
+      color: '#E2E6ED',
+      colorMode: 'automatic',
     },
     backgroundColor: '#15171C',
     backgroundTexture: { material: 'plaster', strength: 20 },
@@ -122,12 +136,14 @@ export const STYLE_PRESETS: readonly StylePreset[] = [
       fontSize: '24px',
       fontWeight: '400',
       color: '#D9502F',
+      colorMode: 'custom',
     },
     bodyData: {
       font: 'G마켓 산스',
       fontSize: '14px',
       fontWeight: '500',
       color: '#3B3B3B',
+      colorMode: 'custom',
     },
     backgroundColor: '#FFF4E2',
     backgroundTexture: { material: 'none', strength: 0 },
@@ -142,12 +158,14 @@ export const STYLE_PRESETS: readonly StylePreset[] = [
       fontSize: '22px',
       fontWeight: '600',
       color: '#3A4A3A',
+      colorMode: 'custom',
     },
     bodyData: {
       font: 'Noto Sans KR',
       fontSize: '14px',
       fontWeight: '400',
       color: '#4C4C44',
+      colorMode: 'custom',
     },
     backgroundColor: '#EEF1E7',
     backgroundTexture: { material: 'hanji', strength: 30 },
