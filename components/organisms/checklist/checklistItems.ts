@@ -16,9 +16,7 @@ export const CHECKLIST_LIMITS = {
 
 type ChecklistItemInput = Partial<Omit<ChecklistItem, 'id'>>;
 
-const PRESETS: Partial<
-  Record<InvitationType, Omit<ChecklistItem, 'id'>[]>
-> = {
+const PRESETS: Partial<Record<InvitationType, Omit<ChecklistItem, 'id'>[]>> = {
   wedding: [
     { label: '초대장 링크 저장', note: '당일 입장할 때 필요해요.' },
     { label: '주차 등록', note: '차량 번호를 미리 알려 주세요.' },
@@ -47,8 +45,17 @@ const PRESETS: Partial<
   ],
   bridalShower: [
     { label: '초대장 링크 저장', note: '당일 입장할 때 필요해요.' },
-    { label: '드레스코드 확인', note: '파티 분위기에 맞는 옷차림을 준비해 주세요.' },
+    {
+      label: '드레스코드 확인',
+      note: '파티 분위기에 맞는 옷차림을 준비해 주세요.',
+    },
     { label: '카메라', note: '주인공과의 특별한 순간을 남겨 주세요.' },
+  ],
+  homeParty: [
+    { label: '초대장 링크 저장', note: '집 주소와 시간을 미리 확인해 주세요.' },
+    { label: '주차 등록', note: '골목이나 아파트 주차는 미리 알려 주세요.' },
+    { label: '빈손으로 오세요', note: '선물 없이 오셔도 충분합니다.' },
+    { label: '슬리퍼', note: '집에서 신을 편한 신발을 준비해 두었어요.' },
   ],
   exhibition: [
     { label: '초대장 링크 저장', note: '오프닝 날 입장 확인에 필요해요.' },
@@ -67,9 +74,7 @@ export function createChecklistItem(
   return { id, label: '', note: '', ...value };
 }
 
-export function getChecklistPreset(
-  type: InvitationType
-): ChecklistItem[] {
+export function getChecklistPreset(type: InvitationType): ChecklistItem[] {
   return (PRESETS[type] ?? PRESETS.etc ?? []).map(item =>
     createChecklistItem(item)
   );

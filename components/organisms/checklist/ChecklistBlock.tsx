@@ -23,6 +23,7 @@ const TYPE_LABELS: Partial<Record<InvitationType, string>> = {
   birthday: '생일',
   seminar: '세미나',
   bridalShower: '브라이덜샤워',
+  homeParty: '홈파티·집들이',
   exhibition: '전시·팝업',
   etc: '기본',
 };
@@ -41,11 +42,7 @@ export function ChecklistBlock({
   const items = normalizeChecklistItems(blockInfo.props.items);
   const typeLabel = TYPE_LABELS[blockInfo.type] ?? '기본';
 
-  const changeItem = (
-    key: string,
-    field: 'label' | 'note',
-    value: string
-  ) =>
+  const changeItem = (key: string, field: 'label' | 'note', value: string) =>
     updateBlock(id, {
       items: items.map(item =>
         item.id === key

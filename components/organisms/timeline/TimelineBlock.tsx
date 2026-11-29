@@ -11,7 +11,11 @@ import type { EditorBlock } from '@/shared/types/block';
 
 import { LeftEditorWrapper } from '../wrapper/LeftEditorWrapper';
 
-import { createTimelineItem, getTimelinePreset, normalizeTimelineItems } from './timelineItems';
+import {
+  createTimelineItem,
+  getTimelinePreset,
+  normalizeTimelineItems,
+} from './timelineItems';
 
 export function TimelineBlock({
   blockInfo,
@@ -25,8 +29,16 @@ export function TimelineBlock({
   const confirmRef = useRef<HTMLDivElement>(null);
   const closePresetConfirm = useCallback(() => setShowPresetConfirm(false), []);
   const items = normalizeTimelineItems(blockInfo.props.items);
-  const changeItem = (key: string, name: 'time' | 'title' | 'description', value: string) =>
-    updateBlock(id, { items: items.map(item => item.id === key ? { ...item, [name]: value } : item) });
+  const changeItem = (
+    key: string,
+    name: 'time' | 'title' | 'description',
+    value: string
+  ) =>
+    updateBlock(id, {
+      items: items.map(item =>
+        item.id === key ? { ...item, [name]: value } : item
+      ),
+    });
   const applyPreset = () => {
     updateBlock(id, { items: getTimelinePreset(blockInfo.type) });
     closePresetConfirm();
@@ -57,11 +69,13 @@ export function TimelineBlock({
               ? '돌잔치'
               : blockInfo.type === 'bridalShower'
                 ? '브라이덜샤워'
-                : blockInfo.type === 'exhibition'
-                  ? '전시·팝업'
-                  : blockInfo.type === 'seminar'
-                    ? '세미나'
-                    : '기본'}{' '}
+                : blockInfo.type === 'homeParty'
+                  ? '홈파티·집들이'
+                  : blockInfo.type === 'exhibition'
+                    ? '전시·팝업'
+                    : blockInfo.type === 'seminar'
+                      ? '세미나'
+                      : '기본'}{' '}
           식순 예시 적용
         </button>
         {showPresetConfirm && (
@@ -88,24 +102,39 @@ export function TimelineBlock({
               key={item.id}
               id={item.id}
               label={`${index + 1}번째`}
-              heading={<span className="text-sm font-semibold text-text-primary">{index + 1}번째 순서</span>}
+              heading={
+                <span className="text-sm font-semibold text-text-primary">
+                  {index + 1}번째 순서
+                </span>
+              }
               removeLabel={`${index + 1}번째 순서 삭제`}
               removeText="삭제"
-              onRemove={() => updateBlock(id, { items: items.filter(row => row.id !== item.id) })}
+              onRemove={() =>
+                updateBlock(id, {
+                  items: items.filter(row => row.id !== item.id),
+                })
+              }
               onMove={moveItem}
               className="flex flex-col gap-2 rounded-lg border border-border-divider p-3"
             >
-              {([
-                { field: 'time', label: '시간', max: 24 },
-                { field: 'title', label: '일정 제목', max: 60 },
-                { field: 'description', label: '상세 설명', max: 200 },
-              ] as const).map(input => (
-                <label className="flex flex-col gap-1 text-xs text-text-secondary" key={input.field}>
+              {(
+                [
+                  { field: 'time', label: '시간', max: 24 },
+                  { field: 'title', label: '일정 제목', max: 60 },
+                  { field: 'description', label: '상세 설명', max: 200 },
+                ] as const
+              ).map(input => (
+                <label
+                  className="flex flex-col gap-1 text-xs text-text-secondary"
+                  key={input.field}
+                >
                   {input.label}
                   <input
                     value={item[input.field]}
                     maxLength={input.max}
-                    onChange={event => changeItem(item.id, input.field, event.target.value)}
+                    onChange={event =>
+                      changeItem(item.id, input.field, event.target.value)
+                    }
                     className="h-9 w-full rounded-md border border-border-divider px-2 text-sm text-text-primary outline-none focus:border-primary"
                   />
                 </label>
@@ -116,7 +145,9 @@ export function TimelineBlock({
         <button
           type="button"
           disabled={items.length >= 20}
-          onClick={() => updateBlock(id, { items: [...items, createTimelineItem()] })}
+          onClick={() =>
+            updateBlock(id, { items: [...items, createTimelineItem()] })
+          }
           className="rounded-md border border-border-divider px-3 py-2 text-sm text-text-primary hover:bg-[#FAFAFB] disabled:opacity-40"
         >
           + 순서 추가

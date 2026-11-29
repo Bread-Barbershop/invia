@@ -7,10 +7,7 @@ import {
 describe('블록 추가 패널 분류 정렬', () => {
   it('편집 중인 초대장 종류를 첫 블록의 타입에서 읽는다', () => {
     expect(
-      getCurrentInvitationType([
-        { type: 'birthday' },
-        { type: 'wedding' },
-      ])
+      getCurrentInvitationType([{ type: 'birthday' }, { type: 'wedding' }])
     ).toBe('birthday');
   });
 
@@ -29,6 +26,7 @@ describe('블록 추가 패널 분류 정렬', () => {
       'seminar',
       'exhibition',
       'bridalShower',
+      'homeParty',
       'etc',
       'layout',
     ]);
@@ -39,6 +37,7 @@ describe('블록 추가 패널 분류 정렬', () => {
       'seminar',
       'exhibition',
       'bridalShower',
+      'homeParty',
       'etc',
       'layout',
     ]);
@@ -54,6 +53,23 @@ describe('블록 추가 패널 분류 정렬', () => {
       'birthday',
       'seminar',
       'exhibition',
+      'homeParty',
+      'etc',
+      'layout',
+    ]);
+
+    const homePartyOrdered = prioritizeComponentCategories(
+      componentCls,
+      'homeParty'
+    );
+    expect(homePartyOrdered.map(category => category.english)).toEqual([
+      'homeParty',
+      'wedding',
+      'firstBirthday',
+      'birthday',
+      'seminar',
+      'exhibition',
+      'bridalShower',
       'etc',
       'layout',
     ]);

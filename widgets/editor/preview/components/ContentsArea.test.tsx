@@ -110,7 +110,7 @@ describe('ContentsArea 컴포넌트', () => {
     const templateButtons = screen.getAllByRole('button', {
       name: /템플릿 선택 열기/,
     });
-    expect(templateButtons).toHaveLength(6);
+    expect(templateButtons).toHaveLength(7);
 
     fireEvent.click(
       screen.getByRole('button', { name: '돌잔치 템플릿 선택 열기' })
@@ -122,6 +122,10 @@ describe('ContentsArea 컴포넌트', () => {
     );
     expect(mockOpenTemplatePicker).toHaveBeenCalledWith('bridalShower');
 
+    fireEvent.click(
+      screen.getByRole('button', { name: '홈파티·집들이 템플릿 선택 열기' })
+    );
+    expect(mockOpenTemplatePicker).toHaveBeenCalledWith('homeParty');
     fireEvent.click(
       screen.getByRole('button', { name: '전시·팝업 템플릿 선택 열기' })
     );

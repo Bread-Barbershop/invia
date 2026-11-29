@@ -5,6 +5,7 @@ import { bridalShowerCollection } from './showcaseBridalShowerCollection';
 import { exhibitionCollection } from './showcaseExhibitionCollection';
 import { familyCelebrationCollection } from './showcaseFamilyCelebrationCollection';
 import { firstBirthdayCollection } from './showcaseFirstBirthdayCollection';
+import { homePartyCollection } from './showcaseHomePartyCollection';
 import { SHOWCASE_PHOTOS } from './showcaseImages';
 import { seminarCollection } from './showcaseSeminarCollection';
 import { studioCollection } from './showcaseStudioCollection';
@@ -71,6 +72,7 @@ export const SHOWCASE_CATEGORY_LABELS = {
   birthday: '생일',
   firstBirthday: '돌잔치',
   bridalShower: '브라이덜샤워',
+  homeParty: '홈파티·집들이',
   exhibition: '전시·팝업',
 } as const;
 
@@ -2666,6 +2668,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   ...familyCelebrationCollection,
   ...bridalShowerCollection,
   ...studioCollection,
+  ...homePartyCollection,
   ...exhibitionCollection,
 ];
 

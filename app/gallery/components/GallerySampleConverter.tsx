@@ -32,6 +32,7 @@ const SAMPLE_CATEGORIES = [
   { label: '세미나', value: 'seminar' },
   { label: '돌잔치', value: 'firstBirthday' },
   { label: '브라이덜샤워', value: 'bridalShower' },
+  { label: '홈파티·집들이', value: 'homeParty' },
   { label: '전시·팝업', value: 'exhibition' },
 ] as const;
 
@@ -155,7 +156,9 @@ function GallerySampleConverter() {
     () => collectSlots(sourceJson, IMAGE_KEY_PATTERN, true),
     [sourceJson]
   );
-  const mappedImageCount = imageSlots.filter(slot => imageFiles[slot.id]).length;
+  const mappedImageCount = imageSlots.filter(
+    slot => imageFiles[slot.id]
+  ).length;
   const missingImageCount = imageSlots.length - mappedImageCount;
 
   const output = useMemo(() => {
@@ -305,8 +308,8 @@ function GallerySampleConverter() {
           갤러리 샘플 변환기
         </h1>
         <p className="mt-2 text-lg text-text-secondary">
-          포스터, data.json, 이미지/오디오 파일을 수동 매핑해서 샘플 번들
-          구조로 변환합니다.
+          포스터, data.json, 이미지/오디오 파일을 수동 매핑해서 샘플 번들 구조로
+          변환합니다.
         </p>
       </div>
 
@@ -377,8 +380,12 @@ function GallerySampleConverter() {
           {jsonError && <p className="text-sm text-red-500">{jsonError}</p>}
           <div className="rounded-2xl bg-white p-4 text-sm text-text-secondary shadow-edit">
             <p className="font-semibold text-text-plain">사용 방법</p>
-            <p className="mt-2">ZIP은 압축 해제 후 public/ 안에 붙여넣습니다.</p>
-            <p className="mt-1">manifest 항목은 public/samples/manifest.json에 추가합니다.</p>
+            <p className="mt-2">
+              ZIP은 압축 해제 후 public/ 안에 붙여넣습니다.
+            </p>
+            <p className="mt-1">
+              manifest 항목은 public/samples/manifest.json에 추가합니다.
+            </p>
           </div>
         </div>
 
@@ -466,13 +473,7 @@ function GallerySampleConverter() {
   );
 }
 
-function Field({
-  children,
-  label,
-}: {
-  children: ReactNode;
-  label: string;
-}) {
+function Field({ children, label }: { children: ReactNode; label: string }) {
   return (
     <label className="flex flex-col gap-2 text-sm font-semibold text-text-plain">
       {label}
