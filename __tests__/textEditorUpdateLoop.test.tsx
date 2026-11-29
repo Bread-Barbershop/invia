@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
-import { createRef, useEffect, useRef } from 'react';
+import type { Editor } from '@tiptap/react';
+import { createRef, useEffect } from 'react';
 
 import { TextEditor, type TextEditorRef } from '@/components/molecules/text-editor';
 import { BODY_BULK_DATA } from '@/shared/data/sample/bulkData';
@@ -30,13 +31,14 @@ function TransactionBurst({ count }: { count: number }) {
  * 다른 컴포넌트가 렌더/커밋 중에 트랜잭션을 일으키는 상황을 재현한다.
  * ProseMirror의 트랜잭션 콜백 안에서 setState를 부르면 React가 "렌더 중 업데이트"
  * (중첩 업데이트)로 잡아내고, 반복되면 "Maximum update depth exceeded"로 죽는다.
+ * 렌더 중 ref 접근을 피하려고 모듈 변수로 디스패치 대상을 한 번만 넘긴다.
  */
-function TransactionDuringRender({ active }: { active: boolean }) {
-  const dispatchedRef = useRef(false);
-  const editor = editorRef.current?.getEditor();
+let pendingTransactionEditor: Editor | null = null;
 
-  if (active && !dispatchedRef.current && editor) {
-    dispatchedRef.current = true;
+function TransactionDuringRender({ active }: { active: boolean }) {
+  if (active && pendingTransactionEditor) {
+    const editor = pendingTransactionEditor;
+    pendingTransactionEditor = null;
     editor.view.dispatch(editor.state.tr.setStoredMarks([]));
   }
 
@@ -49,6 +51,7 @@ describe('TextEditor 업데이트 루프 방지', () => {
   });
 
   afterEach(() => {
+    pendingTransactionEditor = null;
     jest.restoreAllMocks();
   });
 
@@ -76,6 +79,7 @@ describe('TextEditor 업데이트 루프 방지', () => {
       </div>
     );
     await act(async () => {});
+    pendingTransactionEditor = editorRef.current!.getEditor()!;
 
     await act(async () => {
       rerender(
