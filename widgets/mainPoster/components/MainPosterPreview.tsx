@@ -56,16 +56,23 @@ export const MainPosterPreview = () => {
   const suppressOutsideClickRef = useRef(false);
   const [isCanvasLoading, setIsCanvasLoading] = useState(false);
 
-  const { activeTab, selectedId, selectedBlock, setActiveTab, setIsEdit } =
-    useEditorStore(
-      useShallow(state => ({
-        activeTab: state.activeTab,
-        selectedId: state.selectedId,
-        selectedBlock: state.selectedBlock,
-        setActiveTab: state.setActiveTab,
-        setIsEdit: state.setIsEdit,
-      }))
-    );
+  const {
+    activeTab,
+    block,
+    selectedId,
+    selectedBlock,
+    setActiveTab,
+    setIsEdit,
+  } = useEditorStore(
+    useShallow(state => ({
+      activeTab: state.activeTab,
+      block: state.block,
+      selectedId: state.selectedId,
+      selectedBlock: state.selectedBlock,
+      setActiveTab: state.setActiveTab,
+      setIsEdit: state.setIsEdit,
+    }))
+  );
 
   const {
     canvas,
@@ -559,6 +566,7 @@ export const MainPosterPreview = () => {
         {canvas &&
           !isCanvasLoading &&
           !hasPosterContent &&
+          block.length > 0 &&
           selectedId !== 'mainPoster' && (
             <EmptyPosterGuide
               onChoosePoster={() => {
