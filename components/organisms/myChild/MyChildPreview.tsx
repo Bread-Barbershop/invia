@@ -55,7 +55,7 @@ export const MyChildPreview = ({
     >
       {!preview && !isGuestPage && (
         <div className="relative w-full aspect-square overflow-hidden rounded-3xl flex-center bg-border-neutral">
-          <p className="text-text-secondary text-sm">사진을 추가해주세요.</p>
+          <p className="text-text-secondary text-sm [[data-invitation-dark]_&]:text-white/85">사진을 추가해주세요.</p>
         </div>
       )}
       {preview && (
@@ -64,7 +64,7 @@ export const MyChildPreview = ({
         </div>
       )}
       <section
-        className="flex w-full flex-col items-center gap-2 text-text-primary"
+        className="flex w-full flex-col items-center gap-2 text-text-primary [[data-invitation-dark]_&]:text-white"
         style={{ fontFamily }}
       >
         <p className="text-[16px]">

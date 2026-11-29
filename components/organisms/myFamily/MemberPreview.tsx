@@ -23,7 +23,7 @@ export const MemberPreview = ({ member, isGuestPage = false }: Props) => {
     <>
       {!preview && !isGuestPage && (
         <div className="w-[158.5px] h-[158.5px] rounded-3xl overflow-hidden flex-center bg-border-neutral">
-          <p className="text-text-secondary text-sm">사진을 추가해주세요.</p>
+          <p className="text-text-secondary text-sm [[data-invitation-dark]_&]:text-white/85">사진을 추가해주세요.</p>
         </div>
       )}
       {preview && (
@@ -32,7 +32,7 @@ export const MemberPreview = ({ member, isGuestPage = false }: Props) => {
         </div>
       )}
       <p
-        className="flex items-center gap-1 text-[16px] font-semibold text-center"
+        className="flex items-center gap-1 text-[16px] font-semibold text-center text-text-primary [[data-invitation-dark]_&]:text-white"
         style={{ fontFamily }}
       >
         {relation} {flower ? <Flower /> : ''} {name}
