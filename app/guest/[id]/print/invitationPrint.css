@@ -1,0 +1,168 @@
+/* 인쇄용 초대장 화면(/guest/[id]/print, /i/[code]/print)의 화면·인쇄 스타일 */
+
+/* ── 화면(인쇄 전 미리보기) ─────────────────────────────── */
+.invitation-print {
+  min-height: 100vh;
+  background: #f4f4f5;
+}
+
+.invitation-print__bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e4e4e7;
+  background: rgb(255 255 255 / 0.95);
+  backdrop-filter: blur(6px);
+  font-family: var(--pretendard), system-ui, sans-serif;
+}
+
+.invitation-print__intro {
+  min-width: 0;
+}
+
+.invitation-print__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #202020;
+}
+
+.invitation-print__hint {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #6b7280;
+}
+
+.invitation-print__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.invitation-print__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.invitation-print__link:hover {
+  background: #f4f4f5;
+}
+
+.invitation-print__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #202020;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+}
+
+.invitation-print__button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+/* ── 인쇄 ──────────────────────────────────────────────── */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 0;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* 화면 전용 UI(인쇄 바, 떠 있는 토스트·배너)는 인쇄에서 뺀다. */
+  [data-print-hide],
+  body > div.fixed,
+  .vercel-live-feedback,
+  [data-vercel-toolbar] {
+    display: none !important;
+  }
+
+  .invitation-print,
+  .invitation-print main {
+    min-height: 0 !important;
+    background: #fff !important;
+  }
+
+  /* 초대장 본문만 A4 폭 안에 가운데로 놓는다(디자인 폭 430px 유지). */
+  #preview-container {
+    width: 430px !important;
+    min-width: 0 !important;
+    max-width: 430px !important;
+    margin: 0 auto !important;
+    box-shadow: none !important;
+  }
+
+  /* 하객 화면 전용 버튼·음악 컨트롤·푸터·화면 효과는 종이에 옮기지 않는다. */
+  #preview-container button,
+  #preview-container > footer,
+  #preview-container > .sticky,
+  .invia-effect-layer,
+  .invia-intro {
+    display: none !important;
+  }
+
+  /*
+   * 스크롤 등장 애니메이션은 화면 밖 블록을 opacity:0으로 두므로
+   * 그대로 인쇄하면 대부분의 블록이 빈 채로 나온다. 인쇄에서는 모두 보이게 한다.
+   */
+  .scroll-fade-in-item {
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+    filter: none !important;
+    transition: none !important;
+    animation: none !important;
+    will-change: auto !important;
+  }
+
+  /* 페이지 분할: 블록은 통째로, 사진·표는 잘리지 않게. */
+  #preview-container .scroll-fade-in-item {
+    break-inside: avoid;
+  }
+
+  #preview-container h1,
+  #preview-container h2,
+  #preview-container h3,
+  #preview-container h4 {
+    break-after: avoid;
+  }
+
+  #preview-container img,
+  #preview-container figure,
+  #preview-container table,
+  #preview-container svg {
+    break-inside: avoid;
+  }
+
+  #preview-container p {
+    orphans: 3;
+    widows: 3;
+  }
+}

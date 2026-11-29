@@ -12,6 +12,7 @@ import {
   trapFocus,
 } from '@/shared/utils/focusTrap';
 
+import { PrintInvitationAction } from './PrintInvitationAction';
 import { QrShareActions } from './QrShareActions';
 
 type LinkShareModalProps = {
@@ -266,6 +267,7 @@ export function LinkShareModal({
             canShareKakao={canShareKakao}
             allowSending={visibility === 'public'}
           />
+          <PrintInvitationAction url={shareUrl} />
         </div>
         <button
           type="button"
