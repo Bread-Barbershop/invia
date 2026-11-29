@@ -1,4 +1,5 @@
 import {
+  eagerLoadImages,
   expandPrintSections,
   prepareInvitationPrint,
 } from './prepareInvitationPrint';
@@ -61,6 +62,31 @@ describe('expandPrintSections', () => {
   it('토글이 없으면 아무것도 누르지 않는다', () => {
     mountInvitation('<div id="preview-container"><p>본문</p></div>');
     expect(expandPrintSections(document)).toBe(0);
+  });
+});
+
+describe('eagerLoadImages', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('인쇄 전에 화면 밖 지연 로드 사진을 즉시 로드로 바꾼다', () => {
+    mountInvitation(`
+      <div id="preview-container">
+        <img id="lazy" src="/a.png" loading="lazy" alt="지연" />
+        <img id="plain" src="/b.png" alt="기본" />
+      </div>
+    `);
+
+    expect(eagerLoadImages(document)).toBe(2);
+    expect((document.getElementById('lazy') as HTMLImageElement).loading).toBe(
+      'eager'
+    );
+    expect((document.getElementById('plain') as HTMLImageElement).loading).toBe(
+      'eager'
+    );
+    // 이미 즉시 로드인 이미지는 다시 세지 않는다.
+    expect(eagerLoadImages(document)).toBe(0);
   });
 });
 

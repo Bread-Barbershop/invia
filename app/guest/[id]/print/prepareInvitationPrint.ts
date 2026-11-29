@@ -46,7 +46,9 @@ function waitForFonts(doc: Document) {
 }
 
 function waitForImages(doc: Document) {
-  const pending = Array.from(doc.images).filter(image => !image.complete);
+  const root = doc.querySelector('#preview-container') ?? doc.body;
+  const images = root ? Array.from(root.querySelectorAll('img')) : [];
+  const pending = images.filter(image => !image.complete);
   if (pending.length === 0) return Promise.resolve();
 
   return Promise.all(
@@ -58,6 +60,23 @@ function waitForImages(doc: Document) {
         })
     )
   );
+}
+
+/**
+ * 화면 밖 사진은 loading="lazy"라 인쇄 시점까지 로드되지 않아 빈 자리로 찍힌다.
+ * 인쇄 직전에는 모두 즉시 로드하도록 바꾼다.
+ */
+export function eagerLoadImages(doc: Document) {
+  const root = doc.querySelector('#preview-container') ?? doc.body;
+  if (!root) return 0;
+
+  let changed = 0;
+  root.querySelectorAll('img').forEach(image => {
+    if (image.complete || image.loading === 'eager') return;
+    image.loading = 'eager';
+    changed += 1;
+  });
+  return changed;
 }
 
 function nextPaint(doc: Document) {
@@ -76,6 +95,7 @@ export async function prepareInvitationPrint(
   timeoutMs = PRINT_READY_TIMEOUT_MS
 ) {
   const expanded = expandPrintSections(doc);
+  eagerLoadImages(doc);
   await withTimeout(
     Promise.all([waitForFonts(doc), waitForImages(doc)]),
     timeoutMs
