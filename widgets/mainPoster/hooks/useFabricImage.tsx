@@ -98,50 +98,11 @@ export const useFabricImage = ({
     }
   };
 
-  async function compressImage(base64: string) {
-    return new Promise<string>(resolve => {
-      const img = new window.Image();
-
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d')!;
-
-        const MAX_SIZE = 1600;
-
-        let { width, height } = img;
-
-        if (width > height) {
-          if (width > MAX_SIZE) {
-            height *= MAX_SIZE / width;
-            width = MAX_SIZE;
-          }
-        } else {
-          if (height > MAX_SIZE) {
-            width *= MAX_SIZE / height;
-            height = MAX_SIZE;
-          }
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-
-        ctx.drawImage(img, 0, 0, width, height);
-
-        const compressed = canvas.toDataURL('image/webp', 0.8);
-
-        resolve(compressed);
-      };
-
-      img.src = base64;
-    });
-  }
-
   return {
     cropTarget,
     setCropTarget,
     applyImageFilter,
     startCrop,
     addImage,
-    compressImage,
   };
 };

@@ -10,7 +10,9 @@ import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 import { getPreviewExportMultiplier } from '@/widgets/mainPoster/utils/previewExport';
 
+import { useImageUploadPreparation } from '../../hooks/useImageUploadPreparation';
 import { ImagePreview } from '../image/ImagePreview';
+import { ImageUploadStatus } from '../image/ImageUploadStatus';
 
 const POSITION_MIN = -50;
 const POSITION_MAX = 50;
@@ -31,7 +33,6 @@ const offsetToScale = (value: number) => SCALE_MIN + clampScaleOffset(value);
 export const BackgroundImagePanel = () => {
   const {
     canvas,
-    compressImage,
     startCrop,
     setBackgroundImage,
     removeBackgroundImage,
@@ -41,6 +42,9 @@ export const BackgroundImagePanel = () => {
     activeInfo,
     runHistoryTransaction,
   } = useFabricContext();
+  const { preparing, error, prepare } = useImageUploadPreparation({
+    maxDimension: 2000,
+  });
   const setActiveTab = useEditorStore(state => state.setActiveTab);
   const inputRef = useRef<HTMLInputElement>(null);
   const [imageSrc, setImageSrc] = useState('');
@@ -137,25 +141,22 @@ export const BackgroundImagePanel = () => {
     inputRef.current?.click();
   };
 
-  const handleChangeImage = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleChangeImage = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file || !canvas) return;
-    const reader = new FileReader();
-    reader.onload = async loadEvent => {
-      const base64 = loadEvent.target?.result;
-      if (typeof base64 !== 'string') return;
-      const compressed = await compressImage(base64);
-      await runHistoryTransaction(
-        async () => {
-          await setBackgroundImage(compressed, { saveHistory: false });
-        },
-        { save: true }
-      );
-      syncBackgroundSelection();
-      setActiveTab('image');
-    };
-    reader.readAsDataURL(file);
+
+    const prepared = await prepare(file);
+    if (!prepared) return;
+
+    await runHistoryTransaction(
+      async () => {
+        await setBackgroundImage(prepared.dataUrl, { saveHistory: false });
+      },
+      { save: true }
+    );
+    syncBackgroundSelection();
+    setActiveTab('image');
   };
 
   const handlePositionChange = (axis: 'x' | 'y', value: number) => {
@@ -208,7 +209,9 @@ export const BackgroundImagePanel = () => {
         inputRef={inputRef}
         onUploadClick={handleImageUpload}
         onInputChange={handleChangeImage}
+        busy={preparing}
       />
+      <ImageUploadStatus preparing={preparing} error={error} />
       <Button
         disabled={!hasImage}
         onClick={() => {
