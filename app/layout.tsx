@@ -10,6 +10,7 @@ import { ToastContainer } from '@/components/molecules/toast/ToastContainer';
 import ClarityInit from '@/features/monitoring/ClarityInit';
 import {
   DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE_PATH,
   DEFAULT_TITLE,
   SERVICE_NAME,
   SITE_URL,
@@ -59,7 +60,7 @@ const lineSeedKr = localFont({
 });
 
 const defaultOgImage = {
-  url: '/opengraph-image.png',
+  url: DEFAULT_OG_IMAGE_PATH,
   width: 1200,
   height: 630,
   alt: SERVICE_NAME,

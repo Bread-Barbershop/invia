@@ -18,6 +18,8 @@ const COLORS = {
   firstBirthday: 'bg-[#F2A65A]',
   birthday: 'bg-[#7F7BFF]',
   bridalShower: 'bg-[#E393A8]',
+  homeParty: 'bg-[#C98B6B]',
+  exhibition: 'bg-[#1F3A8A]',
   seminar: 'bg-[#3B82F6]',
   etc: 'bg-[#2CB9A8]',
   layout: 'bg-[#64748B]',
@@ -58,7 +60,11 @@ function ContentsArea({
   );
   const orderedCategories = useMemo(
     // 검색 중에는 분류를 섞지 않고 원래 순서로 결과만 보여준다.
-    () => prioritizeComponentCategories(filteredCategories, query ? null : currentType),
+    () =>
+      prioritizeComponentCategories(
+        filteredCategories,
+        query ? null : currentType
+      ),
     [filteredCategories, query, currentType]
   );
 
@@ -164,16 +170,15 @@ function ContentsArea({
             <div>
               <ul className="grid grid-cols-5 gap-x-7 gap-y-0.5 ">
                 {items.list.map((item, index) => (
-                  <li
-                    key={index}
-                    className="h-11 w-25.25"
-                  >
+                  <li key={index} className="h-11 w-25.25">
                     <button
                       type="button"
                       className="flex size-full items-center gap-0.5 rounded-sm transition-opacity hover:opacity-80"
                       onClick={() => {
                         if (item.component === 'mealMenu') {
-                          onOpenMealMenuPicker(resolveInvitationType(items.english));
+                          onOpenMealMenuPicker(
+                            resolveInvitationType(items.english)
+                          );
                         } else {
                           handleAddComponent(items.english, item.component);
                         }
