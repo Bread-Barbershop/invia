@@ -11,6 +11,12 @@ import HeaderPrivacyNoticeButton from './HeaderPrivacyNoticeButton';
 import HomeButton from './HomeButton';
 import { PublicSessionProvider } from './PublicSessionProvider';
 
+// 편집기는 데스크톱 전용이라 DESKTOP_CONTENT_MIN_WIDTH(1340px) 미만에서는 EditorViewportGuard가
+// 전체 화면 안내를 띄운다. 그때 뒤에 남아 있던 데스크톱 헤더·푸터는 952px 폭을 밀어내
+// 안내 오른쪽 가장자리에 글자 조각이 잘려 보이고, 화면 밖 링크에 포커스가 사라졌다.
+// (NEW-20) 안내가 대신 헤더·푸터를 그리므로 이 폭에서는 셸 크롬을 렌더하지 않는다.
+const EDITOR_DESKTOP_ONLY_CHROME_CLASS = 'max-[1340px]:hidden';
+
 export default async function DashboardShell({
   children,
   variant = 'default',
@@ -46,6 +52,7 @@ export default async function DashboardShell({
       <header
         className={cn(
           'relative z-30 h-14 bg-transparent flex items-center justify-between px-10',
+          isEditor && EDITOR_DESKTOP_ONLY_CHROME_CLASS,
           hasResponsiveHeader && 'max-lg:px-4'
         )}
       >
@@ -79,7 +86,12 @@ export default async function DashboardShell({
         {children}
       </main>
 
-      <footer className="h-10 bg-transparent flex items-center justify-between px-10">
+      <footer
+        className={cn(
+          'h-10 bg-transparent flex items-center justify-between px-10',
+          isEditor && EDITOR_DESKTOP_ONLY_CHROME_CLASS
+        )}
+      >
         <FooterPolicyLink className="text-text-secondary" />
 
         <div className="text-text-secondary">
