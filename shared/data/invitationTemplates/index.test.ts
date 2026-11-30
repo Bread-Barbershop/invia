@@ -67,11 +67,26 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     expect(INVITATION_TEMPLATES.map(item => item.id)).toEqual(
       SHOWCASE_INVITATIONS.map(item => item.id)
     );
-    expect(getInvitationTemplates('wedding')).toHaveLength(15);
-    expect(getInvitationTemplates('seminar')).toHaveLength(10);
+    expect(getInvitationTemplates('wedding')).toHaveLength(16);
+    expect(getInvitationTemplates('seminar')).toHaveLength(11);
     expect(getInvitationTemplates('birthday')).toHaveLength(13);
     expect(getInvitationTemplates('firstBirthday')).toHaveLength(10);
     expect(getInvitationTemplates('bridalShower')).toHaveLength(4);
+    expect(getInvitationTemplates('homeParty')).toHaveLength(3);
+    expect(getInvitationTemplates('exhibition')).toHaveLength(3);
+    expect(new Set(SHOWCASE_INVITATIONS.map(item => item.id)).size).toBe(
+      SHOWCASE_INVITATIONS.length
+    );
+    expect(getInvitationTemplates('homeParty').map(item => item.id)).toEqual([
+      'showcase-52',
+      'showcase-53',
+      'showcase-54',
+    ]);
+    expect(getInvitationTemplates('exhibition').map(item => item.id)).toEqual([
+      'showcase-55',
+      'showcase-56',
+      'showcase-57',
+    ]);
     expect(Object.keys(SHOWCASE_ORIGINAL_TEMPLATES)).toEqual(
       SHOWCASE_INVITATIONS.map(item => item.id)
     );
@@ -120,7 +135,9 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
       slotFrameHeight: 562.4384,
     });
     expect(
-      existsSync(join(process.cwd(), 'public/templates/artwork/wedding_10-photo.webp'))
+      existsSync(
+        join(process.cwd(), 'public/templates/artwork/wedding_10-photo.webp')
+      )
     ).toBe(true);
   });
 

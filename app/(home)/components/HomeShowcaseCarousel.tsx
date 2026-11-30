@@ -94,6 +94,8 @@ export default function HomeShowcaseCarousel({
       />
       <div className="absolute inset-x-0 bottom-0 z-10">
         <CarouselController
+          previousLabel="이전 초대장 디자인"
+          nextLabel="다음 초대장 디자인"
           onMove={direction => {
             if (direction === 'left') emblaApi?.scrollPrev(reducedMotion);
             else emblaApi?.scrollNext(reducedMotion);

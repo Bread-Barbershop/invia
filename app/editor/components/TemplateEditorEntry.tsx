@@ -184,6 +184,7 @@ export default function TemplateEditorEntry({
         <EditorDraftRecoveryDialog
           draft={pendingDraft}
           draftKey={draftKey}
+          isLoggedIn={auth.isLoggedIn}
           onResume={handleResumeDraft}
           onDraftChange={setPendingDraft}
           onDiscard={() => void startFreshTemplate()}

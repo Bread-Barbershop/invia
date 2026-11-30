@@ -15,11 +15,14 @@ interface PointerGesture {
   didDrag: boolean;
 }
 
-export function useGallerySwipeClick(imageClick: (index: number) => void) {
+export function useGallerySwipeClick(imageClick?: (index: number) => void) {
   const pointerGestureRef = useRef<PointerGesture | null>(null);
   const suppressClickRef = useRef(false);
+  const canOpen = Boolean(imageClick);
 
   useEffect(() => {
+    if (!canOpen) return;
+
     const handlePointerMove = (event: PointerEvent) => {
       const gesture = pointerGestureRef.current;
       if (!gesture || event.pointerId !== gesture.pointerId) return;
@@ -60,7 +63,7 @@ export function useGallerySwipeClick(imageClick: (index: number) => void) {
       pointerGestureRef.current = null;
       suppressClickRef.current = false;
     };
-  }, []);
+  }, [canOpen]);
 
   const handlePointerDown = useCallback((event: ReactPointerEvent) => {
     if (event.isPrimary === false || event.button !== 0) return;
@@ -82,7 +85,7 @@ export function useGallerySwipeClick(imageClick: (index: number) => void) {
       suppressClickRef.current = false;
       if (shouldSuppress) return;
 
-      imageClick(index);
+      imageClick?.(index);
     },
     [imageClick]
   );

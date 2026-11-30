@@ -7,6 +7,8 @@ export const previewTitleVariants = cva('', {
       firstBirthday: 'text-text-firstbirthday',
       birthday: 'text-text-birthday',
       bridalShower: 'text-text-bridalshower',
+      homeParty: 'text-text-homeparty',
+      exhibition: 'text-text-exhibition',
       seminar: 'text-text-seminar',
       etc: 'text-black',
     },

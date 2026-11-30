@@ -1,14 +1,24 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import {
+  act,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import type { ReactNode } from 'react';
 
+import HomeLayout from '@/app/(home)/layout';
 import { useAuthGate } from '@/features/session/hooks/useAuthGate';
 
+import HeaderAuthControl from './HeaderAuthControl';
 import {
   PublicSessionProvider,
   usePublicSession,
 } from './PublicSessionProvider';
 
 jest.mock('next/navigation', () => ({
+  usePathname: () => '/',
   useRouter: () => ({
     push: jest.fn(),
     replace: jest.fn(),
@@ -107,29 +117,31 @@ describe('공개 페이지 세션', () => {
     }
   );
 
-  it('모바일 홈에서는 조회하지 않고 데스크톱 전환 시 조회한다', async () => {
-    let listener: (() => void) | undefined;
-    const media = {
-      matches: false,
-      addEventListener: jest.fn((_event, cb) => {
-        listener = cb;
-      }),
-      removeEventListener: jest.fn(),
-    };
-    window.matchMedia = jest.fn().mockReturnValue(media);
-    jest.mocked(fetch).mockResolvedValue(response(true));
-    const desktopWrapper = ({ children }: { children: ReactNode }) => (
-      <PublicSessionProvider desktopOnly>{children}</PublicSessionProvider>
-    );
-    const { result } = renderHook(() => usePublicSession()!, {
-      wrapper: desktopWrapper,
-    });
-    expect(fetch).not.toHaveBeenCalled();
-    media.matches = true;
-    await act(async () => {
-      listener?.();
-    });
-    await waitFor(() => expect(result.current.isLoggedIn).toBe(true));
-    expect(fetch).toHaveBeenCalledTimes(1);
-  });
+  it.each([
+    { loggedIn: true, button: 'Go to dashboard', absent: 'Login' },
+    { loggedIn: false, button: 'Login', absent: 'Go to dashboard' },
+  ])(
+    '홈의 두 메뉴가 로그인 상태($loggedIn)를 한 번 조회해 공유한다',
+    async ({ loggedIn, button, absent }) => {
+      jest.mocked(fetch).mockResolvedValue(response(loggedIn));
+      render(
+        <HomeLayout>
+          <nav aria-label="모바일">
+            <HeaderAuthControl />
+          </nav>
+          <PublicSessionProvider>
+            <nav aria-label="데스크톱">
+              <HeaderAuthControl />
+            </nav>
+          </PublicSessionProvider>
+        </HomeLayout>
+      );
+      for (const nav of screen.getAllByRole('navigation')) {
+        const menu = within(nav);
+        expect(await menu.findByRole('button', { name: button })).toBeVisible();
+        expect(menu.queryByRole('button', { name: absent })).toBeNull();
+      }
+      expect(fetch).toHaveBeenCalledTimes(1);
+    }
+  );
 });

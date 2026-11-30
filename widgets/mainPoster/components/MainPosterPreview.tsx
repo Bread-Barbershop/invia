@@ -37,8 +37,10 @@ import {
   SlotTargetObject,
 } from '../utils/imageSlot';
 import { restoreLegacyPosterBackground } from '../utils/legacyPosterBackground';
+import { canvasHasPosterContent } from '../utils/posterContent';
 
 import { ContextMenu } from './context-menu/ContextMenu';
+import EmptyPosterGuide from './EmptyPosterGuide';
 import { PosterPhotoCropDialog } from './image/PosterPhotoCropDialog';
 import Toolbar from './Toolbar';
 
@@ -54,16 +56,23 @@ export const MainPosterPreview = () => {
   const suppressOutsideClickRef = useRef(false);
   const [isCanvasLoading, setIsCanvasLoading] = useState(false);
 
-  const { activeTab, selectedId, selectedBlock, setActiveTab, setIsEdit } =
-    useEditorStore(
-      useShallow(state => ({
-        activeTab: state.activeTab,
-        selectedId: state.selectedId,
-        selectedBlock: state.selectedBlock,
-        setActiveTab: state.setActiveTab,
-        setIsEdit: state.setIsEdit,
-      }))
-    );
+  const {
+    activeTab,
+    block,
+    selectedId,
+    selectedBlock,
+    setActiveTab,
+    setIsEdit,
+  } = useEditorStore(
+    useShallow(state => ({
+      activeTab: state.activeTab,
+      block: state.block,
+      selectedId: state.selectedId,
+      selectedBlock: state.selectedBlock,
+      setActiveTab: state.setActiveTab,
+      setIsEdit: state.setIsEdit,
+    }))
+  );
 
   const {
     canvas,
@@ -77,6 +86,10 @@ export const MainPosterPreview = () => {
     compressImage,
     replaceSlotImageBySlot,
   } = useFabricContext();
+  // 저장된 포스터가 있으면 처음부터 채워진 상태로 본다(불러오는 동안 안내가 번쩍이지 않도록).
+  const [hasPosterContent, setHasPosterContent] = useState(() =>
+    Boolean(initialData)
+  );
 
   useSetFabricControls();
   useKeyboardEvents(canvas, isMouseInCanvasRef);
@@ -165,6 +178,32 @@ export const MainPosterPreview = () => {
     void loadData();
     return () => controller.abort();
   }, [canvas, initialData]);
+
+  useEffect(() => {
+    if (!canvas) return;
+
+    const syncPosterContent = () => {
+      // 저장된 포스터를 아직 불러오는 중이면 빈 캔버스를 근거로 판단하지 않는다.
+      if (initialData && !isInitialLoadDoneRef.current) return;
+
+      setHasPosterContent(
+        canvasHasPosterContent({
+          objectCount: canvas.getObjects().length,
+          hasBackgroundImage: Boolean(canvas.backgroundImage),
+          backgroundColor: canvas.backgroundColor,
+        })
+      );
+    };
+
+    syncPosterContent();
+    canvas.on('object:added', syncPosterContent);
+    canvas.on('object:removed', syncPosterContent);
+
+    return () => {
+      canvas.off('object:added', syncPosterContent);
+      canvas.off('object:removed', syncPosterContent);
+    };
+  }, [canvas, initialData, selectedId]);
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -523,6 +562,19 @@ export const MainPosterPreview = () => {
             )}
           />
         )}
+
+        {canvas &&
+          !isCanvasLoading &&
+          !hasPosterContent &&
+          block.length > 0 &&
+          selectedId !== 'mainPoster' && (
+            <EmptyPosterGuide
+              onChoosePoster={() => {
+                setIsEdit(false);
+                selectedBlock('mainPoster');
+              }}
+            />
+          )}
 
         {canvas && !isCanvasLoading && <ContextMenu />}
         <div

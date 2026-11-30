@@ -2,11 +2,14 @@
 
 import { InvitationBackgroundTexture } from '@/components/molecules/invitation-background-texture/InvitationBackgroundTexture';
 import { AmbientParticles } from '@/components/organisms/visualEffects/ParticleLayer';
+import { GuestSurfaceProvider } from '@/components/organisms/wrapper/GuestSurfaceContext';
+import { hideCustomShareText } from '@/features/invitation/privacy/settings';
 import InviaLogo from '@/shared/assets/logo/invia-logo.svg';
 import { DriveImageResolveModeProvider } from '@/shared/hooks/useDriveImageResolveMode';
 import { cn } from '@/shared/utils/cn';
 import { isDarkInvitationBackground } from '@/shared/utils/invitationBackgroundColor';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
+import { titleFromSavedInvitation } from '@/shared/utils/invitationTitle';
 
 import GuestBgm from './GuestBgm';
 import { GuestMainPoster } from './GuestMainPoster';
@@ -49,13 +52,21 @@ function GuestInvitationView({
     mode === 'guest'
       ? 'relative isolate mx-auto w-full min-w-[375px] max-w-[430px] shadow-sm'
       : 'relative isolate mx-auto w-full max-w-[430px] shadow-sm';
+  const invitationTitle = hideCustomShareText(
+    new Set(payload.activePrivacyFields)
+  )
+    ? undefined
+    : titleFromSavedInvitation(payload);
 
   return (
     <DriveImageResolveModeProvider
       folderId={previewFolderId}
       mode={imageResolveMode}
     >
-      <Root className={rootClassName}>
+      <Root
+        className={rootClassName}
+        data-invitation-document={mode === 'guest' ? '' : undefined}
+      >
         <div id="preview-container" className={containerClassName}>
           <InvitationBackgroundTexture
             color={payload.bulkData.backgroundColor}
@@ -76,6 +87,7 @@ function GuestInvitationView({
               <GuestMainPoster
                 onReady={onMainPosterReady}
                 thumbnailFileId={payload.mainPoster.thumbnailFileId ?? ''}
+                title={invitationTitle}
                 fitToViewport={fitPosterToViewport}
               />
               <AmbientParticles
@@ -85,15 +97,17 @@ function GuestInvitationView({
             </div>
           )}
           <div className="mx-auto w-full">
-            <GuestRenderer
-              blocks={payload.blocks}
-              bulkData={payload.bulkData}
-              renderHints={payload.renderHints}
-              activePrivacyFields={payload.activePrivacyFields}
-              checklistStorageScope={checklistStorageScope}
-              {...(showScreenEffects === false && { showVisualEffects: false })}
-              isGuestPage
-            />
+            <GuestSurfaceProvider>
+              <GuestRenderer
+                blocks={payload.blocks}
+                bulkData={payload.bulkData}
+                renderHints={payload.renderHints}
+                activePrivacyFields={payload.activePrivacyFields}
+                checklistStorageScope={checklistStorageScope}
+                {...(showScreenEffects === false && { showVisualEffects: false })}
+                isGuestPage
+              />
+            </GuestSurfaceProvider>
           </div>
           <GuestInvitationFooter
             darkBackground={isDarkInvitationBackground(
