@@ -1,6 +1,13 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import React from 'react';
 
+import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useEditorCalloutStore } from '@/shared/store/useEditorCalloutStore';
 
@@ -40,6 +47,7 @@ describe('블록 Delete 단축키', () => {
   afterEach(() => {
     window.innerWidth = originalInnerWidth;
     act(() => useEditorStore.getState().reset());
+    act(() => useBgmStore.getState().reset());
     document
       .querySelectorAll('[role="dialog"], [data-shortcut-guard-test]')
       .forEach(dialog => dialog.remove());
@@ -54,6 +62,24 @@ describe('블록 Delete 단축키', () => {
     expect(state.block).toHaveLength(0);
     expect(state.selectedId).toBe('mainPoster');
     expect(state.isEdit).toBe(false);
+  });
+
+  it('마지막 배경음악 블록을 Delete로 삭제하면 선택을 지우고 중복 블록이 남으면 유지한다', () => {
+    act(() => {
+      const state = useEditorStore.getState();
+      state.addBlock('wedding', 'bgm', 'bgm-1');
+      state.addBlock('wedding', 'bgm', 'bgm-2');
+      state.selectedBlock('bgm-1');
+      useBgmStore.getState().setSelectedBgmId('toward-tomorrow');
+    });
+    render(<OrderPanel />);
+
+    fireEvent.keyDown(window, { key: 'Delete' });
+    expect(useBgmStore.getState().selectedBgmId).toBe('toward-tomorrow');
+
+    act(() => useEditorStore.getState().selectedBlock('bgm-2'));
+    fireEvent.keyDown(window, { key: 'Delete' });
+    expect(useBgmStore.getState().selectedBgmId).toBeNull();
   });
 
   it('저장된 방명록은 순서에서 숨기고 Delete 키로 삭제하지 않는다', () => {
@@ -163,9 +189,11 @@ describe('순서 도움말', () => {
     });
 
     expect(screen.getByTestId('order-callout')).toHaveTextContent(
-      '선택한 블록은 Delete 키로 삭제할 수 있어요.'
+      '선택한 블록은 Delete 키로 삭제, Ctrl+D(⌘+D)로 복제할 수 있어요.'
     );
-    expect(screen.getByTestId('order-callout')).not.toHaveTextContent('꾹 누른');
+    expect(screen.getByTestId('order-callout')).not.toHaveTextContent(
+      '꾹 누른'
+    );
   });
 
   it('초기 도움말이 끝난 뒤 두 번째 블록을 추가하면 순서 도움말만 6초 동안 표시한다', () => {
@@ -180,7 +208,7 @@ describe('순서 도움말', () => {
     act(() => addBlock('etc', 'divider', 'divider'));
 
     expect(screen.getByTestId('order-callout')).toHaveTextContent(
-      '블록을 꾹 누른 채로 끌면 순서를 바꿀 수 있어요.'
+      '블록을 꾹 누른 채로 끌거나 Alt+↑/↓ 로 순서를 바꿀 수 있어요.'
     );
     expect(useEditorCalloutStore.getState().callouts).toMatchObject({
       'add-page-button': false,
@@ -213,7 +241,9 @@ describe('순서 도움말', () => {
     expect(screen.getByTestId('order-callout')).toHaveTextContent('꾹 누른');
 
     unmount();
-    expect(useEditorCalloutStore.getState().callouts['order-panel']).toBe(false);
+    expect(useEditorCalloutStore.getState().callouts['order-panel']).toBe(
+      false
+    );
   });
 
   it('초기 도움말이 표시 중일 때 두 번째 블록을 추가해도 순서 도움말은 전체 시간을 유지한다', () => {
