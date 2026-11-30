@@ -44,11 +44,11 @@ function NotFound() {
       />
 
       <header className="relative z-30 flex h-14 items-center justify-between bg-transparent px-4 sm:px-10">
-        <div className="flex h-full items-center gap-8 max-lg:gap-2">
+        <div className="flex h-full items-center gap-8 max-lg:w-full max-lg:gap-2">
           <Link
             href="/"
             aria-label="Invia 홈으로 이동"
-            className="flex h-full max-h-full cursor-pointer items-center px-6 max-lg:px-0"
+            className="flex h-full max-h-full cursor-pointer items-center px-6 max-lg:mr-auto max-lg:px-0"
           >
             <InviaLogo
               className="block h-[23px] w-[92px] shrink-0"
@@ -57,12 +57,17 @@ function NotFound() {
             />
           </Link>
 
+          <div className="h-full lg:hidden">
+            <HeaderPrivacyNoticeButton />
+          </div>
           <PublicSessionProvider>
             <DashboardNavigation responsive />
           </PublicSessionProvider>
         </div>
 
-        <HeaderPrivacyNoticeButton />
+        <div className="hidden h-full lg:block">
+          <HeaderPrivacyNoticeButton />
+        </div>
       </header>
 
       <main className="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.72fr)] lg:gap-20 lg:px-12 lg:py-20">
