@@ -90,6 +90,12 @@ describe('표지·템플릿 검색', () => {
     ]);
   });
 
+  it.each(['동문회', '동창회'])('%s 검색으로 동창회 템플릿을 찾는다', query => {
+    const results = filterInvitationTemplates(INVITATION_TEMPLATES, query);
+
+    expect(results.map(template => template.id)).toEqual(['showcase-59']);
+  });
+
   it('맞는 표지가 없으면 빈 배열을 돌려준다', () => {
     expect(
       filterInvitationTemplates(INVITATION_TEMPLATES, '없는검색어xyz')

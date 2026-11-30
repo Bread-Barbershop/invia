@@ -30,6 +30,7 @@ import prismCover from '@/public/templates/thumbnails/seminar_07.webp';
 import cityCover from '@/public/templates/thumbnails/seminar_08.webp';
 import coffeeCover from '@/public/templates/thumbnails/seminar_09.webp';
 import exhibitionCover from '@/public/templates/thumbnails/seminar_10.webp';
+import alumniCover from '@/public/templates/thumbnails/seminar_11.webp';
 import weddingLetterCover from '@/public/templates/thumbnails/wedding_15.webp';
 import showcase0 from '@/shared/assets/images/showcase/showcase-0.webp';
 import showcase1 from '@/shared/assets/images/showcase/showcase-1.webp';
@@ -105,6 +106,7 @@ export const showcaseItems = [
   { id: 'showcase-38', image: prismCover },
   { id: 'showcase-39', image: cityCover },
   { id: 'showcase-40', image: coffeeCover },
+  { id: 'showcase-59', image: alumniCover },
   { id: 'showcase-41', image: birthdayLetterCover },
   { id: 'showcase-42', image: seventiethCover },
   { id: 'showcase-43', image: eightiethCover },
