@@ -1,8 +1,13 @@
 'use client';
 
 import { PreviewTitle } from '@/components/atoms/preview-title/PreviewTitle';
+import { getStylePreset } from '@/shared/data/stylePresets';
+import { useInvitationStyleContext } from '@/shared/hooks/InvitationStyleContext';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { cn } from '@/shared/utils/cn';
+
+import { useIsGuestSurface } from './GuestSurfaceContext';
+import { resolveSectionTitleRenderState } from './sectionTitle';
 
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 
@@ -38,32 +43,43 @@ export const MiddlePreviewWrapper = ({
   isGuestPage: _isGuestPage,
   ...rest
 }: Props) => {
-  const bodyFontSize = useEditorStore(state =>
+  const baseFontSize = useEditorStore(state =>
     matchBodyFontSize ? state.bodyData?.fontSize : undefined
   );
+  const presetId = useEditorStore(state =>
+    matchBodyFontSize ? state.stylePresetId : undefined
+  );
+  const scoped = useInvitationStyleContext();
+  const bodyFontSize = matchBodyFontSize
+    ? (scoped?.bodyData.fontSize ??
+      (presetId ? getStylePreset(presetId)?.bodyData.fontSize : undefined) ??
+      baseFontSize)
+    : undefined;
+  const isGuestSurface = useIsGuestSurface();
+  // 하객 화면에서는 비어 있는 제목에 편집 안내문 대신 기본 문구를 쓰고, 기본 문구도 없으면 제목 줄을 그리지 않는다.
+  const mainTitleState = resolveSectionTitleRenderState(
+    checkedMainTitle ? mainTitle : '',
+    checkedMainTitle ? mainTitleDefault : '',
+    isGuestSurface
+  );
+  const subTitleState = resolveSectionTitleRenderState(
+    checkedSubTitle ? subTitle : '',
+    checkedSubTitle ? subTitleDefault : '',
+    isGuestSurface
+  );
+  const showMainTitle = checkedMainTitle && mainTitleState.visible;
+  const showSubTitle = checkedSubTitle === true && subTitleState.visible;
 
   return (
     <div
       className={cn('flex flex-col items-center py-8 px-5 gap-6', className)}
       {...rest}
     >
-      {!noTitle && (
+      {!noTitle && (showMainTitle || showSubTitle) && (
         <PreviewTitle
-          isMainTitle={checkedMainTitle}
-          subTitle={
-            checkedSubTitle
-              ? subTitle && subTitle.length >= 1
-                ? subTitle
-                : subTitleDefault
-              : ''
-          }
-          mainTitle={
-            checkedMainTitle
-              ? mainTitle && mainTitle.length >= 1
-                ? mainTitle
-                : mainTitleDefault
-              : ''
-          }
+          isMainTitle={showMainTitle}
+          subTitle={showSubTitle ? subTitleState.text : ''}
+          mainTitle={mainTitleState.text}
           titleClassName={titleClassName}
         />
       )}

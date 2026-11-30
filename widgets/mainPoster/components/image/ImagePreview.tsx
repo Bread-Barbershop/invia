@@ -12,6 +12,8 @@ interface ImagePreviewProps {
   onInputChange: (event: ChangeEvent<HTMLInputElement>) => void;
   emptyStateContent?: ReactNode;
   allowPreviewClick?: boolean;
+  /** 사진 준비 중에는 다시 선택하지 못하도록 입력을 잠근다. */
+  busy?: boolean;
   imageSize?: number;
   imageClassName?: string;
   previewWrapperClassName?: string;
@@ -25,6 +27,7 @@ export const ImagePreview = ({
   onInputChange,
   emptyStateContent,
   allowPreviewClick = false,
+  busy = false,
   imageSize = 335,
   imageClassName,
   previewWrapperClassName,
@@ -72,27 +75,31 @@ export const ImagePreview = ({
 
   if (!src) {
     return (
-      <ImageUploadButton
-        ref={inputRef}
-        onButtonClick={onUploadClick}
-        onInputChange={onInputChange}
-        size={imageSize}
-      >
-        {emptyStateContent}
-      </ImageUploadButton>
+      <div aria-busy={busy || undefined}>
+        <ImageUploadButton
+          ref={inputRef}
+          onButtonClick={onUploadClick}
+          onInputChange={onInputChange}
+          size={imageSize}
+          disabled={busy}
+        >
+          {emptyStateContent}
+        </ImageUploadButton>
+      </div>
     );
   }
 
   return (
     <>
       <div
+        aria-busy={busy || undefined}
         className={cn(
           'relative inline-block overflow-hidden rounded-lg border border-border-neutral align-top',
-          allowPreviewClick && 'group cursor-pointer',
+          allowPreviewClick && !busy && 'group cursor-pointer',
           previewWrapperClassName
         )}
         style={resolvedPreviewDimensions}
-        onClick={allowPreviewClick ? onUploadClick : undefined}
+        onClick={allowPreviewClick && !busy ? onUploadClick : undefined}
       >
         <Image
           src={src}
@@ -105,6 +112,7 @@ export const ImagePreview = ({
         {allowPreviewClick ? (
           <button
             type="button"
+            disabled={busy}
             onClick={event => {
               event.stopPropagation();
               onUploadClick();
@@ -122,6 +130,7 @@ export const ImagePreview = ({
         type="file"
         accept="image/*"
         className="hidden"
+        disabled={busy}
         onChange={onInputChange}
       />
     </>

@@ -9,9 +9,7 @@ import {
   useState,
 } from 'react';
 
-
 import { fetchSessionState } from '@/features/session/hooks/fetchSessionState';
-import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 
 import type { ReactNode } from 'react';
 
@@ -24,13 +22,13 @@ type PublicSession = {
 
 const PublicSessionContext = createContext<PublicSession | null>(null);
 
-export function PublicSessionProvider({
-  children,
-  desktopOnly = false,
-}: {
-  children: ReactNode;
-  desktopOnly?: boolean;
-}) {
+export function PublicSessionProvider({ children }: { children: ReactNode }) {
+  const parentSession = usePublicSession();
+  if (parentSession) return children;
+  return <PublicSessionLookup>{children}</PublicSessionLookup>;
+}
+
+function PublicSessionLookup({ children }: { children: ReactNode }) {
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
   const [failed, setFailed] = useState(false);
   const current = useRef<boolean | null>(null);
@@ -73,20 +71,8 @@ export function PublicSessionProvider({
   }, []);
 
   useEffect(() => {
-    if (!desktopOnly) {
-      void checkSession();
-      return;
-    }
-    const media = window.matchMedia(
-      `(min-width: ${DESKTOP_CONTENT_MIN_WIDTH}px)`
-    );
-    const update = () => {
-      if (media.matches && current.current === null) void checkSession();
-    };
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, [checkSession, desktopOnly]);
+    void checkSession();
+  }, [checkSession]);
 
   return (
     <PublicSessionContext.Provider

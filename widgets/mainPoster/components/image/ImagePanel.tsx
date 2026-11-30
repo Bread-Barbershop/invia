@@ -5,11 +5,13 @@ import { Button } from '@/components/atoms/button';
 import { LeftEditorWrapper } from '@/components/organisms/wrapper/LeftEditorWrapper';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 
+import { useImageUploadPreparation } from '../../hooks/useImageUploadPreparation';
 import { getImagePanelMode } from '../../utils/imageSlot';
 import { getPreviewExportMultiplier } from '../../utils/previewExport';
 import { BackgroundImagePanel } from '../background/BackgroundImagePanel';
 
 import { ImagePreview } from './ImagePreview';
+import { ImageUploadStatus } from './ImageUploadStatus';
 import { TemplateImagePanel } from './TemplateImagePanel';
 
 export const ImagePanel = () => {
@@ -25,8 +27,10 @@ export const ImagePanel = () => {
 };
 
 const DefaultImagePanel = () => {
-  const { canvas, addImage, startCrop, activeInfo, compressImage } =
-    useFabricContext();
+  const { canvas, addImage, startCrop, activeInfo } = useFabricContext();
+  const { preparing, error, prepare } = useImageUploadPreparation({
+    maxDimension: 1600,
+  });
   const inputRef = useRef<HTMLInputElement>(null);
   const activeObject = canvas?.getActiveObject();
   const activeUserImage =
@@ -55,20 +59,15 @@ const DefaultImagePanel = () => {
     inputRef.current?.click();
   };
 
-  const handleChangeImage = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleChangeImage = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
-    if (!file) return;
+    if (!file || !canvas) return;
 
-    const reader = new FileReader();
-    reader.onload = async loadEvent => {
-      const base64 = loadEvent.target?.result as string;
-      const compressed = await compressImage(base64);
-      if (canvas) {
-        addImage(compressed, canvas);
-      }
-    };
-    reader.readAsDataURL(file);
+    const prepared = await prepare(file);
+    if (!prepared) return;
+
+    addImage(prepared.dataUrl, canvas);
   };
 
   return (
@@ -83,7 +82,9 @@ const DefaultImagePanel = () => {
         inputRef={inputRef}
         onUploadClick={handleImageUpload}
         onInputChange={handleChangeImage}
+        busy={preparing}
       />
+      <ImageUploadStatus preparing={preparing} error={error} />
       {activeUserImage && (
         <Button
           className="w-fit shrink-0 whitespace-nowrap px-3 motion-safe:animate-[fade-in_180ms_ease-out]"

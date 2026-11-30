@@ -19,6 +19,7 @@ export function useEditorDirtyTracker(enabled: boolean) {
         state.backgroundColor,
         state.backgroundTexture,
         state.sectionStyle,
+        state.stylePresetId,
         state.isZoom,
         state.invitationPrivacy,
         state.scrollAnimation,

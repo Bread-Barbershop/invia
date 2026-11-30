@@ -25,7 +25,10 @@ const curtainStyle = {
 export default function GalleryPage() {
   return (
     <DashboardShell>
-      <div className="fixed inset-x-0 bottom-10 top-14 overflow-y-auto overflow-x-hidden px-5 pb-24 motion-safe:scroll-smooth md:px-10 md:pt-[20vh] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black/20 [&::-webkit-scrollbar-track]:bg-transparent">
+      <div
+        data-gallery-scroll
+        className="fixed inset-x-0 bottom-10 top-14 overflow-y-auto overflow-x-hidden px-5 pb-24 motion-safe:scroll-smooth md:px-10 md:pt-[20vh] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black/20 [&::-webkit-scrollbar-track]:bg-transparent"
+      >
         <div className="relative z-30 mt-[18px] flex justify-start md:mt-0">
           <GalleryTitleBox />
         </div>

@@ -18,6 +18,8 @@ const COLORS = {
   firstBirthday: 'bg-[#F2A65A]',
   birthday: 'bg-[#7F7BFF]',
   bridalShower: 'bg-[#E393A8]',
+  homeParty: 'bg-[#C98B6B]',
+  exhibition: 'bg-[#1F3A8A]',
   seminar: 'bg-[#3B82F6]',
   etc: 'bg-[#2CB9A8]',
   layout: 'bg-[#64748B]',
@@ -26,8 +28,8 @@ const COLORS = {
 
 interface Props {
   scrollContainerRef: RefObject<HTMLDivElement | null>;
-  sectionRefs: RefObject<Record<string, HTMLDivElement | null>>;
   searchQuery?: string;
+  activeCategory?: string;
   /** 지금 편집 중인 초대장 종류. 있으면 그 분류를 맨 앞에 보여준다. */
   currentType?: InvitationType | null;
   onOpenTemplatePicker: (type: InvitationTemplateType) => void;
@@ -36,8 +38,8 @@ interface Props {
 
 function ContentsArea({
   scrollContainerRef,
-  sectionRefs,
   searchQuery = '',
+  activeCategory = 'all',
   currentType = null,
   onOpenTemplatePicker,
   onOpenMealMenuPicker,
@@ -58,9 +60,19 @@ function ContentsArea({
   );
   const orderedCategories = useMemo(
     // 검색 중에는 분류를 섞지 않고 원래 순서로 결과만 보여준다.
-    () => prioritizeComponentCategories(filteredCategories, query ? null : currentType),
+    () =>
+      prioritizeComponentCategories(
+        filteredCategories,
+        query ? null : currentType
+      ),
     [filteredCategories, query, currentType]
   );
+  const visibleCategories =
+    query || activeCategory === 'all'
+      ? orderedCategories
+      : orderedCategories.filter(
+          category => category.english === activeCategory
+        );
 
   const resolveInvitationType = (
     category: InvitationType | 'layout'
@@ -113,7 +125,7 @@ function ContentsArea({
       className="overflow-y-auto px-5 flex flex-col gap-5 popup-custom-scrollbar"
       ref={scrollContainerRef}
     >
-      {orderedCategories.length === 0 ? (
+      {visibleCategories.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-text-tertiary select-none">
           <Search size={32} className="mb-2 text-neutral-300" />
           <p className="text-sm font-medium">검색 결과가 없습니다.</p>
@@ -122,14 +134,8 @@ function ContentsArea({
           </p>
         </div>
       ) : (
-        orderedCategories.map(items => (
-          <div
-            key={items.english}
-            data-type={items.english}
-            ref={el => {
-              sectionRefs.current[items.english] = el;
-            }}
-          >
+        visibleCategories.map(items => (
+          <div key={items.english} data-type={items.english}>
             <div className="font-semibold flex justify-between items-center h-11">
               <div className="flex items-center gap-1.5">
                 <h2 className="text-sm font-semibold">{items.korea}</h2>
@@ -164,16 +170,15 @@ function ContentsArea({
             <div>
               <ul className="grid grid-cols-5 gap-x-7 gap-y-0.5 ">
                 {items.list.map((item, index) => (
-                  <li
-                    key={index}
-                    className="h-11 w-25.25"
-                  >
+                  <li key={index} className="h-11 w-25.25">
                     <button
                       type="button"
                       className="flex size-full items-center gap-0.5 rounded-sm transition-opacity hover:opacity-80"
                       onClick={() => {
                         if (item.component === 'mealMenu') {
-                          onOpenMealMenuPicker(resolveInvitationType(items.english));
+                          onOpenMealMenuPicker(
+                            resolveInvitationType(items.english)
+                          );
                         } else {
                           handleAddComponent(items.english, item.component);
                         }

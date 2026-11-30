@@ -45,6 +45,22 @@ describe('저장 전 초대장 미리보기 데이터', () => {
     expect(revokeUrl).toHaveBeenCalledTimes(1);
   });
 
+  it('프리셋 ID를 원본 스타일과 함께 미리보기로 전달하고 초기화한다', () => {
+    const state = useEditorStore.getState();
+    const originalTitle = state.titleData;
+    state.setStylePresetId('ivory');
+    const { snapshot, dispose } = createPreviewSnapshot(
+      'data:image/png;base64,one'
+    );
+
+    expect(snapshot.payload.bulkData.stylePresetId).toBe('ivory');
+    expect(snapshot.payload.bulkData.titleData).toEqual(originalTitle);
+    expect(useEditorStore.getState().titleData).toBe(originalTitle);
+    state.reset();
+    expect(useEditorStore.getState().stylePresetId).toBeUndefined();
+    dispose();
+  });
+
   it('다시 열 때 최신 편집값을 읽고 잘못된 전달 데이터는 거부한다', () => {
     const state = useEditorStore.getState();
     state.addBlock('wedding', 'afterParty', 'party');

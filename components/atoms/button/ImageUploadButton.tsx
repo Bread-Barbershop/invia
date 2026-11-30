@@ -7,15 +7,22 @@ interface Props {
   onInputChange: (e: ChangeEvent<HTMLInputElement>) => void;
   size?: number;
   children?: ReactNode;
+  disabled?: boolean;
 }
 
 export const ImageUploadButton = forwardRef<HTMLInputElement, Props>(
-  ({ onButtonClick, onInputChange, size = 335, children }, ref) => {
+  (
+    { onButtonClick, onInputChange, size = 335, children, disabled = false },
+    ref
+  ) => {
     return (
       <div
-        className={cn('flex-center border border-dashed cursor-pointer')}
+        className={cn(
+          'flex-center border border-dashed',
+          !disabled && 'cursor-pointer'
+        )}
         style={{ width: size, height: size }}
-        onClick={onButtonClick}
+        onClick={disabled ? undefined : onButtonClick}
       >
         {children ? (
           children
@@ -30,6 +37,7 @@ export const ImageUploadButton = forwardRef<HTMLInputElement, Props>(
           accept="image/*"
           ref={ref}
           hidden
+          disabled={disabled}
           onChange={onInputChange}
         />
       </div>

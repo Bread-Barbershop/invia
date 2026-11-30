@@ -2,8 +2,10 @@ import type { InvitationType } from '@/shared/types/block';
 
 import { birthdayCollection } from './showcaseBirthdayCollection';
 import { bridalShowerCollection } from './showcaseBridalShowerCollection';
+import { exhibitionCollection } from './showcaseExhibitionCollection';
 import { familyCelebrationCollection } from './showcaseFamilyCelebrationCollection';
 import { firstBirthdayCollection } from './showcaseFirstBirthdayCollection';
+import { homePartyCollection } from './showcaseHomePartyCollection';
 import { SHOWCASE_PHOTOS } from './showcaseImages';
 import { seminarCollection } from './showcaseSeminarCollection';
 import { studioCollection } from './showcaseStudioCollection';
@@ -16,6 +18,7 @@ export type ShowcaseInvitation = {
   type: Exclude<InvitationType, 'etc'>;
   name: string;
   description: string;
+  tags?: string[];
   largePrint?: boolean;
   palette: [background: string, accent: string, text: string];
   font: string;
@@ -70,6 +73,8 @@ export const SHOWCASE_CATEGORY_LABELS = {
   birthday: '생일',
   firstBirthday: '돌잔치',
   bridalShower: '브라이덜샤워',
+  homeParty: '홈파티',
+  exhibition: '전시·팝업',
 } as const;
 
 // 표지에 담긴 날짜·이름·분위기를 본문에서도 이어가는, 공개용 완성 샘플이다.
@@ -2658,12 +2663,194 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
       },
     ],
   },
+  {
+    type: 'wedding',
+    id: 'showcase-58',
+    name: '겨울 정원에서',
+    description:
+      '유리 온실 안 긴 식탁에 가족과 가까운 사람들만 모시는 겨울 스몰 웨딩.',
+    palette: ['#F4F1EA', '#33402F', '#2C332E'],
+    font: '고운 바탕',
+    bodyFont: 'Pretendard',
+    sectionStyle: 'paper',
+    eyebrow: 'INVITATION',
+    heading: '겨울 정원에서',
+    message: [
+      '서준과 지우가 겨울 정원에서 작은 예식을 올립니다. 처음 만난 날도 눈이 내렸고, 함께 살 집을 고를 때도 창밖에 나무가 보이면 좋겠다고 했습니다. 그래서 이번 겨울에는 유리로 지은 온실 하나를 빌렸습니다. 긴 식탁에 마주 앉아 따뜻한 차를 나누고, 서로의 얼굴을 오래 보는 하루였으면 합니다. 오셔서 잠깐 앉아 계시다 가 주세요. 한서준 · 윤지우',
+    ],
+    date: '2027-02-06',
+    time: '15:00',
+    venue: '윈터가든 하우스',
+    venueAddress: '경기도 남양주시 조안면 북한강로 33-1',
+    venueLat: 37.5301941,
+    venueLng: 127.2975355,
+    sections: [
+      {
+        component: 'greeting',
+      },
+      {
+        component: 'coupleIntroduction',
+        title: '신랑・신부 소개',
+        groom: '한서준',
+        bride: '윤지우',
+        story:
+          '겨울을 좋아하는 두 사람이 겨울에 결혼합니다. 서준은 사진을 찍고, 지우는 그 사진을 오래 들여다봅니다. 눈이 오는 날이면 늘 같은 자리로 산책을 나가던 두 사람입니다.',
+      },
+      {
+        component: 'myFamilyWedding',
+        groomFamilySuffix: '의 아들',
+        brideFamilySuffix: '의 딸',
+        groomFamily: [
+          { relation: '부', name: '한정호' },
+          { relation: '모', name: '이명숙' },
+        ],
+        brideFamily: [
+          { relation: '부', name: '윤태섭' },
+          { relation: '모', name: '박선영' },
+        ],
+      },
+      {
+        component: 'countdown',
+        title: '우리의 첫날까지',
+        eventDateTime: '2027-02-06T15:00',
+        onDayMessage: '오늘입니다. 따뜻하게 입고 오세요.',
+        afterMessage: '와 주셔서 고마웠어요. 사진은 곧 보내 드릴게요.',
+      },
+      {
+        component: 'calendar',
+        title: '겨울 정원의 날',
+      },
+      {
+        component: 'timeline',
+        title: '그날의 순서',
+        items: [
+          {
+            time: '14:30',
+            title: '도착, 따뜻한 차 한 잔',
+            description: '온실 문을 열어 둡니다. 잠깐 앉아 몸을 녹이세요.',
+          },
+          {
+            time: '15:00',
+            title: '예식',
+            description: '유리창 너머 눈을 보며 서로의 손을 잡습니다.',
+          },
+          {
+            time: '15:40',
+            title: '다 같이 한 장',
+            description: '온실 문 앞에 모여 다 같이 사진을 찍습니다.',
+          },
+          {
+            time: '17:00',
+            title: '저녁 식사',
+            description: '긴 식탁에 둘러앉아 천천히 저녁을 나눕니다.',
+          },
+        ],
+      },
+      {
+        component: 'gallery',
+        title: '겨울 정원의 오후',
+        subTitle: 'WINTER GARDEN',
+        template: 'galleryType4',
+        ratio: '4:3',
+        images: [
+          SHOWCASE_PHOTOS.winterGardenCeremony,
+          SHOWCASE_PHOTOS.winterGardenTable,
+          SHOWCASE_PHOTOS.winterGardenCover,
+        ],
+      },
+      {
+        component: 'picture',
+        title: '예식 전, 창가에서',
+        image: SHOWCASE_PHOTOS.winterGardenWindow,
+        caption:
+          '유리창 너머로 눈이 오고 있습니다. 그날도 그랬으면 좋겠습니다. 예식이 끝나면 이 창가에 앉아 식탁을 둘러싸려 합니다.',
+      },
+      {
+        component: 'notice',
+        preset: 'time',
+        title: '예식 안내',
+        heading: '조용한 예식을 위해',
+        message:
+          '온실이 넓지 않아 가족과 가까운 분들만 모셨습니다. 휴대폰은 무음으로 두고, 예식 중에는 자리에서 일어나지 않도록 조금만 부탁드립니다. 사진은 예식이 끝나는 대로 다 같이 찍겠습니다.',
+        image: SHOWCASE_PHOTOS.winterGardenTable,
+      },
+      {
+        component: 'place',
+        title: '오시는 곳',
+        detail: '· 온실동',
+      },
+      {
+        component: 'transportation',
+        title: '오시는 길',
+        subwayLine: '경의중앙선',
+        subwayStation: '팔당역',
+        subwayExit: '1번 출구',
+        subwayWalk:
+          '팔당역 1번 출구에서 택시로 10분(약 8,000원)입니다. 걸어오시면 오십 분쯤 걸리니 택시나 차를 권합니다.',
+        busRoutes: '경기 168 · 1330 (조안면사무소 하차, 도보 6분)',
+        shuttleStop: '팔당역 1번 출구 앞',
+        shuttleInterval:
+          '14:00 · 14:30 두 번 출발하며, 예식이 끝나면 18:30에 팔당역으로 돌아갑니다.',
+        parkingHours:
+          '하우스 마당에 여덟 대까지 무료로 주차할 수 있습니다. 안내판을 따라 마당으로 들어오세요.',
+        alternativeParking:
+          '자리가 없으면 북한강로 갓길 공터를 함께 이용해 주세요. 눈이 오면 길이 미끄러우니 대중교통이나 셔틀을 권합니다.',
+      },
+      {
+        component: 'account',
+        title: '마음 전하실 곳',
+        message:
+          '축의금은 사양하려 했는데 마음을 전하고 싶어 하시는 분들이 계셔서 계좌만 조용히 적어 둡니다. 오셔서 함께해 주시는 것만으로 충분합니다.',
+        groups: [
+          {
+            name: '신랑 측',
+            accounts: [
+              { name: '한서준', bank: '신한은행', account: '110-482-915472' },
+            ],
+          },
+          {
+            name: '신부 측',
+            accounts: [
+              { name: '윤지우', bank: '국민은행', account: '012-24-0391-774' },
+            ],
+          },
+        ],
+      },
+      {
+        component: 'faq',
+        title: '자주 묻는 질문',
+        items: [
+          {
+            question: '식사는 언제부터 가능한가요?',
+            answer:
+              '예식이 끝나고 다섯 시부터 긴 식탁에 앉아 저녁을 먹습니다. 그 전에 오셔도 따뜻한 차와 간단한 것들을 준비해 두겠습니다.',
+          },
+          {
+            question: '주차는 어떻게 등록하나요?',
+            answer:
+              '따로 등록하지 않으셔도 됩니다. 마당에 여덟 대까지 무료로 세울 수 있고, 자리가 없으면 안내판을 따라 갓길 공터를 이용해 주세요.',
+          },
+          {
+            question: '아이와 함께 방문해도 되나요?',
+            answer:
+              '괜찮습니다. 온실은 따뜻하지만 바닥이 차가우니 아이 신발을 챙겨 오시면 좋습니다. 아이 의자는 미리 말씀 주시면 준비하겠습니다.',
+          },
+        ],
+      },
+      {
+        component: 'closingComment',
+        message: '따뜻하게 입고 오세요. 서준 · 지우',
+      },
+    ],
+  },
   ...firstBirthdayCollection,
   ...birthdayCollection,
   ...seminarCollection,
   ...familyCelebrationCollection,
   ...bridalShowerCollection,
   ...studioCollection,
+  ...homePartyCollection,
+  ...exhibitionCollection,
 ];
 
 export function getShowcaseInvitation(id: string) {

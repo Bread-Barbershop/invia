@@ -16,7 +16,6 @@ describe('ContentsArea 컴포넌트', () => {
   const mockOpenMealMenuPicker = jest.fn();
 
   const scrollContainerRef = { current: document.createElement('div') };
-  const sectionRefs = { current: {} };
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -32,7 +31,6 @@ describe('ContentsArea 컴포넌트', () => {
     render(
       <ContentsArea
         scrollContainerRef={scrollContainerRef}
-        sectionRefs={sectionRefs}
         searchQuery=""
         onOpenTemplatePicker={mockOpenTemplatePicker}
         onOpenMealMenuPicker={mockOpenMealMenuPicker}
@@ -47,7 +45,6 @@ describe('ContentsArea 컴포넌트', () => {
     render(
       <ContentsArea
         scrollContainerRef={scrollContainerRef}
-        sectionRefs={sectionRefs}
         searchQuery="신랑신부"
         onOpenTemplatePicker={mockOpenTemplatePicker}
         onOpenMealMenuPicker={mockOpenMealMenuPicker}
@@ -63,7 +60,6 @@ describe('ContentsArea 컴포넌트', () => {
     render(
       <ContentsArea
         scrollContainerRef={scrollContainerRef}
-        sectionRefs={sectionRefs}
         searchQuery="일치하지않는컴포넌트명xyz"
         onOpenTemplatePicker={mockOpenTemplatePicker}
         onOpenMealMenuPicker={mockOpenMealMenuPicker}
@@ -77,7 +73,6 @@ describe('ContentsArea 컴포넌트', () => {
     render(
       <ContentsArea
         scrollContainerRef={scrollContainerRef}
-        sectionRefs={sectionRefs}
         searchQuery="신랑신부"
         onOpenTemplatePicker={mockOpenTemplatePicker}
         onOpenMealMenuPicker={mockOpenMealMenuPicker}
@@ -100,7 +95,6 @@ describe('ContentsArea 컴포넌트', () => {
     render(
       <ContentsArea
         scrollContainerRef={scrollContainerRef}
-        sectionRefs={sectionRefs}
         searchQuery=""
         onOpenTemplatePicker={mockOpenTemplatePicker}
         onOpenMealMenuPicker={mockOpenMealMenuPicker}
@@ -110,7 +104,7 @@ describe('ContentsArea 컴포넌트', () => {
     const templateButtons = screen.getAllByRole('button', {
       name: /템플릿 선택 열기/,
     });
-    expect(templateButtons).toHaveLength(5);
+    expect(templateButtons).toHaveLength(7);
 
     fireEvent.click(
       screen.getByRole('button', { name: '돌잔치 템플릿 선택 열기' })
@@ -121,13 +115,21 @@ describe('ContentsArea 컴포넌트', () => {
       screen.getByRole('button', { name: '브라이덜샤워 템플릿 선택 열기' })
     );
     expect(mockOpenTemplatePicker).toHaveBeenCalledWith('bridalShower');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: '홈파티 템플릿 선택 열기' })
+    );
+    expect(mockOpenTemplatePicker).toHaveBeenCalledWith('homeParty');
+    fireEvent.click(
+      screen.getByRole('button', { name: '전시·팝업 템플릿 선택 열기' })
+    );
+    expect(mockOpenTemplatePicker).toHaveBeenCalledWith('exhibition');
   });
 
   it('지금 만드는 초대장 분류를 맨 앞에 두고 표시를 붙인다', () => {
     render(
       <ContentsArea
         scrollContainerRef={scrollContainerRef}
-        sectionRefs={sectionRefs}
         searchQuery=""
         currentType="birthday"
         onOpenTemplatePicker={mockOpenTemplatePicker}
@@ -145,7 +147,6 @@ describe('ContentsArea 컴포넌트', () => {
     render(
       <ContentsArea
         scrollContainerRef={scrollContainerRef}
-        sectionRefs={sectionRefs}
         searchQuery="인사말"
         currentType="birthday"
         onOpenTemplatePicker={mockOpenTemplatePicker}

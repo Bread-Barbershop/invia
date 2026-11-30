@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 
 import TabArea from './TabArea';
@@ -36,6 +37,38 @@ describe('TabArea 컴포넌트', () => {
     expect(defaultProps.onSearchChange).toHaveBeenCalledWith('인사말');
   });
 
+  it('Tab으로 모든 분류를 거쳐 검색창으로 가고 Enter와 Space로 분류를 선택한다', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">닫기</button>
+        <TabArea {...defaultProps} />
+      </>
+    );
+    await user.click(screen.getByRole('button', { name: '닫기' }));
+    const list = screen.getByRole('list', { name: '블록 분류' });
+    const categories = within(list).getAllByRole('button');
+    expect(
+      within(list).getByRole('button', { name: '결혼식' })
+    ).toHaveAttribute('aria-current', 'location');
+    for (const category of categories) {
+      await user.tab();
+      expect(category).toHaveFocus();
+      if (category.textContent === '세미나') {
+        await user.keyboard('{Enter}');
+        await user.keyboard(' ');
+      }
+    }
+    expect(defaultProps.tabClick.mock.calls).toEqual([
+      ['seminar'],
+      ['seminar'],
+    ]);
+    await user.tab();
+    expect(screen.getByPlaceholderText('블록 검색')).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(categories[categories.length - 1]).toHaveFocus();
+  });
+
   it('검색어가 있을 때 검색어 지우기(X) 버튼을 눌러도 빈 문자열로 초기화된다', () => {
     render(<TabArea {...defaultProps} searchQuery="갤러리" />);
 
@@ -50,8 +83,9 @@ describe('TabArea 컴포넌트', () => {
     render(<TabArea {...defaultProps} currentType="seminar" />);
 
     const tabs = screen.getAllByRole('listitem');
-    expect(tabs[0]).toHaveTextContent('세미나');
-    expect(within(tabs[0]).getByText('현재 초대장')).toBeInTheDocument();
-    expect(within(tabs[1]).queryByText('현재 초대장')).not.toBeInTheDocument();
+    expect(tabs[0]).toHaveTextContent('전체');
+    expect(tabs[1]).toHaveTextContent('세미나');
+    expect(within(tabs[1]).getByText('현재 초대장')).toBeInTheDocument();
+    expect(within(tabs[2]).queryByText('현재 초대장')).not.toBeInTheDocument();
   });
 });

@@ -62,6 +62,23 @@ describe('페이지 추가 단축키', () => {
     expect(screen.getByPlaceholderText('블록 검색')).toHaveFocus();
   });
 
+  it('Escape로 닫은 뒤 다시 열면 검색창에 포커스하고 전체 분류를 선택한다', () => {
+    render(<AddPageButton />);
+    const button = screen.getByRole('button', { name: '+페이지 추가' });
+    fireEvent.click(button);
+    fireEvent.change(screen.getByPlaceholderText('블록 검색'), {
+      target: { value: '사진' },
+    });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.click(button);
+    expect(screen.getByPlaceholderText('블록 검색')).toHaveFocus();
+    expect(screen.getByPlaceholderText('블록 검색')).toHaveValue('');
+    expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute(
+      'aria-current',
+      'location'
+    );
+  });
+
   it('입력 중이거나 대화상자가 열려 있거나 작은 화면이면 / 키로 열지 않는다', () => {
     render(<AddPageButton />);
 

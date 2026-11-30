@@ -73,7 +73,7 @@ export function updatePhoneContactLabel(
   );
 }
 
-/** 선택한 연락처의 번호를 숫자만 남겨 저장한다. */
+/** 선택한 연락처의 번호를 국제번호 접두사와 함께 저장한다. */
 export function updatePhoneContactNumber(
   groups: PhoneGroup[],
   groupIndex: number,

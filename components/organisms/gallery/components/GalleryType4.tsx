@@ -10,7 +10,7 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { GalleryTemplateProps } from '../types/galleryType';
 import { createInfiniteSlides } from '../utils/createInfiniteSlides';
 
-import { GalleryImage } from './GalleryImage';
+import { GalleryPhotoCard } from './GalleryPhotoCard';
 
 function GalleryType4({
   imageClick,
@@ -65,32 +65,20 @@ function GalleryType4({
         <div className="flex items-center gap-4">
           {slides.map((src, i) => (
             <div key={i} className="flex-[0_0_50%] shrink-0">
-              <div
-                role="button"
-                data-entrance-side={i % 2 === 0 ? 'left' : 'right'}
-                tabIndex={i < preview.length ? 0 : -1}
-                aria-hidden={i >= preview.length ? true : undefined}
+              <GalleryPhotoCard
+                src={src}
+                imageClassName="object-cover"
+                slideIndex={i}
+                total={preview.length}
+                onOpen={imageClick && handleCardClick}
+                onPointerDown={handlePointerDown}
                 className={cn(
                   'relative overflow-hidden rounded-lg min-h-[120px] shadow-gallery-image select-none',
                   GalleryItemVariants({
                     ratio: ratio,
                   })
                 )}
-                onPointerDown={handlePointerDown}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleCardClick(i % preview.length);
-                  }
-                }}
-                onClick={e => handleCardClick(i % preview.length, e)}
-              >
-                <GalleryImage
-                  src={src}
-                  alt={`slide-${i % preview.length}`}
-                  className="object-cover"
-                />
-              </div>
+              />
             </div>
           ))}
         </div>

@@ -7,6 +7,7 @@ import type { InvitationPrivacy } from '@/features/invitation/privacy/settings';
 import type { BackgroundTextureSettings } from '@/shared/data/backgroundTextures';
 import type { blockRegistry } from '@/shared/data/registry/registry';
 import type { SectionStyle } from '@/shared/data/sectionStyles';
+import type { StylePresetId } from '@/shared/data/stylePresets';
 
 import { blockSchema } from '../data/registry/block.schema';
 
@@ -19,6 +20,8 @@ export type InvitationType =
   | 'firstBirthday'
   | 'birthday'
   | 'bridalShower'
+  | 'homeParty'
+  | 'exhibition'
   | 'seminar'
   | 'etc';
 
@@ -30,6 +33,7 @@ export type EditorBlock<T extends BlockType = BlockType> = {
     /** Bundled collection styling, persisted with native editable block props. */
     collectionStyle?: string;
     sectionStyle?: SectionStyle;
+    titleColor?: string;
     entranceEffect?: BlockEntrance;
   };
 };
@@ -69,7 +73,10 @@ export interface BlockSlice {
   ) => void;
   updateBlockAppearance: (
     id: string,
-    appearance: Pick<EditorBlock['props'], 'sectionStyle' | 'entranceEffect'>
+    appearance: Pick<
+      EditorBlock['props'],
+      'sectionStyle' | 'entranceEffect' | 'titleColor'
+    >
   ) => void;
   deleteBlock: (id: string) => void;
   /**
@@ -149,6 +156,8 @@ export interface DriveSlice {
   setImageFolderId: (id: string) => void;
 }
 export interface BulkSlice {
+  stylePresetId?: StylePresetId;
+  setStylePresetId: (id: StylePresetId | undefined) => void;
   sectionStyle?: SectionStyle;
   setSectionStyle: (style: SectionStyle | undefined) => void;
   titleData: BulkData;

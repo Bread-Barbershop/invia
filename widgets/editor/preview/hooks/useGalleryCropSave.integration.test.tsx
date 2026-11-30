@@ -139,11 +139,11 @@ describe('갤러리 자르기 저장', () => {
         isGuestPage
       />
     );
-    expect(screen.getByAltText('갤러리 이미지 1')).toHaveAttribute(
+    expect(screen.getByRole('img', { name: '갤러리 사진 1 / 2' })).toHaveAttribute(
       'src',
       'https://lh3.googleusercontent.com/d/' + originalId
     );
-    expect(screen.getByAltText('갤러리 이미지 2')).toHaveAttribute(
+    expect(screen.getByRole('img', { name: '갤러리 사진 2 / 2' })).toHaveAttribute(
       'src',
       'https://lh3.googleusercontent.com/d/' + cropId
     );

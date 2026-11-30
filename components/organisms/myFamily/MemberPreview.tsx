@@ -32,7 +32,7 @@ export const MemberPreview = ({ member, isGuestPage = false }: Props) => {
         </div>
       )}
       <p
-        className="flex items-center gap-1 text-[16px] font-semibold text-center"
+        className="flex items-center gap-1 text-[16px] font-semibold text-center text-text-primary [[data-invitation-dark]_&]:text-white"
         style={{ fontFamily }}
       >
         {relation} {flower ? <Flower /> : ''} {name}

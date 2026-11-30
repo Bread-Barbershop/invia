@@ -351,4 +351,138 @@ export const seminarCollection: ShowcaseInvitation[] = [
       },
     ],
   },
+  {
+    id: 'showcase-59',
+    type: 'seminar',
+    name: '다시, 같은 테이블',
+    tags: ['동문회'],
+    description: '긴 테이블 하나에 마주 앉아 근황을 나누는 스물여덟 번째 겨울 동창회.',
+    palette: ['#F7F1E7', '#3B312B', '#2C2623'],
+    font: '마루 부리',
+    bodyFont: 'Pretendard',
+    sectionStyle: 'paper',
+    eyebrow: 'CLASS OF 2001',
+    heading: '다시, 같은 테이블',
+    message: [
+      '한빛고 28회 친구들, 벌써 10년입니다. 마지막으로 다 같이 모였을 때가 서른이었으니 이제 마흔을 바라보는 얼굴들이겠네요.',
+      '12월 12일 토요일 저녁, 연남동의 작은 식당을 통째로 빌렸습니다. 긴 테이블 하나에 다 앉을 수 있는 곳이라 자리를 나눌 필요도 없어요.',
+      '회비는 3만 원입니다. 술은 각자 먹은 만큼 조금 더하고, 부담스러우면 3만 원만 내도 괜찮습니다. 열 명이 와도, 스무 명이 와도 그날은 재미있을 겁니다.',
+      '총무 도현 올림',
+    ],
+    date: '2026-12-12',
+    time: '18:00',
+    venue: '삼거리 식당',
+    venueAddress: '서울특별시 마포구 성미산로 152',
+    venueLat: 37.5642246,
+    venueLng: 126.9234339,
+    sections: [
+      {
+        component: 'greeting',
+      },
+      {
+        component: 'countdown',
+        title: '다시 모이는 날까지',
+        eventDateTime: '2026-12-12T18:00',
+        onDayMessage: '오늘입니다. 늦게 와도 괜찮아요.',
+        afterMessage: '어제 와 주셔서 고마웠어요. 사진은 단톡방에 올릴게요.',
+      },
+      {
+        component: 'calendar',
+        title: '모이는 날',
+        template: 'calendarType1',
+      },
+      {
+        component: 'notice',
+        preset: 'time',
+        title: '모임 공지',
+        heading: '이번엔 미리 알려 둘게요',
+        message:
+          '자리는 6시부터 열어 둡니다. 회비는 3만 원이고, 술은 각자 먹은 만큼만 조금 더하겠습니다. 부담 갖지 마시고 3만 원만 내셔도 됩니다. 아이를 데리고 와도 괜찮습니다. 다만 식당이 작아서 유모차는 입구 한쪽에 세워 두어야 해요.',
+        image: SHOWCASE_PHOTOS.alumniGlasses,
+      },
+      {
+        component: 'timeline',
+        title: '그날의 순서',
+        items: [
+          { time: '18:00', title: '도착, 그리고 인사', description: '1부. 자리 앉아 근황 한마디씩.' },
+          { time: '19:00', title: '저녁 식사', description: '2부. 국물 있는 안주부터 천천히.' },
+          { time: '20:10', title: '럭키드로우', description: '3부. 준비한 선물은 다섯 개, 제비뽑기로.' },
+          { time: '21:00', title: '사진 한 장', description: '나가기 전에 다 같이 한 컷.' },
+        ],
+      },
+      {
+        component: 'gallery',
+        title: '그날의 테이블',
+        subTitle: 'THE TABLE',
+        template: 'galleryType6',
+        ratio: '4:3',
+        images: [
+          SHOWCASE_PHOTOS.alumniTable,
+          SHOWCASE_PHOTOS.alumniPrints,
+          SHOWCASE_PHOTOS.alumniGlasses,
+        ],
+      },
+      {
+        component: 'picture',
+        title: '그때 그 복도',
+        image: SHOWCASE_PHOTOS.alumniHall,
+        caption:
+          '3년 내내 오가던 복도입니다. 창문 위치도, 바닥 소리도 그대로예요. 그날은 이 복도가 아니라 테이블에서 만납시다.',
+      },
+      {
+        component: 'place',
+        title: '오시는 곳',
+        detail: '· 2층, 빨간 문',
+      },
+      {
+        component: 'transportation',
+        title: '오시는 길',
+        subwayLine: '2호선',
+        subwayStation: '홍대입구역',
+        subwayExit: '3번 출구',
+        subwayWalk:
+          '3번 출구에서 연남동 쪽으로 걸어 10분입니다. 골목이 많으니 지도에서 삼거리 식당을 한 번 확인해 주세요.',
+        busRoutes: '간선 271 · 602, 지선 7011 · 7013 (동교동삼거리 하차, 도보 5분)',
+        parkingHours: '식당 앞에 두 대까지 가능합니다. 차를 가져오실 분은 미리 단톡방에 남겨 주세요.',
+        alternativeParking: '성미산로 공영주차장(도보 4분, 유료). 자리가 좁으니 대중교통을 권합니다.',
+      },
+      {
+        component: 'account',
+        title: '회비 안내',
+        message:
+          '회비는 3만 원입니다. 술은 각자 먹은 만큼만 조금 더하고, 부담스러우면 3만 원만 내셔도 됩니다. 오셔서 내셔도 되고 미리 보내셔도 됩니다.',
+        groups: [
+          {
+            name: '회비',
+            accounts: [{ name: '김도현', bank: '국민은행', account: '012345-01-234567' }],
+          },
+        ],
+      },
+      {
+        component: 'faq',
+        title: '자주 묻는 질문',
+        items: [
+          {
+            question: '술값은 얼마나 더 내나요?',
+            answer:
+              '정해 두지 않았습니다. 각자 마신 만큼만 조금 더하고, 못 마시면 내지 않으셔도 됩니다. 계산은 총무가 한 번에 하고 단톡방에 정산을 올리겠습니다.',
+          },
+          {
+            question: '차를 가져가도 되나요?',
+            answer:
+              '식당 앞에 두 대까지 가능합니다. 자리가 없으면 성미산로 공영주차장(도보 4분, 유료)을 이용하시면 됩니다.',
+          },
+          {
+            question: '아이와 함께 가도 되나요?',
+            answer:
+              '괜찮습니다. 다만 식당이 작아서 유모차는 입구 한쪽에 세워 두어야 해요. 아이 먹을 것은 따로 챙겨 오시면 좋습니다.',
+          },
+        ],
+      },
+      {
+        component: 'closingComment',
+        message: '늦게 와도 괜찮습니다. 그날 봅시다.',
+      },
+    ],
+  },
 ];

@@ -228,7 +228,7 @@ export function Place({ blockInfo, id }: Props) {
             inputProps={{
               placeholder: fieldCopy.placeTelPlaceholder,
               type: 'tel',
-              inputMode: 'numeric',
+              inputMode: 'tel',
               onChange: e =>
                 handleUpdateBlock(
                   'placeTel',

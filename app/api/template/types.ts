@@ -5,6 +5,8 @@ export const TEMPLATE_CATEGORIES = {
   seminar: '세미나',
   firstBirthday: '돌잔치',
   bridalShower: '브라이덜샤워',
+  homeParty: '홈파티',
+  exhibition: '전시·팝업',
 } as const;
 
 export type TemplateCategory = keyof typeof TEMPLATE_CATEGORIES;

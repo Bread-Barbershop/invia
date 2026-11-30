@@ -3,6 +3,7 @@
 import { Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
+import { CategoryRail } from '@/components/molecules/category-rail/CategoryRail';
 import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog';
 import { filterInvitationTemplates } from '@/shared/data/invitationTemplates/search';
 import type { InvitationTemplateType } from '@/shared/data/invitationTemplates/types';
@@ -17,6 +18,8 @@ const CATEGORIES = [
   ['seminar', '세미나'],
   ['firstBirthday', '돌잔치'],
   ['bridalShower', '브라이덜샤워'],
+  ['homeParty', '홈파티'],
+  ['exhibition', '전시·팝업'],
 ] as const;
 
 export const PosterPanel = () => {
@@ -37,19 +40,21 @@ export const PosterPanel = () => {
       className="flex h-full min-h-0 flex-1 flex-col gap-3 px-1"
       aria-label="표지 디자인 선택"
     >
-      <nav className="flex shrink-0 justify-between" aria-label="표지 카테고리">
-        {CATEGORIES.map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={category === value}
-            disabled={isApplying}
-            className={`h-11 px-1 text-xs transition-colors disabled:opacity-50 ${category === value ? 'border-b border-black font-semibold text-text-primary' : 'text-text-secondary'}`}
-            onClick={() => setCategory(value)}
-          >
-            {label}
-          </button>
-        ))}
+      <nav className="flex shrink-0" aria-label="표지 카테고리">
+        <CategoryRail>
+          {CATEGORIES.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={category === value}
+              disabled={isApplying}
+              className={`h-11 shrink-0 whitespace-nowrap px-2 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary disabled:opacity-50 ${category === value ? 'border-b border-black font-semibold text-text-primary' : 'text-text-secondary'}`}
+              onClick={() => setCategory(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </CategoryRail>
       </nav>
       <div className="relative flex h-9 shrink-0 items-center gap-2 rounded-md border border-neutral-200 bg-neutral-50 px-2.5 transition-colors focus-within:border-primary focus-within:bg-white">
         <Search size={14} className="shrink-0 text-neutral-400" />

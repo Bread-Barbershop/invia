@@ -91,9 +91,7 @@ export default async function DashboardShell({
   );
 
   return publicPage ? (
-    <PublicSessionProvider desktopOnly={Boolean(minimumWidth)}>
-      {shell}
-    </PublicSessionProvider>
+    <PublicSessionProvider>{shell}</PublicSessionProvider>
   ) : (
     shell
   );

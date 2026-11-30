@@ -5,7 +5,6 @@ import type {
 import type { CardActionFailureMessage } from '@/app/dashboard/utils/cardActionMessage';
 import { cn } from '@/shared/utils/cn';
 
-import createdDateStyles from './carouselCreatedDate.module.css';
 import {
   dashboardCarouselLayout,
   dashboardCarouselVars,
@@ -87,7 +86,6 @@ function CarouselTrack({
       ref={emblaRef}
       className={cn(
         'h-full w-full overflow-hidden',
-        showHeader && createdDateStyles.track,
         showPreviewLabel && SHOWCASE_FADE,
         !showPreviewLabel && !isReady && 'opacity-0'
       )}

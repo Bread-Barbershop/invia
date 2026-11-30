@@ -23,19 +23,25 @@ import { InvitationBackgroundTexture } from '@/components/molecules/invitation-b
 import { getBlockEntrance } from '@/components/molecules/scroll-fade-in/animationConfig';
 import { ScrollFadeIn } from '@/components/molecules/scroll-fade-in/ScrollFadeIn';
 import { EditorBgmOverlay } from '@/components/organisms/bgm/components/EditorBgmOverlay';
-import InvitationChapter from '@/components/organisms/invitation-chapter/InvitationChapter';
+import InvitationChapter, {
+  getBlockTitleColor,
+} from '@/components/organisms/invitation-chapter/InvitationChapter';
 import { AmbientParticles } from '@/components/organisms/visualEffects/ParticleLayer';
 import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
 import CalloutIcon from '@/shared/assets/icons/callout.svg';
 import { componentCls } from '@/shared/data/componentsInfo/componentInfo';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
 import { blockRegistry } from '@/shared/data/registry/registry';
+import { getStylePreset } from '@/shared/data/stylePresets';
+import { hasCustomFontFace, loadCustomFont } from '@/shared/fonts/fontLoader';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useEditorCalloutStore } from '@/shared/store/useEditorCalloutStore';
+import { effectiveStylePreset } from '@/shared/utils/effectiveStylePreset';
 import { usesDarkInvitationCards } from '@/shared/utils/invitationBackgroundColor';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
 import { MainPosterPreview } from '@/widgets/mainPoster/components/MainPosterPreview';
 
+import EmptyCanvasGuide from './components/EmptyCanvasGuide';
 import { SortablePreviewBlock } from './components/SortablePreviewBlock';
 import styles from './Preview.module.css';
 import { previewTitleVariants } from './previewTitle.style';
@@ -77,13 +83,15 @@ function Preview({
     selectedId,
     selectedBlock,
     setIsEdit,
-    backgroundColor,
-    backgroundTexture,
-    darkCards,
+    baseBackgroundColor,
+    baseBackgroundTexture,
+    titleData,
+    bodyData,
+    stylePresetId,
     scrollAnimation,
     invitationEffects,
     invitationEffectsReplay,
-    sectionStyle,
+    baseSectionStyle,
     moveBlock,
   } = useEditorStore(
     useShallow(state => ({
@@ -91,20 +99,42 @@ function Preview({
       selectedId: state.selectedId,
       selectedBlock: state.selectedBlock,
       setIsEdit: state.setIsEdit,
-      backgroundColor: state.backgroundColor,
-      backgroundTexture: state.backgroundTexture,
-      darkCards: usesDarkInvitationCards(
-        state.backgroundColor,
-        state.titleData,
-        state.bodyData
-      ),
+      baseBackgroundColor: state.backgroundColor,
+      baseBackgroundTexture: state.backgroundTexture,
+      titleData: state.titleData,
+      bodyData: state.bodyData,
+      stylePresetId: state.stylePresetId,
       scrollAnimation: state.scrollAnimation,
       invitationEffects: state.invitationEffects,
       invitationEffectsReplay: state.invitationEffectsReplay,
-      sectionStyle: state.sectionStyle,
+      baseSectionStyle: state.sectionStyle,
       moveBlock: state.moveBlock,
     }))
   );
+  const effective = effectiveStylePreset(
+    {
+      backgroundColor: baseBackgroundColor,
+      backgroundTexture: baseBackgroundTexture,
+      titleData,
+      bodyData,
+      sectionStyle: baseSectionStyle,
+    },
+    stylePresetId
+  );
+  const { backgroundColor, backgroundTexture, sectionStyle } = effective;
+  const darkCards = usesDarkInvitationCards(
+    backgroundColor,
+    effective.titleData,
+    effective.bodyData
+  );
+  useEffect(() => {
+    const preset = stylePresetId && getStylePreset(stylePresetId);
+    if (!preset) return;
+    [preset.titleData, preset.bodyData].forEach(({ font, fontWeight }) => {
+      if (hasCustomFontFace(font, fontWeight))
+        void loadCustomFont(font, fontWeight).catch(() => {});
+    });
+  }, [stylePresetId]);
   const effects = resolveInvitationEffects(invitationEffects, block);
   const isPreviewCalloutOpen = useEditorCalloutStore(
     state => state.callouts['preview-panel']
@@ -184,21 +214,12 @@ function Preview({
           className="overflow-y-auto h-full w-full box-border scrollbar-hide"
         >
           {block.length === 0 && !selectedId && (
-            <div className="absolute inset-0 z-50 flex-center flex-col gap-4 bg-white px-6 text-center font-pretendard">
-              <p className="text-base font-semibold">
-                포스터를 고른 뒤 페이지를 추가해 초대장을 꾸며보세요.
-              </p>
-              <button
-                type="button"
-                className="min-h-11 cursor-pointer rounded-lg bg-bg-plain px-5 text-sm font-semibold text-white hover:bg-[#202020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                onClick={() => {
-                  selectedBlock('mainPoster');
-                  setIsEdit(false);
-                }}
-              >
-                포스터 선택하기
-              </button>
-            </div>
+            <EmptyCanvasGuide
+              onChoosePoster={() => {
+                selectedBlock('mainPoster');
+                setIsEdit(false);
+              }}
+            />
           )}
           <div className="relative isolate flex min-h-full flex-col font-lineseed">
             <InvitationBackgroundTexture
@@ -262,6 +283,7 @@ function Preview({
                       blockInfo: typeof comp;
                       className: string;
                       titleClassName: string;
+                      enablePhoneLink?: boolean;
                     }>;
                   return (
                     <SortablePreviewBlock
@@ -295,6 +317,7 @@ function Preview({
                           collectionStyle={comp.props.collectionStyle}
                           sectionStyle={comp.props.sectionStyle}
                           defaultStyle={sectionStyle}
+                          titleColor={getBlockTitleColor(comp.props)}
                         >
                           <View
                             blockInfo={comp}
@@ -302,6 +325,8 @@ function Preview({
                             titleClassName={previewTitleVariants({
                               variant: comp.type,
                             })}
+                            // 편집기에서는 전화번호가 걸리지 않고 블록 선택만 되게 한다.
+                            enablePhoneLink={false}
                           />
                         </InvitationChapter>
                       </ScrollFadeIn>

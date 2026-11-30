@@ -51,7 +51,13 @@ export type ShowcaseSection =
       brideFamily: { relation: string; name: string }[];
     }
   | { component: 'closingComment'; message: string }
-  | { component: 'coupleIntroduction'; title: string; story: string }
+  | {
+      component: 'coupleIntroduction';
+      title: string;
+      story: string;
+      groom?: string;
+      bride?: string;
+    }
   | { component: 'picture'; title: string; image: string; caption?: string }
   | {
       component: 'gallery';
@@ -136,6 +142,23 @@ export type ShowcaseSection =
       image: string;
     }
   | { component: 'sponsorshipInfomation'; title: string; images: string[] }
+  | {
+      component: 'checklist';
+      title: string;
+      description?: string;
+      items: { label: string; note?: string }[];
+    }
+  | {
+      component: 'eventGuide';
+      title: string;
+      intro?: string;
+      items: {
+        title: string;
+        description?: string;
+        time?: string;
+        place?: string;
+      }[];
+    }
   | {
       component: 'myChild';
       title: string;
