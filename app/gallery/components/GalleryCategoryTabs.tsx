@@ -11,6 +11,7 @@ const CATEGORIES = [
   { label: '돌잔치', value: 'firstBirthday' },
   { label: '브라이덜샤워', value: 'bridalShower' },
   { label: '홈파티', value: 'homeParty' },
+  { label: '전시·팝업', value: 'exhibition' },
 ] as const;
 
 function GalleryCategoryTabs() {

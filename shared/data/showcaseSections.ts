@@ -137,21 +137,6 @@ export type ShowcaseSection =
     }
   | { component: 'sponsorshipInfomation'; title: string; images: string[] }
   | {
-      component: 'myChild';
-      title: string;
-      subTitle?: string;
-      name: string;
-      birthday: string;
-      message: string;
-      image: string;
-    }
-  | {
-      component: 'myFamily';
-      title: string;
-      members: { relation: string; name: string }[];
-      message: string;
-    }
-  | {
       component: 'checklist';
       title: string;
       description?: string;
@@ -167,4 +152,19 @@ export type ShowcaseSection =
         time?: string;
         place?: string;
       }[];
+    }
+  | {
+      component: 'myChild';
+      title: string;
+      subTitle?: string;
+      name: string;
+      birthday: string;
+      message: string;
+      image: string;
+    }
+  | {
+      component: 'myFamily';
+      title: string;
+      members: { relation: string; name: string }[];
+      message: string;
     };

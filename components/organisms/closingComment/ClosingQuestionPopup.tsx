@@ -62,7 +62,10 @@ function ClosingQuestionPopup({
     birthdayName,
     organizerName: organizer || organizerName,
   });
-  const isEvent = activeCategory === 'seminar' || activeCategory === 'etc';
+  const isEvent =
+    activeCategory === 'seminar' ||
+    activeCategory === 'etc' ||
+    activeCategory === 'exhibition';
   const isHomeParty = activeCategory === 'homeParty';
   const nameField = isEvent || isHomeParty ? 'eventName' : 'birthdayName';
 
@@ -102,7 +105,9 @@ function ClosingQuestionPopup({
           className="px-2.5 pb-2"
           label={
             isEvent
-              ? '행사명'
+              ? activeCategory === 'exhibition'
+                ? '전시·행사명'
+                : '행사명'
               : isHomeParty
                 ? '모임 이름'
                 : activeCategory === 'bridalShower'

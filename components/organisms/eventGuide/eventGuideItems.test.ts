@@ -21,22 +21,23 @@ describe('이벤트 안내 항목', () => {
   });
 
   it('초대장 종류별 예시는 2개 이상이고 모두 이름을 가진다', () => {
-    ([
-      'wedding',
-      'firstBirthday',
-      'birthday',
-      'seminar',
-      'etc',
-      'bridalShower',
-      'homeParty',
-    ] as const).forEach(
-      type => {
-        const preset = getEventGuidePreset(type);
-        expect(preset.length).toBeGreaterThanOrEqual(2);
-        expect(preset.every(item => item.title.trim().length > 0)).toBe(true);
-        expect(new Set(preset.map(item => item.id)).size).toBe(preset.length);
-      }
-    );
+    (
+      [
+        'wedding',
+        'firstBirthday',
+        'birthday',
+        'seminar',
+        'etc',
+        'bridalShower',
+        'homeParty',
+        'exhibition',
+      ] as const
+    ).forEach(type => {
+      const preset = getEventGuidePreset(type);
+      expect(preset.length).toBeGreaterThanOrEqual(2);
+      expect(preset.every(item => item.title.trim().length > 0)).toBe(true);
+      expect(new Set(preset.map(item => item.id)).size).toBe(preset.length);
+    });
   });
 
   it('잘못된 값은 걸러내고 8개까지만 남긴다', () => {
@@ -73,9 +74,7 @@ describe('이벤트 안내 항목', () => {
     ]);
 
     expect(items[0].title).toHaveLength(EVENT_GUIDE_LIMITS.itemTitle);
-    expect(items[0].description).toHaveLength(
-      EVENT_GUIDE_LIMITS.description
-    );
+    expect(items[0].description).toHaveLength(EVENT_GUIDE_LIMITS.description);
     expect(items[0].time).toHaveLength(EVENT_GUIDE_LIMITS.time);
     expect(items[0].place).toHaveLength(EVENT_GUIDE_LIMITS.place);
     expect(items[1].id).toBe('same-');

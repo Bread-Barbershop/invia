@@ -29,6 +29,7 @@ const TEMPLATE_TYPES: InvitationTemplateType[] = [
   'birthday',
   'bridalShower',
   'homeParty',
+  'exhibition',
   'seminar',
 ];
 
