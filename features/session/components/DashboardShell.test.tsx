@@ -24,7 +24,7 @@ jest.mock('./DashboardNavigation', () => ({
 
 jest.mock('./HomeButton', () => ({
   __esModule: true,
-  default: () => <a href="/">홈</a>,
+  default: () => <button type="button">홈</button>,
 }));
 
 jest.mock('./HeaderPrivacyNoticeButton', () => ({
@@ -34,7 +34,7 @@ jest.mock('./HeaderPrivacyNoticeButton', () => ({
 
 jest.mock('./FooterPolicyLink', () => ({
   __esModule: true,
-  default: () => <a href="/policy">개인정보 처리방침</a>,
+  default: () => <span>개인정보 처리방침</span>,
 }));
 
 describe('DashboardShell 편집기 셸 크롬', () => {
