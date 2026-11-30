@@ -1,4 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import EditorViewportGuard from '@/app/editor/components/EditorViewportGuard';
 
 import EditorDraftRecoveryDialog from './EditorDraftRecoveryDialog';
 import { BLANK_EDITOR_DRAFT_KEY, discardEditorDraft } from './editorDraft';
@@ -6,6 +9,12 @@ import { BLANK_EDITOR_DRAFT_KEY, discardEditorDraft } from './editorDraft';
 import type { EditorDraftSnapshot } from './editorDraft';
 
 const NOW = new Date(2026, 10, 26, 20, 0).getTime();
+
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/editor',
+  useRouter: () => ({ push: jest.fn() }),
+}));
+jest.mock('@/shared/assets/logo/invia-logo.svg', () => () => null);
 
 jest.mock('./editorDraft', () => ({
   ...jest.requireActual('./editorDraft'),
@@ -107,6 +116,47 @@ describe('EditorDraftRecoveryDialog', () => {
     expect(screen.getByTestId('editor-draft-recovery-summary')).toHaveTextContent(
       '12분 전 저장'
     );
+  });
+
+  it('창을 좁히면 안내 링크로 이동하고 다시 넓히면 초안 삭제 확인으로 돌아온다', async () => {
+    const originalWidth = window.innerWidth;
+    const resize = (width: number) => {
+      act(() => {
+        window.innerWidth = width;
+        window.dispatchEvent(new Event('resize'));
+      });
+    };
+    const user = userEvent.setup();
+    const onResume = jest.fn();
+    try {
+      resize(1440);
+      render(
+        <EditorViewportGuard>
+          <EditorDraftRecoveryDialog
+            draft={createDraft()}
+            draftKey={BLANK_EDITOR_DRAFT_KEY}
+            onResume={onResume}
+            onDraftChange={jest.fn()}
+            onDiscard={jest.fn()}
+          />
+        </EditorViewportGuard>
+      );
+      await user.click(
+        screen.getByRole('button', { name: '초안 삭제 후 새로 시작' })
+      );
+      resize(390);
+      expect(screen.queryByRole('dialog', { hidden: true })).toBeNull();
+      expect(screen.getByRole('link', { name: '홈으로 돌아가기' })).toHaveFocus();
+      await user.tab();
+      expect(screen.getByRole('link', { name: '갤러리 둘러보기' })).toHaveFocus();
+      await user.keyboard('{Escape}');
+      resize(1440);
+      expect(screen.getByRole('button', { name: '취소' })).toHaveFocus();
+      expect(onResume).not.toHaveBeenCalled();
+      expect(discardEditorDraft).not.toHaveBeenCalled();
+    } finally {
+      resize(originalWidth);
+    }
   });
 
   it('되돌릴 수 없는 선택이 아니라 이어서 쓰는 쪽에 먼저 포커스를 둔다', async () => {
