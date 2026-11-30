@@ -58,7 +58,7 @@ export function TimelineBlock({
               : blockInfo.type === 'bridalShower'
                 ? '브라이덜샤워'
                 : blockInfo.type === 'homeParty'
-                  ? '홈파티·집들이'
+                  ? '홈파티'
                   : blockInfo.type === 'seminar'
                     ? '세미나'
                     : '기본'}{' '}
