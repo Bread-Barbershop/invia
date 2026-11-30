@@ -1,6 +1,7 @@
 import type { EditorBlock, InvitationType } from '@/shared/types/block';
 import type { BlockType } from '@/shared/types/editor';
 
+import { SHOWCASE_CATEGORY_LABELS } from '../showcaseInvitations';
 import { STYLE_PRESETS } from '../stylePresets';
 
 import { INVITATION_TEMPLATES } from './catalog';
@@ -341,11 +342,23 @@ export function collectPosterSignals({
   };
 }
 
-/** 표지 카드의 이름·표지 문구·설명·검색어에 담긴 말. */
+/**
+ * 모든 표지에 붙는 꼬리표. 키워드로 세면 어느 표지나 걸린다.
+ */
+const GENERIC_TAGS = new Set<string>([
+  ...Object.values(SHOWCASE_CATEGORY_LABELS),
+  '큰 글씨',
+  '사진·문구 편집 가능',
+]);
+
+/** 표지 카드의 이름·표지 문구·설명·검색어·태그에 담긴 말. */
 const getTemplateKeywordSources = (template: InvitationTemplate) => [
   { value: template.name, weight: 3 },
   { value: template.description, weight: 2 },
   ...(template.searchKeywords ?? []).map(value => ({ value, weight: 2 })),
+  ...template.tags
+    .filter(tag => !GENERIC_TAGS.has(tag))
+    .map(value => ({ value, weight: 2 })),
   { value: template.eyebrow, weight: 1 },
 ].map(source => ({ ...source, value: source.value.toLocaleLowerCase() }));
 
