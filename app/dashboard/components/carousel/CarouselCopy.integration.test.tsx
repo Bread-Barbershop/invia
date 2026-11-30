@@ -164,8 +164,10 @@ describe('대시보드 초대장 복사', () => {
 
     const card = screen.getByRole('button', { name: clonedInvitation.name });
     expect(card).toHaveFocus();
+    // 액션 버튼은 카드 버튼 안이 아니라 같은 카드(슬라이드)의 형제로 놓인다.
+    const slide = card.closest('[data-carousel-card]') as HTMLElement;
     expect(
-      within(card).getByRole('button', { name: '비공개' })
+      within(slide).getByRole('button', { name: '비공개' })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: sourceInvitation.name })
@@ -230,7 +232,10 @@ describe('대시보드 초대장 복사', () => {
     });
     await user.click(original);
     await user.click(
-      within(original).getByRole('button', { name: '초대장 복사' })
+      within(original.closest('[data-carousel-card]') as HTMLElement).getByRole(
+        'button',
+        { name: '초대장 복사' }
+      )
     );
     await user.click(screen.getByRole('button', { name: '복사', exact: true }));
 
