@@ -225,7 +225,7 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
     'DM Serif Display',
     '고운 바탕',
   ]),
-  'showcase-52': original('seminar_11', ['Pretendard', '마루 부리']),
+  'showcase-59': original('seminar_11', ['Pretendard', '마루 부리']),
   'showcase-41': original('birthday_10', ['고운 바탕', 'SUIT']),
   'showcase-42': original('birthday_11', ['고운 바탕', 'SUIT']),
   'showcase-43': original('birthday_12', ['SUIT']),
@@ -249,6 +249,31 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
   ]),
   'showcase-50': original('bridalShower_04', ['Pretendard', '고운 바탕']),
   'showcase-51': original('seminar_10', ['Pretendard', 'Noto Serif KR']),
+  'showcase-52': original('homeParty_01', [
+    'Cormorant Garamond',
+    '고운 바탕',
+    '나눔 스퀘어 네오',
+  ]),
+  'showcase-53': original('homeParty_02', [
+    '나눔 스퀘어 네오',
+    'Hahmlet',
+    'Bodoni Moda',
+  ]),
+  'showcase-54': original('homeParty_03', ['나눔 스퀘어 네오', '고운 바탕']),
+  'showcase-55': original('exhibition_01', [
+    'Cormorant Garamond',
+    '나눔 스퀘어 네오',
+  ]),
+  'showcase-56': original('exhibition_02', [
+    '고운 바탕',
+    'Cormorant Garamond',
+    '나눔 스퀘어 네오',
+  ]),
+  'showcase-57': original('exhibition_03', [
+    'Bodoni Moda',
+    'Hahmlet',
+    '나눔 스퀘어 네오',
+  ]),
 };
 
 export function getShowcaseOriginalTemplate(id: string) {

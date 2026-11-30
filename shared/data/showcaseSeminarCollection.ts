@@ -352,9 +352,10 @@ export const seminarCollection: ShowcaseInvitation[] = [
     ],
   },
   {
-    id: 'showcase-52',
+    id: 'showcase-59',
     type: 'seminar',
     name: '다시, 같은 테이블',
+    tags: ['동문회'],
     description: '긴 테이블 하나에 마주 앉아 근황을 나누는 스물여덟 번째 겨울 동창회.',
     palette: ['#F7F1E7', '#3B312B', '#2C2623'],
     font: '마루 부리',

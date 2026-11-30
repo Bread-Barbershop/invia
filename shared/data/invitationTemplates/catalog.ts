@@ -19,9 +19,11 @@ export const INVITATION_TEMPLATES: InvitationTemplate[] =
       largePrint: design.largePrint === true,
       tags: [
         SHOWCASE_CATEGORY_LABELS[design.type],
+        ...(design.tags ?? []),
         ...(design.largePrint ? ['큰 글씨'] : []),
         '사진·문구 편집 가능',
       ],
+      searchKeywords: design.venue ? [design.venue] : [],
       colors: {
         background: design.palette[0],
         accent: design.palette[1],

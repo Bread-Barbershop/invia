@@ -48,27 +48,24 @@ describe('초대장 갤러리', () => {
     'seminar',
     'firstBirthday',
     'bridalShower',
-  ])(
-    '%s 카테고리에 공용 카탈로그의 모든 해당 디자인을 표시한다',
-    category => {
-      renderGallery(category);
-      const grid = screen.getByRole('region', { name: '초대장 디자인' });
-      const templates = INVITATION_TEMPLATES.filter(
-        template => category === 'all' || template.type === category
-      );
+    'homeParty',
+    'exhibition',
+  ])('%s 카테고리에 공용 카탈로그의 모든 해당 디자인을 표시한다', category => {
+    renderGallery(category);
+    const grid = screen.getByRole('region', { name: '초대장 디자인' });
+    const templates = INVITATION_TEMPLATES.filter(
+      template => category === 'all' || template.type === category
+    );
 
-      expect(within(grid).getAllByRole('button')).toHaveLength(
-        templates.length
+    expect(within(grid).getAllByRole('button')).toHaveLength(templates.length);
+    for (const template of templates) {
+      const poster = within(grid).getByAltText(
+        `${template.name} 포스터 미리보기`
       );
-      for (const template of templates) {
-        const poster = within(grid).getByAltText(
-          `${template.name} 포스터 미리보기`
-        );
-        const imagePath = decodeURIComponent(poster.getAttribute('src') ?? '');
-        expect(imagePath).toContain(template.posterImage);
-      }
+      const imagePath = decodeURIComponent(poster.getAttribute('src') ?? '');
+      expect(imagePath).toContain(template.posterImage);
     }
-  );
+  });
 
   it('선택한 최신 디자인의 본문을 열고 같은 카테고리 안에서 탐색한다', async () => {
     const user = userEvent.setup();
@@ -86,7 +83,7 @@ describe('초대장 갤러리', () => {
     );
     expect(screen.getByTitle('다시, 같은 테이블 초대장 내용')).toHaveAttribute(
       'src',
-      '/showcase/showcase-52'
+      '/showcase/showcase-59'
     );
     await user.click(
       within(dialog).getByRole('button', { name: '다음 초대장' })
