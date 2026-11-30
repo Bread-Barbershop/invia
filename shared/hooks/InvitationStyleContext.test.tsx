@@ -1,4 +1,6 @@
 import { render, screen } from '@testing-library/react';
+
+import { MiddlePreviewWrapper } from '@/components/organisms/wrapper/MiddlePreviewWrapper';
 import { getStylePreset } from '@/shared/data/stylePresets';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { resolvePresetText } from '@/shared/utils/effectiveStylePreset';
@@ -36,5 +38,20 @@ describe('하객 스타일 범위', () => {
     );
     expect(screen.getByLabelText('하객')).toHaveTextContent('#FFF4FA/#F4E8F1');
     expect(useEditorStore.getState()).toBe(before);
+  });
+
+  it('본문 크기를 맞추는 블록은 하객 문서의 글자 크기를 따른다', () => {
+    const preset = resolvePresetText(getStylePreset('plum')!);
+    const { container } = render(
+      <InvitationStyleProvider
+        {...preset}
+        bodyData={{ ...preset.bodyData, fontSize: '19px' }}
+      >
+        <MiddlePreviewWrapper className="" noTitle matchBodyFontSize>
+          내용
+        </MiddlePreviewWrapper>
+      </InvitationStyleProvider>
+    );
+    expect(container.querySelector('[style]')).toHaveStyle('--text-sm: 19px');
   });
 });

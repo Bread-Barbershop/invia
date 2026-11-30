@@ -67,6 +67,32 @@ export function SectionStyleControls({ block }: { block: EditorBlock }) {
 
   return (
     <div className="grid w-full shrink-0 gap-3 py-2">
+      <SectionStyleSelect
+        label="블록 카드 스타일"
+        labelClassName={FIELD_LABEL_CLASS}
+        value={resolveSectionStyle(props.sectionStyle)}
+        inheritLabel={inheritLabel}
+        onChange={sectionStyle => updateAppearance(id, { sectionStyle })}
+      />
+      <FormSelector
+        label="블록 등장 효과"
+        labelClassName={FIELD_LABEL_CLASS}
+        className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary"
+        options={[
+          {
+            value: 'inherit' as const,
+            label: `전체 설정 따르기 (${SCROLL_ANIMATION_OPTIONS.find(option => option.value === commonEffect)?.label})`,
+          },
+          ...SCROLL_ANIMATION_OPTIONS,
+          ...(supportsPairedEntrance(component) ? [PAIRED_ENTRANCE] : []),
+        ]}
+        value={getBlockEntrance(component, props) ?? 'inherit'}
+        onChange={value =>
+          updateAppearance(id, {
+            entranceEffect: value === 'inherit' ? undefined : value,
+          })
+        }
+      />
       {TITLED_BLOCKS.has(component) && (
         <div className="grid gap-2">
           <div className="flex items-center justify-between text-sm text-text-secondary">
@@ -109,32 +135,6 @@ export function SectionStyleControls({ block }: { block: EditorBlock }) {
           )}
         </div>
       )}
-      <SectionStyleSelect
-        label="블록 카드 스타일"
-        labelClassName={FIELD_LABEL_CLASS}
-        value={resolveSectionStyle(props.sectionStyle)}
-        inheritLabel={inheritLabel}
-        onChange={sectionStyle => updateAppearance(id, { sectionStyle })}
-      />
-      <FormSelector
-        label="블록 등장 효과"
-        labelClassName={FIELD_LABEL_CLASS}
-        className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary"
-        options={[
-          {
-            value: 'inherit' as const,
-            label: `전체 설정 따르기 (${SCROLL_ANIMATION_OPTIONS.find(option => option.value === commonEffect)?.label})`,
-          },
-          ...SCROLL_ANIMATION_OPTIONS,
-          ...(supportsPairedEntrance(component) ? [PAIRED_ENTRANCE] : []),
-        ]}
-        value={getBlockEntrance(component, props) ?? 'inherit'}
-        onChange={value =>
-          updateAppearance(id, {
-            entranceEffect: value === 'inherit' ? undefined : value,
-          })
-        }
-      />
     </div>
   );
 }
