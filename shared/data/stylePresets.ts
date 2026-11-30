@@ -233,6 +233,6 @@ export type StylePresetState = {
   titleData: BulkData;
   bodyData: BulkData;
   backgroundColor: string;
-  backgroundTexture: BackgroundTextureSettings;
+  backgroundTexture?: BackgroundTextureSettings;
   sectionStyle?: SectionStyle;
 };
