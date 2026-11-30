@@ -78,6 +78,18 @@ describe('표지·템플릿 검색', () => {
     expect(그랜드볼룸.every(t => t.type === 'wedding')).toBe(true);
   });
 
+  it('집들이 검색 시 이사한 집의 홈파티 템플릿 두 개만 찾는다', () => {
+    const results = filterInvitationTemplates(
+      getInvitationTemplates('homeParty'),
+      '집들이'
+    );
+
+    expect(results.map(template => template.id)).toEqual([
+      'showcase-52',
+      'showcase-54',
+    ]);
+  });
+
   it('맞는 표지가 없으면 빈 배열을 돌려준다', () => {
     expect(
       filterInvitationTemplates(INVITATION_TEMPLATES, '없는검색어xyz')
