@@ -61,10 +61,14 @@
     scrollbar-gutter: stable;
     overflow-y: auto;
   }
-  .scrollbar-hide::-webkit-scrollbar {
+  .scrollbar-hide::-webkit-scrollbar,
+  html:has([data-invitation-document])::-webkit-scrollbar,
+  [data-gallery-scroll]:has(dialog[open] iframe[data-showcase-preview])::-webkit-scrollbar {
     display: none;
   }
-  .scrollbar-hide {
+  .scrollbar-hide,
+  html:has([data-invitation-document]),
+  [data-gallery-scroll]:has(dialog[open] iframe[data-showcase-preview]) {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }

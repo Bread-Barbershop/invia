@@ -35,7 +35,11 @@ export default async function ShowcasePage({
   const invitation = buildShowcaseInvitation(design);
 
   return (
-    <main style={{ backgroundColor: design.palette[0] }} className="min-h-dvh">
+    <main
+      data-invitation-document
+      style={{ backgroundColor: design.palette[0] }}
+      className="min-h-dvh"
+    >
       <div className="mx-auto w-full max-w-[430px]">
         <ShowcaseDocument {...invitation} design={design} />
       </div>

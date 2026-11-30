@@ -60,7 +60,7 @@ function PhonePreviewFrame({
       >
         <div
           ref={screenContentRef}
-          className="h-full w-full overflow-y-auto rounded-[48px] bg-white [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="scrollbar-hide h-full w-full overflow-y-auto rounded-[48px] bg-white"
         >
           {payload && (
             <div
