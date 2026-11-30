@@ -132,7 +132,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
                             </p>
                           </div>
 
-                          {!hideActions && <div className="flex shrink-0 items-center">
+                          {!hideActions && /\d/.test(contact.number) && <div className="flex shrink-0 items-center">
                             <a
                               href={`sms:${toPhoneHrefNumber(contact.number)}`}
                               aria-label="문자 보내기"

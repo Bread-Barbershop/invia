@@ -30,23 +30,26 @@ function TabArea({
 
   return (
     <div className="flex min-w-0 items-center gap-2 px-3">
-      <ul className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1">
-        {orderedCategories.map((items, index) => (
-          <li
-            key={index}
-            className={`min-w-15 shrink-0 h-11 px-1.5 cursor-pointer select-none flex-center gap-1 whitespace-nowrap font-semibold text-sm ${active === items.english ? 'text-text-primary border-b' : 'text-text-secondary border-0'}`}
-            onClick={() => tabClick(items.english)}
-          >
-            {items.korea}
-            {currentType === items.english && (
-              <>
-                <span
-                  aria-hidden="true"
-                  className="size-1.5 rounded-full bg-primary"
-                />
-                <span className="sr-only">현재 초대장</span>
-              </>
-            )}
+      <ul aria-label="블록 분류" className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1">
+        {orderedCategories.map(items => (
+          <li key={items.english} className="shrink-0">
+            <button
+              type="button"
+              aria-current={active === items.english ? 'location' : undefined}
+              className={`min-w-15 h-11 px-1.5 cursor-pointer select-none flex-center gap-1 whitespace-nowrap font-semibold text-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${active === items.english ? 'text-text-primary border-b' : 'text-text-secondary border-0'}`}
+              onClick={() => tabClick(items.english)}
+            >
+              {items.korea}
+              {currentType === items.english && (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 rounded-full bg-primary"
+                  />
+                  <span className="sr-only">현재 초대장</span>
+                </>
+              )}
+            </button>
           </li>
         ))}
       </ul>
