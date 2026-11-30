@@ -1,4 +1,5 @@
 export const SITE_URL = 'https://invia.co.kr';
+export const DEFAULT_OG_IMAGE_PATH = '/opengraph-image.png';
 
 /** 브라우저 탭·검색 결과에 노출되는 서비스 이름 (한글명 + 영문명) */
 export const SERVICE_NAME = '인비아(Invia)';

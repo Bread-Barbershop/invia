@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import sharp from 'sharp';
 
+import { DEFAULT_OG_IMAGE_PATH } from '@/shared/config/seo';
 import { getShowcaseInvitation } from '@/shared/data/showcaseInvitations';
 import { getShowcaseOriginalTemplate } from '@/shared/data/showcaseOriginalTemplates';
 
@@ -14,8 +15,6 @@ export const dynamic = 'force-dynamic';
 
 /** 카드 안에서 표지가 차지하는 세로 비율 — 위아래 여백을 남겨 잘리지 않게 한다. */
 const COVER_HEIGHT_RATIO = 0.9;
-
-const FALLBACK_IMAGE_PATH = '/opengraph-image.png';
 
 /**
  * `/showcase/[id]` 공유 카드 이미지 (1200×630 JPEG).
@@ -68,6 +67,6 @@ export async function GET(
   } catch (error) {
     console.error(`showcase cover failed: ${design.id}`, error);
     // 이미지가 아예 빠지는 것보다 서비스 기본 OG 이미지가 낫다.
-    return NextResponse.redirect(new URL(FALLBACK_IMAGE_PATH, request.url));
+    return NextResponse.redirect(new URL(DEFAULT_OG_IMAGE_PATH, request.url));
   }
 }
