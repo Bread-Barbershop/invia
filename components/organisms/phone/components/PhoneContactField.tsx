@@ -41,7 +41,7 @@ export function PhoneContactField({
         mainInputProps={{
           size: 'full',
           type: 'tel',
-          inputMode: 'numeric',
+          inputMode: 'tel',
           className: 'flex-1',
           placeholder: '051-000-0000',
           value: formatPhoneNumber(contact.number),
