@@ -1,12 +1,7 @@
 import { BACKGROUND_TEXTURE_OPTIONS } from '@/shared/data/backgroundTextures';
 import { FONT_REGISTRY_MAP, getFontWeights } from '@/shared/fonts/fontRegistry';
 
-import {
-  matchesStylePreset,
-  resolveStylePresetData,
-  STYLE_PRESETS,
-  type StylePresetText,
-} from './stylePresets';
+import { STYLE_PRESETS, type StylePresetText } from './stylePresets';
 
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 
@@ -82,44 +77,5 @@ describe('분위기 프리셋 데이터', () => {
       expectTextContrast(preset.titleData, preset.backgroundColor, 3);
       expectTextContrast(preset.bodyData, preset.backgroundColor, 4.5);
     });
-  });
-
-  it('적용한 상태는 그 프리셋과 같은 상태로 판정된다', () => {
-    STYLE_PRESETS.forEach(preset => {
-      const { titleData, bodyData } = resolveStylePresetData(preset);
-
-      expect(titleData.isDefault).toBe(false);
-      expect(bodyData.isDefault).toBe(false);
-      expect(
-        matchesStylePreset(
-          {
-            titleData,
-            bodyData,
-            backgroundColor: preset.backgroundColor,
-            backgroundTexture: preset.backgroundTexture,
-            sectionStyle: preset.sectionStyle,
-          },
-          preset
-        )
-      ).toBe(true);
-    });
-  });
-
-  it('글꼴이 다르면 같은 프리셋으로 보지 않는다', () => {
-    const preset = STYLE_PRESETS[0];
-    const { titleData, bodyData } = resolveStylePresetData(preset);
-
-    expect(
-      matchesStylePreset(
-        {
-          titleData: { ...titleData, font: 'Pretendard' },
-          bodyData,
-          backgroundColor: preset.backgroundColor,
-          backgroundTexture: preset.backgroundTexture,
-          sectionStyle: preset.sectionStyle,
-        },
-        preset
-      )
-    ).toBe(false);
   });
 });

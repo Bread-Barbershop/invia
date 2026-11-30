@@ -1,5 +1,8 @@
 'use client';
 
+import { useState } from 'react';
+
+import SmallColorPicker from '@/components/molecules/color-picker/SmallColorPicker';
 import {
   getBlockEntrance,
   PAIRED_ENTRANCE,
@@ -8,18 +11,53 @@ import {
 } from '@/components/molecules/scroll-fade-in/animationConfig';
 import { SectionStyleSelect } from '@/components/molecules/section-style-select/SectionStyleSelect';
 import { FormSelector } from '@/components/molecules/selector/FormSelector';
+import { resolveSectionTitleColor } from '@/components/organisms/invitation-chapter/SectionTitleColorContext';
 import { resolveSectionStyle } from '@/shared/data/sectionStyles';
+import { useTitleFontInfo } from '@/shared/hooks/useTitleFontInfo';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { EditorBlock } from '@/shared/types/block';
 
 const FIELD_LABEL_CLASS = 'text-sm font-normal text-text-secondary';
 
+// These blocks render their section heading through PreviewTitle.
+const TITLED_BLOCKS = new Set([
+  'afterParty',
+  'account',
+  'checklist',
+  'countdown',
+  'calendar',
+  'greeting',
+  'gallery',
+  'faq',
+  'interview',
+  'organizerInformation',
+  'picture',
+  'eventGuide',
+  'notice',
+  'wreath',
+  'dressCode',
+  'myFamily',
+  'video',
+  'coupleIntroduction',
+  'timeline',
+  'transportation',
+  'myChild',
+  'rsvp',
+  'speakerInformation',
+  'place',
+  'sponsorshipInfomation',
+]);
+
 export function SectionStyleControls({ block }: { block: EditorBlock }) {
+  const [colorPickerOpen, setColorPickerOpen] = useState(false);
   const updateAppearance = useEditorStore(state => state.updateBlockAppearance);
+  const { mainStyle } = useTitleFontInfo();
+  const defaultTitleColor = mainStyle.color ?? '#000000';
   const commonEffect = useEditorStore(
     state => state.scrollAnimation.animationType
   );
   const { id, component, props } = block;
+  const titleColor = resolveSectionTitleColor(props.titleColor);
   const inheritLabel =
     component === 'spacer'
       ? '기본 여백 유지'
@@ -29,6 +67,48 @@ export function SectionStyleControls({ block }: { block: EditorBlock }) {
 
   return (
     <div className="grid w-full shrink-0 gap-3 py-2">
+      {TITLED_BLOCKS.has(component) && (
+        <div className="grid gap-2">
+          <div className="flex items-center justify-between text-sm text-text-secondary">
+            <span>블록 제목 색상</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="블록 제목 색상 선택"
+                aria-expanded={colorPickerOpen}
+                onClick={() => setColorPickerOpen(open => !open)}
+                className="flex items-center gap-2 rounded-md border border-border-divider px-3 py-1.5"
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-5 rounded border border-border-neutral"
+                  style={{ backgroundColor: titleColor ?? defaultTitleColor }}
+                />
+                {titleColor?.toUpperCase() ?? '전체 설정 따르기'}
+              </button>
+              {titleColor && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateAppearance(id, { titleColor: undefined })
+                  }
+                  className="underline"
+                >
+                  초기화
+                </button>
+              )}
+            </div>
+          </div>
+          {colorPickerOpen && (
+            <SmallColorPicker
+              title="블록 제목 색상"
+              value={titleColor ?? defaultTitleColor}
+              onChange={({ hex }) => updateAppearance(id, { titleColor: hex })}
+              onClose={() => setColorPickerOpen(false)}
+            />
+          )}
+        </div>
+      )}
       <SectionStyleSelect
         label="블록 카드 스타일"
         labelClassName={FIELD_LABEL_CLASS}

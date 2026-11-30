@@ -1,7 +1,7 @@
 'use client';
 
 import { PreviewTitle } from '@/components/atoms/preview-title/PreviewTitle';
-import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { useBodyFontInfo } from '@/shared/hooks/useBodyFontInfo';
 import { cn } from '@/shared/utils/cn';
 
 import { useIsGuestSurface } from './GuestSurfaceContext';
@@ -41,9 +41,8 @@ export const MiddlePreviewWrapper = ({
   isGuestPage: _isGuestPage,
   ...rest
 }: Props) => {
-  const bodyFontSize = useEditorStore(state =>
-    matchBodyFontSize ? state.bodyData?.fontSize : undefined
-  );
+  const { fontSize } = useBodyFontInfo();
+  const bodyFontSize = matchBodyFontSize ? fontSize : undefined;
   const isGuestSurface = useIsGuestSurface();
   // 하객 화면에서는 비어 있는 제목에 편집 안내문 대신 기본 문구를 쓰고, 기본 문구도 없으면 제목 줄을 그리지 않는다.
   const mainTitleState = resolveSectionTitleRenderState(

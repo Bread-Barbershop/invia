@@ -3,6 +3,7 @@ import type { ScrollAnimationSettings } from '@/components/molecules/scroll-fade
 import type { InvitationPrivacy } from '@/features/invitation/privacy/settings';
 import type { BackgroundTextureSettings } from '@/shared/data/backgroundTextures';
 import type { SectionStyle } from '@/shared/data/sectionStyles';
+import type { StylePresetId } from '@/shared/data/stylePresets';
 import {
   BulkData,
   PersistedEditorBlock,
@@ -22,6 +23,7 @@ type UploadTask = {
 export interface SavedData {
   audienceName?: string;
   bulkData: {
+    stylePresetId?: StylePresetId;
     sectionStyle?: SectionStyle;
     backgroundColor: string;
     backgroundTexture?: BackgroundTextureSettings;
@@ -43,6 +45,7 @@ export interface SavedData {
 
 export interface JsonData {
   bulkData: {
+    stylePresetId?: StylePresetId;
     sectionStyle?: SectionStyle;
     backgroundColor: string;
     backgroundTexture?: BackgroundTextureSettings;

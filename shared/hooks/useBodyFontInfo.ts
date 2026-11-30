@@ -3,13 +3,28 @@
 import { useMemo } from 'react';
 
 import { BODY_BULK_DATA } from '@/shared/data/sample/bulkData';
+import { useInvitationStyleContext } from '@/shared/hooks/InvitationStyleContext';
+import { getStylePreset } from '@/shared/data/stylePresets';
 import { resolveFontFamily } from '@/shared/fonts/fontRegistry';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { resolvePresetText } from '@/shared/utils/effectiveStylePreset';
 import { usesAutomaticBulkColor } from '@/shared/utils/invitationBackgroundColor';
 import { toStyle } from '@/shared/utils/toStyle';
 
 export const useBodyFontInfo = () => {
-  const bodyData = useEditorStore(state => state.bodyData);
+  const base = useEditorStore(state => state.bodyData);
+  const presetId = useEditorStore(state => state.stylePresetId);
+  const preset = presetId ? getStylePreset(presetId) : undefined;
+  const scoped = useInvitationStyleContext();
+  const bodyData = useMemo(
+    () =>
+      scoped
+        ? scoped.bodyData
+        : preset
+          ? resolvePresetText(preset).bodyData
+          : base,
+    [base, preset, scoped]
+  );
 
   return useMemo(() => {
     const style = toStyle(bodyData, false);

@@ -42,6 +42,33 @@ const basePayload = {
 };
 
 describe('parseGuestPayload', () => {
+  it('유효한 프리셋 ID와 원본 스타일을 함께 보존한다', () => {
+    const result = parseGuestPayload({
+      ...basePayload,
+      bulkData: { ...bulkData, stylePresetId: 'ivory' },
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.payload.bulkData).toMatchObject({
+      ...bulkData,
+      stylePresetId: 'ivory',
+    });
+  });
+
+  it.each([undefined, 'unknown', null, 123])(
+    '없는 또는 잘못된 프리셋 ID %s를 생략한다',
+    stylePresetId => {
+      const result = parseGuestPayload({
+        ...basePayload,
+        bulkData: { ...bulkData, stylePresetId },
+      });
+
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.payload.bulkData).not.toHaveProperty('stylePresetId');
+    }
+  );
   it('직접 입력한 공유 제목의 저장 형식을 게스트 메타데이터까지 보존한다', () => {
     const shareUrl = {
       titleFormat: 'raw',

@@ -16,7 +16,9 @@ export type StylePresetId =
   | 'rose'
   | 'midnight'
   | 'kids'
-  | 'forest';
+  | 'forest'
+  | 'ocean'
+  | 'plum';
 
 export type StylePresetText = Omit<BulkData, 'isDefault'> & {
   /**
@@ -171,17 +173,60 @@ export const STYLE_PRESETS: readonly StylePreset[] = [
     backgroundTexture: { material: 'hanji', strength: 30 },
     sectionStyle: 'outlined',
   },
+  {
+    id: 'ocean',
+    label: '오션 블루',
+    description: '맑은 블루 배경과 차분한 세리프',
+    titleData: {
+      font: 'Hahmlet',
+      fontSize: '22px',
+      fontWeight: '600',
+      color: '#24465E',
+      colorMode: 'custom',
+    },
+    bodyData: {
+      font: 'Noto Sans KR',
+      fontSize: '14px',
+      fontWeight: '400',
+      color: '#304D5C',
+      colorMode: 'custom',
+    },
+    backgroundColor: '#E4F3F5',
+    backgroundTexture: { material: 'none', strength: 0 },
+    sectionStyle: 'rounded',
+  },
+  {
+    id: 'plum',
+    label: '딥 플럼',
+    description: '깊은 자두색 배경과 밝은 글자',
+    titleData: {
+      font: 'Cormorant Garamond',
+      fontSize: '26px',
+      fontWeight: '600',
+      color: '#FFF4FA',
+      colorMode: 'automatic',
+    },
+    bodyData: {
+      font: 'Noto Sans KR',
+      fontSize: '14px',
+      fontWeight: '400',
+      color: '#F4E8F1',
+      colorMode: 'automatic',
+    },
+    backgroundColor: '#251426',
+    backgroundTexture: { material: 'none', strength: 0 },
+    sectionStyle: 'outlined',
+  },
 ];
 
 export function getStylePreset(id: string): StylePreset | undefined {
   return STYLE_PRESETS.find(preset => preset.id === id);
 }
 
-export function resolveStylePresetData(preset: StylePreset) {
-  return {
-    titleData: { ...preset.titleData, isDefault: false },
-    bodyData: { ...preset.bodyData, isDefault: false },
-  };
+export function resolveStylePresetId(
+  value: unknown
+): StylePresetId | undefined {
+  return typeof value === 'string' ? getStylePreset(value)?.id : undefined;
 }
 
 export type StylePresetState = {
@@ -191,27 +236,3 @@ export type StylePresetState = {
   backgroundTexture: BackgroundTextureSettings;
   sectionStyle?: SectionStyle;
 };
-
-const normalizeColor = (color?: string) => color?.trim().toUpperCase();
-
-/**
- * 현재 초대장 스타일이 프리셋과 같은지 판단한다.
- * 글자 크기는 사용자가 조금 조정해도 같은 분위기로 보므로 비교하지 않는다.
- */
-export function matchesStylePreset(
-  state: StylePresetState,
-  preset: StylePreset
-): boolean {
-  return (
-    state.titleData.font === preset.titleData.font &&
-    normalizeColor(state.titleData.color) ===
-      normalizeColor(preset.titleData.color) &&
-    state.bodyData.font === preset.bodyData.font &&
-    normalizeColor(state.bodyData.color) ===
-      normalizeColor(preset.bodyData.color) &&
-    normalizeColor(state.backgroundColor) ===
-      normalizeColor(preset.backgroundColor) &&
-    state.backgroundTexture.material === preset.backgroundTexture.material &&
-    (state.sectionStyle ?? undefined) === (preset.sectionStyle ?? undefined)
-  );
-}

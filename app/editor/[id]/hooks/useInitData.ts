@@ -6,6 +6,7 @@ import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
 import { normalizeInvitationPrivacy } from '@/features/invitation/privacy/settings';
 import { collectFontFamilies } from '@/features/invitation/save/createGuestRenderHints';
 import { resolveSectionStyle } from '@/shared/data/sectionStyles';
+import { resolveStylePresetId } from '@/shared/data/stylePresets';
 import { preloadFontFamilyWeights } from '@/shared/fonts/fontLoader';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { extractFileGroups } from '@/shared/utils/extractFileGroups';
@@ -58,6 +59,7 @@ export const useInitData = ({
     setBackgroundColor,
     setBackgroundTexture,
     setSectionStyle,
+    setStylePresetId,
     setIsZoom,
     setInvitationPrivacy,
     setScrollAnimation,
@@ -80,6 +82,7 @@ export const useInitData = ({
       setBackgroundColor: state.setBackgroundColor,
       setBackgroundTexture: state.setBackgroundTexture,
       setSectionStyle: state.setSectionStyle,
+      setStylePresetId: state.setStylePresetId,
       setIsZoom: state.setIsZoom,
       setInvitationPrivacy: state.setInvitationPrivacy,
       setScrollAnimation: state.setScrollAnimation,
@@ -194,6 +197,7 @@ export const useInitData = ({
   }, [bgm, resetBgm, setUserFile, setIsLoop, setSelectedBgmId, setVolume]);
 
   const initBulkData = useCallback(() => {
+    setStylePresetId(resolveStylePresetId(bulkData?.stylePresetId));
     setBackgroundTexture(bulkData?.backgroundTexture);
     setInvitationPrivacy(normalizeInvitationPrivacy(bulkData?.invitationPrivacy));
     setInvitationEffects(normalizeInvitationEffects(bulkData?.invitationEffects));
@@ -216,6 +220,7 @@ export const useInitData = ({
     setScrollAnimation,
     setInvitationEffects,
     setSectionStyle,
+    setStylePresetId,
   ]);
   return {
     initEditStore,

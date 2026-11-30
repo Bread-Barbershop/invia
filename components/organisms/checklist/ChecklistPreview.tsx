@@ -5,7 +5,7 @@ import { useCallback, useSyncExternalStore } from 'react';
 
 import { MiddlePreviewWrapper } from '@/components/organisms/wrapper/MiddlePreviewWrapper';
 import { TITLE_BULK_DATA } from '@/shared/data/sample/bulkData';
-import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { useTitleFontInfo } from '@/shared/hooks/useTitleFontInfo';
 import type { EditorBlock } from '@/shared/types/block';
 import { cn } from '@/shared/utils/cn';
 
@@ -35,9 +35,8 @@ export function ChecklistPreview({
   checklistStorageScope,
   ...rest
 }: Props) {
-  const accentColor = useEditorStore(
-    state => state.titleData.color || TITLE_BULK_DATA.color
-  );
+  const accentColor =
+    useTitleFontInfo().mainStyle.color || TITLE_BULK_DATA.color;
   const items = normalizeChecklistItems(blockInfo.props.items).filter(item =>
     item.label.trim()
   );
@@ -145,9 +144,7 @@ export function ChecklistPreview({
                           : 'border-border-divider bg-white'
                       )}
                       style={
-                        isChecked
-                          ? { backgroundColor: accentColor }
-                          : undefined
+                        isChecked ? { backgroundColor: accentColor } : undefined
                       }
                     >
                       {isChecked && (

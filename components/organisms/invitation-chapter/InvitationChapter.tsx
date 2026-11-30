@@ -5,6 +5,10 @@ import {
 } from '@/shared/data/sectionStyles';
 
 import styles from './invitationChapter.module.css';
+import {
+  resolveSectionTitleColor,
+  SectionTitleColorContext,
+} from './SectionTitleColorContext';
 
 import type { ReactNode } from 'react';
 
@@ -20,19 +24,40 @@ export function getBlockSectionStyle(props: unknown) {
     : undefined;
 }
 
+export function getBlockTitleColor(props: unknown) {
+  return props && typeof props === 'object' && 'titleColor' in props
+    ? resolveSectionTitleColor(props.titleColor)
+    : undefined;
+}
+
 export default function InvitationChapter({
-  children,
-  collectionStyle,
-  component,
-  sectionStyle,
-  defaultStyle,
-}: {
+  titleColor,
+  ...props
+}: ChapterProps & { titleColor?: unknown }) {
+  return (
+    <SectionTitleColorContext.Provider
+      value={resolveSectionTitleColor(titleColor)}
+    >
+      <ChapterSurface {...props} />
+    </SectionTitleColorContext.Provider>
+  );
+}
+
+type ChapterProps = {
   children: ReactNode;
   collectionStyle?: unknown;
   component: string;
   sectionStyle?: unknown;
   defaultStyle?: unknown;
-}) {
+};
+
+function ChapterSurface({
+  children,
+  collectionStyle,
+  component,
+  sectionStyle,
+  defaultStyle,
+}: ChapterProps) {
   const inheritsStyle = inheritsSectionStyle(component);
   const style =
     resolveSectionStyle(sectionStyle) ??

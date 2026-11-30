@@ -16,6 +16,7 @@ import TitleEdit from './TitleEdit';
 
 function BulkEdit() {
   const sectionStyle = useEditorStore(state => state.sectionStyle);
+  const stylePresetId = useEditorStore(state => state.stylePresetId);
   const setSectionStyle = useEditorStore(state => state.setSectionStyle);
   const [activeColorPickerId, setActiveColorPickerId] =
     useState<BulkColorPickerId | null>(null);
@@ -27,30 +28,38 @@ function BulkEdit() {
         className="overflow-x-hidden max-h-158"
       >
         <StylePresetPicker />
-        <TitleEdit
-          activeColorPickerId={activeColorPickerId}
-          onActiveColorPickerChange={setActiveColorPickerId}
-        />
-        <BodyEdit
-          activeColorPickerId={activeColorPickerId}
-          onActiveColorPickerChange={setActiveColorPickerId}
-        />
-        <section
-          className="w-full border-b border-border-divider pb-1"
-          aria-label="배경 편집"
-        >
-          <BackGroundColorEdit
-            activeColorPickerId={activeColorPickerId}
-            onActiveColorPickerChange={setActiveColorPickerId}
-          />
-          <BackgroundTextureEdit />
-        </section>
-        <SectionStyleSelect
-          label="기본 카드 스타일"
-          sectionHeading
-          value={sectionStyle}
-          onChange={setSectionStyle}
-        />
+        {stylePresetId ? (
+          <p className="py-3 text-xs leading-5 text-text-secondary">
+            기본 스타일을 직접 편집하려면 프리셋 없음을 선택해 주세요.
+          </p>
+        ) : (
+          <>
+            <TitleEdit
+              activeColorPickerId={activeColorPickerId}
+              onActiveColorPickerChange={setActiveColorPickerId}
+            />
+            <BodyEdit
+              activeColorPickerId={activeColorPickerId}
+              onActiveColorPickerChange={setActiveColorPickerId}
+            />
+            <section
+              className="w-full border-b border-border-divider pb-1"
+              aria-label="배경 편집"
+            >
+              <BackGroundColorEdit
+                activeColorPickerId={activeColorPickerId}
+                onActiveColorPickerChange={setActiveColorPickerId}
+              />
+              <BackgroundTextureEdit />
+            </section>
+            <SectionStyleSelect
+              label="기본 카드 스타일"
+              sectionHeading
+              value={sectionStyle}
+              onChange={setSectionStyle}
+            />
+          </>
+        )}
         <InvitationEffectsControls />
       </LeftEditorWrapper>
     </div>
