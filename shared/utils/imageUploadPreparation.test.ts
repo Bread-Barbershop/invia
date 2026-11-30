@@ -45,6 +45,7 @@ describe('prepareImageForCanvas', () => {
   });
 
   afterEach(() => {
+    jest.useRealTimers();
     jest.restoreAllMocks();
     (URL as unknown as { createObjectURL: unknown }).createObjectURL =
       originalCreateObjectURL;
@@ -102,16 +103,15 @@ describe('prepareImageForCanvas', () => {
     expect(toDataUrlSpy).toHaveBeenCalledWith('image/webp', 0.82);
   });
 
-  it('WebP를 지원하지 않는 브라우저에서는 JPEG로 다시 인코딩한다', async () => {
-    toDataUrlSpy
-      .mockReturnValueOnce('data:image/png;base64,PNGPNG')
-      .mockReturnValueOnce(DATA_URL);
+  it('WebP를 지원하지 않으면 투명도를 보존하는 PNG를 사용한다', async () => {
+    const png = 'data:image/png;base64,PNGPNG';
+    toDataUrlSpy.mockReturnValueOnce(png);
 
     const result = await prepareImageForCanvas(createImageFile());
 
     expect(toDataUrlSpy).toHaveBeenNthCalledWith(1, 'image/webp', 0.8);
-    expect(toDataUrlSpy).toHaveBeenNthCalledWith(2, 'image/jpeg', 0.8);
-    expect(result.dataUrl).toBe(DATA_URL);
+    expect(toDataUrlSpy).toHaveBeenCalledTimes(1);
+    expect(result.dataUrl).toBe(png);
   });
 
   it('원본·결과 용량을 함께 돌려준다', async () => {
@@ -183,16 +183,117 @@ describe('prepareImageForCanvas', () => {
     });
   });
 
-  it('GIF·SVG는 애니메이션·벡터 손실을 막기 위해 원본을 그대로 통과시킨다', async () => {
-    const gif = createImageFile('image/gif', 2048, 'party.gif');
+  it.each(['image/gif', 'image/svg+xml'])(
+    '%s 디코드를 확인한 후 원본을 유지한다',
+    async type => {
+      const file = new File(['original'], 'image', { type });
+      jest.spyOn(window, 'Image').mockImplementation(() => {
+        const image = {
+          naturalWidth: 10,
+          naturalHeight: 10,
+        } as HTMLImageElement;
+        setTimeout(() => image.onload?.(new Event('load')), 0);
+        return image;
+      });
+      const result = await prepareImageForCanvas(file);
 
-    const result = await prepareImageForCanvas(gif);
+      expect(result.decoder).toBe('passthrough');
+      expect(result.dataUrl).toBe(`data:${type};base64,b3JpZ2luYWw=`);
+      expect(
+        (global as unknown as { createImageBitmap: jest.Mock })
+          .createImageBitmap
+      ).not.toHaveBeenCalled();
+    }
+  );
 
-    expect(result.decoder).toBe('passthrough');
-    expect(result.dataUrl.startsWith('data:image/gif;base64,')).toBe(true);
-    expect(
-      (global as unknown as { createImageBitmap: jest.Mock }).createImageBitmap
-    ).not.toHaveBeenCalled();
+  it.each(['image/gif', 'image/svg+xml'])(
+    '손상된 %s를 디코드 오류로 거부한다',
+    async type => {
+      jest.spyOn(window, 'Image').mockImplementation(() => {
+        const image = {} as HTMLImageElement;
+        setTimeout(() => image.onerror?.(new Event('error')), 0);
+        return image;
+      });
+      await expect(
+        prepareImageForCanvas(createImageFile(type))
+      ).rejects.toMatchObject({
+        code: 'decode_failed',
+      });
+    }
+  );
+
+  it('비트맵 디코드가 멈추면 시간 제한 후 재시도할 수 있고 늦게 완료된 비트맵을 닫는다', async () => {
+    jest.useFakeTimers();
+    let resolveBitmap!: Parameters<ConstructorParameters<typeof Promise<ImageBitmap>>[0]>[0];
+    const bitmapMock = (global as unknown as { createImageBitmap: jest.Mock })
+      .createImageBitmap;
+    bitmapMock.mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          resolveBitmap = resolve;
+        })
+    );
+    const first = prepareImageForCanvas(createImageFile());
+    const rejected = expect(first).rejects.toMatchObject({
+      code: 'timeout',
+    });
+    await jest.advanceTimersByTimeAsync(15000);
+    await rejected;
+    const retry = await prepareImageForCanvas(createImageFile());
+    expect(retry.decoder).toBe('bitmap');
+    const lateClose = jest.fn();
+    resolveBitmap({
+      width: 10,
+      height: 10,
+      close: lateClose,
+    } as unknown as ImageBitmap);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(lateClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('비트맵 옵션 폴백도 최초 요청의 시간 제한을 따른다', async () => {
+    jest.useFakeTimers();
+    const bitmapMock = (global as unknown as { createImageBitmap: jest.Mock })
+      .createImageBitmap;
+    bitmapMock.mockImplementationOnce(() => new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('unsupported option')), 5000);
+    })).mockImplementationOnce(() => new Promise(() => {}));
+    const result = prepareImageForCanvas(createImageFile());
+    const rejected = expect(result).rejects.toMatchObject({
+      code: 'timeout',
+    });
+    await jest.advanceTimersByTimeAsync(0);
+    expect(bitmapMock).toHaveBeenCalledTimes(1);
+    expect(bitmapMock.mock.calls[0]).toHaveLength(2);
+    await jest.advanceTimersByTimeAsync(5000);
+    expect(bitmapMock).toHaveBeenCalledTimes(2);
+    expect(bitmapMock.mock.calls[1]).toHaveLength(1);
+    await jest.advanceTimersByTimeAsync(9999);
+    expect(jest.getTimerCount()).toBe(1);
+    await jest.advanceTimersByTimeAsync(1);
+    await rejected;
+  });
+
+  it('이미지 디코드가 멈추면 시간 제한 후 객체 URL을 해제한다', async () => {
+    jest.useFakeTimers();
+    delete (global as unknown as { createImageBitmap?: unknown })
+      .createImageBitmap;
+    (URL as unknown as { createObjectURL: unknown }).createObjectURL = jest.fn(
+      () => 'blob:pending'
+    );
+    const revoke = jest.fn();
+    (URL as unknown as { revokeObjectURL: unknown }).revokeObjectURL = revoke;
+    jest
+      .spyOn(window, 'Image')
+      .mockImplementation(() => ({}) as HTMLImageElement);
+    const result = prepareImageForCanvas(createImageFile());
+    const rejected = expect(result).rejects.toMatchObject({
+      code: 'timeout',
+    });
+    await Promise.resolve();
+    jest.advanceTimersByTime(15000);
+    await rejected;
+    expect(revoke).toHaveBeenCalledWith('blob:pending');
   });
 
   it('canvas 2D 컨텍스트를 얻지 못하면 decode_failed로 안내한다', async () => {
@@ -208,6 +309,7 @@ describe('describeImagePreparationError', () => {
   it.each([
     ['unsupported_type', '사진 파일만 올릴 수 있어요'],
     ['too_large', '40MB 이하'],
+    ['timeout', '시간이 너무 오래 걸렸어요. 다시 시도해주세요'],
     ['decode_failed', 'JPG나 PNG로 저장한 뒤'],
   ] as const)('%s 코드는 사용자가 바로 조치할 수 있는 문구를 준다', (code, expected) => {
     expect(describeImagePreparationError(new ImagePreparationError(code, 'raw'))).toContain(

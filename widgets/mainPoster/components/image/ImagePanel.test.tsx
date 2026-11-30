@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FabricImage, Rect } from 'fabric';
 
@@ -140,5 +140,51 @@ describe('포스터 사진 편집 버튼', () => {
       );
     });
     expect(addImage).not.toHaveBeenCalled();
+  });
+
+  it('빈 프레임에서 준비 중 선택을 막고 오류 후 다시 선택할 수 있다', async () => {
+    const user = userEvent.setup();
+    let rejectPreparation!: Parameters<ConstructorParameters<typeof Promise<never>>[0]>[1];
+    jest.mocked(prepareImageForCanvas).mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          rejectPreparation = reject;
+        })
+    );
+    const replaceSlotImageBySlot = jest.fn();
+    const emptyFrame = new Rect({ width: 120, height: 80 });
+    emptyFrame.set('name', 'slot-placeholder');
+    emptyFrame.set('slot', { key: slotId, replaceable: true, filled: false });
+    jest.mocked(useFabricContext).mockReturnValue({
+      canvas: { getActiveObject: () => emptyFrame },
+      startCrop: jest.fn(),
+      replaceSlotImageBySlot,
+      getActiveSlotEntity: () => ({ slotId }),
+      getSlotImagePositionBySlot: () => ({ x: 0, y: 0 }),
+      getSlotImageScaleBySlot: () => 100,
+      exportSlotImagePreviewBySlot: () => '',
+    } as unknown as ReturnType<typeof useFabricContext>);
+    const view = render(<ImagePanel />);
+    const input = view.container.querySelector(
+      'input[type="file"]'
+    ) as HTMLInputElement;
+    const file = new File(['broken'], 'photo.gif', { type: 'image/gif' });
+    await user.upload(input, file);
+    expect(input).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent('사진을 준비하는 중');
+    await act(async () =>
+      rejectPreparation(
+        new ImagePreparationError('timeout', 'timed out')
+      )
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '사진을 준비하는 데 시간이 너무 오래 걸렸어요. 다시 시도해주세요'
+    );
+    expect(input).toBeEnabled();
+    await user.upload(input, file);
+    await waitFor(() =>
+      expect(replaceSlotImageBySlot).toHaveBeenCalledWith(slotId, imageUrl)
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

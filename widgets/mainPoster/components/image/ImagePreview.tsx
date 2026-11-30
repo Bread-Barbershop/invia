@@ -81,6 +81,7 @@ export const ImagePreview = ({
           onButtonClick={onUploadClick}
           onInputChange={onInputChange}
           size={imageSize}
+          disabled={busy}
         >
           {emptyStateContent}
         </ImageUploadButton>
@@ -94,11 +95,11 @@ export const ImagePreview = ({
         aria-busy={busy || undefined}
         className={cn(
           'relative inline-block overflow-hidden rounded-lg border border-border-neutral align-top',
-          allowPreviewClick && 'group cursor-pointer',
+          allowPreviewClick && !busy && 'group cursor-pointer',
           previewWrapperClassName
         )}
         style={resolvedPreviewDimensions}
-        onClick={allowPreviewClick ? onUploadClick : undefined}
+        onClick={allowPreviewClick && !busy ? onUploadClick : undefined}
       >
         <Image
           src={src}
@@ -111,6 +112,7 @@ export const ImagePreview = ({
         {allowPreviewClick ? (
           <button
             type="button"
+            disabled={busy}
             onClick={event => {
               event.stopPropagation();
               onUploadClick();
