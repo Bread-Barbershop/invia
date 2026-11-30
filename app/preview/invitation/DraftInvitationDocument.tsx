@@ -59,7 +59,7 @@ export default function DraftInvitationDocument() {
   }, [snapshot]);
 
   return (
-    <div data-clarity-mask="true">
+    <div data-clarity-mask="true" data-invitation-document>
       {snapshot ? (
         <GuestInvitationView
           payload={snapshot.payload}

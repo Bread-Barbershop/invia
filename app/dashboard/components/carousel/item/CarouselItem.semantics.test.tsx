@@ -80,7 +80,7 @@ describe('대시보드 카드 시맨틱 구조', () => {
     renderCard();
 
     const card = screen.getByRole('button', {
-      name: '초대장, 비공개, 2026년 11월 18일 생성',
+      name: '초대장, 비공개, 2026년 11월 18일 오전 1:06 생성',
     });
 
     expect(card.tagName).toBe('BUTTON');
@@ -97,11 +97,16 @@ describe('대시보드 카드 시맨틱 구조', () => {
     renderCard();
 
     const card = screen.getByRole('button', {
-      name: '초대장, 비공개, 2026년 11월 18일 생성',
+      name: '초대장, 비공개, 2026년 11월 18일 오전 1:06 생성',
     });
     const slide = card.closest('[data-carousel-card]') as HTMLElement;
 
-    for (const name of ['초대장 복사', '초대장 미리보기', '초대장 삭제', '비공개']) {
+    for (const name of [
+      '초대장 복사',
+      '초대장 미리보기',
+      '초대장 삭제',
+      '비공개',
+    ]) {
       const action = screen.getByRole('button', { name });
       expect(action).toBeVisible();
       expect(card.contains(action)).toBe(false);
@@ -114,7 +119,7 @@ describe('대시보드 카드 시맨틱 구조', () => {
     renderCard();
 
     const card = screen.getByRole('button', {
-      name: '초대장, 비공개, 2026년 11월 18일 생성',
+      name: '초대장, 비공개, 2026년 11월 18일 오전 1:06 생성',
     });
     card.focus();
     expect(card).toHaveFocus();
@@ -137,9 +142,21 @@ describe('대시보드 카드 시맨틱 구조', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: '초대장, 비공개, 2026년 11월 18일 생성',
+        name: '초대장, 비공개, 2026년 11월 18일 오전 1:06 생성',
       })
     );
+
+    expect(onSelect).toHaveBeenCalledWith(0);
+  });
+
+  it('준비 중인 카드의 덮개를 눌러도 카드를 선택한다', async () => {
+    const user = userEvent.setup();
+    const { onSelect } = renderCard(
+      { ...folderNamedInvite, isPending: true },
+      { isSelected: false }
+    );
+
+    await user.click(screen.getByText('초대장 준비 중'));
 
     expect(onSelect).toHaveBeenCalledWith(0);
   });
@@ -150,11 +167,13 @@ describe('제목으로 구분되지 않는 카드', () => {
     renderCard();
 
     const card = screen.getByRole('button', {
-      name: '초대장, 비공개, 2026년 11월 18일 생성',
+      name: '초대장, 비공개, 2026년 11월 18일 오전 1:06 생성',
     });
 
     expect(within(card).getByText('초대장')).toBeVisible();
-    expect(within(card).getByText('2026년 11월 18일 생성')).toBeVisible();
+    expect(
+      within(card).getByText('2026년 11월 18일 오전 1:06 생성')
+    ).toBeVisible();
     expect(within(card).queryByText(/01시 06분/)).not.toBeInTheDocument();
   });
 
@@ -163,12 +182,55 @@ describe('제목으로 구분되지 않는 카드', () => {
 
     const card = screen.getByRole('button', { name: '민서·지훈 결혼식' });
 
-    expect(card).toHaveAccessibleDescription('2026년 11월 18일 생성');
+    expect(card).toHaveAccessibleDescription('2026년 11월 18일 오전 1:06 생성');
+    expect(
+      within(card).getByText('2026년 11월 18일 오전 1:06 생성')
+    ).toBeVisible();
     expect(card).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', {
-      name: '공개',
-    })).toBeVisible();
+    expect(
+      screen.getByRole('button', {
+        name: '공개',
+      })
+    ).toBeVisible();
   });
+
+  it('초대장 접두어가 있는 사용자 제목을 보존한다', () => {
+    renderCard({
+      ...titledInvite,
+      name: '초대장 - 가족 모임',
+      displayTitle: '초대장 - 가족 모임',
+    });
+
+    const card = screen.getByRole('button', { name: '초대장 - 가족 모임' });
+    expect(within(card).getByText('초대장 - 가족 모임')).toBeVisible();
+    expect(
+      within(card).getByText('2026년 11월 18일 오전 1:06 생성')
+    ).toBeVisible();
+    expect(card).toHaveAccessibleDescription('2026년 11월 18일 오전 1:06 생성');
+  });
+
+  it.each([
+    ['partial', '일부 공개'],
+    ['pending', '설정 확인'],
+  ] as const)(
+    '기본 제목 카드의 %s 공개 범위를 알린다',
+    (audienceVisibility, label) => {
+      renderCard({
+        ...folderNamedInvite,
+        audienceVisibility,
+        hasAudienceGroups: true,
+      });
+
+      expect(
+        screen.getByRole('button', {
+          name: `초대장, ${label}, 2026년 11월 18일 오전 1:06 생성`,
+        })
+      ).toBeVisible();
+      expect(
+        screen.getByRole('button', { name: `공개 범위 설정 · ${label}` })
+      ).toBeVisible();
+    }
+  );
 });
 
 describe('홈 쇼케이스 카드', () => {

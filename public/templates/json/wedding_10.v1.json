@@ -71,13 +71,13 @@
       "fontFamily": "Pretendard",
       "fontStyle": "normal",
       "lineHeight": 1.16,
-      "text": "SUN 15:00",
+      "text": "SAT 3:00PM",
       "charSpacing": 0,
       "textAlign": "left",
       "styles": [
         {
           "start": 0,
-          "end": 11,
+          "end": 10,
           "style": {
             "fontFamily": "Cormorant SC",
             "fontWeight": "700",

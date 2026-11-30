@@ -1,9 +1,11 @@
 import { ReactNode } from 'react';
 
+import { PublicSessionProvider } from '@/features/session/components/PublicSessionProvider';
+
 export default function HomeLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) {
-  return children;
+  return <PublicSessionProvider>{children}</PublicSessionProvider>;
 }

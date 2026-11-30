@@ -18,7 +18,6 @@ import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog'
 import { cn } from '@/shared/utils/cn';
 import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
 
-import createdDateStyles from '../carouselCreatedDate.module.css';
 import { dashboardCarouselLayout } from '../carouselLayout';
 import {
   CarouselCardItem,
@@ -104,12 +103,12 @@ function CarouselItem({
   const invite = item.invite;
   const rawTitle = invite?.displayTitle ?? invite?.name ?? item.alt;
   const createdDateId = useId();
+  const cardSelectId = useId();
   const createdDate = showHeader
     ? formatInvitationCreatedDate(invite?.createdTime)
     : undefined;
   const guestUrl = invite?.guestUrl ?? guestUrlProp;
   const isPublished = invite?.published ?? Boolean(guestUrlProp);
-  // 제목이 비었거나 Drive 기본 폴더명이면 생성일을 보조 정보로 붙인다.
   const titleParts = getInvitationCardTitleParts(rawTitle, {
     createdLabel: createdDate,
   });
@@ -120,6 +119,7 @@ function CarouselItem({
         title,
         isGeneric: titleParts.isGeneric,
         isPublished: showHeader ? isPublished : undefined,
+        audienceVisibility: invite?.audienceVisibility,
         createdLabel: showHeader ? createdDate : undefined,
       });
   const describedBy =
@@ -170,7 +170,7 @@ function CarouselItem({
   const cardRootClassName = cn(
     'group relative shrink-0 overflow-visible cursor-pointer select-none text-left',
     isSelected ? 'z-10' : 'hover:z-10',
-    showHeader && ['focus-within:z-10', createdDateStyles.slide]
+    showHeader && 'focus-within:z-10'
   );
   const cardStyle = {
     width: cardWidth,
@@ -184,6 +184,7 @@ function CarouselItem({
   const cardSelectButton = (
     <button
       type="button"
+      id={cardSelectId}
       data-card-select
       onClick={() => onSelect(index)}
       aria-label={cardAccessibleName}
@@ -200,24 +201,23 @@ function CarouselItem({
         <span
           className={cn(
             'absolute inset-x-0 top-0 z-10 flex flex-col bg-white/95 text-text-plain',
-            titleParts.isGeneric && titleParts.meta ? 'px-3 py-1' : 'px-3 py-2'
+            titleParts.meta ? 'px-3 py-1' : 'px-3 py-2'
           )}
         >
           <span
-            className={cn(
-              'break-words font-pretendard text-[15px] font-semibold leading-5',
-              titleParts.isGeneric && titleParts.meta
-                ? 'line-clamp-1'
-                : 'line-clamp-2'
-            )}
+            className="break-words font-pretendard text-[15px] font-semibold leading-5 line-clamp-2"
             title={title}
           >
             {title}
           </span>
-          {titleParts.isGeneric && titleParts.meta && (
-            <span className="line-clamp-1 text-[11px] leading-[14px] text-text-secondary">
+          {titleParts.meta && (
+            <time
+              id={createdDateId}
+              dateTime={invite?.createdTime}
+              className="line-clamp-1 text-[11px] leading-[14px] text-text-secondary"
+            >
               {titleParts.meta}
-            </span>
+            </time>
           )}
         </span>
       )}
@@ -247,19 +247,6 @@ function CarouselItem({
             : dashboardCarouselLayout.cardHeight,
       }}
     >
-      {createdDate && (
-        <time
-          id={createdDateId}
-          dateTime={invite?.createdTime}
-          className={cn(
-            'pointer-events-none absolute bottom-[calc(100%+8px)] left-0 whitespace-nowrap font-pretendard text-xs leading-4 text-text-secondary transition-opacity duration-200 motion-reduce:transition-none',
-            createdDateStyles.date
-          )}
-        >
-          {createdDate}
-        </time>
-      )}
-
       <div
         className={`absolute bottom-0 left-0 z-10 rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.06),0_2px_10px_rgba(0,0,0,0.08)] ${
           showPreviewLabel
@@ -369,12 +356,15 @@ function CarouselItem({
             </>
           )}
           {isPending && (
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-white/72 text-text-plain backdrop-blur-[2px]">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-black/10 border-t-border-plain" />
-              <p className="font-pretendard text-[13px] font-semibold leading-[18px]">
+            <label
+              htmlFor={showPreviewLabel ? undefined : cardSelectId}
+              className="absolute inset-0 z-20 flex cursor-pointer flex-col items-center justify-center gap-3 bg-white/72 text-text-plain backdrop-blur-[2px]"
+            >
+              <span className="h-8 w-8 animate-spin rounded-full border-2 border-black/10 border-t-border-plain" />
+              <span className="font-pretendard text-[13px] font-semibold leading-[18px]">
                 초대장 준비 중
-              </p>
-            </div>
+              </span>
+            </label>
           )}
           {isSelected && showCenterActions && invite && (
             <div

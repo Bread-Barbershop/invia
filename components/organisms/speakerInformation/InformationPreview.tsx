@@ -48,7 +48,7 @@ export const InformationPreview = ({
         <div className="w-83.75 overflow-hidden rounded-3xl"></div>
       )}
       <p
-        className="w-full px-5 text-center text-[16px] font-semibold"
+        className="w-full px-5 text-center text-[16px] font-semibold text-text-primary [[data-invitation-dark]_&]:text-white"
         style={{ fontFamily }}
       >
         {speaker.name}

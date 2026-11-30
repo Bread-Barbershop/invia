@@ -64,7 +64,7 @@ export const MyChildPreview = ({
         </div>
       )}
       <section
-        className="flex w-full flex-col items-center gap-2 text-text-primary"
+        className="flex w-full flex-col items-center gap-2 text-text-primary [[data-invitation-dark]_&]:text-white"
         style={{ fontFamily }}
       >
         <p className="text-[16px]">

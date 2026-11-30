@@ -1,3 +1,5 @@
+import type { AudienceVisibilityStatus } from '@/features/invitation/audiences/visibility';
+
 const GENERIC_TITLES = [
   '초대장',
   '새 초대장',
@@ -8,7 +10,7 @@ const GENERIC_TITLES = [
 ];
 
 // Drive 폴더 기본 이름("초대장 - 2026년 11월 18일 01시 06분")에서 날짜 꼬리표를 떼어낸다.
-const FOLDER_NAME_SUFFIX = /\s*[-–—|:]\s+.*$/;
+const FOLDER_NAME_SUFFIX = / - \d{4}년 \d{2}월 \d{2}일 \d{2}시 \d{2}분$/;
 const UNTITLED_CARD_TITLE = '제목 없는 초대장';
 
 function normalizeTitle(title?: string | null) {
@@ -30,14 +32,13 @@ export function isGenericInvitationTitle(title?: string | null) {
 export type InvitationCardTitleParts = {
   /** 카드에 크게 보이는 제목 */
   title: string;
-  /** 제목이 기본값이라 카드끼리 구분되지 않을 때 아래에 덧붙이는 보조 정보 */
+  /** 제목 아래에 표시하는 생성일 보조 정보 */
   meta?: string;
   isGeneric: boolean;
 };
 
 /**
- * 카드 제목과 보조 식별 정보를 만든다. 기본 폴더명은 날짜만 남은 긴 문자열이라
- * "초대장"으로 줄이고 생성일을 아래 줄에 붙여 카드를 서로 구분할 수 있게 한다.
+ * 기본 폴더명은 "초대장"으로 줄이고, 모든 제목 아래에 생성일을 표시한다.
  */
 export function getInvitationCardTitleParts(
   rawTitle?: string | null,
@@ -47,7 +48,7 @@ export function getInvitationCardTitleParts(
   const isGeneric = isGenericInvitationTitle(normalized);
 
   if (!isGeneric) {
-    return { title: normalized, isGeneric: false };
+    return { title: normalized, meta: options.createdLabel, isGeneric: false };
   }
 
   const base =
@@ -68,6 +69,7 @@ export function buildInvitationCardAccessibleName(params: {
   title: string;
   isGeneric: boolean;
   isPublished?: boolean;
+  audienceVisibility?: AudienceVisibilityStatus;
   createdLabel?: string;
 }) {
   const title = normalizeTitle(params.title) || UNTITLED_CARD_TITLE;
@@ -75,9 +77,27 @@ export function buildInvitationCardAccessibleName(params: {
 
   const parts = [title];
   if (typeof params.isPublished === 'boolean') {
-    parts.push(params.isPublished ? '공개 중' : '비공개');
+    parts.push(
+      getInvitationVisibilityLabel(
+        params.isPublished,
+        params.audienceVisibility
+      )
+    );
   }
   if (params.createdLabel) parts.push(params.createdLabel);
 
   return parts.join(', ');
+}
+
+export function getInvitationVisibilityLabel(
+  isPublished: boolean,
+  audienceVisibility?: AudienceVisibilityStatus
+) {
+  return audienceVisibility === 'pending'
+    ? '설정 확인'
+    : audienceVisibility === 'partial'
+      ? '일부 공개'
+      : isPublished
+        ? '공개'
+        : '비공개';
 }

@@ -1,3 +1,4 @@
+import { invitationActionButtonClassName } from '@/components/atoms/button/invitationActionButton.style';
 import { Image } from '@/components/atoms/image';
 import { PreviewBody } from '@/components/atoms/preview-body/PreviewBody';
 import { useBodyFontInfo } from '@/shared/hooks/useBodyFontInfo';
@@ -52,7 +53,7 @@ export const InterviewPreviewItem = ({
       )}
       {question && (
         <p
-          className="text-sm text-center font-semibold select-text"
+          className="text-sm text-center font-semibold select-text text-text-primary [[data-invitation-dark]_&]:text-white"
           data-entrance-side="right"
           style={{ fontFamily }}
         >
@@ -75,12 +76,12 @@ export const InterviewPreviewItem = ({
           <button
             type="button"
             aria-expanded={isOpen}
-            className="flex justify-center items-center py-2 px-10 rounded-lg border border-[#e5e5e8] bg-[#FFFFFF] hover:bg-gray-50 hover:border-gray-300 cursor-pointer select-none [-webkit-tap-highlight-color:transparent]"
+            className={invitationActionButtonClassName}
             draggable={false}
             onDragStart={event => event.preventDefault()}
             onClick={onToggle}
           >
-            <p className="text-sm font-bold text-text-secondary select-none">
+            <p className="text-sm font-bold select-none">
               {isOpen ? '인터뷰 닫기' : '인터뷰 더 읽어보기'}
             </p>
           </button>

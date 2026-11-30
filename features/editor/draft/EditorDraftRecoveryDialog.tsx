@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { EditorViewportBlockedContext } from '@/features/editor/EditorViewportBlockedContext';
 import {
   disableBodyScroll,
   getHiddenRoot,
@@ -22,6 +23,8 @@ type EditorDraftRecoveryDialogProps = {
   draftKey: EditorDraftKey;
   /** 테스트에서 시각을 고정하기 위해 주입한다. */
   now?: number;
+  /** 지금 로그인한 상태인지. 초안 안내 문구를 상태에 맞게 고른다. */
+  isLoggedIn?: boolean;
   onResume: () => void;
   onDraftChange: (draft: EditorDraftSnapshot) => void;
   /** 삭제가 끝난 뒤 새 편집기를 시작한다. */
@@ -39,10 +42,12 @@ export default function EditorDraftRecoveryDialog({
   draft,
   draftKey,
   now,
+  isLoggedIn = false,
   onResume,
   onDraftChange,
   onDiscard,
 }: EditorDraftRecoveryDialogProps) {
+  const viewportBlocked = useContext(EditorViewportBlockedContext);
   const dialogRef = useRef<HTMLDivElement>(null);
   const resumeButtonRef = useRef<HTMLButtonElement>(null);
   const cancelDiscardButtonRef = useRef<HTMLButtonElement>(null);
@@ -64,6 +69,7 @@ export default function EditorDraftRecoveryDialog({
   }, []);
 
   useEffect(() => {
+    if (viewportBlocked) return;
     const enableRestore = disableBodyScroll();
     getHiddenRoot();
 
@@ -74,7 +80,7 @@ export default function EditorDraftRecoveryDialog({
       enableRestore();
       removeHiddenRoot();
     };
-  }, [handleKeyDown]);
+  }, [handleKeyDown, viewportBlocked]);
 
   const cancelDiscard = useCallback(() => {
     if (discardPendingRef.current) return;
@@ -83,6 +89,7 @@ export default function EditorDraftRecoveryDialog({
   }, []);
 
   useEffect(() => {
+    if (viewportBlocked) return;
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
 
@@ -97,14 +104,14 @@ export default function EditorDraftRecoveryDialog({
 
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [cancelDiscard, isConfirmingDiscard, onResume]);
+  }, [cancelDiscard, isConfirmingDiscard, onResume, viewportBlocked]);
 
   useEffect(() => {
-    if (isDiscarding) return;
+    if (isDiscarding || viewportBlocked) return;
 
     const button = isConfirmingDiscard ? cancelDiscardButtonRef : resumeButtonRef;
     button.current?.focus();
-  }, [isConfirmingDiscard, isDiscarding]);
+  }, [isConfirmingDiscard, isDiscarding, viewportBlocked]);
 
   async function confirmDiscard() {
     if (discardPendingRef.current) return;
@@ -128,7 +135,7 @@ export default function EditorDraftRecoveryDialog({
     }
   }
 
-  if (typeof document === 'undefined') return null;
+  if (viewportBlocked || typeof document === 'undefined') return null;
 
   return createPortal(
     <div
@@ -164,7 +171,9 @@ export default function EditorDraftRecoveryDialog({
             id={DESCRIPTION_ID}
             className="break-keep text-[13px] leading-5 text-text-secondary"
           >
-            로그인하기 전에 저장하려던 작업이에요. 초안은 일주일 동안 보관돼요.
+            {isLoggedIn
+              ? '로그인 계정과 별개로 이 기기에 남아 있는 초안이에요. 초안은 일주일 동안 보관돼요.'
+              : '로그인하기 전에 저장하려던 작업이에요. 초안은 일주일 동안 보관돼요.'}
           </p>
           {discardNotice === 'changed' && (
             <p

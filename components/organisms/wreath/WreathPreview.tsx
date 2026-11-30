@@ -24,7 +24,7 @@ export function WreathPreview({ blockInfo, titleClassName, className = '', ...re
     <MiddlePreviewWrapper className={className} titleClassName={titleClassName}
       mainTitle={p.title} mainTitleDefault="축하 화환 안내" {...rest}>
       <div className="flex w-full flex-col items-center gap-4">
-        <p className="whitespace-pre-wrap break-words text-center text-sm leading-relaxed text-text-secondary">
+        <p className="whitespace-pre-wrap break-words text-center text-sm leading-relaxed text-text-secondary [[data-invitation-dark]_&]:text-white/85">
           {p.mode === 'order' ? p.orderMessage : p.declineMessage}
         </p>
         {p.mode === 'order' && (

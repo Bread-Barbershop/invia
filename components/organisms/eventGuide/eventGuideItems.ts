@@ -129,6 +129,40 @@ const PRESETS: Record<InvitationType, Omit<EventGuideItem, 'id'>[]> = {
       place: '',
     },
   ],
+  homeParty: [
+    {
+      title: '집 구경',
+      description: '새로 꾸민 공간을 천천히 둘러보세요.',
+      time: '도착 후',
+      place: '거실 · 주방',
+    },
+    {
+      title: '함께 만드는 한 접시',
+      description: '한 사람당 한 가지씩 얹어 마지막 접시를 완성해요.',
+      time: '식사 전',
+      place: '주방',
+    },
+  ],
+  exhibition: [
+    {
+      title: '작가의 도슨트',
+      description: '작업 순서대로 직접 설명하는 시간입니다.',
+      time: '오프닝 중',
+      place: '전시장 안쪽',
+    },
+    {
+      title: '차와 음악',
+      description: '따뜻한 차를 한 잔 들고 천천히 둘러보세요.',
+      time: '상시',
+      place: '입구 옆 테이블',
+    },
+    {
+      title: '엽서 쓰기',
+      description: '작가에게 한 줄 남겨 주시면 전해 드려요.',
+      time: '상시',
+      place: '창가 자리',
+    },
+  ],
 };
 
 export function createEventGuideItem(
@@ -149,9 +183,7 @@ export function createEventGuideItem(
 }
 
 export function getEventGuidePreset(type: InvitationType): EventGuideItem[] {
-  return (PRESETS[type] ?? PRESETS.etc).map(item =>
-    createEventGuideItem(item)
-  );
+  return (PRESETS[type] ?? PRESETS.etc).map(item => createEventGuideItem(item));
 }
 
 export function normalizeEventGuideItems(value: unknown): EventGuideItem[] {
