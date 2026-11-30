@@ -6,9 +6,11 @@ import { RangeControl } from '@/components/molecules/range-control/RangeControl'
 import { LeftEditorWrapper } from '@/components/organisms/wrapper/LeftEditorWrapper';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 
+import { useImageUploadPreparation } from '../../hooks/useImageUploadPreparation';
 import { isFilledSlotImage } from '../../utils/imageSlot';
 
 import { ImagePreview } from './ImagePreview';
+import { ImageUploadStatus } from './ImageUploadStatus';
 
 const POSITION_MIN = -50;
 const POSITION_MAX = 50;
@@ -29,7 +31,6 @@ export const TemplateImagePanel = () => {
   const {
     canvas,
     activeInfo,
-    compressImage,
     replaceSlotImageBySlot,
     getSlotImagePositionBySlot,
     updateSlotImagePositionBySlot,
@@ -39,6 +40,9 @@ export const TemplateImagePanel = () => {
     startCrop,
     getActiveSlotEntity,
   } = useFabricContext();
+  const { preparing, error, prepare } = useImageUploadPreparation({
+    maxDimension: 1600,
+  });
   const inputRef = useRef<HTMLInputElement>(null);
   const [imageSrc, setImageSrc] = useState('');
   const [displayValue, setDisplayValue] = useState({
@@ -80,19 +84,15 @@ export const TemplateImagePanel = () => {
     inputRef.current?.click();
   };
 
-  const handleChangeImage = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleChangeImage = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file || !canvas || !activeSlotKey) return;
 
-    const reader = new FileReader();
-    reader.onload = async loadEvent => {
-      const base64 = loadEvent.target?.result;
-      if (typeof base64 !== 'string') return;
-      const compressed = await compressImage(base64);
-      await replaceSlotImageBySlot(activeSlotKey, compressed);
-    };
-    reader.readAsDataURL(file);
+    const prepared = await prepare(file);
+    if (!prepared) return;
+
+    await replaceSlotImageBySlot(activeSlotKey, prepared.dataUrl);
   };
 
   const handleSlotPositionChange = (axis: 'x' | 'y', value: number) => {
@@ -164,12 +164,14 @@ export const TemplateImagePanel = () => {
         onUploadClick={handleUploadClick}
         onInputChange={handleChangeImage}
         allowPreviewClick={true}
+        busy={preparing}
         emptyStateContent={
           <p className="text-base font-medium text-black">
             이미지를 추가해주세요
           </p>
         }
       />
+      <ImageUploadStatus preparing={preparing} error={error} />
       {filledImage && (
         <Button
           className="w-fit shrink-0 whitespace-nowrap px-3 motion-safe:animate-[fade-in_180ms_ease-out]"

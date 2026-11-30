@@ -1,8 +1,10 @@
 import { Canvas, Pattern, util } from 'fabric';
 import { Image } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 
 import { useFabricContext } from '../../context/FabricContext';
+import { useImageUploadPreparation } from '../../hooks/useImageUploadPreparation';
+import { ImageUploadStatus } from '../image/ImageUploadStatus';
 
 interface Props {
   canvas: Canvas | null;
@@ -12,6 +14,10 @@ interface Props {
 function TextBackground({ canvas, applyRichStyle }: Props) {
   const [patternUrl, setPatternUrl] = useState<string>();
   const { setPatternOffset } = useFabricContext();
+  const { preparing, error, prepare } = useImageUploadPreparation({
+    maxDimension: 1024,
+    quality: 0.82,
+  });
   const [offsets, setOffsets] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
@@ -77,6 +83,23 @@ function TextBackground({ canvas, applyRichStyle }: Props) {
   const handlePatternChange = (url: string) => {
     setPatternUrl(url);
   };
+
+  const handlePatternFileChange = async (
+    event: ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    // 같은 파일을 다시 골라도 적용되도록 입력값을 비운다.
+    event.target.value = '';
+    if (!file) return;
+
+    // 원본 파일을 blob: URL로 바로 쓰면 압축 없이 수 MB가 캔버스에 들어가고,
+    // 저장된 JSON에 blob: 주소가 남아 다시 열었을 때 질감이 사라진다.
+    // → 적정 크기 data URL로 바꿔 저장·공유 후에도 유지되게 한다.
+    const prepared = await prepare(file);
+    if (!prepared) return;
+
+    handlePatternChange(prepared.dataUrl);
+  };
   return (
     <div className="relative flex flex-col gap-4 p-4 bg-bg-secondary rounded-md">
       <div className="flex items-center gap-2">
@@ -90,16 +113,12 @@ function TextBackground({ canvas, applyRichStyle }: Props) {
             type="file"
             accept="image/*"
             className="hidden"
-            onChange={e => {
-              const file = e.target.files?.[0];
-              if (file) {
-                const url = URL.createObjectURL(file);
-                handlePatternChange(url);
-              }
-            }}
+            disabled={preparing}
+            onChange={handlePatternFileChange}
           />
         </label>
       </div>
+      <ImageUploadStatus preparing={preparing} error={error} />
 
       <div className=" flex flex-col gap-3">
         <div className="flex flex-col gap-1">
