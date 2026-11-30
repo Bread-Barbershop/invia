@@ -1,7 +1,6 @@
 'use client';
 import { autoUpdate } from '@floating-ui/dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
 import {
   type RefObject,
   useCallback,
@@ -13,6 +12,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 
+import { UtilityButton } from '@/components/atoms/button';
 import type { MealMenuStyle } from '@/components/organisms/mealMenu/mealMenuContent';
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import {
@@ -48,9 +48,16 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
   );
   const [activeTab, setActiveTab] = useState<string | null>(null);
   const currentType = useEditorStore(state => state.block[0]?.type ?? null);
-  // 사용자가 탭을 누르거나 스크롤하기 전에는 지금 만드는 초대장 분류를 보여준다.
-  const active = activeTab ?? currentType ?? 'wedding';
+  const active = activeTab ?? 'all';
   const [searchQuery, setSearchQuery] = useState('');
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (!open) {
+      setActiveTab(null);
+      setSearchQuery('');
+    }
+  }
   const [templatePickerType, setTemplatePickerType] =
     useState<InvitationTemplateType | null>(null);
   const [mealMenuPickerType, setMealMenuPickerType] =
@@ -67,17 +74,12 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
       ? '초대장 템플릿 선택'
       : '블록 추가';
 
-  const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const dialogRef = useRef<HTMLDivElement>(null);
   const [menuPosition, setMenuPosition] = useState<{
     top: number;
     left: number;
   }>();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const isManualScrolling = useRef(false);
-  const manualScrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null
-  );
 
   const handleClose = useCallback(() => {
     if (isApplying) return;
@@ -153,63 +155,10 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
     };
   }, [open]);
 
-  useEffect(() => {
-    if (!open || isPickerOpen) return;
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
-    const observer = new IntersectionObserver(
-      entries => {
-        if (isManualScrolling.current) return;
-
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            const type = entry.target.getAttribute('data-type');
-            if (type) setActiveTab(type);
-          }
-        });
-      },
-      {
-        root: scrollContainerRef.current,
-        threshold: 0.9,
-      }
-    );
-
-    Object.values(sectionRefs.current).forEach(el => {
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, [open, isPickerOpen, searchQuery]);
-
-  useEffect(() => {
-    return () => {
-      if (manualScrollTimeoutRef.current) {
-        clearTimeout(manualScrollTimeoutRef.current);
-      }
-    };
-  }, []);
-
   const handleTabClick = (english: string) => {
-    if (searchQuery) {
-      setSearchQuery('');
-    }
-
-    if (manualScrollTimeoutRef.current) {
-      clearTimeout(manualScrollTimeoutRef.current);
-    }
-
-    isManualScrolling.current = true;
+    setSearchQuery('');
     setActiveTab(english);
-    sectionRefs.current[english]?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
-
-    manualScrollTimeoutRef.current = setTimeout(() => {
-      isManualScrolling.current = false;
-      manualScrollTimeoutRef.current = null;
-    }, 800);
+    if (scrollContainerRef.current) scrollContainerRef.current.scrollTop = 0;
   };
 
   const handleOpenTemplatePicker = (type: InvitationTemplateType) => {
@@ -291,28 +240,33 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
                   <p className="select-none text-sm font-semibold text-text-primary">
                     블록 추가
                   </p>
-                  <button
-                    type="button"
+                  <UtilityButton
+                    variant="danger"
+                    size="md"
                     aria-label="블록 추가 닫기"
                     onClick={handleClose}
-                    className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
-                    <X size={16} />
-                  </button>
+                    닫기
+                  </UtilityButton>
                 </div>
                 <div>
                   <TabArea
                     active={active}
                     tabClick={english => handleTabClick(english)}
                     searchQuery={searchQuery}
-                    onSearchChange={setSearchQuery}
+                    onSearchChange={query => {
+                      setSearchQuery(query);
+                      setActiveTab('all');
+                      if (scrollContainerRef.current)
+                        scrollContainerRef.current.scrollTop = 0;
+                    }}
                     currentType={currentType}
                   />
                 </div>
                 <ContentsArea
                   scrollContainerRef={scrollContainerRef}
-                  sectionRefs={sectionRefs}
                   searchQuery={searchQuery}
+                  activeCategory={active}
                   currentType={currentType}
                   onOpenTemplatePicker={handleOpenTemplatePicker}
                   onOpenMealMenuPicker={setMealMenuPickerType}

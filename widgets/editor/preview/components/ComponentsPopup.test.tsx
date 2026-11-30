@@ -8,16 +8,14 @@ jest.mock('@floating-ui/dom', () => ({
 }));
 
 jest.mock('@/widgets/editor/preview/hooks/useInvitationTemplate', () => ({
-  useInvitationTemplate: () => ({ applyTemplate: jest.fn(), isApplying: false }),
+  useInvitationTemplate: () => ({
+    applyTemplate: jest.fn(),
+    isApplying: false,
+  }),
 }));
 
 jest.mock('@/shared/data/invitationTemplates', () => ({
   getInvitationTemplates: () => [{ id: 'template-1' }],
-}));
-
-jest.mock('./ContentsArea', () => ({
-  __esModule: true,
-  default: () => <div data-testid="blocks-area" />,
 }));
 
 describe('ComponentsPopup 닫기', () => {
@@ -56,6 +54,60 @@ describe('ComponentsPopup 닫기', () => {
       <ComponentsPopup anchorRef={createAnchorRef()} onPopClose={jest.fn()} />
     );
 
-    expect(screen.getByRole('dialog', { name: '블록 추가' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('dialog', { name: '블록 추가' })
+    ).toBeInTheDocument();
+  });
+
+  it('전체와 개별 분류를 전환하고 검색은 전체 분류에서 수행한다', () => {
+    const { rerender } = render(
+      <ComponentsPopup anchorRef={createAnchorRef()} onPopClose={jest.fn()} />
+    );
+    expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute(
+      'aria-current',
+      'location'
+    );
+    expect(screen.getByRole('heading', { name: '결혼식' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '세미나' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '세미나' }));
+    expect(screen.getByRole('button', { name: '세미나' })).toHaveAttribute(
+      'aria-current',
+      'location'
+    );
+    expect(screen.getByRole('heading', { name: '세미나' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: '결혼식' })
+    ).not.toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('블록 검색'), {
+      target: { value: '결혼식' },
+    });
+    expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute(
+      'aria-current',
+      'location'
+    );
+    expect(screen.getByRole('heading', { name: '결혼식' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '세미나' }));
+    expect(screen.getByPlaceholderText('블록 검색')).toHaveValue('');
+    expect(
+      screen.queryByRole('heading', { name: '결혼식' })
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '전체' }));
+    expect(screen.getByRole('heading', { name: '결혼식' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '세미나' }));
+    const anchorRef = createAnchorRef();
+    rerender(
+      <ComponentsPopup
+        open={false}
+        anchorRef={anchorRef}
+        onPopClose={jest.fn()}
+      />
+    );
+    rerender(
+      <ComponentsPopup open anchorRef={anchorRef} onPopClose={jest.fn()} />
+    );
+    expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute(
+      'aria-current',
+      'location'
+    );
   });
 });

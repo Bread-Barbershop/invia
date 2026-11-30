@@ -28,8 +28,8 @@ const COLORS = {
 
 interface Props {
   scrollContainerRef: RefObject<HTMLDivElement | null>;
-  sectionRefs: RefObject<Record<string, HTMLDivElement | null>>;
   searchQuery?: string;
+  activeCategory?: string;
   /** 지금 편집 중인 초대장 종류. 있으면 그 분류를 맨 앞에 보여준다. */
   currentType?: InvitationType | null;
   onOpenTemplatePicker: (type: InvitationTemplateType) => void;
@@ -38,8 +38,8 @@ interface Props {
 
 function ContentsArea({
   scrollContainerRef,
-  sectionRefs,
   searchQuery = '',
+  activeCategory = 'all',
   currentType = null,
   onOpenTemplatePicker,
   onOpenMealMenuPicker,
@@ -67,6 +67,12 @@ function ContentsArea({
       ),
     [filteredCategories, query, currentType]
   );
+  const visibleCategories =
+    query || activeCategory === 'all'
+      ? orderedCategories
+      : orderedCategories.filter(
+          category => category.english === activeCategory
+        );
 
   const resolveInvitationType = (
     category: InvitationType | 'layout'
@@ -119,7 +125,7 @@ function ContentsArea({
       className="overflow-y-auto px-5 flex flex-col gap-5 popup-custom-scrollbar"
       ref={scrollContainerRef}
     >
-      {orderedCategories.length === 0 ? (
+      {visibleCategories.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-text-tertiary select-none">
           <Search size={32} className="mb-2 text-neutral-300" />
           <p className="text-sm font-medium">검색 결과가 없습니다.</p>
@@ -128,14 +134,8 @@ function ContentsArea({
           </p>
         </div>
       ) : (
-        orderedCategories.map(items => (
-          <div
-            key={items.english}
-            data-type={items.english}
-            ref={el => {
-              sectionRefs.current[items.english] = el;
-            }}
-          >
+        visibleCategories.map(items => (
+          <div key={items.english} data-type={items.english}>
             <div className="font-semibold flex justify-between items-center h-11">
               <div className="flex items-center gap-1.5">
                 <h2 className="text-sm font-semibold">{items.korea}</h2>
