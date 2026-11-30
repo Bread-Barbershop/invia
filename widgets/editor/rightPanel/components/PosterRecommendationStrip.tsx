@@ -69,7 +69,7 @@ export function PosterRecommendationStrip() {
         aria-label="추천 표지 목록"
       >
         {recommendations.map(({ template, reasons }) => (
-          <li key={template.id} className="w-[92px] shrink-0">
+          <li key={template.id} className="w-[76px] shrink-0">
             <button
               type="button"
               disabled={isApplying}
@@ -80,8 +80,8 @@ export function PosterRecommendationStrip() {
               title={`${template.name} · ${reasons.join(' · ')}`}
               className="group flex w-full cursor-pointer flex-col text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-50"
             >
-              <span className="block h-[184px] w-full overflow-hidden rounded-md border border-black/10 shadow-sm transition-shadow group-hover:shadow-md">
-                <InvitationTemplatePoster template={template} sizes="92px" />
+              <span className="block h-[165px] w-full overflow-hidden rounded-md border border-black/10 shadow-sm transition-shadow group-hover:shadow-md">
+                <InvitationTemplatePoster template={template} sizes="76px" />
               </span>
               <span className="mt-1 block truncate text-[11px] font-semibold text-text-primary">
                 {template.name}
