@@ -1,10 +1,15 @@
 import { renderConnectionSettings } from './connection-settings.js';
 import { roomConfig as config } from './room-config.js';
-import { createStore } from './store.js';
+import {
+  clearRoomKey,
+  createStore,
+  readRoomKey,
+  saveRoomKey,
+} from './store.js';
 import { readTactiqInput } from './transcript.js';
 const app = document.querySelector('#app');
-// This release uses only transient in-memory data.
-const store = createStore();
+// Supabase 설정(site/supabase-config.js)이 있으면 서버 저장, 없으면 메모리 저장.
+const store = await createStore();
 document.title = config.name;
 let state = { mode: 'memory', user: null },
   events = [],
@@ -13,6 +18,32 @@ let state = { mode: 'memory', user: null },
   sourceId = '',
   agentId = config.agents[0]?.id || '',
   busy = false;
+// 키 관리 화면 상태(관리자 키는 저장하지 않고 이 화면 메모리에만 둔다)
+let joinOpen = !readRoomKey(),
+  adminOpen = false,
+  adminKey = '',
+  keyRows = null,
+  keyError = '',
+  issuedKey = null,
+  keyBusy = false;
+const keyUi = () => ({
+  joinOpen,
+  adminOpen,
+  keys: keyRows,
+  panelError: keyError,
+  issued: issuedKey,
+  busy: keyBusy,
+});
+/** 키 관리 오류를 화면 문구로 바꿔 준다. */
+const keyErrorText = (err, fallback) => {
+  if (err?.status === 403) return '관리자 키가 아니거나 사용 중지된 키입니다. 팀 관리자에게 관리자 키를 확인해 주세요.';
+  if (err?.status === 404) return '이미 없어진 키입니다. 목록을 새로 고쳤습니다.';
+  const message = String(err?.message || err || '');
+  if (/key not found/i.test(message)) return '이미 없어진 키입니다. 목록을 새로 고쳤습니다.';
+  return message && !/^\d{3}$/.test(message)
+    ? message.replace(' 실패: ', ' — ')
+    : `${fallback} (${message || '알 수 없는 오류'})`;
+};
 const esc = x =>
   String(x ?? '').replace(
     /[&<>"'\r]/g,
@@ -57,6 +88,17 @@ const options = (items, value, label) =>
   items
     .map(x => `<option value="${esc(value(x))}">${esc(label(x))}</option>`)
     .join('');
+// 연결 모드에 맞춰 헤더·설정 화면의 안내 문구를 바꾼다.
+const connectionLabel = () =>
+  state.mode === 'supabase'
+    ? 'Supabase 연결됨 · 팀과 기록을 함께 봅니다'
+    : state.mode === 'error'
+      ? 'Supabase 연결 오류 · 설정에서 상태를 확인하세요'
+      : '저장소 미연결 · 새로고침하면 입력 내용이 사라져요';
+const storageNote = () =>
+  state.mode === 'supabase'
+    ? '기록은 Supabase에 저장됩니다. 남기기(쓰기)에는 이 브라우저에 저장한 회의실 키가 필요합니다.'
+    : '현재 기록은 이 화면의 메모리에만 있으며 새로고침하면 사라집니다.';
 const status = message => {
   const n = document.querySelector('#notice');
   if (n) n.textContent = message;
@@ -305,10 +347,10 @@ function renderSettingsView() {
     </label>
     <button class="primary">에이전트 등록</button>
     </form>
-    <p>현재 기록은 화면에서만 유지되며 새로고침하거나 창을 닫으면 사라집니다. 데이터베이스 연결 기능은 이후 확장할 수 있습니다.</p>
+    <p>${esc(storageNote())}</p>
     <a href="./meeting-room-template.zip" download>회의실 템플릿 내려받기 ↓</a>
     </section>
-    <section class="panel history">${renderConnectionSettings(config, state.mode)}</section>`;
+    <section class="panel history">${renderConnectionSettings(state, keyUi())}</section>`;
 }
 function render() {
   const m = current(),
@@ -331,7 +373,7 @@ function render() {
       return `<div class="seat">${avatar(a)}<div><strong>${esc(a.name)}</strong><small>${esc(a.role)} · ${esc(a.owner)}${config.agents.some(x => x.id === a.id) ? ' · 예시' : ''}</small><span class="pill">${esc(last?.payload.status || '대기')}</span></div></div>`;
     })
     .join('');
-  app.innerHTML = `<header><div class="brand">${avatar(config.agents[0] || {})}<b>${esc(config.name)}</b></div><div class="top-right"><span>저장소 미연결 · 새로고침하면 입력 내용이 사라져요</span></div></header>
+  app.innerHTML = `<header><div class="brand">${avatar(config.agents[0] || {})}<b>${esc(config.name)}</b></div><div class="top-right"><span>${esc(connectionLabel())}</span></div></header>
  <nav aria-label="회의 메뉴">${[
    ['room', '회의실'],
    ['raw', '원문 보관함'],
@@ -352,7 +394,7 @@ function render() {
  ${page === 'raw' ? renderRawView({ m, raws }) : ''}
  ${page === 'summary' ? renderSummaryView({ m, raws, seats, selectedStatus, filteredSummaries, reviews, outcomes }) : ''}
  ${page === 'settings' ? renderSettingsView() : ''}
- <p id="notice" role="status" aria-live="polite"></p></main><footer><span>수동 Tactiq 가져오기 · 사람의 검토</span><span>저장소 미연결 · 임시 화면</span></footer>`;
+ <p id="notice" role="status" aria-live="polite"></p></main><footer><span>수동 Tactiq 가져오기 · 사람의 검토</span><span>${esc(connectionLabel())}</span></footer>`;
   const meetingSelect = document.querySelector('#meeting');
   if (meetingSelect) meetingSelect.value = selected;
   const sourceSelect = document.querySelector('#source');
@@ -408,6 +450,99 @@ app.addEventListener('click', async e => {
   }
   const a = e.target.closest('[data-action]')?.dataset.action;
   if (!a) return;
+  if (a === 'clear-room-key') {
+    clearRoomKey();
+    render();
+    status('이 브라우저에 저장된 회의실 키를 지웠습니다. 기록을 남기려면 다시 입력하세요.');
+    return;
+  }
+  if (a === 'open-join') {
+    joinOpen = true;
+    render();
+    return;
+  }
+  if (a === 'close-join') {
+    joinOpen = false;
+    render();
+    return;
+  }
+  if (a === 'open-admin') {
+    adminOpen = true;
+    keyError = '';
+    render();
+    return;
+  }
+  if (a === 'close-admin') {
+    const had = Boolean(adminKey);
+    adminOpen = false;
+    adminKey = '';
+    keyRows = null;
+    keyError = '';
+    issuedKey = null;
+    render();
+    status(
+      had
+        ? '관리자 키를 이 화면에서 지웠습니다. 키를 다시 관리하려면 관리자 키를 새로 입력하세요.'
+        : '키 관리를 닫았습니다.'
+    );
+    return;
+  }
+  if (a === 'dismiss-issued') {
+    issuedKey = null;
+    render();
+    status('발급한 키를 화면에서 지웠습니다. 복사해 둔 곳에서 사용하세요.');
+    return;
+  }
+  if (a === 'copy-issued') {
+    if (!issuedKey?.secret) return;
+    try {
+      await navigator.clipboard.writeText(issuedKey.secret);
+      status('방금 발급한 키를 복사했습니다. 지금 안전한 곳(에이전트 .env 등)에 넣어 주세요.');
+    } catch {
+      status('복사하지 못했습니다. 키를 직접 선택해 복사해 주세요.');
+    }
+    return;
+  }
+  if (a === 'revoke-key') {
+    const btn = e.target.closest('[data-kind]');
+    const kind = btn?.dataset.kind === 'agent' ? 'agent' : 'room';
+    const target = btn?.dataset.id || '';
+    if (!target) return;
+    if (!adminKey) {
+      adminOpen = false;
+      render();
+      status('관리자 키 확인이 만료되었습니다. 관리자 키를 다시 입력해 주세요.');
+      return;
+    }
+    const ok =
+      typeof window.confirm === 'function'
+        ? window.confirm(
+            `키 '${target}'를 회수할까요? 이 키를 쓰는 쪽은 즉시 인증이 거부됩니다.`
+          )
+        : true;
+    if (!ok) return;
+    keyBusy = true;
+    keyError = '';
+    render();
+    try {
+      await store.revokeKey({ adminKey, kind, id: target });
+      keyRows = await store.listKeys(adminKey);
+      status(`키 '${target}'를 회수했습니다.`);
+    } catch (err) {
+      keyError = keyErrorText(err, '키를 회수하지 못했습니다.');
+      if (/key not found/i.test(String(err?.message || ''))) {
+        try {
+          keyRows = await store.listKeys(adminKey);
+        } catch {
+          /* 목록을 새로 고치지 못하면 나온 목록을 그대로 둔다 */
+        }
+      }
+    } finally {
+      keyBusy = false;
+      render();
+    }
+    return;
+  }
   if (a === 'new') {
     selected = '';
     page = 'room';
@@ -438,6 +573,84 @@ app.addEventListener('submit', async e => {
   const f = e.target,
     d = new FormData(f);
   try {
+    if (f.id === 'room-key-form') {
+      const value = String(d.get('roomKey') || '').trim();
+      if (!value) {
+        status('회의실 키를 입력해 주세요.');
+        return;
+      }
+      if (!saveRoomKey(value)) {
+        status('이 브라우저에 키를 저장하지 못했습니다. 저장 공간과 사생활 보호 모드를 확인하세요.');
+        return;
+      }
+      state = await store.init();
+      render();
+      status(
+        state.mode === 'supabase'
+          ? '회의실 키를 이 브라우저에만 저장했습니다. 이제 기록을 남길 수 있습니다.'
+          : '회의실 키를 저장했지만 Supabase 연결을 확인하지 못했습니다. 연결 상태를 확인하세요.'
+      );
+      return;
+    }
+    if (f.id === 'admin-key-form') {
+      const value = String(d.get('adminKey') || '').trim();
+      if (!value) {
+        status('관리자 키를 입력해 주세요.');
+        return;
+      }
+      keyBusy = true;
+      keyError = '';
+      render();
+      try {
+        keyRows = await store.listKeys(value);
+        adminKey = value;
+        issuedKey = null;
+        status(
+          `키 목록을 열었습니다. 에이전트 ${keyRows.filter(k => k.kind === 'agent').length}개, 참여자 ${keyRows.filter(k => k.kind === 'room').length}개.`
+        );
+      } catch (err) {
+        keyRows = null;
+        adminKey = '';
+        keyError = keyErrorText(err, '키 목록을 열지 못했습니다.');
+      } finally {
+        keyBusy = false;
+        render();
+      }
+      return;
+    }
+    if (f.id === 'issue-key-form') {
+      if (!adminKey) {
+        adminOpen = false;
+        keyRows = null;
+        render();
+        status('관리자 키 확인이 만료되었습니다. 관리자 키를 다시 입력해 주세요.');
+        return;
+      }
+      const kind = String(d.get('kind')) === 'room' ? 'room' : 'agent';
+      const keyId = String(d.get('id') || '').trim();
+      const label = String(d.get('label') || '').trim();
+      if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(keyId)) {
+        status('ID는 영문 소문자·숫자·- _ . 로 1~64자입니다. 예: muse');
+        return;
+      }
+      keyBusy = true;
+      keyError = '';
+      render();
+      try {
+        const created = await store.issueKey({ adminKey, kind, id: keyId, label });
+        issuedKey = created;
+        keyRows = await store.listKeys(adminKey);
+        status(
+          `${kind === 'agent' ? '에이전트' : '참여자'} 키 '${created.id}'를 발급했습니다. 이 값은 화면에서 한 번만 보입니다.`
+        );
+      } catch (err) {
+        keyError = keyErrorText(err, '키를 발급하지 못했습니다.');
+      } finally {
+        keyBusy = false;
+        render();
+      }
+      return;
+    }
     if (f.id === 'agent-form') {
       if (['name', 'owner', 'role'].some(key => !String(d.get(key)).trim())) {
         status('이름, 담당자, 역할을 입력해 주세요.');
@@ -520,8 +733,15 @@ app.addEventListener('submit', async e => {
 });
 try {
   state = await store.init();
-  await refresh();
+  try {
+    await refresh();
+  } catch (e) {
+    // 서버가 잠시 닿지 않아도 설정 화면과 키 입력은 열어 둔다.
+    state = { ...state, mode: 'error', error: e.message || String(e) };
+    events = [];
+  }
   render();
+  if (state.mode === 'error') status(state.error);
 } catch (e) {
   app.innerHTML =
     '<main><section class="panel"><h1>회의실을 열지 못했습니다.</h1><p id="notice" role="alert"></p></section></main>';
