@@ -177,17 +177,22 @@ export function renderConnectionSettings(state = {}, ui = {}) {
       : '';
   const joinOpen = Boolean(ui.joinOpen);
   const adminOpen = Boolean(ui.adminOpen);
+  // 메모리 모드에서는 키도 관리자도 없으므로 진입점을 그리지 않는다(안내 문구만 남긴다).
+  const entry =
+    mode === 'memory'
+      ? ''
+      : `<div class="entry-actions">
+      <button type="button" class="primary" data-action="${joinOpen ? 'close-join' : 'open-join'}" aria-expanded="${joinOpen}">회의실 입장하기</button>
+      <button type="button" data-action="${adminOpen ? 'close-admin' : 'open-admin'}" aria-expanded="${adminOpen}">키 관리하기</button>
+    </div>
+    <p class="key-state">회의실 입장하기 — 팀에서 받은 키를 이 브라우저에 저장하고 회의록을 남깁니다. 키 관리하기 — 관리자 키로 에이전트·참여자 키를 발급하거나 회수합니다.</p>
+    ${joinPanel(ui)}
+    ${adminPanel({ ...ui, adminOpen })}`;
   return `<section aria-labelledby="connection-settings-title" class="connection">
     <h3 id="connection-settings-title">연결 상태</h3>
     <p><strong>${info.label}</strong> · ${info.detail}</p>
     ${error}
     ${mode === 'memory' ? memoryHint : ''}
-    <div class="entry-actions">
-      <button type="button" class="primary" data-action="${joinOpen ? 'close-join' : 'open-join'}" aria-expanded="${joinOpen}">회의실 입장하기</button>
-      <button type="button" data-action="${adminOpen ? 'close-admin' : 'open-admin'}" aria-expanded="${adminOpen}">키 관리하기</button>
-    </div>
-    <p class="key-state">회의실 입장하기 — 팀에서 받은 키를 이 브라우저에 저장하고 회의록을 남깁니다. 키 관리하기 — 관리자 키로 에이전트·참여자 키를 발급하거나 회수합니다.</p>
-    ${mode === 'memory' ? '' : joinPanel(ui)}
-    ${mode === 'memory' ? '' : adminPanel({ ...ui, adminOpen })}
+    ${entry}
   </section>`;
 }
