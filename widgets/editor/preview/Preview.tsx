@@ -23,15 +23,20 @@ import { InvitationBackgroundTexture } from '@/components/molecules/invitation-b
 import { getBlockEntrance } from '@/components/molecules/scroll-fade-in/animationConfig';
 import { ScrollFadeIn } from '@/components/molecules/scroll-fade-in/ScrollFadeIn';
 import { EditorBgmOverlay } from '@/components/organisms/bgm/components/EditorBgmOverlay';
-import InvitationChapter from '@/components/organisms/invitation-chapter/InvitationChapter';
+import InvitationChapter, {
+  getBlockTitleColor,
+} from '@/components/organisms/invitation-chapter/InvitationChapter';
 import { AmbientParticles } from '@/components/organisms/visualEffects/ParticleLayer';
 import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
 import CalloutIcon from '@/shared/assets/icons/callout.svg';
 import { componentCls } from '@/shared/data/componentsInfo/componentInfo';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
 import { blockRegistry } from '@/shared/data/registry/registry';
+import { getStylePreset } from '@/shared/data/stylePresets';
+import { hasCustomFontFace, loadCustomFont } from '@/shared/fonts/fontLoader';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useEditorCalloutStore } from '@/shared/store/useEditorCalloutStore';
+import { effectiveStylePreset } from '@/shared/utils/effectiveStylePreset';
 import { usesDarkInvitationCards } from '@/shared/utils/invitationBackgroundColor';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
 import { MainPosterPreview } from '@/widgets/mainPoster/components/MainPosterPreview';
@@ -78,13 +83,15 @@ function Preview({
     selectedId,
     selectedBlock,
     setIsEdit,
-    backgroundColor,
-    backgroundTexture,
-    darkCards,
+    baseBackgroundColor,
+    baseBackgroundTexture,
+    titleData,
+    bodyData,
+    stylePresetId,
     scrollAnimation,
     invitationEffects,
     invitationEffectsReplay,
-    sectionStyle,
+    baseSectionStyle,
     moveBlock,
   } = useEditorStore(
     useShallow(state => ({
@@ -92,20 +99,42 @@ function Preview({
       selectedId: state.selectedId,
       selectedBlock: state.selectedBlock,
       setIsEdit: state.setIsEdit,
-      backgroundColor: state.backgroundColor,
-      backgroundTexture: state.backgroundTexture,
-      darkCards: usesDarkInvitationCards(
-        state.backgroundColor,
-        state.titleData,
-        state.bodyData
-      ),
+      baseBackgroundColor: state.backgroundColor,
+      baseBackgroundTexture: state.backgroundTexture,
+      titleData: state.titleData,
+      bodyData: state.bodyData,
+      stylePresetId: state.stylePresetId,
       scrollAnimation: state.scrollAnimation,
       invitationEffects: state.invitationEffects,
       invitationEffectsReplay: state.invitationEffectsReplay,
-      sectionStyle: state.sectionStyle,
+      baseSectionStyle: state.sectionStyle,
       moveBlock: state.moveBlock,
     }))
   );
+  const effective = effectiveStylePreset(
+    {
+      backgroundColor: baseBackgroundColor,
+      backgroundTexture: baseBackgroundTexture,
+      titleData,
+      bodyData,
+      sectionStyle: baseSectionStyle,
+    },
+    stylePresetId
+  );
+  const { backgroundColor, backgroundTexture, sectionStyle } = effective;
+  const darkCards = usesDarkInvitationCards(
+    backgroundColor,
+    effective.titleData,
+    effective.bodyData
+  );
+  useEffect(() => {
+    const preset = stylePresetId && getStylePreset(stylePresetId);
+    if (!preset) return;
+    [preset.titleData, preset.bodyData].forEach(({ font, fontWeight }) => {
+      if (hasCustomFontFace(font, fontWeight))
+        void loadCustomFont(font, fontWeight).catch(() => {});
+    });
+  }, [stylePresetId]);
   const effects = resolveInvitationEffects(invitationEffects, block);
   const isPreviewCalloutOpen = useEditorCalloutStore(
     state => state.callouts['preview-panel']
@@ -288,6 +317,7 @@ function Preview({
                           collectionStyle={comp.props.collectionStyle}
                           sectionStyle={comp.props.sectionStyle}
                           defaultStyle={sectionStyle}
+                          titleColor={getBlockTitleColor(comp.props)}
                         >
                           <View
                             blockInfo={comp}

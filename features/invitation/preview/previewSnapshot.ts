@@ -67,6 +67,7 @@ export function createPreviewSnapshot(posterDataUrl: string) {
         backgroundColor: editor.backgroundColor,
         backgroundTexture: editor.backgroundTexture,
         sectionStyle: editor.sectionStyle,
+        stylePresetId: editor.stylePresetId,
         titleData: { ...editor.titleData },
         bodyData: { ...editor.bodyData },
         isZoom: editor.isZoom,

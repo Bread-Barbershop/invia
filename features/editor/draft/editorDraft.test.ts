@@ -2,6 +2,8 @@
  * @jest-environment jsdom
  */
 
+import { toEditorDraftSavedData } from '@/app/editor/components/draftSavedData';
+
 import {
   BLANK_EDITOR_DRAFT_KEY,
   EDITOR_DRAFT_MAX_AGE_MS,
@@ -94,6 +96,22 @@ it('저장한 초안을 다시 불러오고 지울 수 있다', async () => {
 
   await clearEditorDraft(BLANK_EDITOR_DRAFT_KEY);
   expect(await loadEditorDraft(BLANK_EDITOR_DRAFT_KEY)).toBeNull();
+});
+
+it('초안 복구 시 프리셋 ID와 원본 스타일을 함께 보존한다', async () => {
+  const file = new File(['photo'], 'photo.png');
+  const input = createInput(file);
+  input.bulkData = { ...input.bulkData, stylePresetId: 'ivory' };
+
+  await saveEditorDraft(BLANK_EDITOR_DRAFT_KEY, input);
+  const restored = await loadEditorDraft(BLANK_EDITOR_DRAFT_KEY);
+  expect(restored).not.toBeNull();
+  if (!restored) return;
+  expect(toEditorDraftSavedData(restored).bulkData).toMatchObject({
+    stylePresetId: 'ivory',
+    titleData: bulkData.titleData,
+    bodyData: bulkData.bodyData,
+  });
 });
 
 it('저장 시각이 같은 초안이라도 확인 이후 갱신됐으면 지우지 않는다', async () => {

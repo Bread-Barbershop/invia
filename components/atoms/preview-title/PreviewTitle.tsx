@@ -3,6 +3,7 @@
 import { VariantProps } from 'class-variance-authority';
 import React from 'react';
 
+import { useSectionTitleColor } from '@/components/organisms/invitation-chapter/SectionTitleColorContext';
 import { useTitleFontInfo } from '@/shared/hooks/useTitleFontInfo';
 import { cn } from '@/shared/utils/cn';
 
@@ -26,6 +27,7 @@ export const PreviewTitle = ({
   const mainText = mainTitle?.trim() || '제목을 입력해 주세요';
   const subText = subTitle?.trim();
   const { mainStyle, subStyle } = useTitleFontInfo();
+  const titleColor = useSectionTitleColor();
 
   return (
     <div className={cn('flex flex-col gap-1 w-full', className)}>
@@ -46,7 +48,7 @@ export const PreviewTitle = ({
             previewTitleVariants({ language: 'main' }),
             titleClassName
           )}
-          style={mainStyle}
+          style={titleColor ? { ...mainStyle, color: titleColor } : mainStyle}
         >
           {mainText}
         </p>

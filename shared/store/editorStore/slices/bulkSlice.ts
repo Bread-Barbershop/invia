@@ -22,6 +22,8 @@ export const createBulkSlice: StateCreator<EditorState, [], [], BulkSlice> = (
   set,
   _
 ) => ({
+  stylePresetId: undefined,
+  setStylePresetId: stylePresetId => set({ stylePresetId }),
   sectionStyle: undefined,
   setSectionStyle: sectionStyle => set({ sectionStyle }),
   backgroundColor: DEFAULT_BACKGROUND_COLOR,

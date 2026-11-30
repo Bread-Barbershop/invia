@@ -27,7 +27,7 @@ function FamilyLine({
   if (!namedMembers?.length) return null;
 
   return (
-    <p className="max-w-full break-words whitespace-pre-wrap text-sm">
+    <p className="max-w-full break-words whitespace-pre-wrap text-sm text-text-primary [[data-invitation-dark]_&]:text-white">
       {namedMembers.map((member, index) => (
         <Fragment key={index}>
           {index > 0 && '·'}

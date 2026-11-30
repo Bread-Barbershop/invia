@@ -2,6 +2,7 @@ import { resolveScrollAnimation } from '@/components/molecules/scroll-fade-in/an
 import { normalizeInvitationPrivacy } from '@/features/invitation/privacy/settings';
 import { resolveBackgroundTexture } from '@/shared/data/backgroundTextures';
 import { resolveSectionStyle } from '@/shared/data/sectionStyles';
+import { resolveStylePresetId } from '@/shared/data/stylePresets';
 import type { BulkData } from '@/shared/types/block';
 import type { GuestRenderHints } from '@/shared/types/renderHints';
 import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
@@ -79,6 +80,7 @@ function normalizeBulkJson(x: unknown): BulkJson | null {
   const invitationPrivacy = normalizeInvitationPrivacy(x.invitationPrivacy);
 
   const sectionStyle = resolveSectionStyle(x.sectionStyle);
+  const stylePresetId = resolveStylePresetId(x.stylePresetId);
   const invitationEffects = normalizeInvitationEffects(x.invitationEffects);
 
   return {
@@ -87,6 +89,7 @@ function normalizeBulkJson(x: unknown): BulkJson | null {
       backgroundTexture: resolveBackgroundTexture(x.backgroundTexture),
     }),
     ...(sectionStyle && { sectionStyle }),
+    ...(stylePresetId && { stylePresetId }),
     titleData: x.titleData,
     bodyData: x.bodyData,
     // 구형 data.json에는 isZoom이 없을 수 있으므로 안전한 기본값을 둔다.

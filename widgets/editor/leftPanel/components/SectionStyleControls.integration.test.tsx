@@ -74,10 +74,10 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     );
   });
 
-  it('공지사항 편집 헤더와 항목추가 아래에서 제목보다 먼저 카드 스타일과 등장 효과를 편집한다', async () => {
+  it('공지사항 편집에서 카드, 등장 효과, 제목 색상과 초기화를 키보드 순서대로 편집한다', async () => {
     const user = userEvent.setup();
     const editor = useEditorStore.getState();
-    editor.addBlock('wedding', 'notice', 'notice');
+    editor.addBlock('wedding', 'notice', 'notice', { titleColor: '#EA5D8E' });
     editor.selectedBlock('notice');
     render(<LeftPanel />);
 
@@ -88,6 +88,8 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     const addItem = detail.getByRole('button', { name: '항목추가' });
     const card = detail.getByRole('combobox', { name: '블록 카드 스타일' });
     const effect = detail.getByRole('combobox', { name: '블록 등장 효과' });
+    const color = detail.getByRole('button', { name: '블록 제목 색상 선택' });
+    const reset = detail.getByRole('button', { name: '초기화' });
     const title = detail.getByRole('textbox', { name: '제목' });
 
     expect(heading.parentElement).toContainElement(addItem);
@@ -96,6 +98,8 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     );
     expect(card).toBeVisible();
     expect(effect).toBeVisible();
+    expect(color).toBeVisible();
+    expect(reset).toBeVisible();
     expect(detail.getByText('블록 카드 스타일', { selector: 'label' })).toHaveClass(
       'text-sm font-normal text-text-secondary'
     );
@@ -111,6 +115,10 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     expect(card).toHaveFocus();
     await user.tab();
     expect(effect).toHaveFocus();
+    await user.tab();
+    expect(color).toHaveFocus();
+    await user.tab();
+    expect(reset).toHaveFocus();
     await user.tab();
     expect(title).toHaveFocus();
   });

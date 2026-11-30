@@ -41,7 +41,7 @@ export const NoticePreviewItem = ({
       )}
       <div className="flex flex-col gap-6">
         <p
-          className="text-sm text-center font-semibold select-none"
+          className="text-sm text-center font-semibold select-none text-text-primary [[data-invitation-dark]_&]:text-white"
           style={{ fontFamily, fontSize }}
         >
           {notice.notice}

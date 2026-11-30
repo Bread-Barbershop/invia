@@ -133,11 +133,14 @@ function CoupleIntroductionPreview({
             ) : (
               !isGuestPage && (
                 <div className="flex aspect-square w-full items-center justify-center rounded-3xl bg-border-neutral">
-                  <p>사진을 추가해 주세요.</p>
+                  <p className="text-text-primary">사진을 추가해 주세요.</p>
                 </div>
               )
             )}
-            <p className="text-[16px] font-medium" style={{ fontFamily }}>
+            <p
+              className="text-[16px] font-medium text-text-primary [[data-invitation-dark]_&]:text-white"
+              style={{ fontFamily }}
+            >
               {profile.name || '성함'}
             </p>
           </div>

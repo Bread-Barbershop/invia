@@ -61,20 +61,20 @@ export function CountdownPreview({
       {...rest}
     >
       {remaining.status === 'unset' ? (
-        !isGuestPage && <p className="text-xs text-text-tertiary">행사 날짜와 시간을 입력하면 카운트다운이 표시됩니다.</p>
+        !isGuestPage && <p className="text-xs text-text-tertiary [[data-invitation-dark]_&]:text-white/70">행사 날짜와 시간을 입력하면 카운트다운이 표시됩니다.</p>
       ) : remaining.status === 'before' ? (
         <div className="grid w-full grid-cols-4 gap-2 px-1" role="timer" aria-label="행사까지 남은 시간">
           {UNITS.map(unit => (
-            <div key={unit.key} className="flex min-w-0 flex-col items-center gap-1 rounded-lg bg-[#FAFAFB] py-3">
-              <span className="text-2xl font-semibold tabular-nums text-text-primary">
+            <div key={unit.key} className="flex min-w-0 flex-col items-center gap-1 rounded-lg bg-[#FAFAFB] py-3 [[data-invitation-dark]_&]:bg-white/10">
+              <span className="text-2xl font-semibold tabular-nums text-text-primary [[data-invitation-dark]_&]:text-white">
                 {String(values[unit.key]).padStart(2, '0')}
               </span>
-              <span className="text-[10px] tracking-wider text-text-secondary">{unit.label}</span>
+              <span className="text-[10px] tracking-wider text-text-secondary [[data-invitation-dark]_&]:text-white/85">{unit.label}</span>
             </div>
           ))}
         </div>
       ) : (
-        <p className="whitespace-pre-wrap break-words px-3 text-center text-sm leading-relaxed text-text-primary">{message}</p>
+        <p className="whitespace-pre-wrap break-words px-3 text-center text-sm leading-relaxed text-text-primary [[data-invitation-dark]_&]:text-white">{message}</p>
       )}
     </MiddlePreviewWrapper>
   );
