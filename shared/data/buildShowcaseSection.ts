@@ -140,8 +140,8 @@ export function buildShowcaseSection(
       return block('coupleIntroduction', {
         title: section.title,
         checkedSubTitle: false,
-        groom: '박민성',
-        bride: '김아현',
+        groom: section.groom ?? '박민성',
+        bride: section.bride ?? '김아현',
         showTitle: true,
         showContent: true,
         showProfileImage: false,

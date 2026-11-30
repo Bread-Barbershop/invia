@@ -154,6 +154,7 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
     'Pretendard',
     'Pathway Gothic One',
   ]),
+  'showcase-58': original('wedding_16', ['Pretendard', '고운 바탕']),
   'showcase-25': original('firstBirthday_03', ['고운 바탕', 'SUIT']),
   'showcase-26': original('firstBirthday_04', [
     'DM Serif Display',

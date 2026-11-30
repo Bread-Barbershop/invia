@@ -67,7 +67,7 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     expect(INVITATION_TEMPLATES.map(item => item.id)).toEqual(
       SHOWCASE_INVITATIONS.map(item => item.id)
     );
-    expect(getInvitationTemplates('wedding')).toHaveLength(15);
+    expect(getInvitationTemplates('wedding')).toHaveLength(16);
     expect(getInvitationTemplates('seminar')).toHaveLength(11);
     expect(getInvitationTemplates('birthday')).toHaveLength(13);
     expect(getInvitationTemplates('firstBirthday')).toHaveLength(10);

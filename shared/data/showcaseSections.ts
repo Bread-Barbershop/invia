@@ -51,7 +51,13 @@ export type ShowcaseSection =
       brideFamily: { relation: string; name: string }[];
     }
   | { component: 'closingComment'; message: string }
-  | { component: 'coupleIntroduction'; title: string; story: string }
+  | {
+      component: 'coupleIntroduction';
+      title: string;
+      story: string;
+      groom?: string;
+      bride?: string;
+    }
   | { component: 'picture'; title: string; image: string; caption?: string }
   | {
       component: 'gallery';

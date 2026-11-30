@@ -32,6 +32,7 @@ import coffeeCover from '@/public/templates/thumbnails/seminar_09.webp';
 import exhibitionCover from '@/public/templates/thumbnails/seminar_10.webp';
 import alumniCover from '@/public/templates/thumbnails/seminar_11.webp';
 import weddingLetterCover from '@/public/templates/thumbnails/wedding_15.webp';
+import winterGardenCover from '@/public/templates/thumbnails/wedding_16.webp';
 import showcase0 from '@/shared/assets/images/showcase/showcase-0.webp';
 import showcase1 from '@/shared/assets/images/showcase/showcase-1.webp';
 import showcase10 from '@/shared/assets/images/showcase/showcase-10.webp';
@@ -88,6 +89,7 @@ export const showcaseItems = [
   { id: 'showcase-22', image: showcase22, alt: 'Showcase image 22' },
   { id: 'showcase-23', image: showcase23, alt: 'Showcase image 23' },
   { id: 'showcase-24', image: showcase24, alt: 'Showcase image 24' },
+  { id: 'showcase-58', image: winterGardenCover },
   { id: 'showcase-25', image: hanbokCover },
   { id: 'showcase-26', image: orchardCover },
   { id: 'showcase-27', image: seaCover },
