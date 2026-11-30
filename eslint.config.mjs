@@ -285,6 +285,25 @@ export default defineConfig([
     },
   },
 
+  // 독립 회의실은 tsconfig 밖의 브라우저 ES 모듈입니다.
+  {
+    files: ['meeting-room/site/**/*.js'],
+    languageOptions: {
+      parserOptions: { project: null },
+      globals: {
+        document: 'readonly',
+        window: 'readonly',
+        crypto: 'readonly',
+        structuredClone: 'readonly',
+        FormData: 'readonly',
+        URL: 'readonly',
+      },
+    },
+    rules: {
+      'import/extensions': ['error', 'ignorePackages', { js: 'always' }],
+    },
+  },
+
   // ============================================
   // 전역 무시 패턴
   // ============================================
