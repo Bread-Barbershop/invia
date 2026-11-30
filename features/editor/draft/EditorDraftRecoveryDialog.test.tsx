@@ -70,6 +70,7 @@ function createDraft(
 function renderDialog(
   overrides: {
     draft?: EditorDraftSnapshot;
+    isLoggedIn?: boolean;
     onResume?: jest.Mock;
     onDiscard?: jest.Mock;
   } = {}
@@ -82,6 +83,7 @@ function renderDialog(
       draft={overrides.draft ?? createDraft()}
       draftKey={BLANK_EDITOR_DRAFT_KEY}
       now={NOW}
+      isLoggedIn={overrides.isLoggedIn}
       onResume={onResume}
       onDraftChange={jest.fn()}
       onDiscard={onDiscard}
@@ -132,6 +134,25 @@ describe('EditorDraftRecoveryDialog', () => {
     expect(screen.getAllByRole('button')).toHaveLength(2);
     expect(screen.getByRole('button', { name: '이어서 작성' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '초안 삭제 후 새로 시작' })).toBeInTheDocument();
+  });
+
+  it('로그인 상태면 로그인 전 안내 대신 기기에 남은 초안이라고 알려 준다', () => {
+    renderDialog({ isLoggedIn: true });
+
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      '로그인 계정과 별개로 이 기기에 남아 있는 초안이에요'
+    );
+    expect(screen.getByRole('dialog')).not.toHaveTextContent(
+      '로그인하기 전에 저장하려던 작업이에요'
+    );
+  });
+
+  it('로그인하지 않았다면 로그인 전에 저장한 작업이라고 알려 준다', () => {
+    renderDialog();
+
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      '로그인하기 전에 저장하려던 작업이에요'
+    );
   });
 
   it('초안 삭제는 한 번 더 묻고, 취소하면 아무것도 지우지 않는다', async () => {
