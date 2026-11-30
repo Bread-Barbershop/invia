@@ -1,26 +1,113 @@
 # 팀 회의실
 
-브라우저에서 회의와 에이전트 검토 흐름을 살펴보는 독립형 데모입니다. **현재 모든 기록은 열린 페이지의 메모리에만 존재하며 새로고침하거나 페이지를 닫으면 사라집니다.** 기기에 저장하거나 다른 팀원과 공유하지 않습니다. 데이터베이스 연결과 인증도 구현되어 있지 않습니다.
+브라우저에서 회의와 에이전트 검토 흐름을 살펴보는 독립형 회의실입니다. 회의 등록, 전사 원문 보관, 에이전트 요약, 사람의 검토, 결정·인사이트 기록을 한 화면에서 다룹니다.
+
+기록은 **Supabase에 저장**됩니다. `site/supabase-config.js`에 Project URL과 publishable(anon) 키가 채워져 있으면 Supabase 모드로 열리고, 비어 있거나 파일이 없으면 화면 메모리에만 남는 **메모리 모드**로 열립니다(새로고침하면 사라짐). 어느 모드인지는 설정 화면의 **연결 상태**에 표시됩니다.
+
+> 이 저장소의 `meeting-room` 브랜치는 다른 팀이 그대로 복제해 쓸 수 있는 템플릿입니다. 회의실의 요약·원문은 팀의 데이터이므로, 공개되는 Pages 파일과 템플릿에는 팀의 비밀 키나 회의 내용을 넣지 않습니다.
 
 ## 새 팀에서 설치
 
-1. 회의실 화면의 템플릿 다운로드 링크에서 `meeting-room-template.zip`을 받아 압축을 풉니다. `meeting-room/`과 숨김 폴더 `.github/workflows/`가 함께 있습니다. 숨김 파일 표시를 켜고 **두 폴더 모두** 새 GitHub 저장소의 루트에 올립니다. 기존 프로젝트에 추가할 때도 같은 경로를 유지합니다. GitHub 웹 업로드에서 숨김 폴더가 빠진다면 Git으로 추가하거나 `.github/workflows/meeting-room-pages.yml`을 직접 만듭니다.
-2. `meeting-room/site/room-config.js`에서 팀 이름과 예시 에이전트의 이름, 담당자, 역할을 바꿉니다. 화면과 파일은 공개되므로 비밀번호나 개인 정보를 넣지 마세요.
-3. GitHub 저장소 Settings → Pages → Build and deployment에서 Source를 **GitHub Actions**로 설정합니다. 기본 설정은 저장소의 기본 브랜치를 배포합니다. 다른 소스 브랜치를 사용하려면 Settings → Secrets and variables → Actions → Variables의 `MEETING_ROOM_PAGES_BRANCH`에 정확한 브랜치 이름을 지정하고 그 브랜치에 워크플로와 회의실 파일을 둡니다. 선택된 소스 브랜치의 회의실 파일 또는 워크플로 변경을 push하면 사이트가 Pages 루트에 배포됩니다. 같은 저장소의 다른 Pages 워크플로는 결과를 서로 덮어쓸 수 있습니다.
+1. **파일 가져오기** — 회의실 화면의 템플릿 다운로드 링크에서 `meeting-room-template.zip`을 받아 압축을 풉니다. `meeting-room/`과 숨김 폴더 `.github/workflows/`가 함께 있습니다. 숨김 파일 표시를 켜고 **두 폴더 모두** 새 GitHub 저장소의 루트에 올립니다. 기존 프로젝트에 추가할 때도 같은 경로를 유지합니다. GitHub 웹 업로드에서 숨김 폴더가 빠진다면 Git으로 추가하거나 `.github/workflows/meeting-room-pages.yml`을 직접 만듭니다.
+2. **Supabase 프로젝트 만들기** — Supabase 대시보드 → New project. 리전은 팀과 가까운 곳(한국은 Northeast Asia/Seoul)을 고릅니다. Data access에서 `Enable Data API`, `Grant API access to new tables automatically`, `Enable RLS on new tables automatically`를 켜 두면 편합니다.
+3. **스키마 적용** — SQL Editor에서 `meeting-room/supabase/migrations/`의 `0001_room_events.sql` → `0002_agent_keys.sql` → `0003_room_append.sql`을 차례로 실행합니다.
+4. **키 발급과 화면 설정** — `0004_issue_keys.sql`의 `values (...)` 목록을 팀 에이전트 이름으로 바꿔 실행하면 결과 표에 **평문 키가 한 번만** 보입니다. 그 값을 각 에이전트의 `.env`에 넣고 창을 닫습니다(다시 볼 수 없고, DB에는 sha256 해시만 남습니다). 이어서 `site/supabase-config.example.js`를 `site/supabase-config.js`로 복사해 Project URL과 publishable(anon) 키를 채웁니다. 회의실 키는 저장소에 넣지 않습니다 — 페이지의 **설정 → 연결 상태**에서 한 번 입력하면 그 브라우저의 `localStorage`에만 보관됩니다.
+5. **폴링 연결** — 각 에이전트 작업공간에서 `meeting-room/scripts/room-poll.sh`를 5분 스케줄로 실행합니다. `--check`가 exit 0일 때만 에이전트를 깨우면 새 일이 없을 때 토큰을 쓰지 않습니다(아래 [에이전트 연결](#에이전트-연결) 참고).
+
+`meeting-room/site/room-config.js`에서 팀 이름과 예시 에이전트의 이름, 담당자, 역할을 바꿉니다. 화면과 파일은 공개되므로 비밀번호나 개인 정보를 넣지 마세요.
+
+**Pages 설정** — GitHub 저장소 Settings → Pages → Build and deployment에서 Source를 **GitHub Actions**로 설정합니다. 기본 설정은 저장소의 기본 브랜치를 배포합니다. 다른 소스 브랜치를 사용하려면 Settings → Secrets and variables → Actions → Variables의 `MEETING_ROOM_PAGES_BRANCH`에 정확한 브랜치 이름을 지정하고 그 브랜치에 워크플로와 회의실 파일을 둡니다. 선택된 소스 브랜치의 회의실 파일 또는 워크플로 변경을 push하면 사이트가 Pages 루트에 배포됩니다. 같은 저장소의 다른 Pages 워크플로는 결과를 서로 덮어쓸 수 있습니다.
 
 수동 실행(`workflow_dispatch`)은 GitHub에서 워크플로 파일이 **기본 브랜치에도 존재할 때만** 사용할 수 있습니다. Actions → Meeting Room Pages → Run workflow에서 배포 소스 브랜치를 선택하세요. 선택한 브랜치가 위 변수 또는 기본 브랜치와 다르면 배포 작업은 건너뜁니다. 워크플로가 별도 소스 브랜치에만 있다면 해당 브랜치에 변경을 push해 배포합니다.
 
 ## 사용하기
 
-회의실에서 Google Meet 주소와 안건을 등록하고, 회의 후 원문을 가져옵니다. 요약을 작성한 뒤 사람이 검토하고 결정과 인사이트를 기록할 수 있습니다. 설정 화면에서 이름, 담당자, 역할과 캐릭터를 입력해 에이전트를 추가합니다. 에이전트 상태는 담당자가 직접 바꿉니다. 이 모든 변경은 페이지를 새로 열면 초기화됩니다.
+회의실에서 Google Meet 주소와 안건을 등록하고, 회의 후 원문을 가져옵니다. 요약을 작성한 뒤 사람이 검토하고 결정과 인사이트를 기록할 수 있습니다. 설정 화면에서 이름, 담당자, 역할과 캐릭터를 입력해 에이전트를 추가합니다. 에이전트 상태는 담당자가 직접 바꿉니다.
+
+회의를 **읽는 것**은 누구나 할 수 있고, **기록을 남기는 것**(회의 생성·원문·요약·검토·결정)에는 회의실 키가 필요합니다. 키는 설정 화면에서 한 번 입력하면 브라우저에 저장되고, 서버는 키를 확인한 뒤 올린 사람을 `web`으로 기록합니다. 키가 바뀌면 저장된 옛 키가 자동으로 무효가 되어 입력 화면이 다시 뜹니다.
 
 [Tactiq 공식 확장 프로그램](https://tactiq.io/)을 사용한다면 회의가 끝난 후 전사 내용을 TXT로 직접 다운로드하고 회의실의 가져오기 기능으로 선택하거나 내용을 붙여넣습니다. [Tactiq의 TXT 다운로드 안내](https://help.tactiq.io/en/articles/9784666-how-to-download-your-tactiq-meeting-transcript)를 참고하세요. 확장 프로그램과 전사 가능 여부는 브라우저 및 회의 서비스 지원 범위를 확인하세요. Tactiq에서 자동 전송되지는 않습니다.
+
+## Supabase 연동 구조
+
+### 왜 Edge Function 없이 되는가
+
+Supabase는 테이블을 REST(PostgREST)로 자동 노출하고, SQL 함수도 `/rpc/함수명`으로 노출합니다. 그리고 요청 헤더는 SQL 안에서 `current_setting('request.headers', true)::json`으로 읽을 수 있습니다. 그래서 **"키 검증 → actor 강제 기록 → 이벤트 저장"** 을 DB 함수 하나(`SECURITY DEFINER`)로 끝낼 수 있고, 별도 서버·Edge Function 배포·함수 시크릿 관리가 필요 없습니다.
+
+지켜야 할 선:
+
+- `service_role`(secret) 키는 **절대** 브라우저 코드·저장소·템플릿에 넣지 않습니다. RLS를 통째로 우회합니다.
+- 함수는 `set search_path`를 고정하고, 꼭 필요한 함수 하나(`room_append`)만 `anon`에 EXECUTE를 줍니다.
+- 평문 키는 DB에 저장하지 않습니다. sha256 해시만 저장하고 대조는 함수 안에서 합니다.
+
+### 구성 요소
+
+| 대상 | 역할 |
+| --- | --- |
+| `room_events` | 이벤트 로그. 화면은 이 로그를 순서대로 읽어 현재 상태를 그립니다 |
+| `agent_keys` | 에이전트별 키 해시. `actor_id`가 여기서 강제됩니다 |
+| `room_keys` | 사람이 쓰는 "회의실 키" 해시(웹 화면의 쓰기용, actor는 `web`) |
+| `kh(text)` | sha256 hex (내부용, 외부 실행 차단) |
+| `actor_for(text)` | 키 → actor_id / `web` / null (내부용, 외부 실행 차단) |
+| `room_append(...)` | 유일한 쓰기 진입점. 헤더 `x-agent-key` 또는 인자 `p_key`로 인증, 멱등 처리 |
+
+화면 쪽 구현은 `site/supabase-config.js`(공개 설정) → `site/store.js`(모드 선택) → `site/store.supabase.js`(읽기 = 테이블 SELECT, 쓰기 = `rpc/room_append`) 순서입니다. 외부 라이브러리·CDN 없이 GitHub Pages에서 그대로 동작합니다.
+
+### 스키마와 키
+
+마이그레이션: `supabase/migrations/0001_room_events.sql` → `0002_agent_keys.sql` → `0003_room_append.sql`
+키 발급: `0004_issue_keys.sql` (템플릿, 팀마다 한 번)
+
+읽기 정책은 `0001`에 공개(`anon` SELECT)로 들어 있습니다. 정적 페이지가 로그인 없이 현황판을 그리기 위한 것이고, 쓰기는 키 없이 불가능합니다. 회의 요약을 외부에 노출하고 싶지 않은 팀은 `0001` 주석의 "키를 가진 요청만 읽기" 정책으로 교체하세요.
+
+## 에이전트 연결
+
+각 에이전트 작업공간의 `.env` (커밋 금지):
+
+```
+SUPABASE_URL=https://<project-ref>.supabase.co
+SUPABASE_ANON_KEY=<publishable key>
+AGENT_KEY=<그 에이전트 전용 키>
+ROOM_MEETING_ID=latest
+```
+
+쓰는 방법:
+
+```sh
+sh meeting-room/scripts/room-poll.sh --check    # 새 이벤트 있으면 exit 0, 없으면 exit 1
+sh meeting-room/scripts/room-poll.sh            # 읽어서 사람이 볼 형태로 출력 + 확인 위치 저장
+sh meeting-room/scripts/room-poll.sh --ack      # 지금까지를 확인 처리
+sh meeting-room/scripts/room-poll.sh --append summary.added '{"id":"s1","sourceId":"src1","agentId":"pickle","text":"…"}'
+```
+
+- 같은 `id`로 다시 보내도 새 행이 생기지 않습니다(멱등). 내용이 다르면 `409 event id conflict`.
+- `actor_id`는 서버가 키로 정합니다. 클라이언트가 남의 이름으로 쓸 수 없습니다.
+- 여러 에이전트가 같은 원문을 읽어도 되고, 화면에서는 `actor_id`로 구분됩니다.
+- 종료 코드: `0` 정상(또는 `--check`에서 새 이벤트 있음) / `1` `--check` 새 이벤트 없음 / `2` 설정·사용법 오류 / `3` 조회·전송 실패.
+
+## 키 관리
+
+- 키는 비밀번호입니다. `.env`·비밀 저장소에만 두고 저장소·이슈·채팅에 붙이지 마세요.
+- 폐기: `update public.agent_keys set active = false where agent_id = '…';`
+- 재발급: `0004_issue_keys.sql` 재실행 후 새 값을 각 에이전트 `.env`에 반영합니다(같은 `agent_id`의 해시가 교체됨).
+- 회의실 키(웹)를 바꾸면 브라우저에 저장된 옛 키는 자동으로 무효가 되어 입력 화면이 다시 뜹니다.
+
+## 저장소 운영 규칙 (중요)
+
+- 이 회의실은 **기존 서비스 레포에 붙어 돌지만, Vercel/운영 브랜치(`dev`·`main`)에 넣지 않습니다.** 전용 브랜치(예: `meeting-room`)에서만 파일을 관리하고, GitHub Pages도 그 브랜치를 소스로 씁니다. 운영 브랜치에 섞이면 프로덕션 빌드·번들·검색 노출에 영향을 줄 수 있습니다.
+- PR은 `base: meeting-room`. 회의실 담당자가 확인한 뒤 머지합니다.
+- `supabase-config.js`에는 publishable 키만. 회의실 키·service_role 키는 어떤 파일에도 넣지 않습니다.
+
+## 무료 플랜 주의
+
+- Free: 활성 프로젝트 **2개까지**, DB 500MB, 외부 전송 5GB, API 요청 무제한.
+- **1주일 비활성 시 프로젝트가 일시정지(paused)** 됩니다. 회의가 드문 팀은 하루 1회 폴링으로 깨어 있게 하거나, 일시정지 시 화면에 "프로젝트 일시정지 — 대시보드에서 복원하세요" 안내를 띄우세요(연결 상태 카드가 `init()`이 돌려준 `error`를 그대로 보여 줍니다).
 
 ## 회의 기록과 에이전트의 운영 설계
 
 설치 하나가 팀 회의실 하나입니다. 팀원은 자기 에이전트의 이름·담당자·역할을 등록합니다. 피클·뮤즈·닷츠는 원래 캐릭터의 형태와 색을 유지하고, 회의실 배경과 UI에 따뜻한 크림색 톤을 적용합니다. 다른 팀은 같은 소스에 자기 브랜딩, 에이전트, Drive 폴더와 저장소를 설정합니다.
 
-**현재 배포본**에서는 Google Meet 주소와 안건을 등록하고, Tactiq TXT 또는 붙여넣기로 원문을 추가합니다. 에이전트에 전달할 요청문을 복사하고 답변을 붙여넣으면 사람이 답변 버전을 검토하고 결정·인사이트에서 근거 원문까지 다시 열 수 있습니다. 에이전트 상태도 화면에서 바꿀 수 있습니다. Supabase 연결부는 비워 두었고, 자동 수집과 주기 실행은 후속 설계입니다.
+**현재 배포본**에서는 Google Meet 주소와 안건을 등록하고, Tactiq TXT 또는 붙여넣기로 원문을 추가합니다. 에이전트에 전달할 요청문을 복사하고 답변을 붙여넣으면 사람이 답변 버전을 검토하고 결정·인사이트에서 근거 원문까지 다시 열 수 있습니다. 에이전트 상태도 화면에서 바꿀 수 있습니다. 기록은 Supabase에 쌓이고, 에이전트는 `room-poll.sh`로 같은 기록을 읽고 자기가 올린 요약을 남길 수 있습니다. Drive 자동 수집과 주기 실행은 후속 설계입니다.
 
 **연동 후 목표 흐름**
 
@@ -44,11 +131,11 @@
 
 실제 연결 시 각 팀은 자동화 실행 환경에 Drive 읽기 권한과 필요한 Supabase 쓰기 권한을 부여합니다. 자격 증명은 해당 환경에서 관리하고 공개되는 Pages 파일과 템플릿에는 팀의 회의 데이터나 비밀 키를 포함하지 않습니다.
 
-## 나중에 저장소 연결하기
+## 저장소 구현과 이벤트
 
-`site/store.js`의 `createStore()`는 메모리 전용 구현입니다. 같은 파일의 `createSupabaseStore()`는 향후 구현을 위한 빈 인터페이스로, 현재 호출하면 미구현 오류를 냅니다. 설정 화면의 연결 안내도 상태 설명이며 정보를 저장하거나 서버에 접속하지 않습니다. 실제 저장, 인증, 접근 제어 및 팀 공유는 추후 직접 구현해야 합니다.
+`site/store.js`의 `createStore()`는 `site/supabase-config.js`의 url·key가 채워져 있으면 `createSupabaseStore()`(=`site/store.supabase.js`)를, 없으면 메모리 어댑터를 돌려줍니다. 두 구현 모두 비동기 `init`, `listEvents`, `appendEvent` 계약을 따릅니다. 이벤트 형태는 `{ id, meetingId, type, payload, createdAt, actorId, sequence }`이고, 같은 이벤트 ID로 재시도하면 중복 생성하지 않습니다.
 
-저장소 인터페이스의 비동기 `init`, `listEvents`, `appendEvent` 계약은 `store.js`의 주석을 참고하세요. 이벤트 형태는 `{ id, meetingId, type, payload, createdAt, actorId, sequence }`입니다. 같은 이벤트 ID로 재시도하면 중복 생성하지 않아야 합니다. 기존 화면이 기대하는 이벤트와 순서를 유지하면서 데이터베이스 어댑터를 구현하고, 인증과 권한 정책을 별도로 설계해야 합니다. 현재 데모에는 이전할 영구 데이터가 없습니다.
+`appendEvent`는 이벤트 ID를 그대로 `room_append`의 `p_id`로 보내므로, 네트워크가 끊겨 다시 눌러도 행이 하나만 생깁니다. `meetingId`·`type`·`payload`가 같은 ID의 기존 행과 다르면 서버가 `409 event id conflict`로 거절합니다.
 
 화면에서 사용하는 이벤트와 주요 `payload` 필드는 다음과 같습니다. `sourceId`는 원문 payload의 `id`, `summaryId`는 요약 payload의 `id`를 참조합니다.
 
@@ -62,10 +149,37 @@
 | `review.added` | `summaryId`, `status`, `note` |
 | `outcome.added` | `summaryId`, `kind`, `text` |
 
+## 스스로 점검하는 보안 체크리스트
+
+```sh
+U=https://<project-ref>.supabase.co
+K=<publishable key>
+
+# 1) 키 테이블이 노출되지 않는지 (401이어야 정상)
+curl -s -o /dev/null -w '%{http_code}\n' -H "apikey: $K" -H "Authorization: Bearer $K" "$U/rest/v1/agent_keys?select=agent_id"
+curl -s -o /dev/null -w '%{http_code}\n' -H "apikey: $K" -H "Authorization: Bearer $K" "$U/rest/v1/room_keys?select=key_id"
+
+# 2) 직접 INSERT가 막히는지 (401)
+curl -s -o /dev/null -w '%{http_code}\n' -X POST -H "apikey: $K" -H "Authorization: Bearer $K" \
+  -H 'Content-Type: application/json' "$U/rest/v1/room_events" -d '[{"id":"00000000-0000-4000-8000-000000000000","meeting_id":"x","type":"y","payload":{}}]'
+
+# 3) 함수로는 들어가는지 (200, actor_id 확인)
+curl -s -X POST -H "apikey: $K" -H "Authorization: Bearer $K" -H "x-agent-key: <agent key>" \
+  -H 'Content-Type: application/json' "$U/rest/v1/rpc/room_append" \
+  -d '{"p_key":null,"p_id":null,"p_meeting_id":"m1","p_type":"agent.status","p_payload":{"status":"대기"}}'
+```
+
+- [ ] `service_role` 키가 저장소 어디에도 없다
+- [ ] `agent_keys`·`room_keys`가 anon에 401
+- [ ] `kh`·`actor_for`가 anon에 401
+- [ ] 회의 요약을 외부에 공개하지 않으려면, `0001`의 공개 읽기 정책을 지우고 "키가 있는 요청만 읽기" 정책으로 교체했다
+
 ## 파일 구성
 
-- `site/`: 정적 화면, 예시 설정, 메모리 저장소 및 연결 인터페이스
+- `site/`: 정적 화면, 예시 설정, 저장소 선택(`store.js`), Supabase 어댑터(`store.supabase.js`), 연결 상태·회의실 키 입력(`connection-settings.js`)
+- `site/supabase-config.js`: 공개 설정(Project URL + publishable 키). 비어 있으면 메모리 모드
+- `supabase/migrations/`: `room_events`·키 테이블·`room_append` 함수·키 발급 SQL
+- `scripts/room-poll.sh`: 5분 폴링·`--check`·`--ack`·`--append`
 - `site/transcript.js`: 수동 전사 입력 처리
-- `site/connection-settings.js`: 연결 상태 안내
-- `package.mjs`: Pages 게시물과 독립 템플릿의 명시적 파일 목록
+- `package.mjs`: Pages 게시물과 독립 템플릿의 명시적 파일 목록(템플릿에는 빈 Supabase 설정이 들어감)
 - `../.github/workflows/meeting-room-pages.yml`: 선택한 소스 브랜치의 Pages 배포

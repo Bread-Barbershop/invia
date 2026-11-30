@@ -5,9 +5,60 @@
  * actorId and sequence. Implementations must preserve event payloads and handle
  * retries using the same id without writing a second event.
  *
- * This default adapter is process-memory only: every reload starts empty.
+ * 저장소 선택
+ *  · `site/supabase-config.js` 에 url 과 publishable 키가 채워져 있으면 Supabase 어댑터
+ *    (`store.supabase.js`)를 쓰고, 없거나 비어 있으면 메모리 어댑터를 쓴다.
+ *    설정 파일 자체가 없는 팀(템플릿을 그대로 쓴 경우)도 오류 없이 메모리 모드로 열린다.
+ *  · 회의록 쓰기에 필요한 회의실 키는 저장소 파일이 아니라 이 브라우저의 localStorage 에만 둔다.
+ *    (DB는 해시만 보관하고, 요청마다 서버가 actor_id='web' 을 강제한다.)
  */
-export function createStore() {
+import { createSupabaseStore } from './store.supabase.js';
+
+export { createSupabaseStore };
+
+/** 회의실 키를 담아 두는 localStorage 키 이름 */
+export const ROOM_KEY_STORAGE = 'invia-meeting-room-key';
+
+export function readRoomKey() {
+  try {
+    return globalThis.localStorage?.getItem(ROOM_KEY_STORAGE) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveRoomKey(value) {
+  try {
+    globalThis.localStorage?.setItem(ROOM_KEY_STORAGE, String(value || '').trim());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearRoomKey() {
+  try {
+    globalThis.localStorage?.removeItem(ROOM_KEY_STORAGE);
+  } catch {
+    /* localStorage 를 쓸 수 없는 환경(사생활 보호 모드 등)에서는 조용히 넘어간다 */
+  }
+}
+
+/** 선택 파일인 supabase-config.js 를 읽는다. 없거나 비어 있으면 null(메모리 모드). */
+async function loadSupabaseConfig() {
+  try {
+    const module = await import('./supabase-config.js');
+    const config = module.supabaseConfig || {};
+    const url = String(config.url || '').trim();
+    const key = String(config.key || '').trim();
+    return url && key ? { url, key } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 메모리 어댑터: 새로고침하면 모든 기록이 사라진다. */
+export function createMemoryStore() {
   const events = [];
   const state = { mode: 'memory', user: null, error: null };
   const clone = value => structuredClone(value);
@@ -54,8 +105,12 @@ export function createStore() {
   };
 }
 
-/** Reserved adapter factory. A future implementation should satisfy the port
- * above; no Supabase client, credentials, network calls or persistence exist. */
-export function createSupabaseStore() {
-  throw new Error('Supabase 연결은 아직 구현되지 않았습니다.');
+/**
+ * 페이지가 처음 열릴 때 한 번 호출한다. 설정이 있으면 Supabase, 없으면 메모리.
+ * 회의실 키는 저장 시점이 아니라 쓰기 시점에 읽으므로, 키를 나중에 입력해도 바로 반영된다.
+ */
+export async function createStore() {
+  const config = await loadSupabaseConfig();
+  if (!config) return createMemoryStore();
+  return createSupabaseStore({ ...config, roomKey: readRoomKey });
 }

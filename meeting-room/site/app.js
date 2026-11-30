@@ -1,10 +1,14 @@
 import { renderConnectionSettings } from './connection-settings.js';
 import { roomConfig as config } from './room-config.js';
-import { createStore } from './store.js';
+import {
+  clearRoomKey,
+  createStore,
+  saveRoomKey,
+} from './store.js';
 import { readTactiqInput } from './transcript.js';
 const app = document.querySelector('#app');
-// This release uses only transient in-memory data.
-const store = createStore();
+// Supabase 설정(site/supabase-config.js)이 있으면 서버 저장, 없으면 메모리 저장.
+const store = await createStore();
 document.title = config.name;
 let state = { mode: 'memory', user: null },
   events = [],
@@ -57,6 +61,17 @@ const options = (items, value, label) =>
   items
     .map(x => `<option value="${esc(value(x))}">${esc(label(x))}</option>`)
     .join('');
+// 연결 모드에 맞춰 헤더·설정 화면의 안내 문구를 바꾼다.
+const connectionLabel = () =>
+  state.mode === 'supabase'
+    ? 'Supabase 연결됨 · 팀과 기록을 함께 봅니다'
+    : state.mode === 'error'
+      ? 'Supabase 연결 오류 · 설정에서 상태를 확인하세요'
+      : '저장소 미연결 · 새로고침하면 입력 내용이 사라져요';
+const storageNote = () =>
+  state.mode === 'supabase'
+    ? '기록은 Supabase에 저장됩니다. 남기기(쓰기)에는 이 브라우저에 저장한 회의실 키가 필요합니다.'
+    : '현재 기록은 이 화면의 메모리에만 있으며 새로고침하면 사라집니다.';
 const status = message => {
   const n = document.querySelector('#notice');
   if (n) n.textContent = message;
@@ -305,10 +320,10 @@ function renderSettingsView() {
     </label>
     <button class="primary">에이전트 등록</button>
     </form>
-    <p>현재 기록은 화면에서만 유지되며 새로고침하거나 창을 닫으면 사라집니다. 데이터베이스 연결 기능은 이후 확장할 수 있습니다.</p>
+    <p>${esc(storageNote())}</p>
     <a href="./meeting-room-template.zip" download>회의실 템플릿 내려받기 ↓</a>
     </section>
-    <section class="panel history">${renderConnectionSettings(config, state.mode)}</section>`;
+    <section class="panel history">${renderConnectionSettings(state)}</section>`;
 }
 function render() {
   const m = current(),
@@ -331,7 +346,7 @@ function render() {
       return `<div class="seat">${avatar(a)}<div><strong>${esc(a.name)}</strong><small>${esc(a.role)} · ${esc(a.owner)}${config.agents.some(x => x.id === a.id) ? ' · 예시' : ''}</small><span class="pill">${esc(last?.payload.status || '대기')}</span></div></div>`;
     })
     .join('');
-  app.innerHTML = `<header><div class="brand">${avatar(config.agents[0] || {})}<b>${esc(config.name)}</b></div><div class="top-right"><span>저장소 미연결 · 새로고침하면 입력 내용이 사라져요</span></div></header>
+  app.innerHTML = `<header><div class="brand">${avatar(config.agents[0] || {})}<b>${esc(config.name)}</b></div><div class="top-right"><span>${esc(connectionLabel())}</span></div></header>
  <nav aria-label="회의 메뉴">${[
    ['room', '회의실'],
    ['raw', '원문 보관함'],
@@ -352,7 +367,7 @@ function render() {
  ${page === 'raw' ? renderRawView({ m, raws }) : ''}
  ${page === 'summary' ? renderSummaryView({ m, raws, seats, selectedStatus, filteredSummaries, reviews, outcomes }) : ''}
  ${page === 'settings' ? renderSettingsView() : ''}
- <p id="notice" role="status" aria-live="polite"></p></main><footer><span>수동 Tactiq 가져오기 · 사람의 검토</span><span>저장소 미연결 · 임시 화면</span></footer>`;
+ <p id="notice" role="status" aria-live="polite"></p></main><footer><span>수동 Tactiq 가져오기 · 사람의 검토</span><span>${esc(connectionLabel())}</span></footer>`;
   const meetingSelect = document.querySelector('#meeting');
   if (meetingSelect) meetingSelect.value = selected;
   const sourceSelect = document.querySelector('#source');
@@ -408,6 +423,12 @@ app.addEventListener('click', async e => {
   }
   const a = e.target.closest('[data-action]')?.dataset.action;
   if (!a) return;
+  if (a === 'clear-room-key') {
+    clearRoomKey();
+    render();
+    status('이 브라우저에 저장된 회의실 키를 지웠습니다. 기록을 남기려면 다시 입력하세요.');
+    return;
+  }
   if (a === 'new') {
     selected = '';
     page = 'room';
@@ -438,6 +459,25 @@ app.addEventListener('submit', async e => {
   const f = e.target,
     d = new FormData(f);
   try {
+    if (f.id === 'room-key-form') {
+      const value = String(d.get('roomKey') || '').trim();
+      if (!value) {
+        status('회의실 키를 입력해 주세요.');
+        return;
+      }
+      if (!saveRoomKey(value)) {
+        status('이 브라우저에 키를 저장하지 못했습니다. 저장 공간과 사생활 보호 모드를 확인하세요.');
+        return;
+      }
+      state = await store.init();
+      render();
+      status(
+        state.mode === 'supabase'
+          ? '회의실 키를 이 브라우저에만 저장했습니다. 이제 기록을 남길 수 있습니다.'
+          : '회의실 키를 저장했지만 Supabase 연결을 확인하지 못했습니다. 연결 상태를 확인하세요.'
+      );
+      return;
+    }
     if (f.id === 'agent-form') {
       if (['name', 'owner', 'role'].some(key => !String(d.get(key)).trim())) {
         status('이름, 담당자, 역할을 입력해 주세요.');
@@ -520,8 +560,15 @@ app.addEventListener('submit', async e => {
 });
 try {
   state = await store.init();
-  await refresh();
+  try {
+    await refresh();
+  } catch (e) {
+    // 서버가 잠시 닿지 않아도 설정 화면과 키 입력은 열어 둔다.
+    state = { ...state, mode: 'error', error: e.message || String(e) };
+    events = [];
+  }
   render();
+  if (state.mode === 'error') status(state.error);
 } catch (e) {
   app.innerHTML =
     '<main><section class="panel"><h1>회의실을 열지 못했습니다.</h1><p id="notice" role="alert"></p></section></main>';

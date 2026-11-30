@@ -22,6 +22,9 @@ const files = [
   'meeting-room/site/styles.css',
   'meeting-room/site/room-config.js',
   'meeting-room/site/store.js',
+  'meeting-room/site/store.supabase.js',
+  'meeting-room/site/supabase-config.js',
+  'meeting-room/site/supabase-config.example.js',
   'meeting-room/site/transcript.js',
   'meeting-room/site/connection-settings.js',
   'meeting-room/site/assets/room.webp',
@@ -30,6 +33,11 @@ const files = [
   'meeting-room/site/assets/dots.webp',
   'meeting-room/README.md',
   'meeting-room/package.mjs',
+  'meeting-room/supabase/migrations/0001_room_events.sql',
+  'meeting-room/supabase/migrations/0002_agent_keys.sql',
+  'meeting-room/supabase/migrations/0003_room_append.sql',
+  'meeting-room/supabase/migrations/0004_issue_keys.sql',
+  'meeting-room/scripts/room-poll.sh',
   '.github/workflows/meeting-room-pages.yml',
 ];
 for (const output of [siteDir, templateDir]) {
@@ -53,7 +61,15 @@ for (const file of files) {
 await writeFile(path.join(templateDir, 'README.md'), `# 팀 회의실 템플릿
 
 설치 및 사용 방법은 [회의실 안내](./meeting-room/README.md)를 참고하세요.
-이 데모의 데이터는 페이지를 새로고침하면 사라집니다.
+Supabase를 연결하지 않으면 데모 데이터는 페이지를 새로고침하면 사라집니다.
+`);
+// Supabase 설정도 원본 저장소 값을 물려받으면 안 된다. 빈 설정으로 시작한다.
+await writeFile(path.join(templateDir, 'meeting-room/site/supabase-config.js'), `// 공개 파일입니다. service_role(secret) 키나 회의실 키를 넣지 마세요.
+// url·key 를 채우면 Supabase 저장으로 동작하고, 비워 두면 메모리 모드로 동작합니다.
+export const supabaseConfig = {
+  url: '',
+  key: '',
+};
 `);
 await writeFile(path.join(templateDir, 'meeting-room/site/room-config.js'), `// 공개 파일입니다. 비밀 키나 개인 정보를 넣지 마세요.
 export const roomConfig = {
