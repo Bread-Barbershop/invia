@@ -1,10 +1,10 @@
 import { ChevronDown } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 
+import { getInvitationVisibilityLabel } from '@/app/dashboard/utils/invitationCardA11y';
 import { TOGGLE_TRACK } from '@/components/atoms/toggle-track/ToggleTrack.style';
 import Confirm from '@/components/molecules/confirm/Confirm';
 import type { AudienceVisibilityStatus } from '@/features/invitation/audiences/visibility';
-import { getInvitationVisibilityLabel } from '@/app/dashboard/utils/invitationCardA11y';
 
 type VisibilityToggleProps = {
   hasAudienceGroups?: boolean;
