@@ -182,4 +182,8 @@ export const SHOWCASE_PHOTOS = {
     'https://lh3.googleusercontent.com/d/1YWmicOvkM0tSLPF6yAf7GHY5Q9-Y4UOz',
   exSalonWindow:
     'https://lh3.googleusercontent.com/d/1XqEaFyeivdxInc6q93VXQgqpOw88yVHl',
+  winterGardenCover: '/images/showcase/winter-garden-cover.webp',
+  winterGardenCeremony: '/images/showcase/winter-garden-ceremony.webp',
+  winterGardenTable: '/images/showcase/winter-garden-table.webp',
+  winterGardenWindow: '/images/showcase/winter-garden-window.webp',
 } as const;
