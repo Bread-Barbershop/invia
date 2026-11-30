@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { Editor } from '@tiptap/react';
 import { createRef, useEffect } from 'react';
 
@@ -157,6 +157,64 @@ describe('TextEditor 업데이트 루프 방지', () => {
     expect(screen.getByRole('combobox', { name: '글자 크기' })).toHaveTextContent(
       '18'
     );
+  });
+
+  it.each([
+    { mark: 'italic', label: 'Italic' },
+    { mark: 'underline', label: 'Underline' },
+  ])('$label 서식이 다른 텍스트 사이에서 선택을 옮기면 버튼과 토글이 갱신된다', async ({
+    mark,
+    label,
+  }) => {
+    render(
+      <TextEditor
+        ref={editorRef}
+        value={{
+          type: 'doc',
+          content: [
+            {
+              type: 'paragraph',
+              content: [
+                { type: 'text', text: '기본 ' },
+                { type: 'text', text: '서식', marks: [{ type: mark }] },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+    await act(async () => {});
+
+    const editor = editorRef.current!.getEditor()!;
+    const button = screen.getByRole('button', { name: label });
+
+    await act(async () => {
+      editor.commands.setTextSelection({ from: 4, to: 6 });
+    });
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+
+    await act(async () => {
+      editor.commands.setTextSelection({ from: 1, to: 3 });
+    });
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+
+    await act(async () => {
+      editor.commands.setTextSelection({ from: 4, to: 6 });
+    });
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    expect(editor.isActive(mark)).toBe(false);
+
+    await act(async () => {
+      editor.commands.setTextSelection({ from: 1, to: 3 });
+      fireEvent.click(button);
+    });
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(editor.isActive(mark)).toBe(true);
   });
 
   it('입력할 때 onChange가 문서 JSON과 함께 한 번 호출된다', async () => {

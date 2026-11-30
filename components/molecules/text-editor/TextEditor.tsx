@@ -286,6 +286,8 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
     );
     const [colorPickerOpen, setColorPickerOpen] = useState(false);
     const [selectedColor, setSelectedColor] = useState(initialStyles.color);
+    const [italicActive, setItalicActive] = useState(false);
+    const [underlineActive, setUnderlineActive] = useState(false);
     const editorRef = useRef<Editor | null>(null);
     const savedSelectionRef = useRef<SavedTextSelection | null>(null);
     const pendingStoredMarkPositionRef = useRef<number | null>(null);
@@ -435,6 +437,8 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
           prev.value === nextTextAlign.value ? prev : nextTextAlign
         );
         setSelectedColor(prev => (prev === nextColor ? prev : nextColor));
+        setItalicActive(isTextMarkFullyActive(editor, 'italic'));
+        setUnderlineActive(isTextMarkFullyActive(editor, 'underline'));
       },
       [defaultAlign, editorBaseStyles, selectedColor]
     );
@@ -525,10 +529,6 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
       },
     });
 
-    const italicActive = editor
-      ? isTextMarkFullyActive(editor, 'italic')
-      : false;
-
     useEffect(() => {
       if (!editor) return;
 
@@ -617,7 +617,6 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
     if (!editor) return null;
 
     const activeColor = selectedColor;
-    const underlineActive = isTextMarkFullyActive(editor, 'underline');
     const editorFocused = editor.isFocused;
     const inlineButtonClassName =
       'bg-white hover:bg-[#FAFAFB] active:bg-[#F5F8FF] aria-pressed:bg-[#F5F8FF] aria-pressed:text-[#1F72EF]';
@@ -717,7 +716,7 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
     };
 
     const handleItalicToggle = () => {
-      if (italicActive) {
+      if (isTextMarkFullyActive(editor, 'italic')) {
         runAtSavedSelection(editor, command =>
           command.unsetItalic().setFontStyleOverride('normal')
         );
@@ -741,7 +740,7 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
     };
 
     const handleUnderlineToggle = () => {
-      if (underlineActive) {
+      if (isTextMarkFullyActive(editor, 'underline')) {
         runAtSavedSelection(editor, command =>
           command.unsetUnderline().setTextDecorationOverride('none')
         );
