@@ -36,9 +36,7 @@ function GalleryPreview({
 
   const handleImageClick = (index: number) => {
     setActiveIndex(index);
-    if (blockInfo.props.isPopupViewer) {
-      setIsOpen(true);
-    }
+    setIsOpen(true);
   };
   const TemplateComponent =
     GalleryTemplate[variant] || GalleryTemplate['galleryType1'];
@@ -60,7 +58,9 @@ function GalleryPreview({
           <TemplateComponent
             preview={preview}
             ratio={ratio}
-            imageClick={handleImageClick}
+            imageClick={
+              blockInfo.props.isPopupViewer ? handleImageClick : undefined
+            }
             isAutoPlay={Boolean(blockInfo.props.isAutoPlay)}
           />
         </div>

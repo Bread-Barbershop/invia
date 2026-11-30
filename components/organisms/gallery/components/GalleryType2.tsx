@@ -10,7 +10,7 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { GalleryTemplateProps } from '../types/galleryType';
 import { createInfiniteSlides } from '../utils/createInfiniteSlides';
 
-import { GalleryImage } from './GalleryImage';
+import { GalleryPhotoCard } from './GalleryPhotoCard';
 
 // 중앙으로부터의 거리(0~3+)에 따라 transform 계산
 function getSlideStyle(distance: number) {
@@ -168,30 +168,18 @@ function GalleryType2({
                 className="w-full transform-gpu will-change-[transform,opacity]"
                 style={{ transformOrigin: 'bottom center', transition: 'none' }}
               >
-                <div
-                  role="button"
-                  data-entrance-side={i % 2 === 0 ? 'left' : 'right'}
-                  tabIndex={i < preview.length ? 0 : -1}
-                  aria-hidden={i >= preview.length ? true : undefined}
+                <GalleryPhotoCard
+                  src={src}
+                  imageClassName="object-cover"
+                  slideIndex={i}
+                  total={preview.length}
+                  onOpen={imageClick && handleCardClick}
+                  onPointerDown={handlePointerDown}
                   className={cn(
                     'relative overflow-hidden rounded-lg min-h-[120px] shadow-gallery-image select-none',
                     GalleryItemVariants({ ratio })
                   )}
-                  onPointerDown={handlePointerDown}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleCardClick(i % preview.length);
-                    }
-                  }}
-                  onClick={e => handleCardClick(i % preview.length, e)}
-                >
-                  <GalleryImage
-                    src={src}
-                    alt={`slide-${i % preview.length}`}
-                    className="object-cover"
-                  />
-                </div>
+                />
               </div>
             </div>
           ))}

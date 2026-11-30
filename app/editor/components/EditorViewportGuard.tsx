@@ -2,9 +2,10 @@
 
 import { ArrowUpRight, Home, LayoutGrid, Maximize2 } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
+import { EditorViewportBlockedContext } from '@/features/editor/EditorViewportBlockedContext';
 import FooterPolicyLink from '@/features/session/components/FooterPolicyLink';
 import HeaderPrivacyNoticeButton from '@/features/session/components/HeaderPrivacyNoticeButton';
 import HomeButton from '@/features/session/components/HomeButton';
@@ -20,9 +21,16 @@ const HEADER_NAV_LINK_CLASS =
 
 function EditorDesktopNotice({
   viewportWidth,
+  focusOnResize,
 }: {
   viewportWidth: number | null;
+  focusOnResize: boolean;
 }) {
+  const homeLink = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    if (focusOnResize) homeLink.current?.focus();
+  }, [focusOnResize]);
+
   const content = (
     <div
       role="region"
@@ -108,6 +116,7 @@ function EditorDesktopNotice({
 
           <div className="flex flex-wrap gap-3 pt-6">
             <Link
+              ref={homeLink}
               href="/"
               className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-black px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-black/80"
             >
@@ -166,12 +175,29 @@ function EditorViewportGuard({ children }: { children: ReactNode }) {
 
   const shouldShowDesktopNotice =
     viewportWidth !== null && viewportWidth < DESKTOP_CONTENT_MIN_WIDTH;
+  const fitsEditorViewport =
+    viewportWidth !== null && viewportWidth >= DESKTOP_CONTENT_MIN_WIDTH;
+  // 휴대폰처럼 좁은 화면으로 처음 들어오면 편집기는 한 번도 마운트하지 않는다.
+  // 화면에 보이지 않는 초안 복원 다이얼로그(role=dialog)가 DOM에 남아
+  // 스크린리더에 읽히는 것을 막고, 필요 없는 편집기 초기화도 아끼기 위해서다.
+  // 데스크톱에서 창을 좁힌 경우에는 이미 쓰던 편집 상태를 잃지 않도록 유지한다.
+  const [hasMountedEditor, setHasMountedEditor] = useState(false);
 
   useEffect(() => {
     if (!shouldShowDesktopNotice) return;
 
     hideAllCallouts();
   }, [hideAllCallouts, shouldShowDesktopNotice]);
+
+  useEffect(() => {
+    if (!fitsEditorViewport) return;
+
+    // 한 번 데스크톱에서 편집기를 연 뒤에는 창을 좁혀도 쓰던 상태를 잃지 않도록 기억한다.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHasMountedEditor(true);
+  }, [fitsEditorViewport]);
+
+  const shouldMountEditor = fitsEditorViewport || hasMountedEditor;
 
   return (
     <>
@@ -180,10 +206,17 @@ function EditorViewportGuard({ children }: { children: ReactNode }) {
         inert={shouldShowDesktopNotice ? true : undefined}
         aria-hidden={shouldShowDesktopNotice ? true : undefined}
       >
-        {children}
+        {shouldMountEditor && (
+          <EditorViewportBlockedContext.Provider value={shouldShowDesktopNotice}>
+            {children}
+          </EditorViewportBlockedContext.Provider>
+        )}
       </div>
       {shouldShowDesktopNotice && (
-        <EditorDesktopNotice viewportWidth={viewportWidth} />
+        <EditorDesktopNotice
+          viewportWidth={viewportWidth}
+          focusOnResize={hasMountedEditor}
+        />
       )}
     </>
   );

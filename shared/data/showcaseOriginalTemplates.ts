@@ -226,6 +226,7 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
     'DM Serif Display',
     '고운 바탕',
   ]),
+  'showcase-59': original('seminar_11', ['Pretendard', '마루 부리']),
   'showcase-41': original('birthday_10', ['고운 바탕', 'SUIT']),
   'showcase-42': original('birthday_11', ['고운 바탕', 'SUIT']),
   'showcase-43': original('birthday_12', ['SUIT']),
