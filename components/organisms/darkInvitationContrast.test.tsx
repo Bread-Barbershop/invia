@@ -6,6 +6,7 @@ import type { EditorBlock } from '@/shared/types/block';
 import { AfterPartyPreview } from './afterParty/AfterPartyPreview';
 import { ChecklistPreview } from './checklist/ChecklistPreview';
 import { CountdownPreview } from './countdown/CountdownPreview';
+import CoupleIntroductionPreview from './couple-introduction/CoupleIntroductionPreview';
 import { DressCodeBlockPreview } from './dressCode/DressCodeBlockPreview';
 import { EventGuidePreview } from './eventGuide/EventGuidePreview';
 import { FaqPreview } from './faq/FaqPreview';
@@ -19,7 +20,7 @@ import { WreathPreview } from './wreath/WreathPreview';
 
 /**
  * 초대장 다크 카드(`[data-invitation-dark]`) 안에서 고정 회색 토큰은 배경에 묻힌다.
- * 고정 색상 토큰을 쓰는 요소는 반드시 같은 요소에 다크 대비 토큰을 함께 가져야 한다.
+ * 어두운 카드 본문은 다크 글자색을 쓰고, 편집기의 연회색 사진 칸은 기존 글자색을 쓴다.
  */
 const FIXED_TEXT_TOKENS = [
   'text-text-primary',
@@ -58,6 +59,38 @@ function expectDarkTextVariant(container: HTMLElement) {
 }
 
 describe('어두운 초대장 배경에서 블록 텍스트 대비', () => {
+  it('편집기의 빈 사진 칸은 다크 초대장에서도 연회색 바탕에 기존 글자색을 쓴다', () => {
+    const { getAllByText } = render(
+      <div data-invitation-dark>
+        <CoupleIntroductionPreview
+          blockInfo={{ props: {} } as EditorBlock<'coupleIntroduction'>}
+        />
+        <MyChildPreview
+          blockInfo={{ props: {} } as EditorBlock<'myChild'>}
+          className=""
+        />
+        <MemberPreview
+          member={{ relation: '어머니', name: '이영희', image: [], flower: false }}
+        />
+        <OrganizerInformationPreview
+          blockInfo={{ props: {} } as EditorBlock<'organizerInformation'>}
+          className=""
+        />
+      </div>
+    );
+
+    const coupleHints = getAllByText('사진을 추가해 주세요.');
+    const otherHints = getAllByText('사진을 추가해주세요.');
+    expect(coupleHints).toHaveLength(2);
+    expect(otherHints).toHaveLength(3);
+    for (const hint of [...coupleHints, ...otherHints]) {
+      expect(hint.parentElement).toHaveClass('bg-border-neutral');
+      expect(hint.className).not.toContain(DARK_TOKEN_PREFIX);
+    }
+    coupleHints.forEach(hint => expect(hint).toHaveClass('text-text-primary'));
+    otherHints.forEach(hint => expect(hint).toHaveClass('text-text-secondary'));
+  });
+
   it('FAQ 질문·답변은 다크 대비 토큰을 함께 쓴다', () => {
     const block = {
       id: 'faq-1',
@@ -271,7 +304,7 @@ describe('어두운 초대장 배경에서 블록 텍스트 대비', () => {
     } as unknown as EditorBlock<'myChild'>;
 
     const { container } = render(
-      <MyChildPreview blockInfo={block} className="" />
+      <MyChildPreview blockInfo={block} className="" isGuestPage />
     );
 
     expectDarkTextVariant(container);
@@ -287,6 +320,7 @@ describe('어두운 초대장 배경에서 블록 텍스트 대비', () => {
           image: [],
           flower: false,
         }}
+        isGuestPage
       />
     );
 
@@ -326,7 +360,7 @@ describe('어두운 초대장 배경에서 블록 텍스트 대비', () => {
     } as unknown as EditorBlock<'organizerInformation'>;
 
     const { container } = render(
-      <OrganizerInformationPreview blockInfo={block} className="" />
+      <OrganizerInformationPreview blockInfo={block} className="" isGuestPage />
     );
 
     expectDarkTextVariant(container);

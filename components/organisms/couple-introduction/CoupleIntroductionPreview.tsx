@@ -133,7 +133,7 @@ function CoupleIntroductionPreview({
             ) : (
               !isGuestPage && (
                 <div className="flex aspect-square w-full items-center justify-center rounded-3xl bg-border-neutral">
-                  <p className="[[data-invitation-dark]_&]:text-white/70">사진을 추가해 주세요.</p>
+                  <p className="text-text-primary">사진을 추가해 주세요.</p>
                 </div>
               )
             )}
