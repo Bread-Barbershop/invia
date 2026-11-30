@@ -1,13 +1,11 @@
 import { ArrowUpRight, Home, LayoutGrid, PenLine, Search } from 'lucide-react';
 import Link from 'next/link';
 
+import DashboardNavigation from '@/features/session/components/DashboardNavigation';
 import HeaderPrivacyNoticeButton from '@/features/session/components/HeaderPrivacyNoticeButton';
-import { DASHBOARD_SHELL_NAV_MENU } from '@/features/session/config/dashboardShell.config';
+import { PublicSessionProvider } from '@/features/session/components/PublicSessionProvider';
 import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
 import InviaLogo from '@/shared/assets/logo/invia-logo.svg';
-
-const HEADER_NAV_LINK_CLASS =
-  'flex items-center border-b border-transparent px-2 py-[6.5px] text-[16px] font-semibold text-text-plain transition-colors hover:border-black hover:text-black';
 
 const QUICK_LINKS = [
   {
@@ -45,12 +43,12 @@ function NotFound() {
         style={{ backgroundImage: `url(${homeBackgroundImage.src})` }}
       />
 
-      <header className="relative flex h-14 items-center justify-between bg-transparent px-10">
-        <div className="flex h-full items-center gap-8">
+      <header className="relative z-30 flex h-14 items-center justify-between bg-transparent px-4 sm:px-10">
+        <div className="flex h-full items-center gap-8 max-lg:w-full max-lg:gap-2">
           <Link
             href="/"
             aria-label="Invia 홈으로 이동"
-            className="flex h-full max-h-full cursor-pointer items-center px-6"
+            className="flex h-full max-h-full cursor-pointer items-center px-6 max-lg:mr-auto max-lg:px-0"
           >
             <InviaLogo
               className="block h-[23px] w-[92px] shrink-0"
@@ -59,20 +57,17 @@ function NotFound() {
             />
           </Link>
 
-          <nav className="hidden h-full items-center gap-6 sm:flex">
-            {DASHBOARD_SHELL_NAV_MENU.map(menu => (
-              <Link
-                key={`${menu.title}-${menu.href}`}
-                href={menu.href}
-                className={HEADER_NAV_LINK_CLASS}
-              >
-                {menu.title}
-              </Link>
-            ))}
-          </nav>
+          <div className="h-full lg:hidden">
+            <HeaderPrivacyNoticeButton />
+          </div>
+          <PublicSessionProvider>
+            <DashboardNavigation responsive />
+          </PublicSessionProvider>
         </div>
 
-        <HeaderPrivacyNoticeButton />
+        <div className="hidden h-full lg:block">
+          <HeaderPrivacyNoticeButton />
+        </div>
       </header>
 
       <main className="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.72fr)] lg:gap-20 lg:px-12 lg:py-20">
