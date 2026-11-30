@@ -284,6 +284,7 @@ export const useInvitationUpload = (
         backgroundColor: editorData.backgroundColor,
         backgroundTexture: editorData.backgroundTexture,
         sectionStyle: editorData.sectionStyle,
+        stylePresetId: editorData.stylePresetId,
         titleData: editorData.titleData,
         bodyData: editorData.bodyData,
         isZoom: editorData.isZoom,

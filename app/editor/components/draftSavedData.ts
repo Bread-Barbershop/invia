@@ -10,6 +10,7 @@ export function toEditorDraftSavedData(draft: EditorDraftSnapshot): SavedData {
       backgroundColor: draft.bulkData.backgroundColor,
       backgroundTexture: draft.bulkData.backgroundTexture,
       sectionStyle: draft.bulkData.sectionStyle,
+      stylePresetId: draft.bulkData.stylePresetId,
       titleData: draft.bulkData.titleData,
       bodyData: draft.bulkData.bodyData,
       isZoom: draft.bulkData.isZoom,

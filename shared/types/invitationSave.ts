@@ -1,6 +1,7 @@
 import type { ScrollAnimationSettings } from '@/components/molecules/scroll-fade-in/animationConfig';
 import type { InvitationPrivacy } from '@/features/invitation/privacy/settings';
 import type { BackgroundTextureSettings } from '@/shared/data/backgroundTextures';
+import type { StylePresetId } from '@/shared/data/stylePresets';
 import type {
   BulkData,
   PersistedEditorBlock,
@@ -43,6 +44,7 @@ export type MainPosterData = {
 };
 
 export type BulkJson = {
+  stylePresetId?: StylePresetId;
   backgroundColor: string;
   backgroundTexture?: BackgroundTextureSettings;
   titleData: BulkData;

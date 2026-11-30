@@ -108,6 +108,25 @@ function renderCalendarAt(pathname: string, date: string) {
 }
 
 describe('GuestRenderer 달력 공개 미리보기', () => {
+  it('저장된 블록 제목색은 해당 블록에만 적용한다', () => {
+    const first = calendarBlock('2028-02-29');
+    render(
+      <GuestRenderer
+        blocks={[
+          { ...first, props: { ...first.props, titleColor: '#EA5D8E' } },
+          {
+            ...first,
+            id: 'other',
+            props: { ...first.props, title: '두 번째 일정' },
+          },
+        ]}
+        bulkData={bulkData}
+      />
+    );
+    expect(screen.getByText('예식 일시')).toHaveStyle({ color: '#EA5D8E' });
+    expect(screen.getByText('두 번째 일정')).toHaveStyle({ color: '#111111' });
+  });
+
   afterEach(() => {
     jest.useRealTimers();
   });

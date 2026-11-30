@@ -8,8 +8,11 @@ import PhoneActionIcon from '@/shared/assets/icons/phone.svg';
 import PhoneIcon from '@/shared/assets/icons/phoneIcon.svg';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 import { useBodyFontInfo } from '@/shared/hooks/useBodyFontInfo';
-import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
-import { formatPhoneNumber, toPhoneHrefNumber } from '@/shared/utils/phoneNumber';
+import { useTitleFontInfo } from '@/shared/hooks/useTitleFontInfo';
+import {
+  formatPhoneNumber,
+  toPhoneHrefNumber,
+} from '@/shared/utils/phoneNumber';
 
 import { PhoneGroup } from '../utils/phone.types';
 
@@ -19,7 +22,7 @@ interface Props {
 }
 
 function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
-  const titleColor = useEditorStore(state => state.titleData.color);
+  const titleColor = useTitleFontInfo().mainStyle.color;
   const { fontFamily, color } = useBodyFontInfo();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -128,26 +131,30 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
                               {contact.label || `연락처 ${contactIndex + 1}`}
                             </p>
                             <p className="truncate text-xs font-normal leading-3 text-black">
-                              {hideActions ? contact.number : formatPhoneNumber(contact.number)}
+                              {hideActions
+                                ? contact.number
+                                : formatPhoneNumber(contact.number)}
                             </p>
                           </div>
 
-                          {!hideActions && /\d/.test(contact.number) && <div className="flex shrink-0 items-center">
-                            <a
-                              href={`sms:${toPhoneHrefNumber(contact.number)}`}
-                              aria-label="문자 보내기"
-                              className="flex items-center justify-center size-11 rounded-full hover:bg-black/5 active:bg-black/10 transition-colors outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
-                            >
-                              <MessageIcon className="text-text-tertiary" />
-                            </a>
-                            <a
-                              href={`tel:${toPhoneHrefNumber(contact.number)}`}
-                              aria-label="전화 걸기"
-                              className="flex items-center justify-center size-11 rounded-full hover:bg-black/5 active:bg-black/10 transition-colors outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
-                            >
-                              <PhoneActionIcon className="text-text-tertiary" />
-                            </a>
-                          </div>}
+                          {!hideActions && /\d/.test(contact.number) && (
+                            <div className="flex shrink-0 items-center">
+                              <a
+                                href={`sms:${toPhoneHrefNumber(contact.number)}`}
+                                aria-label="문자 보내기"
+                                className="flex items-center justify-center size-11 rounded-full hover:bg-black/5 active:bg-black/10 transition-colors outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
+                              >
+                                <MessageIcon className="text-text-tertiary" />
+                              </a>
+                              <a
+                                href={`tel:${toPhoneHrefNumber(contact.number)}`}
+                                aria-label="전화 걸기"
+                                className="flex items-center justify-center size-11 rounded-full hover:bg-black/5 active:bg-black/10 transition-colors outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
+                              >
+                                <PhoneActionIcon className="text-text-tertiary" />
+                              </a>
+                            </div>
+                          )}
                         </li>
                       ))}
                     </ul>

@@ -1,6 +1,6 @@
 import { MiddlePreviewWrapper } from '@/components/organisms/wrapper/MiddlePreviewWrapper';
 import { TITLE_BULK_DATA } from '@/shared/data/sample/bulkData';
-import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { useTitleFontInfo } from '@/shared/hooks/useTitleFontInfo';
 import type { EditorBlock } from '@/shared/types/block';
 import { cn } from '@/shared/utils/cn';
 
@@ -21,9 +21,8 @@ export function EventGuidePreview({
   isGuestPage = false,
   ...rest
 }: Props) {
-  const accentColor = useEditorStore(
-    state => state.titleData.color || TITLE_BULK_DATA.color
-  );
+  const accentColor =
+    useTitleFontInfo().mainStyle.color || TITLE_BULK_DATA.color;
   const intro = blockInfo.props.intro?.trim() ?? '';
   const items = normalizeEventGuideItems(blockInfo.props.items).filter(item =>
     item.title.trim()

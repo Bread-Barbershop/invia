@@ -42,6 +42,22 @@ function expectFontPreviewBackground(backgroundColor: string) {
 describe('일괄 편집 즉시 반영', () => {
   beforeEach(() => useEditorStore.getState().reset());
 
+  it('프리셋을 해제하면 기본 스타일 편집을 다시 보여준다', () => {
+    render(<BulkEdit />);
+    fireEvent.click(
+      screen.getByRole('button', { name: '오션 블루 분위기 적용' })
+    );
+    expect(
+      screen.getByText(
+        '기본 스타일을 직접 편집하려면 프리셋 없음을 선택해 주세요.'
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByText('제목입니다')).not.toBeInTheDocument();
+    expect(screen.getByText('초대장 연출')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '프리셋 없음' }));
+    expect(screen.getByText('제목입니다')).toBeInTheDocument();
+  });
+
   it('배경 편집 아래 초대장 연출에 오프닝, 배경 효과, 스크롤 설정을 표시한다', () => {
     useEditorStore.getState().updateInvitationEffects({ confetti: true });
     render(<BulkEdit />);
