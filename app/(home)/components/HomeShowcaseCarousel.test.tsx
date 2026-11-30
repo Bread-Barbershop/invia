@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import useEmblaCarousel from 'embla-carousel-react';
 
@@ -14,6 +14,8 @@ const mockApi = {
   off: jest.fn(),
   plugins: () => ({ autoScroll: mockScroll }),
   scrollSnapList: () => [0, 1],
+  scrollPrev: jest.fn(),
+  scrollNext: jest.fn(),
 };
 jest.mock('embla-carousel-react', () => ({
   __esModule: true,
@@ -54,36 +56,25 @@ it('쇼케이스는 선택된 카드 없이 흐르고, 카드에서 포인터를
   expect(mockScroll.play).toHaveBeenCalledTimes(2);
 });
 
-it('쇼케이스 좌우 화살표와 자동 넘김 버튼에 읽을 수 있는 이름이 있다', () => {
+it('쇼케이스 탐색 컨트롤에는 이름이 있는 좌우 화살표 두 개만 있다', () => {
   renderShowcase();
+  const previous = screen.getByRole('button', { name: '이전 초대장 디자인' });
+  const next = screen.getByRole('button', { name: '다음 초대장 디자인' });
+  const controls = previous.parentElement!;
+  expect(within(controls).getAllByRole('button')).toEqual([previous, next]);
   expect(
-    screen.getByRole('button', { name: '이전 초대장 디자인' })
-  ).toBeInTheDocument();
-  expect(
-    screen.getByRole('button', { name: '다음 초대장 디자인' })
-  ).toBeInTheDocument();
-  expect(
-    screen.getByRole('button', { name: '자동 넘김 멈춤' })
-  ).toHaveAttribute('aria-pressed', 'false');
+    screen.queryByRole('button', { name: /자동 넘김/ })
+  ).not.toBeInTheDocument();
 });
 
-it('자동 넘김을 멈추면 포인터를 떼도 다시 흐르지 않고, 다시 시작하면 이어진다', () => {
-  const card = renderShowcase();
-  const pauseButton = screen.getByRole('button', { name: '자동 넘김 멈춤' });
-  fireEvent.click(pauseButton);
-  expect(pauseButton).toHaveAttribute('aria-pressed', 'true');
-  expect(
-    screen.getByRole('button', { name: '자동 넘김 다시 시작' })
-  ).toBe(pauseButton);
-  expect(mockScroll.stop).toHaveBeenCalled();
-
-  const playCount = mockScroll.play.mock.calls.length;
-  fireEvent.pointerOver(card);
-  fireEvent.pointerOut(card, { relatedTarget: document.body });
-  expect(mockScroll.play).toHaveBeenCalledTimes(playCount);
-
-  fireEvent.click(screen.getByRole('button', { name: '자동 넘김 다시 시작' }));
-  expect(mockScroll.play).toHaveBeenCalledTimes(playCount + 1);
+it('좌우 화살표를 누르면 해당 방향으로 이동한다', () => {
+  renderShowcase();
+  fireEvent.click(screen.getByRole('button', { name: '이전 초대장 디자인' }));
+  expect(mockApi.scrollPrev).toHaveBeenCalledWith(false);
+  expect(mockApi.scrollNext).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: '다음 초대장 디자인' }));
+  expect(mockApi.scrollNext).toHaveBeenCalledWith(false);
+  expect(mockApi.scrollPrev).toHaveBeenCalledTimes(1);
 });
 
 it('첫 카드의 중앙 정렬용 여백 없이 모든 카드 뒤에 같은 순환 간격을 둔다', () => {

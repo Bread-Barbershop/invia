@@ -1,5 +1,3 @@
-import { ReactNode } from 'react';
-
 import { dashboardCarouselLayout } from '../carouselLayout';
 
 import ControlButton from './ControlButton';
@@ -8,14 +6,12 @@ type CarouselControllerProps = {
   onMove: (direction: 'left' | 'right') => void;
   previousLabel?: string;
   nextLabel?: string;
-  children?: ReactNode;
 };
 
 function CarouselController({
   onMove,
   previousLabel = '이전 초대장',
   nextLabel = '다음 초대장',
-  children,
 }: CarouselControllerProps) {
   return (
     <div
@@ -28,7 +24,6 @@ function CarouselController({
         title={previousLabel}
         onClick={() => onMove('left')}
       />
-      {children}
       <ControlButton
         type="right"
         aria-label={nextLabel}
