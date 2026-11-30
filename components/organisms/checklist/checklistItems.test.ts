@@ -16,13 +16,22 @@ describe('체크리스트 항목', () => {
   });
 
   it('초대장 종류별 예시는 모두 이름을 가진다', () => {
-    (['wedding', 'firstBirthday', 'birthday', 'seminar', 'etc', 'bridalShower'] as const).forEach(
-      type => {
-        const preset = getChecklistPreset(type);
-        expect(preset.length).toBeGreaterThanOrEqual(2);
-        expect(preset.every(item => item.label.trim().length > 0)).toBe(true);
-      }
-    );
+    (
+      [
+        'wedding',
+        'firstBirthday',
+        'birthday',
+        'seminar',
+        'etc',
+        'bridalShower',
+        'homeParty',
+        'exhibition',
+      ] as const
+    ).forEach(type => {
+      const preset = getChecklistPreset(type);
+      expect(preset.length).toBeGreaterThanOrEqual(2);
+      expect(preset.every(item => item.label.trim().length > 0)).toBe(true);
+    });
   });
 
   it('잘못된 값은 걸러내고 12개까지만 남긴다', () => {

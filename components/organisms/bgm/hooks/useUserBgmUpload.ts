@@ -51,6 +51,7 @@ export function useUserBgmUpload() {
       return false;
     }
 
+    const resetGeneration = useBgmStore.getState().resetGeneration;
     const tempUrl = URL.createObjectURL(file);
     let duration = '00:00';
 
@@ -62,6 +63,9 @@ export function useUserBgmUpload() {
     } finally {
       URL.revokeObjectURL(tempUrl);
     }
+
+    if (useBgmStore.getState().resetGeneration !== resetGeneration)
+      return false;
 
     setUserFile(file, file.name, duration);
 
