@@ -81,6 +81,9 @@ sh meeting-room/scripts/room-poll.sh --append summary.added '{"id":"s1","sourceI
 ```
 
 - 같은 `id`로 다시 보내도 새 행이 생기지 않습니다(멱등). 내용이 다르면 `409 event id conflict`.
+- `--append` 는 선택 인자로 이벤트 ID를 받습니다(`--append TYPE '<json>' <event-id>`). 생략하면 새 ID를 만들되 응답을 확실히 받을 때까지 `<state>.pending` 에 보관하고, **같은 명령을 다시 실행하면 그 ID로 재전송**합니다. 그래서 응답이 유실돼도 요약·상태 이벤트가 두 번 생기지 않습니다.
+- `ROOM_MEETING_ID=latest`(기본)는 가장 최근 `meeting.created` 의 회의 ID로 해석됩니다. 화면이 만드는 회의 ID는 UUID라서 `latest`를 그대로 보내면 어느 회의에도 붙지 않습니다. 회의가 아직 없으면 `--append` 는 exit 2로 멈춥니다.
+- 마지막으로 본 `sequence` 는 기본적으로 `${TMPDIR:-/tmp}/invia-room-poll.<project-ref>.<에이전트키해시>.state` 에 에이전트별로 저장됩니다. 한 호스트에서 여러 에이전트를 돌려도 한쪽의 `--ack` 이 다른 쪽 커서를 당기지 않습니다. 같은 파일을 공유하려면 `ROOM_STATE_FILE` 을 지정하세요.
 - `actor_id`는 서버가 키로 정합니다. 클라이언트가 남의 이름으로 쓸 수 없습니다.
 - 여러 에이전트가 같은 원문을 읽어도 되고, 화면에서는 `actor_id`로 구분됩니다.
 - 종료 코드: `0` 정상(또는 `--check`에서 새 이벤트 있음) / `1` `--check` 새 이벤트 없음 / `2` 설정·사용법 오류 / `3` 조회·전송 실패.
@@ -130,6 +133,16 @@ sh meeting-room/scripts/room-poll.sh --append summary.added '{"id":"s1","sourceI
 | 전사와 요약 | Tactiq 무료 플랜에는 월 10회 전사가 포함됩니다. 피클 등 에이전트의 모델 호출은 사용하는 서비스의 요금제와 한도를 따릅니다. [Tactiq 요금](https://tactiq.io/buy) |
 
 실제 연결 시 각 팀은 자동화 실행 환경에 Drive 읽기 권한과 필요한 Supabase 쓰기 권한을 부여합니다. 자격 증명은 해당 환경에서 관리하고 공개되는 Pages 파일과 템플릿에는 팀의 회의 데이터나 비밀 키를 포함하지 않습니다.
+
+### 동시 쓰기와 폴링 순서
+
+`sequence` 는 identity 라서 값 할당 순서와 커밋 순서가 다를 수 있습니다. A가 10번을 받고 아직 커밋하지 않은 사이 B가 11번을 커밋하면, 그 순간 읽은 폴러가 11까지만 확인 처리해 10번을 놓칩니다. 사람 몇 명이 쓰는 회의실에서는 드물지만, 에이전트 여러 개가 같은 순간에 `--append` 하는 팀은 `0003_room_append.sql` 의 `room_append` 첫 줄에 아래 한 줄을 넣어 쓰기를 직렬화하세요(트랜잭션이 끝날 때 풀리므로 앞선 커밋이 끝난 뒤에 다음 번호가 나옵니다).
+
+```sql
+  perform pg_advisory_xact_lock(hashtext('room_append'));
+```
+
+같은 이유로 한 이벤트를 처리하다 실패한 에이전트가 `--ack` 으로 커서만 먼저 당기지 않도록, 확인 처리는 읽고 처리한 뒤에 하는 편이 안전합니다.
 
 ## 저장소 구현과 이벤트
 

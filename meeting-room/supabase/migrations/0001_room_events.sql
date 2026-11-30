@@ -30,11 +30,20 @@ create policy room_events_public_read
   to anon, authenticated
   using (true);
 
--- 회의 내용을 외부에 노출하고 싶지 않은 팀은 위 정책을 지우고
--- 아래처럼 "키를 가진 요청만 읽기"로 바꾼다(0003의 actor_for/헤더 검사 사용).
+-- 회의 내용을 외부에 노출하고 싶지 않은 팀은 위 정책을 지우고 아래 "키를 가진 요청만 읽기"로 바꾼다.
+-- 주의: actor_for/kh 는 anon 실행 권한을 회수했으므로(0002) 정책에서 직접 부르면
+-- "permission denied for function" 이 난다. 그 둘을 감싼 헬퍼 하나만 열어 정책에서 부른다.
+-- (선택 사항이라 주석으로 두었을 뿐, 그대로 복사해 실행하면 된다. 0003을 먼저 실행한 뒤에 한다.)
+--
+--   create or replace function public.room_can_read() returns boolean
+--     language sql stable security definer set search_path = public, pg_temp as $$
+--       select public.actor_for(current_setting('request.headers', true)::json ->> 'x-room-key') is not null
+--           or public.actor_for(current_setting('request.headers', true)::json ->> 'x-agent-key') is not null
+--   $$;
+--   revoke all on function public.room_can_read() from public;
+--   grant execute on function public.room_can_read() to anon, authenticated;
 --
 --   drop policy room_events_public_read on public.room_events;
 --   create policy room_events_keyed_read
 --     on public.room_events for select to anon, authenticated
---     using (public.actor_for(current_setting('request.headers', true)::json ->> 'x-room-key') is not null
---         or public.actor_for(current_setting('request.headers', true)::json ->> 'x-agent-key') is not null);
+--     using (public.room_can_read());
