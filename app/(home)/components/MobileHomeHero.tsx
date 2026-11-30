@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import NoticeConfirmButton from '@/components/atoms/button/NoticeConfirmButton';
 import DashboardNavigation from '@/features/session/components/DashboardNavigation';
@@ -9,6 +9,7 @@ import HomeButton from '@/features/session/components/HomeButton';
 import { useShowcasePreview } from '@/features/showcase/components/ShowcasePreviewProvider';
 import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
+import { getShowcaseCardLabel } from '@/shared/data/showcaseCardLabel';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 
 import MobileHomeQuickLinks from './MobileHomeQuickLinks';
@@ -111,6 +112,15 @@ function MobileHomeHero() {
   const closePcGuide = () => setIsPcGuideOpen(false);
   const backdropDismiss = useBackdropDismiss<HTMLDivElement>(closePcGuide);
   const openPreview = useShowcasePreview();
+  // 카드 이름표는 템플릿 데이터에서 다시 만들어 "세미나 세미나" 같은 중복을 막는다.
+  const showcaseCards = useMemo(
+    () =>
+      showcaseItems.map(item => ({
+        ...item,
+        alt: getShowcaseCardLabel(item.id),
+      })),
+    []
+  );
   useMobileHomeViewport();
 
   return (
@@ -155,7 +165,7 @@ function MobileHomeHero() {
           </section>
 
           <MobileShowcaseCardStack
-            cards={showcaseItems}
+            cards={showcaseCards}
             onPreview={openPreview}
           />
 
