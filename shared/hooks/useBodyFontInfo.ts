@@ -3,9 +3,9 @@
 import { useMemo } from 'react';
 
 import { BODY_BULK_DATA } from '@/shared/data/sample/bulkData';
-import { useInvitationStyleContext } from '@/shared/hooks/InvitationStyleContext';
 import { getStylePreset } from '@/shared/data/stylePresets';
 import { resolveFontFamily } from '@/shared/fonts/fontRegistry';
+import { useInvitationStyleContext } from '@/shared/hooks/InvitationStyleContext';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { resolvePresetText } from '@/shared/utils/effectiveStylePreset';
 import { usesAutomaticBulkColor } from '@/shared/utils/invitationBackgroundColor';

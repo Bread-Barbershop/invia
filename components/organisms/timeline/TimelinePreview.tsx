@@ -34,10 +34,12 @@ export function TimelinePreview({
     >
       {items.length === 0 ? (
         !isGuestPage && (
-          <p className="text-xs text-text-tertiary">식순을 추가해주세요.</p>
+          <p className="text-xs text-text-tertiary [[data-invitation-dark]_&]:text-white/70">
+            식순을 추가해주세요.
+          </p>
         )
       ) : (
-        <ol className="relative flex w-full flex-col gap-5 border-l border-border-divider px-3 text-left">
+        <ol className="relative flex w-full flex-col gap-5 border-l border-border-divider px-3 text-left [[data-invitation-dark]_&]:border-white/25">
           {items.map(item => (
             <li key={item.id} className="relative pl-4">
               <span
@@ -53,11 +55,11 @@ export function TimelinePreview({
                   {item.time}
                 </time>
               )}
-              <p className="mt-1 break-words text-sm font-semibold text-text-primary">
+              <p className="mt-1 break-words text-sm font-semibold text-text-primary [[data-invitation-dark]_&]:text-white">
                 {item.title}
               </p>
               {item.description && (
-                <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-text-secondary">
+                <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-text-secondary [[data-invitation-dark]_&]:text-white/85">
                   {item.description}
                 </p>
               )}

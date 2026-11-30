@@ -86,7 +86,7 @@ export const OrganizerInformationPreview = ({
         </button>
       )}
       <p
-        className="text-center text-[16px] font-semibold"
+        className="text-center text-[16px] font-semibold text-text-primary [[data-invitation-dark]_&]:text-white"
         style={{ fontFamily }}
       >
         {organizer}

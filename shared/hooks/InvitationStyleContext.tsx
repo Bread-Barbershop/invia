@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, type ReactNode } from 'react';
+
 import type { BulkData } from '@/shared/types/block';
 
 const InvitationStyleContext = createContext<{

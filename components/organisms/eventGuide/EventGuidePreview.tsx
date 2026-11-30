@@ -43,13 +43,13 @@ export function EventGuidePreview({
       {...rest}
     >
       {intro && (
-        <p className="w-full whitespace-pre-wrap break-words text-sm leading-relaxed text-text-secondary">
+        <p className="w-full whitespace-pre-wrap break-words text-sm leading-relaxed text-text-secondary [[data-invitation-dark]_&]:text-white/85">
           {intro}
         </p>
       )}
       {items.length === 0 ? (
         !isGuestPage && (
-          <p className="text-xs text-text-tertiary">
+          <p className="text-xs text-text-tertiary [[data-invitation-dark]_&]:text-white/70">
             참여할 수 있는 이벤트를 추가해 주세요.
           </p>
         )
@@ -60,7 +60,7 @@ export function EventGuidePreview({
               key={item.id}
               className={cn(
                 'flex items-start gap-3 rounded-xl border border-border-divider px-4 py-3.5',
-                'bg-[#FCFCFD]'
+                'bg-[#FCFCFD] [[data-invitation-dark]_&]:bg-white/10 [[data-invitation-dark]_&]:border-white/20'
               )}
             >
               <span
@@ -72,7 +72,7 @@ export function EventGuidePreview({
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <p className="break-words text-sm font-semibold text-text-primary">
+                  <p className="break-words text-sm font-semibold text-text-primary [[data-invitation-dark]_&]:text-white">
                     {item.title}
                   </p>
                   {item.time && (
@@ -87,13 +87,13 @@ export function EventGuidePreview({
                     </span>
                   )}
                   {item.place && (
-                    <span className="rounded-full bg-[#F4F4F5] px-2 py-0.5 text-[11px] text-text-secondary">
+                    <span className="rounded-full bg-[#F4F4F5] px-2 py-0.5 text-[11px] text-text-secondary [[data-invitation-dark]_&]:bg-white/15 [[data-invitation-dark]_&]:text-white/85">
                       {item.place}
                     </span>
                   )}
                 </div>
                 {item.description && (
-                  <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-text-secondary">
+                  <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-text-secondary [[data-invitation-dark]_&]:text-white/85">
                     {item.description}
                   </p>
                 )}

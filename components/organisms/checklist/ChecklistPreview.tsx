@@ -80,20 +80,20 @@ export function ChecklistPreview({
       {...rest}
     >
       {description && (
-        <p className="w-full whitespace-pre-wrap break-words text-sm leading-relaxed text-text-secondary">
+        <p className="w-full whitespace-pre-wrap break-words text-sm leading-relaxed text-text-secondary [[data-invitation-dark]_&]:text-white/85">
           {description}
         </p>
       )}
       {items.length === 0 ? (
         !isGuestPage && (
-          <p className="text-xs text-text-tertiary">
+          <p className="text-xs text-text-tertiary [[data-invitation-dark]_&]:text-white/70">
             체크할 항목을 추가해 주세요.
           </p>
         )
       ) : (
         <div className="flex w-full flex-col gap-3 text-left">
           <div className="flex items-center justify-between gap-3 px-1">
-            <p className="text-xs font-semibold text-text-secondary">
+            <p className="text-xs font-semibold text-text-secondary [[data-invitation-dark]_&]:text-white/85">
               <span style={{ color: accentColor }}>{doneCount}</span>
               {` / ${items.length} 완료`}
             </p>
@@ -103,7 +103,7 @@ export function ChecklistPreview({
               aria-valuemin={0}
               aria-valuemax={items.length}
               aria-valuenow={doneCount}
-              className="h-1 w-24 overflow-hidden rounded-full bg-border-divider"
+              className="h-1 w-24 overflow-hidden rounded-full bg-border-divider [[data-invitation-dark]_&]:bg-white/20"
             >
               <div
                 className="h-full rounded-full transition-[width] duration-300"
@@ -123,8 +123,8 @@ export function ChecklistPreview({
                     className={cn(
                       'flex w-full cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition-colors',
                       isChecked
-                        ? 'border-transparent bg-[#FAFAFB]'
-                        : 'border-border-divider bg-white'
+                        ? 'border-transparent bg-[#FAFAFB] [[data-invitation-dark]_&]:bg-white/10'
+                        : 'border-border-divider bg-white [[data-invitation-dark]_&]:border-white/20 [[data-invitation-dark]_&]:bg-white/5'
                     )}
                   >
                     <input
@@ -141,7 +141,7 @@ export function ChecklistPreview({
                         'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2',
                         isChecked
                           ? 'border-transparent'
-                          : 'border-border-divider bg-white'
+                          : 'border-border-divider bg-white [[data-invitation-dark]_&]:border-white/35 [[data-invitation-dark]_&]:bg-transparent'
                       )}
                       style={
                         isChecked ? { backgroundColor: accentColor } : undefined
@@ -154,7 +154,7 @@ export function ChecklistPreview({
                     <span className="min-w-0 flex-1">
                       <span
                         className={cn(
-                          'block break-words text-sm text-text-primary transition-opacity',
+                          'block break-words text-sm text-text-primary transition-opacity [[data-invitation-dark]_&]:text-white',
                           isChecked && 'line-through opacity-60'
                         )}
                       >
@@ -163,7 +163,7 @@ export function ChecklistPreview({
                       {item.note && (
                         <span
                           className={cn(
-                            'mt-0.5 block whitespace-pre-wrap break-words text-xs leading-relaxed text-text-secondary transition-opacity',
+                            'mt-0.5 block whitespace-pre-wrap break-words text-xs leading-relaxed text-text-secondary transition-opacity [[data-invitation-dark]_&]:text-white/85',
                             isChecked && 'opacity-60'
                           )}
                         >
