@@ -63,7 +63,10 @@ function GuestInvitationView({
       folderId={previewFolderId}
       mode={imageResolveMode}
     >
-      <Root className={rootClassName}>
+      <Root
+        className={rootClassName}
+        data-invitation-document={mode === 'guest' ? '' : undefined}
+      >
         <div id="preview-container" className={containerClassName}>
           <InvitationBackgroundTexture
             color={payload.bulkData.backgroundColor}
