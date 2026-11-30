@@ -174,6 +174,160 @@ describe('useDashboardInvitations', () => {
     ]);
   });
 
+  it('복사본이 확인된 뒤 목록 새로 고침이 실패해도 이후 목록에서 제거할 수 있다', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    let finishClone!: () => void;
+    mockFetch
+      .mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            finishClone = () =>
+              resolve({
+                ok: true,
+                json: async () => ({ success: true, invite: clonedInvitation }),
+              });
+          })
+      )
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ invites: [clonedInvitation, sourceInvitation] }),
+      })
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ invites: [sourceInvitation] }),
+      });
+
+    const { result } = renderHook(() =>
+      useDashboardInvitations([sourceInvitation], { loadOnMount: false })
+    );
+    let clone!: Promise<string>;
+    act(() => {
+      clone = result.current.handleClone(sourceInvitation.folderId, 'copy-request');
+    });
+    await act(() => result.current.loadInvitations());
+    await act(() => result.current.loadInvitations());
+    expect(result.current.invites.map(invite => invite.folderId)).toContain(
+      clonedInvitation.folderId
+    );
+
+    await act(async () => {
+      finishClone();
+      await clone;
+    });
+    await act(() => result.current.loadInvitations());
+    expect(result.current.invites.map(invite => invite.folderId)).toEqual([
+      sourceInvitation.folderId,
+    ]);
+  });
+
+  it.each([true, false])(
+    '겹친 목록 요청은 완료 순서가 %s일 때 모두 끝날 때까지 진행 상태를 유지한다',
+    async firstRequestFinishesFirst => {
+      const finish: Array<() => void> = [];
+      const responses = [sourceInvitation, clonedInvitation];
+      mockFetch.mockImplementation(
+        () =>
+          new Promise(resolve => {
+            const invite = responses[finish.length];
+            finish.push(() =>
+              resolve({
+                ok: true,
+                status: 200,
+                json: async () => ({ invites: [invite] }),
+              })
+            );
+          })
+      );
+
+      const { result } = renderHook(() =>
+        useDashboardInvitations([], { loadOnMount: false })
+      );
+      const loads: Promise<void>[] = [];
+      act(() => {
+        loads.push(result.current.loadInvitations());
+        loads.push(result.current.loadInvitations());
+      });
+      expect(result.current.loading).toBe(true);
+      expect(result.current.refreshing).toBe(true);
+
+      const first = firstRequestFinishesFirst ? 0 : 1;
+      await act(async () => {
+        finish[first]();
+        await loads[first];
+      });
+      expect(result.current.loading).toBe(false);
+      expect(result.current.refreshing).toBe(true);
+      expect(result.current.invites.map(invite => invite.folderId)).toEqual([
+        responses[first].folderId,
+      ]);
+
+      const second = 1 - first;
+      await act(async () => {
+        finish[second]();
+        await loads[second];
+      });
+      expect(result.current.loading).toBe(false);
+      expect(result.current.refreshing).toBe(false);
+      expect(result.current.invites.map(invite => invite.folderId)).toEqual([
+        clonedInvitation.folderId,
+      ]);
+    }
+  );
+
+  it('겹친 목록 요청 중 하나가 실패하면 오류를 보여 주면서 재시도를 진행 중으로 유지한다', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    let fail!: () => void;
+    let finishRetry!: () => void;
+    mockFetch
+      .mockImplementationOnce(
+        () =>
+          new Promise((_, reject) => {
+            fail = () => reject(new TypeError('Failed to fetch'));
+          })
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            finishRetry = () =>
+              resolve({
+                ok: true,
+                status: 200,
+                json: async () => ({ invites: [sourceInvitation] }),
+              });
+          })
+      );
+
+    const { result } = renderHook(() =>
+      useDashboardInvitations([], { loadOnMount: false })
+    );
+    let load!: Promise<void>;
+    let retry!: Promise<void>;
+    act(() => {
+      load = result.current.loadInvitations();
+      retry = result.current.loadInvitations();
+    });
+    await act(async () => {
+      fail();
+      await load;
+    });
+    expect(result.current.loading).toBe(false);
+    expect(result.current.error).toBe('초대장 목록을 불러오지 못했습니다.');
+    expect(result.current.refreshing).toBe(true);
+
+    await act(async () => {
+      finishRetry();
+      await retry;
+    });
+    expect(result.current.error).toBeNull();
+    expect(result.current.refreshing).toBe(false);
+    expect(result.current.invites.map(invite => invite.folderId)).toEqual([
+      sourceInvitation.folderId,
+    ]);
+  });
+
   it('더 최신 목록이 적용되면 느린 카드 새로고침의 카드와 공유 결과를 버린다', async () => {
     const initialInvite: InviteListItem = {
       ...sourceInvitation,

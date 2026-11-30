@@ -92,6 +92,7 @@ function useDashboardInvitations(
     };
   }, [invites, error]);
   const clonedFolderIdsRef = useRef(new Set<string>());
+  const pendingListLoadsRef = useRef(0);
   const listVersionsRef = useRef({
     requested: 0,
     applied: 0,
@@ -172,6 +173,7 @@ function useDashboardInvitations(
 
   const loadInvitations = useCallback(async () => {
     const version = ++listVersionsRef.current.requested;
+    pendingListLoadsRef.current += 1;
     setRefreshing(true);
     if (!visibleStateRef.current.hasInvites && !visibleStateRef.current.hasError) {
       setLoading(true);
@@ -228,7 +230,6 @@ function useDashboardInvitations(
     } catch (err) {
       if (version < listVersionsRef.current.applied) return;
       listVersionsRef.current.applied = version;
-      listVersionsRef.current.folderIds = new Set();
       console.error(err);
       // 보이던 초대장은 실패 때문에 지우지 않는다.
       // 목록이 비어 있던 첫 로딩 실패만 오류 카드로 안내하고,
@@ -241,8 +242,11 @@ function useDashboardInvitations(
             : DASHBOARD_LOAD_ERROR_FALLBACK
       );
     } finally {
+      pendingListLoadsRef.current -= 1;
       setLoading(false);
-      setRefreshing(false);
+      if (pendingListLoadsRef.current === 0) {
+        setRefreshing(false);
+      }
     }
   }, [
     abortAllReadinessPolling,
