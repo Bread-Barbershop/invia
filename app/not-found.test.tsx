@@ -36,19 +36,31 @@ beforeAll(() => {
   });
 });
 
-function hrefsOf(name: RegExp) {
-  return screen
-    .getAllByRole('link', { name })
-    .map(link => link.getAttribute('href'));
-}
+const QUICK_LINKS = [
+  { label: '초대장 갤러리 둘러보기', href: '/gallery' },
+  { label: '데스크톱에서 초대장 만들기', href: '/editor' },
+  { label: 'FAQ 살펴보기', href: '/faq' },
+  { label: '홈으로 돌아가기', href: '/' },
+] as const;
 
-it('404 화면에서 갤러리·제작·FAQ·홈으로 이동할 수 있다', () => {
+it.each(QUICK_LINKS)(
+  '404 본문 카드 $label 링크는 제목만 접근성 이름으로 읽는다',
+  ({ label, href }) => {
+    render(<NotFound />);
+
+    const link = screen.getByRole('link', { name: label });
+    expect(link).toHaveAttribute('href', href);
+    expect(link).toHaveAttribute('aria-label', label);
+  }
+);
+
+it('404 본문 카드의 시각적 설명문은 그대로 보인다', () => {
   render(<NotFound />);
 
-  expect(hrefsOf(/초대장 갤러리 둘러보기/)).toContain('/gallery');
-  expect(hrefsOf(/데스크톱에서 초대장 만들기/)).toContain('/editor');
-  expect(hrefsOf(/FAQ 살펴보기/)).toContain('/faq');
-  expect(hrefsOf(/홈으로 돌아가기/)).toContain('/');
+  expect(
+    screen.getByText('디자인을 미리 보고 마음에 드는 초대장을 골라보세요.')
+  ).toBeInTheDocument();
+  expect(screen.getByText('Invia 메인 페이지로 이동합니다.')).toBeInTheDocument();
 });
 
 it('404 헤더 메뉴는 다른 화면과 같은 내비게이션을 보여준다', () => {

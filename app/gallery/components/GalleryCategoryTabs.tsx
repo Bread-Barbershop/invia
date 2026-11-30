@@ -28,7 +28,6 @@ function GalleryCategoryTabs() {
       {CATEGORIES.map(category => {
         const selected = category.value === selectedCategory;
         const nextParams = new URLSearchParams(searchParams);
-        nextParams.delete('largePrint');
 
         if (category.value === 'all') {
           nextParams.delete('category');

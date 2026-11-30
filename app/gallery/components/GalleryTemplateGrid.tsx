@@ -14,7 +14,11 @@ import type { InvitationTemplate } from '@/shared/data/invitationTemplates/types
 import { withParticle } from '@/shared/utils/koreanParticle';
 import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
 
-import { GALLERY_QUERY_PARAM } from './gallerySearchParams';
+import {
+  GALLERY_LARGE_PRINT_PARAM,
+  GALLERY_QUERY_PARAM,
+  isLargePrintFilterOn,
+} from './gallerySearchParams';
 
 const ACTION_CLASS =
   'grid min-h-11 cursor-pointer grid-cols-[28px_1fr_28px] items-center rounded-lg p-2 text-center text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2';
@@ -27,16 +31,35 @@ export default function GalleryTemplateGrid() {
   const pathname = usePathname();
   const category = searchParams.get('category') || 'all';
   const query = searchParams.get(GALLERY_QUERY_PARAM)?.trim() ?? '';
+  const largePrintOnly = isLargePrintFilterOn(
+    searchParams.get(GALLERY_LARGE_PRINT_PARAM)
+  );
   const templates = useMemo(
     () =>
-      filterInvitationTemplates(getInvitationTemplates(category), query),
-    [category, query]
+      filterInvitationTemplates(
+        getInvitationTemplates(category, largePrintOnly),
+        query
+      ),
+    [category, query, largePrintOnly]
   );
 
   const resetSearchParams = new URLSearchParams(searchParams);
   resetSearchParams.delete(GALLERY_QUERY_PARAM);
   const resetQuery = resetSearchParams.toString();
   const resetHref = resetQuery ? `${pathname}?${resetQuery}` : pathname;
+
+  const withoutLargePrintParams = new URLSearchParams(searchParams);
+  withoutLargePrintParams.delete(GALLERY_LARGE_PRINT_PARAM);
+  const withoutLargePrintQuery = withoutLargePrintParams.toString();
+  const withoutLargePrintHref = withoutLargePrintQuery
+    ? `${pathname}?${withoutLargePrintQuery}`
+    : pathname;
+
+  const countLabel = query
+    ? `‘${query}’ 검색 결과 ${templates.length}개 템플릿`
+    : largePrintOnly
+      ? `큰 글씨 템플릿 ${templates.length}개`
+      : `총 ${templates.length}개 템플릿`;
 
   return (
     <div className="mt-2 flex flex-col gap-3 md:mt-10 md:gap-5">
@@ -45,18 +68,18 @@ export default function GalleryTemplateGrid() {
         aria-live="polite"
         className="text-sm font-[550] tabular-nums text-[#494949] md:text-lg"
       >
-        {query
-          ? `‘${query}’ 검색 결과 ${templates.length}개 템플릿`
-          : `총 ${templates.length}개 템플릿`}
+        {countLabel}
       </p>
       <ShowcasePreviewProvider
-        key={`${category}|${query}`}
+        key={`${category}|${query}|${largePrintOnly}`}
         invitationIds={templates.map(({ id }) => id)}
       >
         <GalleryTemplateCards
           templates={templates}
           query={query}
+          largePrintOnly={largePrintOnly}
           resetHref={resetHref}
+          withoutLargePrintHref={withoutLargePrintHref}
         />
       </ShowcasePreviewProvider>
     </div>
@@ -66,11 +89,15 @@ export default function GalleryTemplateGrid() {
 function GalleryTemplateCards({
   templates,
   query,
+  largePrintOnly,
   resetHref,
+  withoutLargePrintHref,
 }: {
   templates: InvitationTemplate[];
   query: string;
+  largePrintOnly: boolean;
   resetHref: string;
+  withoutLargePrintHref: string;
 }) {
   const openPreview = useShowcasePreview();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -161,7 +188,8 @@ function GalleryTemplateCards({
           {query ? (
             <>
               <p className="text-lg font-semibold text-text-primary">
-                {withParticle(`‘${query}’`, '과', '와', '와')} 맞는 템플릿이 없어요.
+                {withParticle(`‘${query}’`, '과', '와', '와')} 맞는 템플릿이
+                없어요.
               </p>
               <p className="mt-1 text-sm text-text-secondary">
                 다른 검색어로 찾아보거나 검색어를 지워보세요.
@@ -173,6 +201,23 @@ function GalleryTemplateCards({
                 className="mt-4 inline-flex min-h-11 items-center rounded-full bg-black px-5 text-sm font-semibold text-white transition-colors hover:bg-[#202020]"
               >
                 검색 초기화
+              </Link>
+            </>
+          ) : largePrintOnly ? (
+            <>
+              <p className="text-lg font-semibold text-text-primary">
+                이 분류에는 큰 글씨 템플릿이 아직 없어요.
+              </p>
+              <p className="mt-1 text-sm text-text-secondary">
+                큰 글씨 필터를 끄면 이 분류의 모든 디자인을 볼 수 있어요.
+              </p>
+              <Link
+                href={withoutLargePrintHref}
+                replace
+                scroll={false}
+                className="mt-4 inline-flex min-h-11 items-center rounded-full bg-black px-5 text-sm font-semibold text-white transition-colors hover:bg-[#202020]"
+              >
+                큰 글씨 필터 끄기
               </Link>
             </>
           ) : (
