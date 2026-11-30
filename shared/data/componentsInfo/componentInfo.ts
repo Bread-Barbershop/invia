@@ -279,7 +279,7 @@ export const componentCls: SampleDataType[] = [
   },
   {
     english: 'homeParty',
-    korea: '홈파티·집들이',
+    korea: '홈파티',
     list: homePartyComponents,
   },
   {

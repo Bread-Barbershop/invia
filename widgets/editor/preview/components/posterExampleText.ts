@@ -159,7 +159,7 @@ const exampleDetails = new Set([
   '가족이 모시는 작은 식탁',
   '자녀 은재 · 은서 올림',
   'opening  12. 05 sat  5pm',
-  // 홈파티·집들이 표지 3종
+  // 홈파티 표지 3종
   'the house warming of',
   '토요일의 긴 점심',
   'yeonhui-dong, early spring',

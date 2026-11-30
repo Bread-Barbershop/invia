@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 
 interface BgmState {
+  resetGeneration: number;
   selectedBgmId: string | null;
   isLoop: boolean;
   volume: number;
@@ -24,6 +25,7 @@ interface BgmActions {
 type Store = BgmState & BgmActions;
 
 const initialState: BgmState = {
+  resetGeneration: 0,
   selectedBgmId: null,
   isLoop: false,
   volume: 0.2,
@@ -69,6 +71,6 @@ export const useBgmStore = create<Store>(set => ({
   reset: () =>
     set(state => {
       if (state.userFileSrc) URL.revokeObjectURL(state.userFileSrc);
-      return initialState;
+      return { ...initialState, resetGeneration: state.resetGeneration + 1 };
     }),
 }));

@@ -120,7 +120,7 @@ export const SHOWCASE_PHOTOS = {
   chilsunSetting: '/images/showcase/chilsun-setting.webp',
   chilsunHanok: '/images/showcase/chilsun-hanok.webp',
   chilsunHands: '/images/showcase/chilsun-hands.webp',
-  // 홈파티·집들이 (2027 새 카테고리) 본문 사진
+  // 홈파티 (2027 새 카테고리) 본문 사진
   h1BrunchFriends:
     'https://lh3.googleusercontent.com/d/1lrrBXdhXg4PrjcoXJ3TMSr3XQPFixI4E',
   h1BrunchHost:
