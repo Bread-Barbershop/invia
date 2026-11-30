@@ -2,9 +2,10 @@
 
 import { ArrowUpRight, Home, LayoutGrid, Maximize2 } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
+import { EditorViewportBlockedContext } from '@/features/editor/EditorViewportBlockedContext';
 import FooterPolicyLink from '@/features/session/components/FooterPolicyLink';
 import HeaderPrivacyNoticeButton from '@/features/session/components/HeaderPrivacyNoticeButton';
 import HomeButton from '@/features/session/components/HomeButton';
@@ -20,9 +21,16 @@ const HEADER_NAV_LINK_CLASS =
 
 function EditorDesktopNotice({
   viewportWidth,
+  focusOnResize,
 }: {
   viewportWidth: number | null;
+  focusOnResize: boolean;
 }) {
+  const homeLink = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    if (focusOnResize) homeLink.current?.focus();
+  }, [focusOnResize]);
+
   const content = (
     <div
       role="region"
@@ -108,6 +116,7 @@ function EditorDesktopNotice({
 
           <div className="flex flex-wrap gap-3 pt-6">
             <Link
+              ref={homeLink}
               href="/"
               className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-black px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-black/80"
             >
@@ -197,10 +206,17 @@ function EditorViewportGuard({ children }: { children: ReactNode }) {
         inert={shouldShowDesktopNotice ? true : undefined}
         aria-hidden={shouldShowDesktopNotice ? true : undefined}
       >
-        {shouldMountEditor ? children : null}
+        {shouldMountEditor && (
+          <EditorViewportBlockedContext.Provider value={shouldShowDesktopNotice}>
+            {children}
+          </EditorViewportBlockedContext.Provider>
+        )}
       </div>
       {shouldShowDesktopNotice && (
-        <EditorDesktopNotice viewportWidth={viewportWidth} />
+        <EditorDesktopNotice
+          viewportWidth={viewportWidth}
+          focusOnResize={hasMountedEditor}
+        />
       )}
     </>
   );

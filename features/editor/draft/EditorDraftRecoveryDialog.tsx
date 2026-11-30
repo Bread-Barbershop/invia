@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { EditorViewportBlockedContext } from '@/features/editor/EditorViewportBlockedContext';
 import {
   disableBodyScroll,
   getHiddenRoot,
@@ -43,6 +44,7 @@ export default function EditorDraftRecoveryDialog({
   onDraftChange,
   onDiscard,
 }: EditorDraftRecoveryDialogProps) {
+  const viewportBlocked = useContext(EditorViewportBlockedContext);
   const dialogRef = useRef<HTMLDivElement>(null);
   const resumeButtonRef = useRef<HTMLButtonElement>(null);
   const cancelDiscardButtonRef = useRef<HTMLButtonElement>(null);
@@ -64,6 +66,7 @@ export default function EditorDraftRecoveryDialog({
   }, []);
 
   useEffect(() => {
+    if (viewportBlocked) return;
     const enableRestore = disableBodyScroll();
     getHiddenRoot();
 
@@ -74,7 +77,7 @@ export default function EditorDraftRecoveryDialog({
       enableRestore();
       removeHiddenRoot();
     };
-  }, [handleKeyDown]);
+  }, [handleKeyDown, viewportBlocked]);
 
   const cancelDiscard = useCallback(() => {
     if (discardPendingRef.current) return;
@@ -83,6 +86,7 @@ export default function EditorDraftRecoveryDialog({
   }, []);
 
   useEffect(() => {
+    if (viewportBlocked) return;
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
 
@@ -97,14 +101,14 @@ export default function EditorDraftRecoveryDialog({
 
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [cancelDiscard, isConfirmingDiscard, onResume]);
+  }, [cancelDiscard, isConfirmingDiscard, onResume, viewportBlocked]);
 
   useEffect(() => {
-    if (isDiscarding) return;
+    if (isDiscarding || viewportBlocked) return;
 
     const button = isConfirmingDiscard ? cancelDiscardButtonRef : resumeButtonRef;
     button.current?.focus();
-  }, [isConfirmingDiscard, isDiscarding]);
+  }, [isConfirmingDiscard, isDiscarding, viewportBlocked]);
 
   async function confirmDiscard() {
     if (discardPendingRef.current) return;
@@ -128,7 +132,7 @@ export default function EditorDraftRecoveryDialog({
     }
   }
 
-  if (typeof document === 'undefined') return null;
+  if (viewportBlocked || typeof document === 'undefined') return null;
 
   return createPortal(
     <div
