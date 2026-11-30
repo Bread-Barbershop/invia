@@ -36,16 +36,38 @@ describe('ComponentsPopup 닫기', () => {
     return { current: button };
   };
 
-  it('블록 추가 패널에 닫기 버튼이 있고, 누르면 패널을 닫는다', () => {
+  it('첫 화면에는 닫기 버튼이 없고 Escape로 한 번 닫힌다', () => {
     const onPopClose = jest.fn();
 
     render(
       <ComponentsPopup anchorRef={createAnchorRef()} onPopClose={onPopClose} />
     );
 
-    const closeButton = screen.getByRole('button', { name: '블록 추가 닫기' });
-    fireEvent.click(closeButton);
+    expect(
+      screen.queryByRole('button', { name: '블록 추가 닫기' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByPlaceholderText('블록 검색')).toHaveFocus();
+    fireEvent.keyDown(window, { key: 'Escape' });
 
+    expect(onPopClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('대화상자 바깥을 누르면 한 번 닫힌다', () => {
+    const onPopClose = jest.fn();
+    render(
+      <ComponentsPopup anchorRef={createAnchorRef()} onPopClose={onPopClose} />
+    );
+    const backdrop = screen.getByRole('dialog', { name: '블록 추가' })
+      .previousElementSibling as HTMLElement;
+    fireEvent(
+      backdrop,
+      new MouseEvent('pointerdown', { bubbles: true, button: 0 })
+    );
+    fireEvent(
+      backdrop,
+      new MouseEvent('pointerup', { bubbles: true, button: 0 })
+    );
+    fireEvent.click(backdrop);
     expect(onPopClose).toHaveBeenCalledTimes(1);
   });
 

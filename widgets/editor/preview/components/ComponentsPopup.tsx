@@ -12,7 +12,6 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 
-import { CircleCloseButton } from '@/components/atoms/button/CircleCloseButton';
 import type { MealMenuStyle } from '@/components/organisms/mealMenu/mealMenuContent';
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import {
@@ -236,15 +235,9 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
               />
             ) : (
               <>
-                <div className="flex items-center justify-between gap-2 pl-4 pr-2 pt-1">
-                  <p className="select-none text-sm font-semibold text-text-primary">
-                    블록 추가
-                  </p>
-                  <CircleCloseButton
-                    label="블록 추가 닫기"
-                    onClick={handleClose}
-                  />
-                </div>
+                <p className="select-none px-4 pt-3 text-sm font-semibold text-text-primary">
+                  블록 추가
+                </p>
                 <div>
                   <TabArea
                     active={active}

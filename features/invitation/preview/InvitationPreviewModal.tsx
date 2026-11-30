@@ -1,10 +1,9 @@
 'use client';
 
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, X } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { CircleCloseButton } from '@/components/atoms/button/CircleCloseButton';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 
 import {
@@ -106,7 +105,14 @@ export default function InvitationPreviewModal({
               )}
             </div>
           </div>
-          <CircleCloseButton label="미리보기 닫기" onClick={onClose} />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="미리보기 닫기"
+            className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black/5 transition-colors hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            <X size={20} strokeWidth={1.5} />
+          </button>
         </header>
         <div className="flex min-h-0 flex-1 flex-col items-center gap-4 overflow-hidden px-4 py-5 sm:px-8">
           <p className="text-center text-xs leading-relaxed text-black/50">
