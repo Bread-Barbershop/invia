@@ -96,6 +96,15 @@ describe('표지·템플릿 검색', () => {
     expect(results.map(template => template.id)).toEqual(['showcase-59']);
   });
 
+  it('송년회로 찾으면 송년회로 연 표지를 찾는다', () => {
+    const results = filterInvitationTemplates(INVITATION_TEMPLATES, '송년회');
+
+    expect(results.map(template => template.id)).toEqual([
+      'showcase-60',
+      'showcase-61',
+    ]);
+  });
+
   it('맞는 표지가 없으면 빈 배열을 돌려준다', () => {
     expect(
       filterInvitationTemplates(INVITATION_TEMPLATES, '없는검색어xyz')

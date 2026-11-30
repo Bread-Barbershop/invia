@@ -67,7 +67,9 @@ function ClosingQuestionPopup({
     activeCategory === 'etc' ||
     activeCategory === 'exhibition';
   const isHomeParty = activeCategory === 'homeParty';
-  const nameField = isEvent || isHomeParty ? 'eventName' : 'birthdayName';
+  const isYearEnd = activeCategory === 'yearEnd';
+  const nameField =
+    isEvent || isHomeParty || isYearEnd ? 'eventName' : 'birthdayName';
 
   return (
     <Popup
@@ -99,6 +101,7 @@ function ClosingQuestionPopup({
 
       {(isEvent ||
         isHomeParty ||
+        isYearEnd ||
         activeCategory === 'birthday' ||
         activeCategory === 'bridalShower') && (
         <TextField
@@ -110,7 +113,9 @@ function ClosingQuestionPopup({
                 : '행사명'
               : isHomeParty
                 ? '모임 이름'
-                : activeCategory === 'bridalShower'
+                : isYearEnd
+                  ? '모임 이름'
+                  : activeCategory === 'bridalShower'
                   ? '예비 신부'
                   : '생일 주인공'
           }

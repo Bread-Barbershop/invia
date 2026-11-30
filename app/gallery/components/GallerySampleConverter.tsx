@@ -34,6 +34,7 @@ const SAMPLE_CATEGORIES = [
   { label: '브라이덜샤워', value: 'bridalShower' },
   { label: '홈파티', value: 'homeParty' },
   { label: '전시·팝업', value: 'exhibition' },
+  { label: '송년·신년', value: 'yearEnd' },
 ] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {

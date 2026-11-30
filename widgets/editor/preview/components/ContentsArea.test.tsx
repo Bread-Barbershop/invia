@@ -104,7 +104,7 @@ describe('ContentsArea 컴포넌트', () => {
     const templateButtons = screen.getAllByRole('button', {
       name: /템플릿 선택 열기/,
     });
-    expect(templateButtons).toHaveLength(7);
+    expect(templateButtons).toHaveLength(8);
 
     fireEvent.click(
       screen.getByRole('button', { name: '돌잔치 템플릿 선택 열기' })
@@ -124,6 +124,11 @@ describe('ContentsArea 컴포넌트', () => {
       screen.getByRole('button', { name: '전시·팝업 템플릿 선택 열기' })
     );
     expect(mockOpenTemplatePicker).toHaveBeenCalledWith('exhibition');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: '송년·신년 템플릿 선택 열기' })
+    );
+    expect(mockOpenTemplatePicker).toHaveBeenCalledWith('yearEnd');
   });
 
   it('지금 만드는 초대장 분류를 맨 앞에 두고 표시를 붙인다', () => {
