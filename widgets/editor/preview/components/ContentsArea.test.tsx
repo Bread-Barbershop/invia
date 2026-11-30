@@ -123,7 +123,7 @@ describe('ContentsArea 컴포넌트', () => {
     expect(mockOpenTemplatePicker).toHaveBeenCalledWith('bridalShower');
 
     fireEvent.click(
-      screen.getByRole('button', { name: '홈파티·집들이 템플릿 선택 열기' })
+      screen.getByRole('button', { name: '홈파티 템플릿 선택 열기' })
     );
     expect(mockOpenTemplatePicker).toHaveBeenCalledWith('homeParty');
     fireEvent.click(

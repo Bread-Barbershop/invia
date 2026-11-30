@@ -15,7 +15,7 @@ describe('InvitationTemplatePicker', () => {
     ['homeParty', '금요일 밤, 와인과 재즈', 'showcase-53'],
     ['exhibition', '손의 시간, 도자', 'showcase-56'],
   ] as const)(
-    '%s 탭에서 아홉 번째 템플릿을 선택할 수 있다',
+    '%s 탭에서 템플릿을 선택할 수 있다',
     (type, name, id) => {
       const onSelect = jest.fn();
       render(

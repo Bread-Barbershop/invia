@@ -116,7 +116,7 @@ export const SHOWCASE_PHOTOS = {
     'https://lh3.googleusercontent.com/d/1QRp-EDUNrdgtu5AGHHs_lM3J07MVKkEn',
   exhibitionCup:
     'https://lh3.googleusercontent.com/d/1tk19XEpk6nQ94zceBt2027-eq7ZRz3Rl',
-  // 홈파티·집들이 (2027 새 카테고리) 본문 사진
+  // 홈파티 (2027 새 카테고리) 본문 사진
   h1BrunchFriends:
     'https://lh3.googleusercontent.com/d/1lrrBXdhXg4PrjcoXJ3TMSr3XQPFixI4E',
   h1BrunchHost:

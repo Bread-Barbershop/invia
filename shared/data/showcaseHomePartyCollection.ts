@@ -5,6 +5,7 @@ import type { ShowcaseInvitation } from './showcaseInvitations';
 export const homePartyCollection: ShowcaseInvitation[] = [
   {
     name: '토요일의 긴 점심',
+    tags: ['집들이'],
     description: '이사 온 집에서 처음 여는, 서두르지 않는 주말 브런치.',
     palette: ['#FAF4EA', '#6E7A56', '#3F4436'],
     eyebrow: 'HOUSEWARMING BRUNCH',
@@ -407,6 +408,7 @@ export const homePartyCollection: ShowcaseInvitation[] = [
   },
   {
     name: '새 집의 첫 저녁',
+    tags: ['집들이'],
     description: '잠실 24층, 이사 짐을 다 푼 집에서 여는 첫 디너.',
     palette: ['#F6F4F0', '#8A7B5C', '#2F3235'],
     eyebrow: 'HOUSEWARMING DINNER',

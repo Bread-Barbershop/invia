@@ -268,8 +268,8 @@ export const exhibitionCollection: ShowcaseInvitation[] = [
           },
           {
             time: '18:00',
-            title: '자유 관람',
-            description: '여섯 시까지 문을 열어 둡니다.',
+            title: '관람 종료',
+            description: '여섯 시에 오프닝을 마무리합니다.',
           },
         ],
       },
@@ -521,7 +521,7 @@ export const exhibitionCollection: ShowcaseInvitation[] = [
         title: '저녁 안내',
         heading: '2027. 02. 06 토요일 19:30 · 열 자리',
         message:
-          '늦게 오셔도 괜찮습니다. 다만 첫 잔은 시작 시간에 맞춰 따릅니다.',
+          '1월 30일까지 초대장을 받으신 메시지로 참석 여부를 알려 주세요. 늦게 오셔도 괜찮습니다. 다만 첫 잔은 시작 시간에 맞춰 따릅니다.',
         preset: 'time',
         image: SHOWCASE_PHOTOS.exSalonRoom,
       },

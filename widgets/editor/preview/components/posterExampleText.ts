@@ -153,7 +153,7 @@ const exampleDetails = new Set([
   '화–일 13:00–19:00 · 월요일 휴관 · 입장 무료',
   '작은 방에서, 잠깐 빛을 보고 가세요',
   'opening  12. 05 sat  5pm',
-  // 홈파티·집들이 표지 3종
+  // 홈파티 표지 3종
   'the house warming of',
   '토요일의 긴 점심',
   'yeonhui-dong, early spring',

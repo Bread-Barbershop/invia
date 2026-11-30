@@ -18,6 +18,7 @@ export type ShowcaseInvitation = {
   type: Exclude<InvitationType, 'etc'>;
   name: string;
   description: string;
+  tags?: string[];
   largePrint?: boolean;
   palette: [background: string, accent: string, text: string];
   font: string;
@@ -72,7 +73,7 @@ export const SHOWCASE_CATEGORY_LABELS = {
   birthday: '생일',
   firstBirthday: '돌잔치',
   bridalShower: '브라이덜샤워',
-  homeParty: '홈파티·집들이',
+  homeParty: '홈파티',
   exhibition: '전시·팝업',
 } as const;
 

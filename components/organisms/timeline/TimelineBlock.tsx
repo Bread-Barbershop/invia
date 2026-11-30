@@ -70,7 +70,7 @@ export function TimelineBlock({
               : blockInfo.type === 'bridalShower'
                 ? '브라이덜샤워'
                 : blockInfo.type === 'homeParty'
-                  ? '홈파티·집들이'
+                  ? '홈파티'
                   : blockInfo.type === 'exhibition'
                     ? '전시·팝업'
                     : blockInfo.type === 'seminar'
