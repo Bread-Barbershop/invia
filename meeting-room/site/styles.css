@@ -346,13 +346,6 @@ pre {
   color: #425c31;
   font-weight: 600;
 }
-.auth {
-  max-width: 620px;
-  padding-top: 10vh;
-}
-.auth .panel {
-  padding: 35px;
-}
 footer {
   border-top: 1px solid var(--line);
   border-bottom: 0;
@@ -362,6 +355,21 @@ footer {
   padding: 30px;
 }
 @media (max-width: 680px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+    padding: 8px 2%;
+    overflow: visible;
+  }
+  nav button {
+    min-width: 0;
+    padding: 6px 2px;
+    font-size: 12px;
+    letter-spacing: 0;
+    white-space: normal;
+    word-break: keep-all;
+  }
   header {
     align-items: flex-start;
   }
