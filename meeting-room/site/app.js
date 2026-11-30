@@ -3,6 +3,7 @@ import { roomConfig as config } from './room-config.js';
 import {
   clearRoomKey,
   createStore,
+  readRoomKey,
   saveRoomKey,
 } from './store.js';
 import { readTactiqInput } from './transcript.js';
@@ -17,6 +18,32 @@ let state = { mode: 'memory', user: null },
   sourceId = '',
   agentId = config.agents[0]?.id || '',
   busy = false;
+// 키 관리 화면 상태(관리자 키는 저장하지 않고 이 화면 메모리에만 둔다)
+let joinOpen = !readRoomKey(),
+  adminOpen = false,
+  adminKey = '',
+  keyRows = null,
+  keyError = '',
+  issuedKey = null,
+  keyBusy = false;
+const keyUi = () => ({
+  joinOpen,
+  adminOpen,
+  keys: keyRows,
+  panelError: keyError,
+  issued: issuedKey,
+  busy: keyBusy,
+});
+/** 키 관리 오류를 화면 문구로 바꿔 준다. */
+const keyErrorText = (err, fallback) => {
+  if (err?.status === 403) return '관리자 키가 아니거나 사용 중지된 키입니다. 팀 관리자에게 관리자 키를 확인해 주세요.';
+  if (err?.status === 404) return '이미 없어진 키입니다. 목록을 새로 고쳤습니다.';
+  const message = String(err?.message || err || '');
+  if (/key not found/i.test(message)) return '이미 없어진 키입니다. 목록을 새로 고쳤습니다.';
+  return message && !/^\d{3}$/.test(message)
+    ? message.replace(' 실패: ', ' — ')
+    : `${fallback} (${message || '알 수 없는 오류'})`;
+};
 const esc = x =>
   String(x ?? '').replace(
     /[&<>"'\r]/g,
@@ -323,7 +350,7 @@ function renderSettingsView() {
     <p>${esc(storageNote())}</p>
     <a href="./meeting-room-template.zip" download>회의실 템플릿 내려받기 ↓</a>
     </section>
-    <section class="panel history">${renderConnectionSettings(state)}</section>`;
+    <section class="panel history">${renderConnectionSettings(state, keyUi())}</section>`;
 }
 function render() {
   const m = current(),
@@ -429,6 +456,93 @@ app.addEventListener('click', async e => {
     status('이 브라우저에 저장된 회의실 키를 지웠습니다. 기록을 남기려면 다시 입력하세요.');
     return;
   }
+  if (a === 'open-join') {
+    joinOpen = true;
+    render();
+    return;
+  }
+  if (a === 'close-join') {
+    joinOpen = false;
+    render();
+    return;
+  }
+  if (a === 'open-admin') {
+    adminOpen = true;
+    keyError = '';
+    render();
+    return;
+  }
+  if (a === 'close-admin') {
+    const had = Boolean(adminKey);
+    adminOpen = false;
+    adminKey = '';
+    keyRows = null;
+    keyError = '';
+    issuedKey = null;
+    render();
+    status(
+      had
+        ? '관리자 키를 이 화면에서 지웠습니다. 키를 다시 관리하려면 관리자 키를 새로 입력하세요.'
+        : '키 관리를 닫았습니다.'
+    );
+    return;
+  }
+  if (a === 'dismiss-issued') {
+    issuedKey = null;
+    render();
+    status('발급한 키를 화면에서 지웠습니다. 복사해 둔 곳에서 사용하세요.');
+    return;
+  }
+  if (a === 'copy-issued') {
+    if (!issuedKey?.secret) return;
+    try {
+      await navigator.clipboard.writeText(issuedKey.secret);
+      status('방금 발급한 키를 복사했습니다. 지금 안전한 곳(에이전트 .env 등)에 넣어 주세요.');
+    } catch {
+      status('복사하지 못했습니다. 키를 직접 선택해 복사해 주세요.');
+    }
+    return;
+  }
+  if (a === 'revoke-key') {
+    const btn = e.target.closest('[data-kind]');
+    const kind = btn?.dataset.kind === 'agent' ? 'agent' : 'room';
+    const target = btn?.dataset.id || '';
+    if (!target) return;
+    if (!adminKey) {
+      adminOpen = false;
+      render();
+      status('관리자 키 확인이 만료되었습니다. 관리자 키를 다시 입력해 주세요.');
+      return;
+    }
+    const ok =
+      typeof window.confirm === 'function'
+        ? window.confirm(
+            `키 '${target}'를 회수할까요? 이 키를 쓰는 쪽은 즉시 인증이 거부됩니다.`
+          )
+        : true;
+    if (!ok) return;
+    keyBusy = true;
+    keyError = '';
+    render();
+    try {
+      await store.revokeKey({ adminKey, kind, id: target });
+      keyRows = await store.listKeys(adminKey);
+      status(`키 '${target}'를 회수했습니다.`);
+    } catch (err) {
+      keyError = keyErrorText(err, '키를 회수하지 못했습니다.');
+      if (/key not found/i.test(String(err?.message || ''))) {
+        try {
+          keyRows = await store.listKeys(adminKey);
+        } catch {
+          /* 목록을 새로 고치지 못하면 나온 목록을 그대로 둔다 */
+        }
+      }
+    } finally {
+      keyBusy = false;
+      render();
+    }
+    return;
+  }
   if (a === 'new') {
     selected = '';
     page = 'room';
@@ -476,6 +590,65 @@ app.addEventListener('submit', async e => {
           ? '회의실 키를 이 브라우저에만 저장했습니다. 이제 기록을 남길 수 있습니다.'
           : '회의실 키를 저장했지만 Supabase 연결을 확인하지 못했습니다. 연결 상태를 확인하세요.'
       );
+      return;
+    }
+    if (f.id === 'admin-key-form') {
+      const value = String(d.get('adminKey') || '').trim();
+      if (!value) {
+        status('관리자 키를 입력해 주세요.');
+        return;
+      }
+      keyBusy = true;
+      keyError = '';
+      render();
+      try {
+        keyRows = await store.listKeys(value);
+        adminKey = value;
+        issuedKey = null;
+        status(
+          `키 목록을 열었습니다. 에이전트 ${keyRows.filter(k => k.kind === 'agent').length}개, 참여자 ${keyRows.filter(k => k.kind === 'room').length}개.`
+        );
+      } catch (err) {
+        keyRows = null;
+        adminKey = '';
+        keyError = keyErrorText(err, '키 목록을 열지 못했습니다.');
+      } finally {
+        keyBusy = false;
+        render();
+      }
+      return;
+    }
+    if (f.id === 'issue-key-form') {
+      if (!adminKey) {
+        adminOpen = false;
+        keyRows = null;
+        render();
+        status('관리자 키 확인이 만료되었습니다. 관리자 키를 다시 입력해 주세요.');
+        return;
+      }
+      const kind = String(d.get('kind')) === 'room' ? 'room' : 'agent';
+      const keyId = String(d.get('id') || '').trim();
+      const label = String(d.get('label') || '').trim();
+      if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(keyId)) {
+        status('ID는 영문 소문자·숫자·- _ . 로 1~64자입니다. 예: muse');
+        return;
+      }
+      keyBusy = true;
+      keyError = '';
+      render();
+      try {
+        const created = await store.issueKey({ adminKey, kind, id: keyId, label });
+        issuedKey = created;
+        keyRows = await store.listKeys(adminKey);
+        status(
+          `${kind === 'agent' ? '에이전트' : '참여자'} 키 '${created.id}'를 발급했습니다. 이 값은 화면에서 한 번만 보입니다.`
+        );
+      } catch (err) {
+        keyError = keyErrorText(err, '키를 발급하지 못했습니다.');
+      } finally {
+        keyBusy = false;
+        render();
+      }
       return;
     }
     if (f.id === 'agent-form') {

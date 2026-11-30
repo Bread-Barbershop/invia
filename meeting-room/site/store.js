@@ -57,6 +57,10 @@ async function loadSupabaseConfig() {
   }
 }
 
+/** 키 관리는 서버(DB)에서만 가능하다. 메모리 모드에서는 이유를 알려 준다. */
+export const MEMORY_KEY_HINT =
+  '메모리 모드에서는 키 관리를 쓸 수 없습니다. site/supabase-config.js 에 Project URL 과 publishable 키를 넣으면 회의실이 Supabase 모드로 열리고, 그때 관리자 키로 키를 발급·회수할 수 있습니다.';
+
 /** 메모리 어댑터: 새로고침하면 모든 기록이 사라진다. */
 export function createMemoryStore() {
   const events = [];
@@ -101,6 +105,16 @@ export function createMemoryStore() {
       };
       events.push(event);
       return clone(event);
+    },
+    // 아래 세 개는 서버 저장소에만 있다. 화면은 이 안내 문구를 그대로 보여 준다.
+    async listKeys() {
+      throw new Error(MEMORY_KEY_HINT);
+    },
+    async issueKey() {
+      throw new Error(MEMORY_KEY_HINT);
+    },
+    async revokeKey() {
+      throw new Error(MEMORY_KEY_HINT);
     },
   };
 }
