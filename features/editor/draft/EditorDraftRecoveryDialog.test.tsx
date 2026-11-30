@@ -72,13 +72,11 @@ function renderDialog(
     draft?: EditorDraftSnapshot;
     isLoggedIn?: boolean;
     onResume?: jest.Mock;
-    onStartFresh?: jest.Mock;
     onDiscard?: jest.Mock;
   } = {}
 ) {
   const onResume = overrides.onResume ?? jest.fn();
   const onDiscard = overrides.onDiscard ?? jest.fn();
-  const onStartFresh = overrides.onStartFresh ?? jest.fn();
 
   render(
     <EditorDraftRecoveryDialog
@@ -88,12 +86,11 @@ function renderDialog(
       isLoggedIn={overrides.isLoggedIn}
       onResume={onResume}
       onDraftChange={jest.fn()}
-      onStartFresh={onStartFresh}
       onDiscard={onDiscard}
     />
   );
 
-  return { onResume, onStartFresh, onDiscard };
+  return { onResume, onDiscard };
 }
 
 describe('EditorDraftRecoveryDialog', () => {
@@ -131,14 +128,11 @@ describe('EditorDraftRecoveryDialog', () => {
     expect(onDiscard).not.toHaveBeenCalled();
   });
 
-  it('초안을 이어서 작성하거나, 초안을 두고 또는 지우고 새로 시작할 수 있다', () => {
+  it('초안을 이어서 작성하거나 삭제 후 새로 시작할 수 있다', () => {
     renderDialog();
 
-    expect(screen.getAllByRole('button')).toHaveLength(3);
+    expect(screen.getAllByRole('button')).toHaveLength(2);
     expect(screen.getByRole('button', { name: '이어서 작성' })).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: '초안 남기고 새로 시작' })
-    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '초안 삭제 후 새로 시작' })).toBeInTheDocument();
   });
 
@@ -159,16 +153,6 @@ describe('EditorDraftRecoveryDialog', () => {
     expect(screen.getByRole('dialog')).toHaveTextContent(
       '로그인하기 전에 저장하려던 작업이에요'
     );
-  });
-
-  it('초안을 남기고 새로 시작하면 초안은 지우지 않는다', () => {
-    const { onStartFresh, onDiscard } = renderDialog();
-
-    fireEvent.click(screen.getByRole('button', { name: '초안 남기고 새로 시작' }));
-
-    expect(onStartFresh).toHaveBeenCalledTimes(1);
-    expect(discardEditorDraft).not.toHaveBeenCalled();
-    expect(onDiscard).not.toHaveBeenCalled();
   });
 
   it('초안 삭제는 한 번 더 묻고, 취소하면 아무것도 지우지 않는다', async () => {

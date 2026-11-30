@@ -187,7 +187,6 @@ export default function TemplateEditorEntry({
           isLoggedIn={auth.isLoggedIn}
           onResume={handleResumeDraft}
           onDraftChange={setPendingDraft}
-          onStartFresh={() => void startFreshTemplate()}
           onDiscard={() => void startFreshTemplate()}
         />
       </div>

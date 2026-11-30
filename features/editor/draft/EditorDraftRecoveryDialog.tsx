@@ -26,8 +26,6 @@ type EditorDraftRecoveryDialogProps = {
   isLoggedIn?: boolean;
   onResume: () => void;
   onDraftChange: (draft: EditorDraftSnapshot) => void;
-  /** 초안은 그대로 두고 새 편집기를 시작한다. */
-  onStartFresh?: () => void;
   /** 삭제가 끝난 뒤 새 편집기를 시작한다. */
   onDiscard: () => void;
 };
@@ -46,7 +44,6 @@ export default function EditorDraftRecoveryDialog({
   isLoggedIn = false,
   onResume,
   onDraftChange,
-  onStartFresh,
   onDiscard,
 }: EditorDraftRecoveryDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -229,22 +226,13 @@ export default function EditorDraftRecoveryDialog({
             >
               이어서 작성
             </button>
-            {onStartFresh && (
-              <button
-                type="button"
-                onClick={onStartFresh}
-                className="flex h-12 w-full items-center justify-center rounded-full bg-white px-6 text-[15px] font-semibold text-text-plain ring-1 ring-[#E4E4E7] ring-inset transition-colors hover:bg-[#FAFAFB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
-              >
-                초안 남기고 새로 시작
-              </button>
-            )}
             <button
               type="button"
               onClick={() => {
                 setDiscardNotice(null);
                 setIsConfirmingDiscard(true);
               }}
-              className="flex h-11 w-full items-center justify-center rounded-full px-6 text-[13px] font-semibold text-[#A52D32] transition-colors hover:bg-[#FDF2F1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52D32] focus-visible:ring-offset-2"
+              className="flex h-12 w-full items-center justify-center rounded-full bg-white px-6 text-[15px] font-semibold text-[#A52D32] ring-1 ring-[#E4E4E7] ring-inset transition-colors hover:bg-[#FAFAFB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A52D32] focus-visible:ring-offset-2"
             >
               초안 삭제 후 새로 시작
             </button>

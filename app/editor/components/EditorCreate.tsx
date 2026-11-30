@@ -298,7 +298,6 @@ function SampleEditorCreate({
           isLoggedIn={isLoggedIn}
           onResume={handleResumeDraft}
           onDraftChange={setPendingDraft}
-          onStartFresh={() => void startFreshEditor()}
           onDiscard={() => void startFreshEditor()}
         />
       </div>
