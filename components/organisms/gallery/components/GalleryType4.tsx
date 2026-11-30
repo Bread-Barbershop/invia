@@ -9,12 +9,8 @@ import { useGallerySwipeClick } from '../hooks/useGallerySwipeClick';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { GalleryTemplateProps } from '../types/galleryType';
 import { createInfiniteSlides } from '../utils/createInfiniteSlides';
-import {
-  GALLERY_PHOTO_DECORATIVE_ALT,
-  galleryPhotoAriaLabel,
-} from '../utils/galleryPhotoLabel';
 
-import { GalleryImage } from './GalleryImage';
+import { GalleryPhotoCard } from './GalleryPhotoCard';
 
 function GalleryType4({
   imageClick,
@@ -69,36 +65,20 @@ function GalleryType4({
         <div className="flex items-center gap-4">
           {slides.map((src, i) => (
             <div key={i} className="flex-[0_0_50%] shrink-0">
-              <div
-                role="button"
-                aria-label={galleryPhotoAriaLabel(
-                  i % preview.length,
-                  preview.length
-                )}
-                data-entrance-side={i % 2 === 0 ? 'left' : 'right'}
-                tabIndex={i < preview.length ? 0 : -1}
-                aria-hidden={i >= preview.length ? true : undefined}
+              <GalleryPhotoCard
+                src={src}
+                imageClassName="object-cover"
+                slideIndex={i}
+                total={preview.length}
+                onOpen={imageClick && handleCardClick}
+                onPointerDown={handlePointerDown}
                 className={cn(
                   'relative overflow-hidden rounded-lg min-h-[120px] shadow-gallery-image select-none',
                   GalleryItemVariants({
                     ratio: ratio,
                   })
                 )}
-                onPointerDown={handlePointerDown}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleCardClick(i % preview.length);
-                  }
-                }}
-                onClick={e => handleCardClick(i % preview.length, e)}
-              >
-                <GalleryImage
-                  src={src}
-                  alt={GALLERY_PHOTO_DECORATIVE_ALT}
-                  className="object-cover"
-                />
-              </div>
+              />
             </div>
           ))}
         </div>

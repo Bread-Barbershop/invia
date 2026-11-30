@@ -7,12 +7,8 @@ import { useGallerySwipeClick } from '../hooks/useGallerySwipeClick';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { GalleryTemplateProps } from '../types/galleryType';
 import { createInfiniteSlides } from '../utils/createInfiniteSlides';
-import {
-  GALLERY_PHOTO_DECORATIVE_ALT,
-  galleryPhotoAriaLabel,
-} from '../utils/galleryPhotoLabel';
 
-import { GalleryImage } from './GalleryImage';
+import { GalleryPhotoCard } from './GalleryPhotoCard';
 
 
 const MAX_WIDTH = 200; // 중앙일 때 카드 폭
@@ -189,33 +185,17 @@ function GalleryType3({
                   transition: 'transform 0.45s cubic-bezier(0.25, 1, 0.5, 1)',
                 }}
               >
-                <div
+                <GalleryPhotoCard
                   data-card
-                  role="button"
-                  aria-label={galleryPhotoAriaLabel(
-                    i % preview.length,
-                    preview.length
-                  )}
-                  data-entrance-side={i % 2 === 0 ? 'left' : 'right'}
-                  tabIndex={i < preview.length ? 0 : -1}
-                  aria-hidden={i >= preview.length ? true : undefined}
+                  src={src}
+                  imageClassName="object-cover transform-gpu"
+                  slideIndex={i}
+                  total={preview.length}
+                  onOpen={imageClick && handleCardClick}
                   onPointerDown={handlePointerDown}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleCardClick(i % preview.length);
-                    }
-                  }}
-                  onClick={e => handleCardClick(i % preview.length, e)}
                   className="h-full overflow-hidden rounded-lg bg-white shadow-md relative select-none pointer-events-auto transform-gpu will-change-[width]"
                   style={{ width: `${MIN_WIDTH}px` }}
-                >
-                  <GalleryImage
-                    src={src}
-                    alt={GALLERY_PHOTO_DECORATIVE_ALT}
-                    className="object-cover transform-gpu"
-                  />
-                </div>
+                />
               </div>
             </div>
           ))}

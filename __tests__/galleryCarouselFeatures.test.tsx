@@ -468,11 +468,26 @@ describe('갤러리 캐러셀 기능 및 필름 효과 테스트', () => {
   });
 
   describe('GalleryPreview 팝업 오버레이 및 네비게이션 버튼', () => {
+    const originalResizeObserver = global.ResizeObserver;
+    beforeAll(() => {
+      global.ResizeObserver = jest.fn(() => ({
+        observe: jest.fn(),
+        unobserve: jest.fn(),
+        disconnect: jest.fn(),
+      }));
+    });
+    afterAll(() => {
+      global.ResizeObserver = originalResizeObserver;
+    });
+
     beforeEach(() => {
       document.body.innerHTML = '<div id="preview-container"></div>';
     });
 
-    it('isPopupViewer가 true일 때 이미지 클릭 시 오버레이가 열리고 < > 이전/다음 버튼이 노출된다', () => {
+    it.each([
+      'galleryType1', 'galleryType2', 'galleryType3', 'galleryType4',
+      'galleryType5', 'galleryType6', 'galleryType7',
+    ] as const)('%s는 확대를 켰을 때만 사진을 열 수 있는 버튼을 제공한다', template => {
       const mockBlock: EditorBlock<'gallery'> = {
         id: 'gallery-test-2',
         type: 'wedding',
@@ -481,17 +496,34 @@ describe('갤러리 캐러셀 기능 및 필름 효과 테스트', () => {
           title: '갤러리',
           subTitle: 'GALLERY',
           images: ['https://example.com/1.jpg', 'https://example.com/2.jpg'],
-          template: 'galleryType1',
+          template,
           ratio: '1:1',
-          isPopupViewer: true,
+          isPopupViewer: false,
           isSubTitle: true,
           isAutoPlay: false,
         },
       };
 
-      render(
+      const { rerender } = render(
         <GalleryPreview
           blockInfo={mockBlock}
+          className=""
+          onClick={() => {}}
+        />
+      );
+
+      const photo = screen.getByRole('img', { name: '갤러리 사진 1 / 2' });
+      expect(photo.closest('[tabindex]')).toBeNull();
+      expect(screen.queryByRole('button', { name: /크게 보기/ })).toBeNull();
+      fireEvent.click(photo);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+      rerender(
+        <GalleryPreview
+          blockInfo={{
+            ...mockBlock,
+            props: { ...mockBlock.props, isPopupViewer: true },
+          }}
           className=""
           onClick={() => {}}
         />
@@ -503,10 +535,9 @@ describe('갤러리 캐러셀 기능 및 필름 효과 테스트', () => {
       ).not.toBeInTheDocument();
 
       // 슬라이드 카드 클릭하여 오버레이 팝업 열기
-      const slideButtons = screen.getAllByRole('button').filter(el =>
-        el.getAttribute('tabIndex') === '0'
+      fireEvent.click(
+        screen.getByRole('button', { name: '갤러리 사진 1 / 2 크게 보기' })
       );
-      fireEvent.click(slideButtons[0]);
 
       // 오버레이 다이얼로그와 이전/다음 버튼 노출 확인
       expect(screen.getByRole('dialog')).toBeInTheDocument();

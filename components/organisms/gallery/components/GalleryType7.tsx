@@ -12,7 +12,7 @@ import { cn } from '@/shared/utils/cn';
 import { GalleryItemVariants } from '../GalleryCarouselType';
 import { GalleryTemplateProps } from '../types/galleryType';
 
-import { GalleryImage } from './GalleryImage';
+import { GalleryPhotoCard } from './GalleryPhotoCard';
 
 function GalleryType7({ imageClick, preview, ratio }: GalleryTemplateProps) {
   const [isFullyExpanded, setIsFullyExpanded] = useState(false);
@@ -72,24 +72,19 @@ function GalleryType7({ imageClick, preview, ratio }: GalleryTemplateProps) {
         )}
       >
         {preview.map((file, index) => (
-          <div
-            role="button"
-            data-entrance-side={index % 2 === 0 ? 'left' : 'right'}
-            tabIndex={0}
+          <GalleryPhotoCard
+            src={file}
+            imageClassName="object-cover rounded-lg"
+            slideIndex={index}
+            total={preview.length}
+            onOpen={imageClick}
             key={index}
-            aria-label="갤러리 더 보기"
             className={cn(
-              'relative w-full rounded-lg cursor-pointer',
+              'relative w-full rounded-lg',
+              imageClick && 'cursor-pointer',
               GalleryItemVariants({ ratio })
             )}
-            onClick={() => imageClick(index)}
-          >
-            <GalleryImage
-              src={file}
-              alt={`갤러리 이미지 ${index + 1}`}
-              className="object-cover rounded-lg"
-            />
-          </div>
+          />
         ))}
       </div>
       {isScrollable && (

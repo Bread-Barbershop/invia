@@ -139,7 +139,7 @@ describe('갤러리 템플릿 이미지 로딩 속성', () => {
 
   it('3열 그리드(galleryType6)는 모든 사진을 지연 로딩한다', () => {
     render(
-      <GalleryType6 preview={preview} ratio="1:1" imageClick={jest.fn()} />
+      <GalleryType6 preview={preview} ratio="1:1" />
     );
 
     const images = screen.getAllByRole('img');
@@ -152,7 +152,7 @@ describe('갤러리 템플릿 이미지 로딩 속성', () => {
 
   it('2열 그리드(galleryType7)는 모든 사진을 지연 로딩한다', () => {
     render(
-      <GalleryType7 preview={preview} ratio="1:1" imageClick={jest.fn()} />
+      <GalleryType7 preview={preview} ratio="1:1" />
     );
 
     const images = screen.getAllByRole('img');

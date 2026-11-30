@@ -10,12 +10,8 @@ import { useGallerySwipeClick } from '../hooks/useGallerySwipeClick';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { GalleryTemplateProps } from '../types/galleryType';
 import { createInfiniteSlides } from '../utils/createInfiniteSlides';
-import {
-  GALLERY_PHOTO_DECORATIVE_ALT,
-  galleryPhotoAriaLabel,
-} from '../utils/galleryPhotoLabel';
 
-import { GalleryImage } from './GalleryImage';
+import { GalleryPhotoCard } from './GalleryPhotoCard';
 
 function GalleryType5({
   imageClick,
@@ -91,36 +87,20 @@ function GalleryType5({
         <div className="flex items-center py-8">
           {slides.map((src, i) => (
             <div key={i} className="flex-[0_0_40%] min-w-0 -mx-1 shrink-0">
-              <div
+              <GalleryPhotoCard
                 data-rotate-target
-                role="button"
-                aria-label={galleryPhotoAriaLabel(
-                  i % preview.length,
-                  preview.length
-                )}
-                data-entrance-side={i % 2 === 0 ? 'left' : 'right'}
-                tabIndex={i < preview.length ? 0 : -1}
-                aria-hidden={i >= preview.length ? true : undefined}
+                src={src}
+                imageClassName="object-cover"
+                slideIndex={i}
+                total={preview.length}
+                onOpen={imageClick && handleCardClick}
+                onPointerDown={handlePointerDown}
                 style={{ margin: '0 -4px' }}
                 className={cn(
                   'relative overflow-hidden p-2 pb-6 bg-bg-base rounded-sm min-h-[120px] shadow-[0_1px_2px_0_rgba(0,0,0,0.04),0_1px_4px_0_rgba(0,0,0,0.08),0_8px_24px_0_rgba(0,0,0,0.1)] select-none',
                   GalleryItemVariants({ ratio })
                 )}
-                onPointerDown={handlePointerDown}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleCardClick(i % preview.length);
-                  }
-                }}
-                onClick={e => handleCardClick(i % preview.length, e)}
-              >
-                <GalleryImage
-                  src={src}
-                  alt={GALLERY_PHOTO_DECORATIVE_ALT}
-                  className="object-cover"
-                />
-              </div>
+              />
             </div>
           ))}
         </div>
