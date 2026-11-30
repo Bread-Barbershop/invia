@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 
-import { UtilityButton } from '@/components/atoms/button';
+import { CircleCloseButton } from '@/components/atoms/button/CircleCloseButton';
 import type { MealMenuStyle } from '@/components/organisms/mealMenu/mealMenuContent';
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import {
@@ -240,14 +240,10 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
                   <p className="select-none text-sm font-semibold text-text-primary">
                     블록 추가
                   </p>
-                  <UtilityButton
-                    variant="danger"
-                    size="md"
-                    aria-label="블록 추가 닫기"
+                  <CircleCloseButton
+                    label="블록 추가 닫기"
                     onClick={handleClose}
-                  >
-                    닫기
-                  </UtilityButton>
+                  />
                 </div>
                 <div>
                   <TabArea
