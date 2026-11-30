@@ -21,17 +21,20 @@ export function FaqPreview({ blockInfo, titleClassName, className = '', isGuestP
       mainTitle={title} mainTitleDefault="자주 묻는 질문" {...rest}>
       <div className="flex w-full flex-col gap-2 text-left">
         {visible.map((item, i) => (
-          <details key={i} className="group rounded-lg border border-border-divider p-4">
-            <summary className="cursor-pointer select-none text-sm font-medium text-text-primary">
+          <details
+            key={i}
+            className="group rounded-lg border border-border-divider p-4 [[data-invitation-dark]_&]:border-white/20"
+          >
+            <summary className="cursor-pointer select-none text-sm font-medium text-text-primary [[data-invitation-dark]_&]:text-white">
               {item.question}
             </summary>
-            <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-text-secondary">
+            <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-text-secondary [[data-invitation-dark]_&]:text-white/85">
               {item.answer || '답변을 작성해 주세요.'}
             </p>
           </details>
         ))}
         {visible.length === 0 && !isGuestPage && (
-          <p className="text-xs text-text-tertiary">질문과 답변을 작성해 주세요.</p>
+          <p className="text-xs text-text-tertiary [[data-invitation-dark]_&]:text-white/70">질문과 답변을 작성해 주세요.</p>
         )}
       </div>
     </MiddlePreviewWrapper>

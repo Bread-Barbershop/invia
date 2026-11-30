@@ -40,7 +40,7 @@ export function DressCodeBlockPreview({
                 title={color}
                 data-entrance-side={index === middle ? undefined : index < middle ? 'left' : 'right'}
                 aria-label={`추천 색상 ${index + 1}: ${color}`}
-                className="size-9 rounded-full border border-black/5 shadow-sm"
+                className="size-9 rounded-full border border-black/5 shadow-sm [[data-invitation-dark]_&]:border-white/25"
                 style={{ backgroundColor: color }}
               />
             ))}
@@ -49,13 +49,13 @@ export function DressCodeBlockPreview({
         {guidelines.length > 0 ? (
           <ul className="flex w-full flex-col gap-2 px-1">
             {guidelines.map((guideline, index) => (
-              <li key={index} className="rounded-lg bg-[#FAFAFB] px-4 py-3 text-center text-sm leading-relaxed text-text-secondary whitespace-pre-wrap break-words">
+              <li key={index} className="rounded-lg bg-[#FAFAFB] px-4 py-3 text-center text-sm leading-relaxed text-text-secondary whitespace-pre-wrap break-words [[data-invitation-dark]_&]:bg-white/10 [[data-invitation-dark]_&]:text-white/85">
                 {guideline}
               </li>
             ))}
           </ul>
         ) : (
-          !isGuestPage && <p className="text-xs text-text-tertiary">매너 안내 문구를 추가해 주세요.</p>
+          !isGuestPage && <p className="text-xs text-text-tertiary [[data-invitation-dark]_&]:text-white/70">매너 안내 문구를 추가해 주세요.</p>
         )}
       </div>
     </MiddlePreviewWrapper>
