@@ -8,16 +8,14 @@ jest.mock('@floating-ui/dom', () => ({
 }));
 
 jest.mock('@/widgets/editor/preview/hooks/useInvitationTemplate', () => ({
-  useInvitationTemplate: () => ({ applyTemplate: jest.fn(), isApplying: false }),
+  useInvitationTemplate: () => ({
+    applyTemplate: jest.fn(),
+    isApplying: false,
+  }),
 }));
 
 jest.mock('@/shared/data/invitationTemplates', () => ({
   getInvitationTemplates: () => [{ id: 'template-1' }],
-}));
-
-jest.mock('./ContentsArea', () => ({
-  __esModule: true,
-  default: () => <div data-testid="blocks-area" />,
 }));
 
 describe('ComponentsPopup 닫기', () => {
@@ -38,16 +36,38 @@ describe('ComponentsPopup 닫기', () => {
     return { current: button };
   };
 
-  it('블록 추가 패널에 닫기 버튼이 있고, 누르면 패널을 닫는다', () => {
+  it('첫 화면에는 닫기 버튼이 없고 Escape로 한 번 닫힌다', () => {
     const onPopClose = jest.fn();
 
     render(
       <ComponentsPopup anchorRef={createAnchorRef()} onPopClose={onPopClose} />
     );
 
-    const closeButton = screen.getByRole('button', { name: '블록 추가 닫기' });
-    fireEvent.click(closeButton);
+    expect(
+      screen.queryByRole('button', { name: '블록 추가 닫기' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByPlaceholderText('블록 검색')).toHaveFocus();
+    fireEvent.keyDown(window, { key: 'Escape' });
 
+    expect(onPopClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('대화상자 바깥을 누르면 한 번 닫힌다', () => {
+    const onPopClose = jest.fn();
+    render(
+      <ComponentsPopup anchorRef={createAnchorRef()} onPopClose={onPopClose} />
+    );
+    const backdrop = screen.getByRole('dialog', { name: '블록 추가' })
+      .previousElementSibling as HTMLElement;
+    fireEvent(
+      backdrop,
+      new MouseEvent('pointerdown', { bubbles: true, button: 0 })
+    );
+    fireEvent(
+      backdrop,
+      new MouseEvent('pointerup', { bubbles: true, button: 0 })
+    );
+    fireEvent.click(backdrop);
     expect(onPopClose).toHaveBeenCalledTimes(1);
   });
 
@@ -56,6 +76,60 @@ describe('ComponentsPopup 닫기', () => {
       <ComponentsPopup anchorRef={createAnchorRef()} onPopClose={jest.fn()} />
     );
 
-    expect(screen.getByRole('dialog', { name: '블록 추가' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('dialog', { name: '블록 추가' })
+    ).toBeInTheDocument();
+  });
+
+  it('전체와 개별 분류를 전환하고 검색은 전체 분류에서 수행한다', () => {
+    const { rerender } = render(
+      <ComponentsPopup anchorRef={createAnchorRef()} onPopClose={jest.fn()} />
+    );
+    expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute(
+      'aria-current',
+      'location'
+    );
+    expect(screen.getByRole('heading', { name: '결혼식' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '세미나' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '세미나' }));
+    expect(screen.getByRole('button', { name: '세미나' })).toHaveAttribute(
+      'aria-current',
+      'location'
+    );
+    expect(screen.getByRole('heading', { name: '세미나' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: '결혼식' })
+    ).not.toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('블록 검색'), {
+      target: { value: '결혼식' },
+    });
+    expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute(
+      'aria-current',
+      'location'
+    );
+    expect(screen.getByRole('heading', { name: '결혼식' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '세미나' }));
+    expect(screen.getByPlaceholderText('블록 검색')).toHaveValue('');
+    expect(
+      screen.queryByRole('heading', { name: '결혼식' })
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '전체' }));
+    expect(screen.getByRole('heading', { name: '결혼식' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '세미나' }));
+    const anchorRef = createAnchorRef();
+    rerender(
+      <ComponentsPopup
+        open={false}
+        anchorRef={anchorRef}
+        onPopClose={jest.fn()}
+      />
+    );
+    rerender(
+      <ComponentsPopup open anchorRef={anchorRef} onPopClose={jest.fn()} />
+    );
+    expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute(
+      'aria-current',
+      'location'
+    );
   });
 });

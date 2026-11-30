@@ -16,7 +16,6 @@ describe('ContentsArea 컴포넌트', () => {
   const mockOpenMealMenuPicker = jest.fn();
 
   const scrollContainerRef = { current: document.createElement('div') };
-  const sectionRefs = { current: {} };
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -32,7 +31,6 @@ describe('ContentsArea 컴포넌트', () => {
     render(
       <ContentsArea
         scrollContainerRef={scrollContainerRef}
-        sectionRefs={sectionRefs}
         searchQuery=""
         onOpenTemplatePicker={mockOpenTemplatePicker}
         onOpenMealMenuPicker={mockOpenMealMenuPicker}
@@ -47,7 +45,6 @@ describe('ContentsArea 컴포넌트', () => {
     render(
       <ContentsArea
         scrollContainerRef={scrollContainerRef}
-        sectionRefs={sectionRefs}
         searchQuery="신랑신부"
         onOpenTemplatePicker={mockOpenTemplatePicker}
         onOpenMealMenuPicker={mockOpenMealMenuPicker}
@@ -63,7 +60,6 @@ describe('ContentsArea 컴포넌트', () => {
     render(
       <ContentsArea
         scrollContainerRef={scrollContainerRef}
-        sectionRefs={sectionRefs}
         searchQuery="일치하지않는컴포넌트명xyz"
         onOpenTemplatePicker={mockOpenTemplatePicker}
         onOpenMealMenuPicker={mockOpenMealMenuPicker}
@@ -77,7 +73,6 @@ describe('ContentsArea 컴포넌트', () => {
     render(
       <ContentsArea
         scrollContainerRef={scrollContainerRef}
-        sectionRefs={sectionRefs}
         searchQuery="신랑신부"
         onOpenTemplatePicker={mockOpenTemplatePicker}
         onOpenMealMenuPicker={mockOpenMealMenuPicker}
@@ -100,7 +95,6 @@ describe('ContentsArea 컴포넌트', () => {
     render(
       <ContentsArea
         scrollContainerRef={scrollContainerRef}
-        sectionRefs={sectionRefs}
         searchQuery=""
         onOpenTemplatePicker={mockOpenTemplatePicker}
         onOpenMealMenuPicker={mockOpenMealMenuPicker}
@@ -136,7 +130,6 @@ describe('ContentsArea 컴포넌트', () => {
     render(
       <ContentsArea
         scrollContainerRef={scrollContainerRef}
-        sectionRefs={sectionRefs}
         searchQuery=""
         currentType="birthday"
         onOpenTemplatePicker={mockOpenTemplatePicker}
@@ -154,7 +147,6 @@ describe('ContentsArea 컴포넌트', () => {
     render(
       <ContentsArea
         scrollContainerRef={scrollContainerRef}
-        sectionRefs={sectionRefs}
         searchQuery="인사말"
         currentType="birthday"
         onOpenTemplatePicker={mockOpenTemplatePicker}

@@ -1,5 +1,6 @@
 import { Search, X } from 'lucide-react';
 
+import { CategoryRail } from '@/components/molecules/category-rail/CategoryRail';
 import {
   componentCls,
   type SampleDataType,
@@ -30,29 +31,41 @@ function TabArea({
 
   return (
     <div className="flex min-w-0 items-center gap-2 px-3">
-      <ul aria-label="블록 분류" className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1">
-        {orderedCategories.map(items => (
-          <li key={items.english} className="shrink-0">
+      <CategoryRail>
+        <ul aria-label="블록 분류" className="flex items-center gap-x-1">
+          <li className="shrink-0">
             <button
               type="button"
-              aria-current={active === items.english ? 'location' : undefined}
-              className={`min-w-15 h-11 px-1.5 cursor-pointer select-none flex-center gap-1 whitespace-nowrap font-semibold text-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${active === items.english ? 'text-text-primary border-b' : 'text-text-secondary border-0'}`}
-              onClick={() => tabClick(items.english)}
+              aria-current={active === 'all' ? 'location' : undefined}
+              className={`min-w-11 h-11 px-1 cursor-pointer select-none whitespace-nowrap font-semibold text-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${active === 'all' ? 'text-text-primary border-b' : 'text-text-secondary'}`}
+              onClick={() => tabClick('all')}
             >
-              {items.korea}
-              {currentType === items.english && (
-                <>
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 rounded-full bg-primary"
-                  />
-                  <span className="sr-only">현재 초대장</span>
-                </>
-              )}
+              전체
             </button>
           </li>
-        ))}
-      </ul>
+          {orderedCategories.map(items => (
+            <li key={items.english} className="shrink-0">
+              <button
+                type="button"
+                aria-current={active === items.english ? 'location' : undefined}
+                className={`min-w-11 h-11 px-1 cursor-pointer select-none flex-center gap-1 whitespace-nowrap font-semibold text-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary ${active === items.english ? 'text-text-primary border-b' : 'text-text-secondary border-0'}`}
+                onClick={() => tabClick(items.english)}
+              >
+                {items.korea}
+                {currentType === items.english && (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 rounded-full bg-primary"
+                    />
+                    <span className="sr-only">현재 초대장</span>
+                  </>
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </CategoryRail>
       <div className="flex shrink-0 items-center">
         <div className="relative flex w-32 items-center">
           <Search
