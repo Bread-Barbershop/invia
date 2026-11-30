@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import StarterBlockSetPicker from '@/features/editor/starter-block-set/StarterBlockSetPicker';
+
 const STEPS = [
   {
     title: '표지 고르기',
@@ -87,6 +89,14 @@ export default function EmptyCanvasGuide({
             갤러리에서 디자인 먼저 보기
           </Link>
         </div>
+
+        <div className="flex w-full items-center gap-2" aria-hidden="true">
+          <span className="h-px flex-1 bg-[#EEF0F3]" />
+          <span className="text-[11px] text-text-tertiary">또는</span>
+          <span className="h-px flex-1 bg-[#EEF0F3]" />
+        </div>
+
+        <StarterBlockSetPicker variant="guide" />
       </div>
     </div>
   );

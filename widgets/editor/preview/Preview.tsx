@@ -28,6 +28,7 @@ import InvitationChapter, {
 } from '@/components/organisms/invitation-chapter/InvitationChapter';
 import { AmbientParticles } from '@/components/organisms/visualEffects/ParticleLayer';
 import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
+import StarterBlockSetSnackbar from '@/features/editor/starter-block-set/StarterBlockSetSnackbar';
 import CalloutIcon from '@/shared/assets/icons/callout.svg';
 import { componentCls } from '@/shared/data/componentsInfo/componentInfo';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
@@ -190,6 +191,7 @@ function Preview({
       className={`w-93.75 h-[812px] flex flex-col relative shrink-0`}
     >
       <EditorBgmOverlay />
+      <StarterBlockSetSnackbar />
       <AmbientParticles
         key={`ambient-${invitationEffectsReplay}`}
         effects={effects}

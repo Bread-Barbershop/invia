@@ -13,6 +13,7 @@ import {
 import { createPortal } from 'react-dom';
 
 import type { MealMenuStyle } from '@/components/organisms/mealMenu/mealMenuContent';
+import StarterBlockSetPicker from '@/features/editor/starter-block-set/StarterBlockSetPicker';
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import {
   getInvitationTemplates,
@@ -238,6 +239,11 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
                 <p className="select-none px-4 pt-3 text-sm font-semibold text-text-primary">
                   블록 추가
                 </p>
+                <StarterBlockSetPicker
+                  variant="panel"
+                  currentType={currentType}
+                  onApplied={handleClose}
+                />
                 <div>
                   <TabArea
                     active={active}
