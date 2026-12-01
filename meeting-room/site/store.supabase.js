@@ -3,12 +3,12 @@
  *
  * 설계
  *  · 읽기: anon(publishable) 키로 `room_events` 를 그대로 SELECT (RLS 정책이 허용한 경우).
- *  · 쓰기: `rpc/room_append` 한 곳으로만. 회의실 키(p_key)가 있어야 하며,
+ *  · 쓰기: `rpc/room_append` 한 곳으로만. 회의실 입장키(p_key)가 있어야 하며,
  *          DB가 actor_id='web' 을 서버에서 강제한다.
  *          (에이전트는 같은 함수를 x-agent-key 헤더로 호출하고 actor_id가 자기 id로 기록된다.)
  *  · 키 관리: `room_list_keys` / `room_issue_key` / `room_revoke_key` 는 관리자 키(is_admin)로만
  *            호출되는 SECURITY DEFINER RPC. 목록에는 해시·평문이 오지 않고, 발급 응답의
- *            평문 키는 그 한 번만 화면에 보여 준다. 관리자 키는 저장하지 않고 메모리에만 둔다.
+ *            평문 키는 그 한 번만 화면에 보여 준다. 회의실 관리키는 저장하지 않고 메모리에만 둔다.
  *  · 외부 라이브러리 없음: npm 설치·CDN 없이 GitHub Pages에서 그대로 동작.
  *
  * 사용
@@ -16,7 +16,7 @@
  *   import { supabaseConfig } from './supabase-config.js';
  *   const store = createSupabaseStore({ ...supabaseConfig, roomKey: () => localStorage.getItem('…') || '' });
  *
- * 보안: 여기에 들어가는 키는 publishable 과 "회의실 키"뿐이다.
+ * 보안: 여기에 들어가는 키는 publishable 과 "회의실 입장키"뿐이다.
  *       service_role(secret) 키는 절대 브라우저 코드에 넣지 않는다.
  */
 
@@ -78,13 +78,13 @@ export function createSupabaseStore({
     'Content-Type': 'application/json',
   };
   const state = { mode: 'supabase', user: null, error: null };
-  // 회의실 키는 저장 직후부터 반영되어야 하므로 문자열과 함수 둘 다 받는다.
+  // 회의실 입장키는 저장 직후부터 반영되어야 하므로 문자열과 함수 둘 다 받는다.
   const roomKeyValue = () =>
     String((typeof roomKey === 'function' ? roomKey() : roomKey) || '').trim();
-  // 관리자 키는 저장하지 않는다. 호출할 때 인자로만 받는다.
+  // 회의실 관리키는 저장하지 않는다. 호출할 때 인자로만 받는다.
   const adminKeyValue = value => {
     const admin = String(value || '').trim();
-    if (!admin) throw new Error('관리자 키를 입력해 주세요.');
+    if (!admin) throw new Error('회의실 관리키를 입력해 주세요.');
     return admin;
   };
 
@@ -139,7 +139,7 @@ export function createSupabaseStore({
     async appendEvent({ id = crypto.randomUUID(), meetingId, type, payload }) {
       const keyValue = roomKeyValue();
       if (!keyValue)
-        throw new Error('회의실 키가 없습니다. 설정에서 회의실 키를 먼저 입력해 주세요.');
+        throw new Error('회의실 입장키가 없습니다. 설정에서 회의실 입장키를 먼저 입력해 주세요.');
       const res = await check(
         await fetchImpl(`${base}/rpc/${RPC}`, {
           method: 'POST',
@@ -157,7 +157,7 @@ export function createSupabaseStore({
       return toEvent(await res.json());
     },
 
-    /** 관리자 키가 맞으면 키 목록(해시 없음)을 돌려준다. 틀리면 403 오류. */
+    /** 회의실 관리키가 맞으면 키 목록(해시 없음)을 돌려준다. 틀리면 403 오류. */
     async listKeys(adminKey) {
       const value = adminKeyValue(adminKey);
       const res = await check(
@@ -195,7 +195,7 @@ export function createSupabaseStore({
       return { ...toKeyRow({ ...row, kind: row.kind }), secret: String(row.secret) };
     },
 
-    /** 키를 회수(삭제)한다. 마지막 관리자 키는 DB가 거부한다. */
+    /** 키를 회수(삭제)한다. 마지막 회의실 관리키는 DB가 거부한다. */
     async revokeKey({ adminKey, kind, id: keyId } = {}) {
       const value = adminKeyValue(adminKey);
       await check(

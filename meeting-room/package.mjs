@@ -65,7 +65,7 @@ await writeFile(path.join(templateDir, 'README.md'), `# 팀 회의실 템플릿
 Supabase를 연결하지 않으면 데모 데이터는 페이지를 새로고침하면 사라집니다.
 `);
 // Supabase 설정도 원본 저장소 값을 물려받으면 안 된다. 빈 설정으로 시작한다.
-await writeFile(path.join(templateDir, 'meeting-room/site/supabase-config.js'), `// 공개 파일입니다. service_role(secret) 키나 회의실 키를 넣지 마세요.
+await writeFile(path.join(templateDir, 'meeting-room/site/supabase-config.js'), `// 공개 파일입니다. service_role(secret) 키나 어떤 입장키도 넣지 마세요.
 // url·key 를 채우면 Supabase 저장으로 동작하고, 비워 두면 메모리 모드로 동작합니다.
 export const supabaseConfig = {
   url: '',

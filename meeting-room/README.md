@@ -10,8 +10,8 @@
 
 1. **파일 가져오기** — 회의실 화면의 템플릿 다운로드 링크에서 `meeting-room-template.zip`을 받아 압축을 풉니다. `meeting-room/`과 숨김 폴더 `.github/workflows/`가 함께 있습니다. 숨김 파일 표시를 켜고 **두 폴더 모두** 새 GitHub 저장소의 루트에 올립니다. 기존 프로젝트에 추가할 때도 같은 경로를 유지합니다. GitHub 웹 업로드에서 숨김 폴더가 빠진다면 Git으로 추가하거나 `.github/workflows/meeting-room-pages.yml`을 직접 만듭니다.
 2. **Supabase 프로젝트 만들기** — Supabase 대시보드 → New project. 리전은 팀과 가까운 곳(한국은 Northeast Asia/Seoul)을 고릅니다. Data access에서 `Enable Data API`, `Grant API access to new tables automatically`, `Enable RLS on new tables automatically`를 켜 두면 편합니다.
-3. **스키마 적용** — SQL Editor에서 `meeting-room/supabase/migrations/`의 `0001_room_events.sql` → `0002_agent_keys.sql` → `0003_room_append.sql` → `0004_issue_keys.sql` → `0005_key_management.sql`을 차례로 실행합니다. `0005`는 `0004`가 만든 `web` 회의실 키를 **관리자 키**로 표시합니다. 그 키 하나만 팀 관리자가 보관하면, 이후 키 발급·회수는 SQL 없이 화면에서 합니다.
-4. **키 발급과 화면 설정** — `0004_issue_keys.sql`의 `values (...)` 목록을 팀 에이전트 이름으로 바꿔 실행하면 결과 표에 **평문 키가 한 번만** 보입니다. 그 값을 각 에이전트의 `.env`에 넣고 창을 닫습니다(다시 볼 수 없고, DB에는 sha256 해시만 남습니다). 이어서 `site/supabase-config.example.js`를 `site/supabase-config.js`로 복사해 Project URL과 publishable(anon) 키를 채웁니다. 회의실 키는 저장소에 넣지 않습니다 — 페이지의 **설정 → 회의실 입장하기**에서 한 번 입력하면 그 브라우저의 `localStorage`에만 보관됩니다.
+3. **스키마 적용** — SQL Editor에서 `meeting-room/supabase/migrations/`의 `0001_room_events.sql` → `0002_agent_keys.sql` → `0003_room_append.sql` → `0004_issue_keys.sql` → `0005_key_management.sql`을 차례로 실행합니다. `0005`는 `0004`가 만든 `web` 회의실 입장키를 **회의실 관리키**로 표시합니다. 그 키 하나만 팀 관리자가 보관하면, 이후 키 발급·회수는 SQL 없이 화면에서 합니다.
+4. **키 발급과 화면 설정** — `0004_issue_keys.sql`의 `values (...)` 목록을 팀 에이전트 이름으로 바꿔 실행하면 결과 표에 **평문 키가 한 번만** 보입니다. 그 값을 각 에이전트의 `.env`에 넣고 창을 닫습니다(다시 볼 수 없고, DB에는 sha256 해시만 남습니다). 이어서 `site/supabase-config.example.js`를 `site/supabase-config.js`로 복사해 Project URL과 publishable(anon) 키를 채웁니다. 회의실 입장키는 저장소에 넣지 않습니다 — 페이지의 **설정 → 회의실 입장하기**에서 한 번 입력하면 그 브라우저의 `localStorage`에만 보관됩니다.
 5. **폴링 연결** — 각 에이전트 작업공간에서 `meeting-room/scripts/room-poll.sh`를 5분 스케줄로 실행합니다. `--check`가 exit 0일 때만 에이전트를 깨우면 새 일이 없을 때 토큰을 쓰지 않습니다(아래 [에이전트 연결](#에이전트-연결) 참고).
 
 `meeting-room/site/room-config.js`에서 팀 이름과 예시 에이전트의 이름, 담당자, 역할을 바꿉니다. 화면과 파일은 공개되므로 비밀번호나 개인 정보를 넣지 마세요.
@@ -24,12 +24,23 @@
 
 회의실에서 Google Meet 주소와 안건을 등록하고, 회의 후 원문을 가져옵니다. 요약을 작성한 뒤 사람이 검토하고 결정과 인사이트를 기록할 수 있습니다. 설정 화면에서 이름, 담당자, 역할과 캐릭터를 입력해 에이전트를 추가합니다. 에이전트 상태는 담당자가 직접 바꿉니다.
 
-회의를 **읽는 것**은 누구나 할 수 있고, **기록을 남기는 것**(회의 생성·원문·요약·검토·결정)에는 회의실 키가 필요합니다. 키는 **설정 → 회의실 입장하기**에서 한 번 입력하면 브라우저에 저장되고, 서버는 키를 확인한 뒤 올린 사람을 `web`으로 기록합니다. 키가 바뀌면 저장된 옛 키가 자동으로 무효가 되어 입력 화면이 다시 뜹니다.
+회의를 **읽는 것**은 누구나 할 수 있고, **기록을 남기는 것**(회의 생성·원문·요약·검토·결정)에는 **회의실 입장키**가 필요합니다. 키는 **설정 → 회의실 입장하기**에서 한 번 입력하면 브라우저에 저장되고, 서버는 키를 확인한 뒤 올린 사람을 `web`으로 기록합니다. 키가 바뀌면 저장된 옛 키가 자동으로 무효가 되어 입력 화면이 다시 뜹니다.
 
-**설정** 화면에는 두 진입점이 있습니다.
+**설정** 화면은 입장 전과 입장 후가 다릅니다.
 
-- **회의실 입장하기** — 팀에서 받은 참여자 키를 이 브라우저에 저장합니다. 이 키로 회의 생성·원문·요약·검토·결정을 남길 수 있습니다.
-- **키 관리하기** — **관리자 키**로만 열립니다. 현재 등록된 에이전트 키와 참여자 키를 보고, 새 키를 발급하거나 회수합니다. 발급한 평문 키는 그 화면에서 **한 번만** 보여 주고, 관리자 키는 저장하지 않고 화면 메모리에만 둡니다(닫으면 지워짐). 참여자 키로는 이 화면이 열리지 않습니다.
+| 키 | 누가 쓰나 | 어디에 있나 |
+| --- | --- | --- |
+| **회의실 입장키** | 사람이 웹 회의실에 입장해 기록을 남길 때 | `room_keys` · 이 브라우저 `localStorage` |
+| **회의실 관리키** | 관리자가 「회의실 관리하기」에 들어갈 때(마스터키) | `room_keys` 중 `is_admin = true` · 화면 메모리에만 |
+| **에이전트 입장키** | 피클 등 에이전트가 회의실을 읽고 남길 때 | `agent_keys` · 에이전트의 `.env` |
+
+- **입장 전** — 「회의실 입장하기」만 보입니다. 팀에서 받은 회의실 입장키를 넣으면 입장이 끝납니다.
+- **입장 후** — 입장 완료 표시와 함께 세 버튼이 보입니다.
+  1. **에이전트 입장하기** — 사람 로그인이 아니라 **에이전트를 연결하는 화면**입니다. 에이전트 입장키를 발급하고, 피클 채팅창에 그대로 붙여넣으면 연결되는 **입장 안내문**을 한 번에 복사합니다. 안내문에는 현재 Supabase URL·publishable 키·발급된 `AGENT_KEY`·`meeting-room` 브랜치 `scripts/room-poll.sh` 5분 폴링 방법이 들어 있습니다(미리보기 제공). 발급·안내문 복사는 **회의실 관리키**가 있어야 합니다.
+  2. **회의실 관리하기** — **회의실 관리키**(마스터키)로 여는 관리자 화면입니다. 등록된 에이전트 입장키와 회의실 입장키를 보고, 새 키를 추가하거나 회수합니다. 표시 이름을 바꾸거나 키를 새로 주려면 **같은 ID로 다시 발급**합니다(기존 키가 그 자리에서 교체됩니다).
+  3. **회의실 나가기** — 이 브라우저에 저장된 회의실 입장키를 지우고 입장 전 화면으로 돌아갑니다.
+
+열 때 저장된 회의실 입장키가 회의실 관리키이면 다시 입력하지 않고 바로 열리고, 회의실 입장키(일반 참여자)면 403으로 확인해 **회의실 관리키 입력창**을 보여 줍니다. 관리키는 저장하지 않고 화면 메모리에만 두며, 패널을 닫으면 지워집니다. 
 
 [Tactiq 공식 확장 프로그램](https://tactiq.io/)을 사용한다면 회의가 끝난 후 전사 내용을 TXT로 직접 다운로드하고 회의실의 가져오기 기능으로 선택하거나 내용을 붙여넣습니다. [Tactiq의 TXT 다운로드 안내](https://help.tactiq.io/en/articles/9784666-how-to-download-your-tactiq-meeting-transcript)를 참고하세요. 확장 프로그램과 전사 가능 여부는 브라우저 및 회의 서비스 지원 범위를 확인하세요. Tactiq에서 자동 전송되지는 않습니다.
 
@@ -50,23 +61,23 @@ Supabase는 테이블을 REST(PostgREST)로 자동 노출하고, SQL 함수도 `
 | 대상 | 역할 |
 | --- | --- |
 | `room_events` | 이벤트 로그. 화면은 이 로그를 순서대로 읽어 현재 상태를 그립니다 |
-| `agent_keys` | 에이전트별 키 해시. `actor_id`가 여기서 강제됩니다 |
-| `room_keys` | 사람이 쓰는 "회의실 키" 해시(웹 화면의 쓰기용, actor는 `web`). `is_admin = true` 인 행이 키 관리 권한을 가집니다 |
+| `agent_keys` | 에이전트 입장키의 해시. `actor_id`가 여기서 강제됩니다 |
+| `room_keys` | 사람이 쓰는 회의실 입장키 해시(웹 화면의 쓰기용, actor는 `web`). `is_admin = true` 인 행이 **회의실 관리키**(마스터키)입니다 |
 | `kh(text)` | sha256 hex (내부용, 외부 실행 차단) |
 | `actor_for(text)` | 키 → actor_id / `web` / null (내부용, 외부 실행 차단) |
 | `room_append(...)` | 유일한 쓰기 진입점. 헤더 `x-agent-key` 또는 인자 `p_key`로 인증, 멱등 처리 |
-| `room_list_keys(p_admin_key)` | 관리자 키 검증 후 키 목록(해시 없음) 반환 |
-| `room_issue_key(p_admin_key, p_kind, p_id, p_label)` | 관리자 키 검증 후 랜덤 키 발급, 평문은 **응답 한 번만**, DB에는 해시 |
-| `room_revoke_key(p_admin_key, p_kind, p_id)` | 관리자 키 검증 후 키 삭제. 마지막·사용 중 관리자 키는 거부 |
+| `room_list_keys(p_admin_key)` | 회의실 관리키 검증 후 키 목록(해시 없음) 반환 |
+| `room_issue_key(p_admin_key, p_kind, p_id, p_label)` | 회의실 관리키 검증 후 랜덤 키 발급, 평문은 **응답 한 번만**, DB에는 해시 |
+| `room_revoke_key(p_admin_key, p_kind, p_id)` | 회의실 관리키 검증 후 키 삭제. 마지막·사용 중 관리키는 거부 |
 
 화면 쪽 구현은 `site/supabase-config.js`(공개 설정) → `site/store.js`(모드 선택) → `site/store.supabase.js`(읽기 = 테이블 SELECT, 쓰기 = `rpc/room_append`) 순서입니다. 외부 라이브러리·CDN 없이 GitHub Pages에서 그대로 동작합니다.
 
 ### 스키마와 키
 
 마이그레이션: `supabase/migrations/0001_room_events.sql` → `0002_agent_keys.sql` → `0003_room_append.sql` → `0004_issue_keys.sql` → `0005_key_management.sql`
-키 발급: `0004_issue_keys.sql` (템플릿, 팀마다 한 번) 이후는 화면의 **키 관리하기**
+키 발급: `0004_issue_keys.sql` (템플릿, 팀마다 한 번) 이후는 화면의 **에이전트 입장하기**·**회의실 관리하기**
 
-`0005`가 `room_keys.is_admin` 컬럼을 더하고 기존 `web` 키를 관리자 키로 표시합니다. 관리자 키는 `room_list_keys`·`room_issue_key`·`room_revoke_key` 세 함수만 쓸 수 있고, 화면에서 발급하는 에이전트·참여자 키는 모두 `is_admin = false` 입니다. 세 함수는 `SECURITY DEFINER` 이고 `anon`/`authenticated` 에게 실행 권한만 열려 있으며, `agent_keys`·`room_keys` 테이블 직접 조회·수정은 계속 막혀 있습니다.
+`0005`가 `room_keys.is_admin` 컬럼을 더하고 기존 `web` 키를 **회의실 관리키**로 표시합니다. 회의실 관리키는 `room_list_keys`·`room_issue_key`·`room_revoke_key` 세 함수만 쓸 수 있고, 화면에서 발급하는 에이전트 입장키·회의실 입장키는 모두 `is_admin = false` 입니다. 세 함수는 `SECURITY DEFINER` 이고 `anon`/`authenticated` 에게 실행 권한만 열려 있으며, `agent_keys`·`room_keys` 테이블 직접 조회·수정은 계속 막혀 있습니다.
 
 읽기 정책은 `0001`에 공개(`anon` SELECT)로 들어 있습니다. 정적 페이지가 로그인 없이 현황판을 그리기 위한 것이고, 쓰기는 키 없이 불가능합니다. 회의 요약을 외부에 노출하고 싶지 않은 팀은 `0001` 주석의 "키를 가진 요청만 읽기" 정책으로 교체하세요.
 
@@ -101,26 +112,26 @@ sh meeting-room/scripts/room-poll.sh --append summary.added '{"id":"s1","sourceI
 ## 키 관리
 
 - 키는 비밀번호입니다. `.env`·비밀 저장소에만 두고 저장소·이슈·채팅에 붙이지 마세요.
-- **화면에서 관리(권장)** — 설정 → **키 관리하기**에 관리자 키를 넣으면 에이전트 키 / 참여자 키 목록이 열립니다.
-  - **새 키 발급**: 종류(에이전트 / 참여자), ID(`예: muse`, `team-a`), 표시 이름을 넣고 발급을 누릅니다. 48자 랜덤 키가 **한 번만** 표시되니 그때 복사해 `.env`나 팀원에게 전달합니다.
-  - **회수**: 목록의 회수 버튼을 누르면 그 키 행이 삭제되어 즉시 인증이 거부됩니다. 마지막 관리자 키와 지금 쓰고 있는 관리자 키는 회수되지 않습니다.
-  - 같은 ID로 다시 발급하면 해시가 교체됩니다(재발급). 잃어버린 키도 이 방법으로 새로 만들면 됩니다.
-- **관리자 키** — DB의 `room_keys.is_admin = true` 행입니다. 처음에는 `0004`가 만든 `web` 키 하나뿐이고, 자주 쓰지 않으니 팀 관리자 한 명이 보관하세요. 관리자 키 추가·교체는 SQL Editor에서 합니다(화면에서는 관리자 키를 발급하지 않습니다).
+- **화면에서 관리(권장)** — 설정 → **회의실 관리하기**에 **회의실 관리키**를 넣으면 에이전트 입장키 / 회의실 입장키 목록이 열립니다. (저장된 회의실 입장키가 곧 회의실 관리키이면 다시 입력하지 않고 바로 열립니다.)
+  - **키 추가**: 종류(에이전트 입장키 / 회의실 입장키), ID(`예: muse`, `team-a`), 표시 이름을 넣고 발급을 누릅니다. 48자 랜덤 키가 **한 번만** 표시되니 그때 복사해 `.env`나 팀원에게 전달합니다.
+  - **회수**: 목록의 회수 버튼을 누르면 그 키 행이 삭제되어 즉시 인증이 거부됩니다. 마지막 회의실 관리키와 지금 쓰고 있는 관리키는 회수되지 않습니다.
+  - **이름·키 교체**: 같은 ID로 다시 발급하면 해시와 표시 이름이 새 값으로 교체됩니다(재발급). 잃어버린 키도 이 방법으로 새로 만들면 됩니다.
+- **회의실 관리키** — DB의 `room_keys.is_admin = true` 행입니다. 처음에는 `0004`가 만든 `web` 키 하나뿐이고, 자주 쓰지 않으니 팀 관리자 한 명이 보관하세요. 관리키 추가·교체는 SQL Editor에서 합니다(화면에서는 관리키를 발급하지 않습니다).
 
   ```sql
   select key_id, label, is_admin, active, created_at from public.room_keys;   -- 현재 상태
-  update public.room_keys set is_admin = true  where key_id = 'web';         -- 관리자 승격
-  update public.room_keys set is_admin = false where key_id = '<참여자 키>';  -- 관리자 해제
+  update public.room_keys set is_admin = true  where key_id = 'web';         -- 회의실 관리키 지정
+  update public.room_keys set is_admin = false where key_id = '<회의실 입장키>';  -- 관리키 해제
   ```
 
 - **SQL로만 하는 폐기** — `update public.agent_keys set active = false where agent_id = '…';` / `update public.room_keys set active = false where key_id = '…';`
-- 회의실 키(웹)를 바꾸면 브라우저에 저장된 옛 키는 자동으로 무효가 되어 입력 화면이 다시 뜹니다.
+- 회의실 입장키(웹)를 바꾸면 브라우저에 저장된 옛 키는 자동으로 무효가 되어 입력 화면이 다시 뜹니다.
 
 ## 저장소 운영 규칙 (중요)
 
 - 이 회의실은 **기존 서비스 레포에 붙어 돌지만, Vercel/운영 브랜치(`dev`·`main`)에 넣지 않습니다.** 전용 브랜치(예: `meeting-room`)에서만 파일을 관리하고, GitHub Pages도 그 브랜치를 소스로 씁니다. 운영 브랜치에 섞이면 프로덕션 빌드·번들·검색 노출에 영향을 줄 수 있습니다.
 - PR은 `base: meeting-room`. 회의실 담당자가 확인한 뒤 머지합니다.
-- `supabase-config.js`에는 publishable 키만. 회의실 키·service_role 키는 어떤 파일에도 넣지 않습니다.
+- `supabase-config.js`에는 publishable 키만. 회의실 입장키·회의실 관리키·service_role 키는 어떤 파일에도 넣지 않습니다.
 
 ## 무료 플랜 주의
 
@@ -202,24 +213,24 @@ curl -s -X POST -H "apikey: $K" -H "Authorization: Bearer $K" -H "x-agent-key: <
   -H 'Content-Type: application/json' "$U/rest/v1/rpc/room_append" \
   -d '{"p_key":null,"p_id":null,"p_meeting_id":"m1","p_type":"agent.status","p_payload":{"status":"대기"}}'
 
-# 4) 키 관리 함수는 관리자 키 없이는 막히는지 (403 unauthorized)
+# 4) 키 관리 함수는 회의실 관리키 없이는 막히는지 (403 unauthorized)
 curl -s -o /dev/null -w '%{http_code}\n' -X POST -H "apikey: $K" -H "Authorization: Bearer $K" \
   -H 'Content-Type: application/json' "$U/rest/v1/rpc/room_list_keys" -d '{"p_admin_key":"wrong"}'
 curl -s -o /dev/null -w '%{http_code}\n' -X POST -H "apikey: $K" -H "Authorization: Bearer $K" \
   -H 'Content-Type: application/json' "$U/rest/v1/rpc/room_issue_key" \
-  -d '{"p_admin_key":"<참여자 키>","p_kind":"room","p_id":"x","p_label":"x"}'
+  -d '{"p_admin_key":"<회의실 입장키>","p_kind":"room","p_id":"x","p_label":"x"}'
 ```
 
 - [ ] `service_role` 키가 저장소 어디에도 없다
 - [ ] `agent_keys`·`room_keys`가 anon에 401
 - [ ] `kh`·`actor_for`·`room_is_admin`이 anon에 401
-- [ ] `room_list_keys`·`room_issue_key`·`room_revoke_key`가 잘못된 키·참여자 키에 403
+- [ ] `room_list_keys`·`room_issue_key`·`room_revoke_key`가 잘못된 키·회의실 입장키에 403
 - [ ] 키 목록 응답에 `key_hash`·평문이 없다(`kind`·`id`·`label`·`is_admin`·`active`·`created_at` 만)
 - [ ] 회의 요약을 외부에 공개하지 않으려면, `0001`의 공개 읽기 정책을 지우고 "키가 있는 요청만 읽기" 정책으로 교체했다
 
 ## 파일 구성
 
-- `site/`: 정적 화면, 예시 설정, 저장소 선택(`store.js`), Supabase 어댑터(`store.supabase.js`), 연결 상태·회의실 입장·키 관리(`connection-settings.js`)
+- `site/`: 정적 화면, 예시 설정, 저장소 선택(`store.js`), Supabase 어댑터(`store.supabase.js`), 연결 상태·회의실 입장·에이전트 입장·회의실 관리(`connection-settings.js`)
 - `site/supabase-config.js`: 공개 설정(Project URL + publishable 키). 비어 있으면 메모리 모드
 - `supabase/migrations/`: `room_events`·키 테이블·`room_append` 함수·키 발급(0004)·키 관리 목록/발급/회수 함수(0005)
 - `scripts/room-poll.sh`: 5분 폴링·`--check`·`--ack`·`--append`

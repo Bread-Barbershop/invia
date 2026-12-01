@@ -9,14 +9,14 @@
  *  · `site/supabase-config.js` 에 url 과 publishable 키가 채워져 있으면 Supabase 어댑터
  *    (`store.supabase.js`)를 쓰고, 없거나 비어 있으면 메모리 어댑터를 쓴다.
  *    설정 파일 자체가 없는 팀(템플릿을 그대로 쓴 경우)도 오류 없이 메모리 모드로 열린다.
- *  · 회의록 쓰기에 필요한 회의실 키는 저장소 파일이 아니라 이 브라우저의 localStorage 에만 둔다.
+ *  · 회의록 쓰기에 필요한 회의실 입장키는 저장소 파일이 아니라 이 브라우저의 localStorage 에만 둔다.
  *    (DB는 해시만 보관하고, 요청마다 서버가 actor_id='web' 을 강제한다.)
  */
 import { createSupabaseStore } from './store.supabase.js';
 
 export { createSupabaseStore };
 
-/** 회의실 키를 담아 두는 localStorage 키 이름 */
+/** 회의실 입장키를 담아 두는 localStorage 키 이름 */
 export const ROOM_KEY_STORAGE = 'invia-meeting-room-key';
 
 export function readRoomKey() {
@@ -45,21 +45,34 @@ export function clearRoomKey() {
 }
 
 /** 선택 파일인 supabase-config.js 를 읽는다. 없거나 비어 있으면 null(메모리 모드). */
+let cachedConfig = null;
+let configLoaded = false;
 async function loadSupabaseConfig() {
+  if (configLoaded) return cachedConfig;
+  configLoaded = true;
   try {
     const module = await import('./supabase-config.js');
     const config = module.supabaseConfig || {};
     const url = String(config.url || '').trim();
     const key = String(config.key || '').trim();
-    return url && key ? { url, key } : null;
+    cachedConfig = url && key ? { url, key } : null;
   } catch {
-    return null;
+    cachedConfig = null;
   }
+  return cachedConfig;
+}
+
+/**
+ * 화면이 에이전트 입장 안내문에 넣을 공개 설정(Project URL + publishable 키).
+ * createStore() 이후에 값이 채워진다. 아직 없으면 null.
+ */
+export function publicConfig() {
+  return cachedConfig ? { ...cachedConfig } : null;
 }
 
 /** 키 관리는 서버(DB)에서만 가능하다. 메모리 모드에서는 이유를 알려 준다. */
 export const MEMORY_KEY_HINT =
-  '메모리 모드에서는 키 관리를 쓸 수 없습니다. site/supabase-config.js 에 Project URL 과 publishable 키를 넣으면 회의실이 Supabase 모드로 열리고, 그때 관리자 키로 키를 발급·회수할 수 있습니다.';
+  '메모리 모드에서는 키 관리를 쓸 수 없습니다. site/supabase-config.js 에 Project URL 과 publishable 키를 넣으면 회의실이 Supabase 모드로 열리고, 그때 회의실 관리키로 키를 발급·회수할 수 있습니다.';
 
 /** 메모리 어댑터: 새로고침하면 모든 기록이 사라진다. */
 export function createMemoryStore() {
@@ -121,7 +134,7 @@ export function createMemoryStore() {
 
 /**
  * 페이지가 처음 열릴 때 한 번 호출한다. 설정이 있으면 Supabase, 없으면 메모리.
- * 회의실 키는 저장 시점이 아니라 쓰기 시점에 읽으므로, 키를 나중에 입력해도 바로 반영된다.
+ * 회의실 입장키는 저장 시점이 아니라 쓰기 시점에 읽으므로, 키를 나중에 입력해도 바로 반영된다.
  */
 export async function createStore() {
   const config = await loadSupabaseConfig();
