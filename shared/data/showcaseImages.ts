@@ -190,4 +190,10 @@ export const SHOWCASE_PHOTOS = {
   winterGardenCeremony: '/images/showcase/winter-garden-ceremony.webp',
   winterGardenTable: '/images/showcase/winter-garden-table.webp',
   winterGardenWindow: '/images/showcase/winter-garden-window.webp',
+  kindergartenCover: '/images/showcase/kindergarten-cover.webp',
+  kindergartenStage: '/images/showcase/kindergarten-stage.webp',
+  kindergartenChairs: '/images/showcase/kindergarten-chairs.webp',
+  kindergartenPiano: '/images/showcase/kindergarten-piano.webp',
+  kindergartenInstruments: '/images/showcase/kindergarten-instruments.webp',
+  kindergartenGarland: '/images/showcase/kindergarten-garland.webp',
 } as const;
