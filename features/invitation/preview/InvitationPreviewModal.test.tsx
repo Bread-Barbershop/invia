@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 
 import InvitationPreviewModal from './InvitationPreviewModal';
-import { createPreviewSnapshot } from './previewSnapshot';
+import { createPreviewSnapshot, PREVIEW_MESSAGE } from './previewSnapshot';
 
 import type { PreviewSnapshot } from './previewSnapshot';
 
@@ -74,8 +74,7 @@ describe('InvitationPreviewModal 불러오기 안내', () => {
     ).toBeInTheDocument();
   });
 
-  it('끝내 준비되지 않으면 원인과 함께 실패를 알리고 다시 불러오기를 준다', () => {
-    render(
+  it('끝내 준비되지 않으면 원인과 함께 실패를 알리고 다시 불러오기를 준다', () => {    render(
       <InvitationPreviewModal
         snapshot={createSnapshot()}
         source="draft"
@@ -96,5 +95,85 @@ describe('InvitationPreviewModal 불러오기 안내', () => {
     expect(
       screen.getByRole('button', { name: '다시 불러오기' })
     ).toBeInTheDocument();
+  });
+});
+
+describe('InvitationPreviewModal 핸드셰이크', () => {
+  beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function () {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.removeAttribute('open');
+    };
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    jest.useRealTimers();
+  });
+
+  function dispatchFromFrame(
+    frame: HTMLIFrameElement,
+    data: Record<string, unknown>
+  ) {
+    const event = new MessageEvent('message', {
+      data,
+      origin: window.location.origin,
+    });
+    // jsdom 은 MessageEvent 의 source 를 null 로 두므로 iframe 창을 직접 지정한다.
+    Object.defineProperty(event, 'source', {
+      value: frame.contentWindow,
+    });
+    act(() => {
+      window.dispatchEvent(event);
+    });
+  }
+
+  it('iframe이 ready를 다시 알릴 때마다 snapshot을 같은 순번으로 다시 보낸다', () => {
+    const snapshot = createSnapshot();
+    render(
+      <InvitationPreviewModal
+        snapshot={snapshot}
+        source="draft"
+        onClose={jest.fn()}
+      />
+    );
+
+    const frame = screen.getByTitle('초대장 미리보기') as HTMLIFrameElement;
+    const postMessage = jest.spyOn(frame.contentWindow!, 'postMessage');
+
+    dispatchFromFrame(frame, { type: PREVIEW_MESSAGE.ready });
+    dispatchFromFrame(frame, { type: PREVIEW_MESSAGE.ready });
+
+    expect(postMessage).toHaveBeenCalledTimes(2);
+    const [first, second] = postMessage.mock.calls;
+    expect(first[0]).toMatchObject({
+      type: PREVIEW_MESSAGE.snapshot,
+      seq: expect.any(Number),
+    });
+    // 같은 snapshot을 다시 보낼 때는 순번이 늘지 않아 iframe이 중복으로 그리지 않는다.
+    expect((first[0] as { seq: number }).seq).toBe(
+      (second[0] as { seq: number }).seq
+    );
+  });
+
+  it('iframe이 그렸다고 알리면 안내를 거두고 초대장을 보여 준다', () => {
+    render(
+      <InvitationPreviewModal
+        snapshot={createSnapshot()}
+        source="draft"
+        onClose={jest.fn()}
+      />
+    );
+
+    const frame = screen.getByTitle('초대장 미리보기') as HTMLIFrameElement;
+    dispatchFromFrame(frame, { type: PREVIEW_MESSAGE.rendered });
+
+    expect(frame).not.toHaveClass('invisible');
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 });

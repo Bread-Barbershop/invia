@@ -13,6 +13,7 @@ import {
   useFabricViewContext,
 } from '@/widgets/mainPoster/context/FabricContext';
 
+import { usePreviewRouteWarmup } from '../hooks/usePreviewRouteWarmup';
 import {
   PREVIEW_SHORTCUT_ARIA_KEYS,
   usePreviewShortcut,
@@ -22,6 +23,8 @@ export default function InvitationPreviewButton() {
   const { canvas } = useFabricViewContext();
   const { exportCanvasPreview } = useFabricActionsContext();
   const bgmPlayer = useEditorBgmPlayer();
+  // 미리보기 iframe이 받을 라우트 스크립트를 미리 데워 둔다(콜드 로드 40초 지연 방지).
+  const warmUpPreviewRoute = usePreviewRouteWarmup();
   const [preview, setPreview] = useState<
     'closed' | 'preparing' | 'error' | PreviewSnapshot
   >('closed');
@@ -43,6 +46,8 @@ export default function InvitationPreviewButton() {
 
   const open = useCallback(() => {
     if (frameRef.current !== null || resourceRef.current) return;
+    // 클릭 이후에도 한 번 더 확인한다(유휴 시간 프리페치가 아직 안 돌았을 수 있다).
+    warmUpPreviewRoute();
     setPreview('preparing');
 
     // 첫 프레임에 준비 화면을 그리고 다음 프레임에서 동기 이미지 변환을 시작한다.
@@ -62,7 +67,7 @@ export default function InvitationPreviewButton() {
         }
       });
     });
-  }, [bgmPlayer, exportCanvasPreview, release]);
+  }, [bgmPlayer, exportCanvasPreview, release, warmUpPreviewRoute]);
 
   usePreviewShortcut({
     onOpen: open,
@@ -78,6 +83,8 @@ export default function InvitationPreviewButton() {
         aria-keyshortcuts={PREVIEW_SHORTCUT_ARIA_KEYS}
         title="미리보기 (Ctrl+Enter)"
         onClick={open}
+        onPointerEnter={warmUpPreviewRoute}
+        onFocus={warmUpPreviewRoute}
         className="w-full h-11 bg-white rounded-lg shadow-edit flex-center text-sm font-semibold transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed"
       >
         미리보기

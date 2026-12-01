@@ -171,10 +171,23 @@ function InvitationPreviewFrame({
   const [status, setStatus] = useState<'loading' | 'slow' | 'ready' | 'error'>(
     'loading'
   );
+  // 같은 snapshot을 다시 보낼 때는 같은 번호를 써서 iframe이 중복으로 그리지 않게 한다.
+  const snapshotSeqRef = useRef(0);
 
   useLayoutEffect(() => {
     const frameWindow = iframeRef.current?.contentWindow;
     const origin = window.location.origin;
+    const seq = (snapshotSeqRef.current += 1);
+    const sendSnapshot = () => {
+      if (!frameWindow) return;
+      frameWindow.postMessage(
+        { type: PREVIEW_MESSAGE.snapshot, snapshot, seq },
+        origin
+      );
+    };
+    // iframe이 부모의 리스너보다 먼저 ready를 보낸 경우에도 snapshot을 받도록
+    // 등록 직후 한 번 보내고, iframe이 다시 알릴 때마다 같은 snapshot을 다시 보낸다.
+    sendSnapshot();
     // 처음 여는 화면은 서버·네트워크 때문에 오래 걸릴 수 있다.
     // 15초에 바로 실패로 끝내지 않고, 느려지면 안내를 바꾸고 끝까지 기다린다.
     const slowTimer = window.setTimeout(() => {
@@ -191,11 +204,7 @@ function InvitationPreviewFrame({
       )
         return;
 
-      if (event.data?.type === PREVIEW_MESSAGE.ready)
-        frameWindow.postMessage(
-          { type: PREVIEW_MESSAGE.snapshot, snapshot },
-          origin
-        );
+      if (event.data?.type === PREVIEW_MESSAGE.ready) sendSnapshot();
       if (event.data?.type === PREVIEW_MESSAGE.rendered) {
         window.clearTimeout(slowTimer);
         window.clearTimeout(timeout);
