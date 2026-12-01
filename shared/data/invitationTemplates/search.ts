@@ -1,5 +1,7 @@
 import { SHOWCASE_CATEGORY_LABELS } from '../showcaseInvitations';
 
+import { getTemplateMoodTags } from './moodTags';
+
 import type { InvitationTemplate } from './types';
 
 const normalizeTemplateSearchValue = (value: string) =>
@@ -20,7 +22,8 @@ const TYPE_SEARCH_ALIASES: Record<string, string[]> = {
 /**
  * 표지·템플릿 검색에 쓰는 문자열 목록.
  * 이름뿐 아니라 표지에 적힌 문구(eyebrow), 설명, 분류 이름과 분류 별칭, 태그,
- * 그리고 장소처럼 카드에 직접 적히지 않은 검색용 말까지 함께 찾는다.
+ * 장소처럼 카드에 직접 적히지 않은 검색용 말, 그리고 '모던'·'빈티지' 같은
+ * 분위기 태그와 그 별칭·팔레트 색 이름까지 함께 찾는다.
  */
 export function getTemplateSearchValues(
   template: InvitationTemplate
@@ -33,6 +36,7 @@ export function getTemplateSearchValues(
     ...(TYPE_SEARCH_ALIASES[template.type] ?? []),
     ...template.tags,
     ...(template.searchKeywords ?? []),
+    ...getTemplateMoodTags(template),
   ].map(normalizeTemplateSearchValue);
 }
 

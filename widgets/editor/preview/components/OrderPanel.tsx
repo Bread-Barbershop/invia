@@ -21,8 +21,10 @@ import { useToast } from '@/shared/hooks/useToast';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useEditorCalloutStore } from '@/shared/store/useEditorCalloutStore';
 import {
+  formatBlockMovedAnnouncement,
   getBlockDisplayName,
   getReorderIndexes,
+  getVisibleBlockPosition,
   type BlockMoveDirection,
 } from '@/shared/utils/blockManagement';
 import {
@@ -45,6 +47,13 @@ const deleteHint =
 
 const CONTEXT_MENU_WIDTH = 140;
 const CONTEXT_MENU_HEIGHT = 132;
+
+/**
+ * 순서 패널의 상태 문구를 지우기까지의 시간.
+ * 화면 낭독기가 한 번 읽을 만큼만 남기고 지운다. 남아 있으면 다음 조작을 한 뒤에도
+ * 예전에 한 일을 방금 한 일처럼 읽어 준다.
+ */
+const ANNOUNCEMENT_CLEAR_DELAY_MS = 6000;
 
 /*todo : 
 max-h넘어가면 아래 방향 추가
@@ -83,6 +92,27 @@ function OrderPanel() {
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const [isDrag, setIsDrag] = useState(false);
+  const announcementTimerRef = useRef<number | null>(null);
+
+  const announce = useCallback((message: string) => {
+    setAnnouncement(message);
+    if (announcementTimerRef.current !== null) {
+      window.clearTimeout(announcementTimerRef.current);
+    }
+    announcementTimerRef.current = window.setTimeout(() => {
+      announcementTimerRef.current = null;
+      setAnnouncement('');
+    }, ANNOUNCEMENT_CLEAR_DELAY_MS);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (announcementTimerRef.current !== null) {
+        window.clearTimeout(announcementTimerRef.current);
+      }
+    },
+    []
+  );
   const containerRef = useRef<HTMLDivElement>(null);
   const sensors = useSensors(
     useSensor(MouseSensor, {
@@ -132,13 +162,18 @@ function OrderPanel() {
 
       selectedBlock(newId);
       setIsEdit(false);
-      setAnnouncement(
-        `${getBlockDisplayName(sourceBlock.component)} 블록을 복제했어요.`
-      );
+      announce(`${getBlockDisplayName(sourceBlock.component)} 블록을 복제했어요.`);
       successToast('블록을 복제했어요');
       focusSelectedBlock(newId);
     },
-    [duplicateBlock, focusSelectedBlock, selectedBlock, setIsEdit, successToast]
+    [
+      announce,
+      duplicateBlock,
+      focusSelectedBlock,
+      selectedBlock,
+      setIsEdit,
+      successToast,
+    ]
   );
 
   const handleMove = useCallback(
@@ -150,13 +185,13 @@ function OrderPanel() {
       selectedBlock(id);
 
       const movedBlock = block.find(item => item.id === id);
-      setAnnouncement(
+      announce(
         `${movedBlock ? getBlockDisplayName(movedBlock.component) : '블록'} ${
           direction === 'up' ? '위' : '아래'
         }로 옮겼어요.`
       );
     },
-    [block, moveBlock, selectedBlock]
+    [announce, block, moveBlock, selectedBlock]
   );
 
   const handleMenuAction = useCallback(
@@ -203,14 +238,18 @@ function OrderPanel() {
       if (!targetId || targetId === 'mainPoster' || !isSelectedBlock) return;
 
       event.preventDefault();
+      const deletedBlock = state.block.find(item => item.id === targetId);
       state.deleteBlock(targetId);
       state.selectedBlock('mainPoster');
       state.setIsEdit(false);
+      if (deletedBlock) {
+        announce(`${getBlockDisplayName(deletedBlock.component)} 블록을 삭제했어요.`);
+      }
     };
 
     window.addEventListener('keydown', handleDeleteShortcut);
     return () => window.removeEventListener('keydown', handleDeleteShortcut);
-  }, []);
+  }, [announce]);
 
   useEffect(() => {
     const handleBlockShortcut = (event: KeyboardEvent) => {
@@ -318,6 +357,20 @@ function OrderPanel() {
     const oldIndex = block.findIndex(b => b.id === active.id);
     const newIndex = block.findIndex(b => b.id === over.id);
     moveBlock(oldIndex, newIndex);
+
+    // 끌어서 옮긴 순서는 화면 낭독기에서 보이지 않으므로 결과를 말해 준다.
+    const movedId = String(active.id);
+    const nextBlocks = useEditorStore.getState().block;
+    const movedBlock = nextBlocks.find(item => item.id === movedId);
+    const position = getVisibleBlockPosition(nextBlocks, movedId);
+    if (movedBlock && position !== null) {
+      announce(
+        formatBlockMovedAnnouncement(
+          getBlockDisplayName(movedBlock.component),
+          position
+        )
+      );
+    }
   };
 
   const handlePageSelect = (event: DragStartEvent) => {
@@ -440,8 +493,16 @@ function OrderPanel() {
                 : undefined;
             })()}
             onDelete={() => {
+              const deletedBlock = visibleBlocks.find(
+                item => item.id === deleteTargetId
+              );
               deleteBlock(deleteTargetId);
               setDeleteTargetId(null);
+              if (deletedBlock) {
+                announce(
+                  `${getBlockDisplayName(deletedBlock.component)} 블록을 삭제했어요.`
+                );
+              }
             }}
             setIsDeleteModal={value => !value && setDeleteTargetId(null)}
           />

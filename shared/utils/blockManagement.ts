@@ -60,6 +60,26 @@ export function findReorderTarget(
   return visibleBlocks[targetIndex] ?? null;
 }
 
+/** 순서 목록에서 `id` 블록이 몇 번째(1부터)인지. 목록에 없는 블록이면 null. */
+export function getVisibleBlockPosition(
+  blocks: EditorBlock[],
+  id: string
+): number | null {
+  const index = getVisibleBlocks(blocks).findIndex(block => block.id === id);
+  return index < 0 ? null : index + 1;
+}
+
+/**
+ * 순서를 바꾼 뒤 화면 낭독기에 알릴 한 문장.
+ * (예: '계좌번호 블록을 3번째로 옮겼어요.')
+ */
+export function formatBlockMovedAnnouncement(
+  name: string,
+  position: number
+): string {
+  return `${name} 블록을 ${position}번째로 옮겼어요.`;
+}
+
 /**
  * `moveBlock(from, to)`에 넘길 인덱스를 계산한다.
  * 더 움직일 곳이 없으면 null.
