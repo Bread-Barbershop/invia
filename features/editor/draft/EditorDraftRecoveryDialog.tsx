@@ -11,7 +11,7 @@ import {
   trapFocus,
 } from '@/shared/utils/focusTrap';
 
-import { summarizeEditorDraft } from './draftRecovery';
+import { describeEditorDraft } from './draftRecovery';
 import {
   discardEditorDraft,
   type EditorDraftKey,
@@ -33,6 +33,7 @@ type EditorDraftRecoveryDialogProps = {
 
 const TITLE_ID = 'editor-draft-recovery-title';
 const SUMMARY_ID = 'editor-draft-recovery-summary';
+const FACTS_ID = 'editor-draft-recovery-facts';
 const DESCRIPTION_ID = 'editor-draft-recovery-description';
 
 /**
@@ -60,7 +61,16 @@ export default function EditorDraftRecoveryDialog({
 
   // 기본값을 렌더 중에 계산하지 않도록 마운트 시각을 한 번만 잡는다.
   const [mountedAt] = useState(() => Date.now());
-  const summary = summarizeEditorDraft(draft, now ?? mountedAt);
+  const summary = describeEditorDraft(draft, now ?? mountedAt);
+  // 제목만으로는 알 수 없는 표지 상태와 분량을 함께 보여 준다.
+  const facts = [
+    summary.hasPoster ? '표지 선택함' : '표지 아직 없음',
+    summary.blockCount > 0 ? `블록 ${summary.blockCount}개` : '',
+    summary.photoCount > 0 ? `사진 ${summary.photoCount}장` : '',
+  ].filter(Boolean);
+  if (summary.blockCount === 0 && summary.photoCount === 0) {
+    facts.push('블록·사진 없음');
+  }
 
   const handleKeyDown = useCallback((event: KeyboardEvent) => {
     if (dialogRef.current) {
@@ -143,7 +153,7 @@ export default function EditorDraftRecoveryDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby={TITLE_ID}
-      aria-describedby={`${SUMMARY_ID} ${DESCRIPTION_ID}`}
+      aria-describedby={`${SUMMARY_ID} ${FACTS_ID} ${DESCRIPTION_ID}`}
       data-editor-popup="draft-recovery"
     >
       <div className="absolute inset-0 bg-[rgb(0_0_0_/_28%)]" aria-hidden="true" />
@@ -162,10 +172,31 @@ export default function EditorDraftRecoveryDialog({
           </h1>
           <p
             id={SUMMARY_ID}
-            className="break-keep text-sm font-medium text-text-plain"
+            className="line-clamp-2 break-keep text-sm font-semibold leading-5 text-text-plain"
             data-testid="editor-draft-recovery-summary"
           >
-            {summary}
+            {summary.title || '아직 제목을 넣지 않은 초대장'}
+          </p>
+          <ul
+            id={FACTS_ID}
+            aria-label="초안 내용"
+            className="flex flex-wrap gap-1.5"
+            data-testid="editor-draft-recovery-facts"
+          >
+            {facts.map(fact => (
+              <li
+                key={fact}
+                className="rounded-full bg-[#F3F3F4] px-2.5 py-1 text-[12px] font-semibold text-text-secondary"
+              >
+                {fact}
+              </li>
+            ))}
+          </ul>
+          <p
+            className="text-[12.5px] leading-5 text-text-secondary"
+            data-testid="editor-draft-recovery-saved-at"
+          >
+            {summary.savedAtLabel}
           </p>
           <p
             id={DESCRIPTION_ID}
@@ -175,6 +206,15 @@ export default function EditorDraftRecoveryDialog({
               ? '로그인 계정과 별개로 이 기기에 남아 있는 초안이에요. 초안은 일주일 동안 보관돼요.'
               : '로그인하기 전에 저장하려던 작업이에요. 초안은 일주일 동안 보관돼요.'}
           </p>
+          {!summary.hasPoster && (
+            <p
+              className="break-keep rounded-xl bg-[#FDF6EC] px-3 py-2 text-[12.5px] leading-5 text-[#8A5B00]"
+              data-testid="editor-draft-recovery-poster-hint"
+            >
+              표지를 고르지 않아 하객이 보는 첫 화면이 비어 있어요. 이어서
+              작성하면 표지부터 고를 수 있어요.
+            </p>
+          )}
           {discardNotice === 'changed' && (
             <p
               className="break-keep text-[13px] font-medium text-text-plain"

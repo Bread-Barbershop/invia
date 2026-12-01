@@ -1,6 +1,6 @@
 import {
+  describeEditorDraft,
   describeEditorDraftSavedAt,
-  summarizeEditorDraft,
 } from './draftRecovery';
 
 import type { EditorDraftSnapshot } from './editorDraft';
@@ -38,11 +38,11 @@ function createDraft(
     blocks: [],
     images: [],
     shareUrl: {
-      title: '초대장',
-      description: '초대합니다',
+      title: '',
+      description: '',
       images: [],
-      urlTitle: '초대장',
-      urlDescription: '초대합니다',
+      urlTitle: '',
+      urlDescription: '',
       urlImage: [],
       showLocationButton: false,
     },
@@ -112,10 +112,10 @@ describe('describeEditorDraftSavedAt', () => {
   });
 });
 
-describe('summarizeEditorDraft', () => {
+describe('describeEditorDraft', () => {
   const now = new Date(2026, 10, 26, 20, 0).getTime();
 
-  it('사진과 블록 수를 저장 시각과 함께 한 줄로 만든다', () => {
+  it('사진·블록 수와 저장 시각을 함께 돌려준다', () => {
     const draft = createDraft({
       savedAt: now - 12 * 60 * 1000,
       images: [
@@ -129,27 +129,84 @@ describe('summarizeEditorDraft', () => {
       ] as EditorDraftSnapshot['blocks'],
     });
 
-    expect(summarizeEditorDraft(draft, now)).toBe(
-      '사진 2장 · 블록 3개 · 12분 전 저장'
+    expect(describeEditorDraft(draft, now)).toMatchObject({
+      photoCount: 2,
+      blockCount: 3,
+      savedAtLabel: '12분 전 저장',
+    });
+  });
+
+  it('비어 있는 초안은 개수를 지어내지 않고 저장 시각만 알려 준다', () => {
+    const summary = describeEditorDraft(
+      createDraft({ savedAt: now - 30 * 1000 }),
+      now
     );
+
+    expect(summary).toMatchObject({
+      title: '',
+      hasPoster: false,
+      photoCount: 0,
+      blockCount: 0,
+      savedAtLabel: '방금 전 저장',
+    });
   });
 
-  it('비어 있는 초안은 개수를 지어내지 않고 저장 시각만 말한다', () => {
-    const draft = createDraft({ savedAt: now - 30 * 1000 });
-
-    expect(summarizeEditorDraft(draft, now)).toBe('방금 전 저장');
-  });
-
-  it('사진만 있거나 블록만 있어도 있는 것만 센다', () => {
-    const photosOnly = createDraft({
-      savedAt: now - 30 * 1000,
-      images: [
-        { id: 'gallery', file: new File(['a'], 'a.png', { type: 'image/png' }) },
-      ],
+  it('직접 넣은 공유 제목을 초대장 이름으로 보여 준다', () => {
+    const draft = createDraft({
+      shareUrl: {
+        ...createDraft().shareUrl,
+        title: '민수와 서연의 결혼식',
+        urlTitle: '민수와 서연의 결혼식',
+      },
     });
 
-    expect(summarizeEditorDraft(photosOnly, now)).toBe(
-      '사진 1장 · 방금 전 저장'
-    );
+    expect(describeEditorDraft(draft, now).title).toBe('민수와 서연의 결혼식');
+  });
+
+  it('제목을 넣지 않았으면 본문의 행사 이름으로 대신한다', () => {
+    const draft = createDraft({
+      shareUrl: {
+        ...createDraft().shareUrl,
+        title: '초대장이 도착했어요.',
+        urlTitle: '초대장이 도착했어요.',
+      },
+      blocks: [
+        {
+          id: 'closing-1',
+          component: 'closingComment',
+          type: 'wedding',
+          props: { eventName: '민수·서연 결혼식' },
+        },
+      ] as EditorDraftSnapshot['blocks'],
+    });
+
+    expect(describeEditorDraft(draft, now).title).toBe('민수·서연 결혼식');
+  });
+
+  it('빈 흰 표지는 표지 없음으로 본다', () => {
+    const draft = createDraft({
+      mainPoster: { version: '7.1.0', objects: [], background: '#ffffff' },
+    });
+
+    expect(describeEditorDraft(draft, now).hasPoster).toBe(false);
+  });
+
+  it('표지에 객체가 있으면 표지 있음으로 본다', () => {
+    const draft = createDraft({
+      mainPoster: {
+        version: '7.1.0',
+        objects: [{ type: 'textbox' }],
+      } as EditorDraftSnapshot['mainPoster'],
+    });
+
+    expect(describeEditorDraft(draft, now).hasPoster).toBe(true);
+  });
+
+  it('객체가 없어도 흰색이 아닌 배경이면 표지 있음으로 본다', () => {
+    const draft = createDraft({
+      mainPoster: { version: '7.1.0', objects: [], background: '#F4EFE7' },
+    });
+
+    expect(describeEditorDraft(draft, now).hasPoster).toBe(true);
   });
 });

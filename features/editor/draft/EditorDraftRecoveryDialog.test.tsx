@@ -54,11 +54,11 @@ function createDraft(
     blocks: [],
     images: [],
     shareUrl: {
-      title: '초대장',
-      description: '초대합니다',
+      title: '',
+      description: '',
       images: [],
-      urlTitle: '초대장',
-      urlDescription: '초대합니다',
+      urlTitle: '',
+      urlDescription: '',
       urlImage: [],
       showLocationButton: false,
     },
@@ -107,15 +107,73 @@ describe('EditorDraftRecoveryDialog', () => {
     jest.mocked(discardEditorDraft).mockReset().mockResolvedValue({ status: 'discarded' });
   });
 
-  it('초안 저장 시각과 내용을 알려 주는 대화상자로 열린다', () => {
+  it('초안 내용과 저장 시각을 알려 주는 대화상자로 열린다', () => {
     renderDialog();
 
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(dialog).toHaveAccessibleName('작성 중이던 초대장이 있어요');
     expect(screen.getByTestId('editor-draft-recovery-summary')).toHaveTextContent(
-      '12분 전 저장'
+      '아직 제목을 넣지 않은 초대장'
     );
+    expect(screen.getByTestId('editor-draft-recovery-facts')).toHaveTextContent(
+      '표지 아직 없음'
+    );
+    expect(screen.getByTestId('editor-draft-recovery-facts')).toHaveTextContent(
+      '블록·사진 없음'
+    );
+    expect(
+      screen.getByTestId('editor-draft-recovery-saved-at')
+    ).toHaveTextContent('12분 전 저장');
+  });
+
+  it('제목과 표지·블록 수로 어떤 초안인지 구분하게 한다', () => {
+    renderDialog({
+      draft: createDraft({
+        shareUrl: {
+          ...createDraft().shareUrl,
+          title: '민수와 서연의 결혼식',
+          urlTitle: '민수와 서연의 결혼식',
+        },
+        blocks: [
+          { id: 'block-1', component: 'gallery' },
+          { id: 'block-2', component: 'guestbook' },
+          { id: 'block-3', component: 'place' },
+        ] as EditorDraftSnapshot['blocks'],
+        images: [
+          { id: 'gallery', file: new File(['a'], 'a.png', { type: 'image/png' }) },
+        ],
+        mainPoster: {
+          version: '7.1.0',
+          objects: [{ type: 'textbox' }],
+        } as EditorDraftSnapshot['mainPoster'],
+      }),
+    });
+
+    expect(screen.getByTestId('editor-draft-recovery-summary')).toHaveTextContent(
+      '민수와 서연의 결혼식'
+    );
+    const facts = screen.getByTestId('editor-draft-recovery-facts');
+    expect(facts).toHaveTextContent('표지 선택함');
+    expect(facts).toHaveTextContent('블록 3개');
+    expect(facts).toHaveTextContent('사진 1장');
+    expect(
+      screen.queryByTestId('editor-draft-recovery-poster-hint')
+    ).not.toBeInTheDocument();
+  });
+
+  it('표지를 고르지 않은 초안에는 빈 첫 화면을 안내한다', () => {
+    renderDialog({
+      draft: createDraft({
+        blocks: [
+          { id: 'block-1', component: 'greeting' },
+        ] as EditorDraftSnapshot['blocks'],
+      }),
+    });
+
+    expect(
+      screen.getByTestId('editor-draft-recovery-poster-hint')
+    ).toHaveTextContent('표지를 고르지 않아 하객이 보는 첫 화면이 비어 있어요');
   });
 
   it('창을 좁히면 안내 링크로 이동하고 다시 넓히면 초안 삭제 확인으로 돌아온다', async () => {

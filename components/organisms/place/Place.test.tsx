@@ -2,7 +2,13 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Dispatch } from 'react';
 
+import { ToastContainer } from '@/components/molecules/toast/ToastContainer';
+import { useToastStore } from '@/shared/store/useToastStore';
 import type { EditorBlock } from '@/shared/types/block';
+
+jest.mock('@/components/molecules/toast/ToastBar', () => ({
+  ToastBar: ({ message }: { message: string }) => <span>{message}</span>,
+}));
 
 const mockUpdateBlock = jest.fn();
 
@@ -42,6 +48,7 @@ import { Place } from './Place';
 describe('Place', () => {
   beforeEach(() => {
     mockUpdateBlock.mockClear();
+    useToastStore.setState({ message: null, isVisible: false });
   });
 
   const createBlock = (
@@ -129,6 +136,63 @@ describe('Place', () => {
       expect(screen.queryByLabelText('우편번호 검색어')).not.toBeInTheDocument();
     } finally {
       Reflect.deleteProperty(window, 'naver');
+    }
+  });
+
+  it('지도 스크립트가 아직 없으면 브라우저 alert 대신 안내 토스트를 보여 준다', async () => {
+    const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
+    const user = userEvent.setup();
+    render(
+      <>
+        <Place blockInfo={createBlock()} id="place-block-1" />
+        <ToastContainer />
+      </>
+    );
+
+    await user.type(screen.getByRole('textbox', { name: '주소' }), '성수{Enter}');
+    await user.click(screen.getByRole('button', { name: '주소 선택' }));
+
+    expect(
+      screen.getByText('지도를 아직 불러오는 중이에요. 잠시 후 다시 검색해 주세요.')
+    ).toBeVisible();
+    expect(alertSpy).not.toHaveBeenCalled();
+    alertSpy.mockRestore();
+  });
+
+  it('주소 검색 결과가 없으면 브라우저 alert 대신 안내 토스트를 보여 준다', async () => {
+    const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
+    const user = userEvent.setup();
+    const geocode = jest.fn((_request, resolve) =>
+      resolve('ERROR', { v2: { addresses: [] } })
+    );
+    Object.defineProperty(window, 'naver', {
+      configurable: true,
+      value: { maps: { Service: { Status: { OK: 'OK' }, geocode } } },
+    });
+    try {
+      render(
+        <>
+          <Place blockInfo={createBlock()} id="place-block-1" />
+          <ToastContainer />
+        </>
+      );
+
+      await user.type(
+        screen.getByRole('textbox', { name: '주소' }),
+        '성수{Enter}'
+      );
+      await user.click(screen.getByRole('button', { name: '주소 선택' }));
+
+      expect(
+        screen.getByText(
+          '주소를 찾을 수 없어요. 도로명이나 지번으로 다시 검색해 주세요.'
+        )
+      ).toBeVisible();
+      expect(alertSpy).not.toHaveBeenCalled();
+      expect(mockUpdateBlock).not.toHaveBeenCalled();
+    } finally {
+      Reflect.deleteProperty(window, 'naver');
+      alertSpy.mockRestore();
     }
   });
 
