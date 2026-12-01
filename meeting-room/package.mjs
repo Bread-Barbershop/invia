@@ -76,10 +76,7 @@ await writeFile(path.join(templateDir, 'meeting-room/site/room-config.js'), `// 
 export const roomConfig = {
   name: '우리 팀 회의실',
   hero: './assets/room.webp',
-  agents: [
-    { id: 'pickle', name: '피클', owner: '팀원 1', role: '합의·담당자', avatar: './assets/pickle.webp' },
-    { id: 'muse', name: '뮤즈', owner: '팀원 2', role: '사용자 경험', avatar: './assets/muse.webp' },
-    { id: 'dots', name: '닷츠', owner: '팀원 3', role: '기술·검증', avatar: './assets/dots.webp' }
-  ]
+  // 기본 예시는 없습니다. 실제 에이전트가 agent.added 이벤트를 남길 때 좌석이 생깁니다.
+  agents: []
 };
 `);

@@ -17,7 +17,7 @@ let state = { mode: 'memory', user: null },
   selected = '',
   page = 'room',
   sourceId = '',
-  agentId = config.agents[0]?.id || '',
+  agentId = (config.agents || [])[0]?.id || '',
   busy = false;
 // 설정 화면 상태.
 //  · 입장 전에는 「회의실 입장하기」만, 입장 후에는 「에이전트 입장하기」·「회의실 관리하기」·「회의실 나가기」.
@@ -138,10 +138,16 @@ const byType = type =>
   events.filter(e => e.meetingId === selected && e.type === type);
 const meetings = () => events.filter(e => e.type === 'meeting.created');
 const current = () => meetings().find(e => e.meetingId === selected);
-const agents = () => [
-  ...config.agents,
-  ...events.filter(e => e.type === 'agent.added').map(e => e.payload),
-];
+const agents = () => {
+  // 기본 예시(config.agents)는 팀이 파일에서 직접 넣는 경우만 쓰고, 실제 좌석은
+  // 입장(agent.added)·회수(agent.removed) 이벤트를 순서대로 적용해 만든다.
+  const map = new Map((config.agents || []).filter(a => a?.id).map(a => [a.id, a]));
+  for (const e of events) {
+    if (e.type === 'agent.added' && e.payload?.id) map.set(e.payload.id, e.payload);
+    if (e.type === 'agent.removed' && e.payload?.id) map.delete(e.payload.id);
+  }
+  return [...map.values()];
+};
 const agent = id =>
   agents().find(a => a.id === id) || {
     name: id,
@@ -164,10 +170,6 @@ const connectionLabel = () =>
     : state.mode === 'error'
       ? 'Supabase 연결 오류 · 설정에서 상태를 확인하세요'
       : '저장소 미연결 · 새로고침하면 입력 내용이 사라져요';
-const storageNote = () =>
-  state.mode === 'supabase'
-    ? '기록은 Supabase에 저장됩니다. 남기기(쓰기)에는 이 브라우저에 저장한 회의실 입장키가 필요합니다.'
-    : '현재 기록은 이 화면의 메모리에만 있으며 새로고침하면 사라집니다.';
 const status = message => {
   const n = document.querySelector('#notice');
   if (n) n.textContent = message;
@@ -227,7 +229,7 @@ function renderRoomView({ m, seats, outcomes }) {
     ? config.hero
     : './assets/room.webp';
   return `<section class="hero">
-    <div class="scene" style="background-image: url('${esc(hero)}')" role="img" aria-label="세 에이전트가 모인 작은 회의실">
+    <div class="scene" style="background-image: url('${esc(hero)}')" role="img" aria-label="팀 회의실 배경">
     </div>
     <div class="intake">${
       m
@@ -333,7 +335,7 @@ function renderSummaryView({
     <label>에이전트<select id="agent">${options(
       agents(),
       a => a.id,
-      a => `${a.name} · ${a.role}`
+      a => [a.name, a.role].map(x => String(x || '').trim()).filter(Boolean).join(' · ')
     )}</select>
     </label>
     </div>
@@ -395,31 +397,10 @@ function renderSummaryView({
         : '<p class="empty">추가된 에이전트 답변이 없습니다.</p>'
     }</section>`;
 }
+// 설정 화면은 「연결 상태」 카드만 둔다.
+// 팀 이름·예시 에이전트는 공개 설정 파일 room-config.js 에서 바꾼다.
 function renderSettingsView() {
-  return `<section class="panel">
-    <h2>우리 팀에 맞게 설정하기</h2>
-    <p>이 설치는 하나의 팀을 위한 회의실입니다. 배포 저장소의 <code>room-config.js</code>에서 회의실 이름과 에이전트 이름, 역할, 담당자, 이미지를 바꿀 수 있습니다. 이 파일은 공개되므로 비밀 정보를 넣지 마세요.</p>
-    <h2>우리 팀 에이전트 등록</h2>
-    <p>아래 캐릭터는 예시입니다. 이름과 담당자를 입력하면 같은 캐릭터를 여러 팀원이 사용할 수 있어요.</p>
-    <form id="agent-form">
-    <label>이름<input name="name" maxlength="80" required>
-    </label>
-    <label>담당자<input name="owner" maxlength="80" required>
-    </label>
-    <label>역할<input name="role" maxlength="120" required>
-    </label>
-    <label>캐릭터<select name="avatar">
-    <option value="pickle">초록 피클</option>
-    <option value="muse">크림 뮤즈</option>
-    <option value="dots">파란 베레모 닷츠</option>
-    </select>
-    </label>
-    <button class="primary">에이전트 등록</button>
-    </form>
-    <p>${esc(storageNote())}</p>
-    <a href="./meeting-room-template.zip" download>회의실 템플릿 내려받기 ↓</a>
-    </section>
-    <section class="panel history">${renderConnectionSettings(state, keyUi())}</section>`;
+  return `<section class="panel">${renderConnectionSettings(state, keyUi())}</section>`;
 }
 function render() {
   const m = current(),
@@ -439,10 +420,15 @@ function render() {
       const last = byType('agent.status')
         .filter(e => e.payload.agentId === a.id)
         .at(-1);
-      return `<div class="seat">${avatar(a)}<div><strong>${esc(a.name)}</strong><small>${esc(a.role)} · ${esc(a.owner)}${config.agents.some(x => x.id === a.id) ? ' · 예시' : ''}</small><span class="pill">${esc(last?.payload.status || '대기')}</span></div></div>`;
+      const meta = [a.role, a.owner]
+        .map(x => String(x || '').trim())
+        .filter(Boolean)
+        .join(' · ');
+      return `<div class="seat">${avatar(a)}<div><strong>${esc(a.name)}</strong><small>${esc(meta)}${(config.agents || []).some(x => x.id === a.id) ? ' · 예시' : ''}</small><span class="pill">${esc(last?.payload.status || '대기')}</span></div></div>`;
     })
-    .join('');
-  app.innerHTML = `<header><div class="brand">${avatar(config.agents[0] || {})}<b>${esc(config.name)}</b></div><div class="top-right"><span>${esc(connectionLabel())}</span></div></header>
+    .join('') ||
+    '<p class="empty">아직 입장한 에이전트가 없습니다. 설정 → 에이전트 입장하기에서 에이전트를 연결해 주세요.</p>';
+  app.innerHTML = `<header><div class="brand">${avatar((config.agents || [])[0] || {})}<b>${esc(config.name)}</b></div><div class="top-right"><span>${esc(connectionLabel())}</span></div></header>
  <nav aria-label="회의 메뉴">${[
    ['room', '회의실'],
    ['raw', '원문 보관함'],
@@ -643,7 +629,23 @@ app.addEventListener('click', async e => {
     try {
       await store.revokeKey({ adminKey, kind, id: target });
       keyRows = await store.listKeys(adminKey);
-      status(`키 '${target}'를 회수했습니다.`);
+      let seatNote = '';
+      if (kind === 'agent') {
+        // 회수한 에이전트는 회의실 좌석에서도 빠지게 agent.removed 를 남긴다.
+        // 좌석 기록이 실패해도 키 회수 자체는 되돌리지 않는다.
+        try {
+          await store.appendEvent({
+            id: id(),
+            meetingId: selected || id(),
+            type: 'agent.removed',
+            payload: { id: target },
+          });
+          await refresh();
+        } catch (err) {
+          seatNote = ` 좌석 기록(agent.removed)은 남기지 못했습니다: ${err?.message || err}`;
+        }
+      }
+      status(`키 '${target}'를 회수했습니다.${seatNote}`);
     } catch (err) {
       keyError = keyErrorText(err, '키를 회수하지 못했습니다.');
       if (/key not found/i.test(String(err?.message || ''))) {
@@ -672,7 +674,13 @@ app.addEventListener('click', async e => {
   if (a === 'copy') {
     const s = byType('source.added').find(x => x.payload.id === sourceId);
     if (!s) return;
-    const ag = agent(agentId);
+    const ag = agents().find(x => x.id === agentId);
+    if (!ag) {
+      status(
+        '아직 연결된 에이전트가 없습니다. 설정 → 에이전트 입장하기의 안내문으로 에이전트를 연결한 뒤 다시 시도해 주세요.'
+      );
+      return;
+    }
     const prompt = `당신은 ${ag.name}입니다. 역할: ${ag.role}. 아래 회의 원문만 근거로 요약하고 결정, 미결 사항, 담당자와 근거를 구분하세요. 모르는 내용은 추측하지 마세요.\n\n회의: ${current()?.payload.title}\n\n--- 원문 시작 ---\n${s.payload.text}\n--- 원문 끝 ---`;
     try {
       await navigator.clipboard.writeText(prompt);
@@ -772,23 +780,7 @@ app.addEventListener('submit', async e => {
       }
       return;
     }
-    if (f.id === 'agent-form') {
-      if (['name', 'owner', 'role'].some(key => !String(d.get(key)).trim())) {
-        status('이름, 담당자, 역할을 입력해 주세요.');
-        return;
-      }
-      await save(
-        'agent.added',
-        {
-          id: id(),
-          name: String(d.get('name')).trim(),
-          owner: String(d.get('owner')).trim(),
-          role: String(d.get('role')).trim(),
-          avatar: `./assets/${d.get('avatar')}.webp`,
-        },
-        selected || id()
-      );
-    } else if (f.id === 'create') {
+    if (f.id === 'create') {
       const url = meetUrl(d.get('url'));
       if (!url) {
         status('올바른 Google Meet https 주소를 입력해 주세요.');
