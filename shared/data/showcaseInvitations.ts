@@ -2867,7 +2867,6 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
-        title: '초대합니다',
       },
       {
         component: 'calendar',
