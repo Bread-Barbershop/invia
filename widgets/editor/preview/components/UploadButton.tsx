@@ -5,7 +5,9 @@ import LoginModal from '@/features/session/components/LoginModal';
 import PrivacyNoticeModal from '@/features/session/components/PrivacyNoticeModal';
 import { useAuthGate } from '@/features/session/hooks/useAuthGate';
 import { useConfirm } from '@/shared/hooks/useConfirm';
+import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useFabricViewContext } from '@/widgets/mainPoster/context/FabricContext';
+import { canvasHasPosterContent } from '@/widgets/mainPoster/utils/posterContent';
 
 import { SAVE_SHORTCUT_ARIA_KEYS, useSaveShortcut } from '../hooks/useSaveShortcut';
 
@@ -56,7 +58,16 @@ function UploadButton({
 
   // 버튼 클릭과 Ctrl+S / ⌘+S 가 완전히 같은 경로로 저장을 시작하도록 한곳에 모은다.
   const requestSave = useCallback(async () => {
-    const examples = getPosterExampleText(canvas?.getObjects() ?? []);
+    const objects = canvas?.getObjects() ?? [];
+    const examples = getPosterExampleText(objects);
+    // 표지를 고르지 않으면 하객이 보는 첫 화면이 빈 흰 표지가 된다. 저장 전에 알려 준다.
+    const posterEmpty =
+      Boolean(canvas) &&
+      !canvasHasPosterContent({
+        objectCount: objects.length,
+        hasBackgroundImage: Boolean(canvas?.backgroundImage),
+        backgroundColor: canvas?.backgroundColor,
+      });
     const shown = examples.slice(0, 3).map(text => `“${text}”`);
     if (examples.length > shown.length) {
       shown.push(`외 ${examples.length - shown.length}개`);
@@ -72,14 +83,27 @@ function UploadButton({
             confirmText: '그대로 저장',
             cancelText: '돌아가기',
           }
-        : {
-            message: '저장하시겠습니까?\n다소 시간이 소요될 수 있습니다.',
-          }),
+        : posterEmpty
+          ? {
+              message: [
+                '표지를 아직 고르지 않았어요.',
+                '이대로 저장하면 하객이 보는 첫 화면이 비어 있어요.',
+              ].join('\n'),
+              confirmText: '그대로 저장',
+              cancelText: '표지 고르기',
+            }
+          : {
+              message: '저장하시겠습니까?\n다소 시간이 소요될 수 있습니다.',
+            }),
       variant: 'white',
       xPosition: 'center',
       yPosition: 'center',
     });
     if (!isConfirm) {
+      if (posterEmpty && !examples.length) {
+        // '표지 고르기'를 누르면 표지 패널로 바로 이동한다.
+        useEditorStore.getState().selectedBlock('mainPoster');
+      }
       return;
     }
 
