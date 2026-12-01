@@ -53,6 +53,13 @@ describe('분위기로 찾기', () => {
     expect(모던).not.toContain('핑크 케이크 클럽');
   });
 
+  it('형용사형으로 써도 같은 표지를 찾는다', () => {
+    expect(names('화려한')).toEqual(names('화려'));
+    expect(names('감성적인')).toEqual(names('감성'));
+    expect(names('우아한')).toEqual(names('우아'));
+    expect(names('차분한')).toEqual(names('차분'));
+  });
+
   it('같은 뜻의 다른 말로도 같은 표지를 찾는다', () => {
     expect(names('레트로')).toEqual(names('빈티지'));
     expect(names('심플')).toEqual(names('미니멀'));
