@@ -39,6 +39,8 @@ function getImageKey(image: CarouselCardItem['image']) {
 type CarouselItemProps = {
   item: CarouselCardItem;
   index: number;
+  /** 카드 목록 전체 개수. 제목이 같은 카드끼리도 접근성 이름을 구분하는 데 쓴다. */
+  cardCount?: number;
   isSelected: boolean;
   showHeader?: boolean;
   showSideActions?: boolean;
@@ -67,6 +69,7 @@ type CarouselItemProps = {
 function CarouselItem({
   item,
   index,
+  cardCount,
   isSelected,
   showHeader = false,
   showSideActions = false,
@@ -121,6 +124,10 @@ function CarouselItem({
         isPublished: showHeader ? isPublished : undefined,
         audienceVisibility: invite?.audienceVisibility,
         createdLabel: showHeader ? createdDate : undefined,
+        order:
+          showHeader && cardCount && cardCount > 1
+            ? { position: index + 1, total: cardCount }
+            : undefined,
       });
   const describedBy =
     createdDate && !titleParts.isGeneric ? createdDateId : undefined;

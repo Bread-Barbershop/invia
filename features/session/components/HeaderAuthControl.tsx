@@ -123,7 +123,7 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
           type="button"
           onClick={handleDashboardClick}
           disabled={isBusy}
-          aria-label="Go to dashboard"
+          aria-label="마이페이지로 이동"
           className={HEADER_ACTION_CLASS}
         >
           My Page

@@ -3,6 +3,9 @@
 import { validHex } from '@uiw/color-convert';
 import { useState } from 'react';
 
+/** 화면 낭독기가 읽는 색상 코드 입력 필드의 이름. */
+export const HEX_COLOR_INPUT_LABEL = '색상 코드(HEX)';
+
 /**
  * HEX 값을 직접 편집하는 단일 입력 필드입니다.
  *
@@ -42,7 +45,7 @@ export function HexColorInput({
       className="h-8 w-full rounded-md border-0 bg-[#F5F5F5] px-3 text-center text-[14px] leading-5 text-text-primary outline-none"
       spellCheck={false}
       inputMode="text"
-      aria-label="Hex color value"
+      aria-label={HEX_COLOR_INPUT_LABEL}
     />
   );
 }

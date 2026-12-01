@@ -160,8 +160,8 @@ describe('TextEditor 업데이트 루프 방지', () => {
   });
 
   it.each([
-    { mark: 'italic', label: 'Italic' },
-    { mark: 'underline', label: 'Underline' },
+    { mark: 'italic', label: '기울임' },
+    { mark: 'underline', label: '밑줄' },
   ])('$label 서식이 다른 텍스트 사이에서 선택을 옮기면 버튼과 토글이 갱신된다', async ({
     mark,
     label,

@@ -57,4 +57,14 @@ describe('마이페이지 초대장 제목', () => {
       resolveDashboardTitle(generatedName, DEFAULT_TITLE, async () => null)
     ).resolves.toBe(generatedName);
   });
+
+  it('본문을 읽을 수 없는 복사본은 24시간제 폴더명 대신 짧은 이름을 표시한다', async () => {
+    await expect(
+      resolveDashboardTitle(
+        '초대장 - 2026년 11월 18일 21시 18분 (복사본)',
+        DEFAULT_TITLE,
+        async () => null
+      )
+    ).resolves.toBe('초대장 (복사본)');
+  });
 });

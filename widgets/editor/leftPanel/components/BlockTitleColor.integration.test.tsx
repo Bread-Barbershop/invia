@@ -44,7 +44,7 @@ beforeEach(() => {
 it('changes only one section heading and resets it to the current overall color', () => {
   render(<Example />);
   fireEvent.click(screen.getByRole('button', { name: '블록 제목 색상 선택' }));
-  fireEvent.change(screen.getByRole('textbox', { name: 'Hex color value' }), {
+  fireEvent.change(screen.getByRole('textbox', { name: '색상 코드(HEX)' }), {
     target: { value: '#EA5D8E' },
   });
   expect(screen.getByText('첫 인사말')).toHaveStyle({ color: '#EA5D8E' });
@@ -81,7 +81,7 @@ it('preserves an explicit section color through preset changes and removal', () 
     </>
   );
   fireEvent.click(screen.getByRole('button', { name: '블록 제목 색상 선택' }));
-  fireEvent.change(screen.getByRole('textbox', { name: 'Hex color value' }), {
+  fireEvent.change(screen.getByRole('textbox', { name: '색상 코드(HEX)' }), {
     target: { value: '#EA5D8E' },
   });
   fireEvent.click(screen.getByRole('button', { name: '미드나잇 분위기 적용' }));
@@ -89,7 +89,7 @@ it('preserves an explicit section color through preset changes and removal', () 
   expect(screen.getByText('둘째 인사말')).toHaveStyle({ color: '#FFFAF2' });
   fireEvent.click(screen.getByRole('button', { name: '초기화' }));
   expect(screen.getByText('첫 인사말')).toHaveStyle({ color: '#FFFAF2' });
-  fireEvent.change(screen.getByRole('textbox', { name: 'Hex color value' }), {
+  fireEvent.change(screen.getByRole('textbox', { name: '색상 코드(HEX)' }), {
     target: { value: '#EA5D8E' },
   });
   fireEvent.click(screen.getByRole('button', { name: '프리셋 없음' }));

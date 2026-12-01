@@ -118,8 +118,8 @@ describe('공개 페이지 세션', () => {
   );
 
   it.each([
-    { loggedIn: true, button: 'Go to dashboard', absent: 'Login' },
-    { loggedIn: false, button: 'Login', absent: 'Go to dashboard' },
+    { loggedIn: true, button: '마이페이지로 이동', absent: 'Login' },
+    { loggedIn: false, button: 'Login', absent: '마이페이지로 이동' },
   ])(
     '홈의 두 메뉴가 로그인 상태($loggedIn)를 한 번 조회해 공유한다',
     async ({ loggedIn, button, absent }) => {

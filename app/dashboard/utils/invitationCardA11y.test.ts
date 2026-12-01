@@ -26,8 +26,17 @@ describe('카드 제목이 기본값인지 판단', () => {
     ['초대장 디자인 시안'],
     ['초대장 - 가족 모임'],
     ['초대장 – 2026년 11월 18일'],
+    ['가족 모임 (복사본)'],
   ])('%s 는 사람이 붙인 제목으로 본다', title => {
     expect(isGenericInvitationTitle(title)).toBe(false);
+  });
+
+  it.each([
+    ['초대장 (복사본)'],
+    ['초대장 - 2026년 11월 18일 21시 18분 (복사본)'],
+    ['초대장 (복사본) (복사본)'],
+  ])('%s 는 복사본이어도 기본값으로 본다', title => {
+    expect(isGenericInvitationTitle(title)).toBe(true);
   });
 });
 
@@ -61,6 +70,28 @@ describe('카드 제목·보조 정보 계산', () => {
       title: '민서·지훈 결혼식',
       meta: '2026년 11월 18일 생성',
       isGeneric: false,
+    });
+  });
+
+  it('복사본은 24시간제 폴더명 대신 "초대장 (복사본)"으로 보여 준다', () => {
+    expect(
+      getInvitationCardTitleParts('초대장 - 2026년 11월 18일 21시 18분 (복사본)', {
+        createdLabel: '2026년 11월 18일 오후 9:18 생성',
+      })
+    ).toEqual({
+      title: '초대장 (복사본)',
+      meta: '2026년 11월 18일 오후 9:18 생성',
+      isGeneric: true,
+    });
+  });
+
+  it('여러 번 복사한 카드도 복사본 표시를 잃지 않는다', () => {
+    expect(
+      getInvitationCardTitleParts('초대장 (복사본) (복사본)')
+    ).toEqual({
+      title: '초대장 (복사본) (복사본)',
+      meta: undefined,
+      isGeneric: true,
     });
   });
 });
@@ -113,5 +144,38 @@ describe('카드 접근성 이름', () => {
         createdLabel: '2026년 11월 18일 생성',
       })
     ).toBe('민서·지훈 결혼식');
+  });
+
+  it('같은 시각에 만든 기본 제목 카드도 순번으로 서로 다른 이름을 갖는다', () => {
+    const createdAt = '2026년 11월 18일 오후 9:18 생성';
+    const first = buildInvitationCardAccessibleName({
+      title: '초대장',
+      isGeneric: true,
+      isPublished: false,
+      createdLabel: createdAt,
+      order: { position: 1, total: 2 },
+    });
+    const second = buildInvitationCardAccessibleName({
+      title: '초대장',
+      isGeneric: true,
+      isPublished: false,
+      createdLabel: createdAt,
+      order: { position: 2, total: 2 },
+    });
+
+    expect(first).toBe(`초대장, 전체 2개 중 1번째, 비공개, ${createdAt}`);
+    expect(second).toBe(`초대장, 전체 2개 중 2번째, 비공개, ${createdAt}`);
+    expect(first).not.toBe(second);
+  });
+
+  it('카드가 하나뿐이면 순번은 읽지 않는다', () => {
+    expect(
+      buildInvitationCardAccessibleName({
+        title: '초대장',
+        isGeneric: true,
+        isPublished: false,
+        order: { position: 1, total: 1 },
+      })
+    ).toBe('초대장, 비공개');
   });
 });
