@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ScreenTransitionLoader } from '@/components/molecules/screen-transition-loader';
-import { DEFAULT_SCROLL_ANIMATION } from '@/components/molecules/scroll-fade-in/animationConfig';
 import {
   loadEditorDraft,
   type EditorDraftKey,
@@ -42,7 +41,10 @@ export async function prepareTemplateEditorData(
       titleData: prepared.titleData,
       bodyData: prepared.bodyData,
       isZoom: false,
-      scrollAnimation: DEFAULT_SCROLL_ANIMATION,
+      scrollAnimation: prepared.scrollAnimation,
+      ...(prepared.invitationEffects && {
+        invitationEffects: prepared.invitationEffects,
+      }),
     },
     mainPoster: JSON.stringify(prepared.posterJson),
     bgm: { bgmInfo: null, bgmFile: null },

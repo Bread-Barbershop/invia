@@ -1,3 +1,4 @@
+import type { ScrollAnimationSettings } from '@/components/molecules/scroll-fade-in/animationConfig';
 import type { SectionStyle } from '@/shared/data/sectionStyles';
 import type {
   BulkData,
@@ -5,6 +6,7 @@ import type {
   InvitationType,
 } from '@/shared/types/block';
 import type { BlockType } from '@/shared/types/editor';
+import type { InvitationEffectsSettings } from '@/shared/utils/invitationEffects';
 
 export type InvitationTemplateType = Exclude<InvitationType, 'etc'>;
 
@@ -111,4 +113,7 @@ export type PreparedInvitationTemplate = {
   titleData: BulkData;
   bodyData: BulkData;
   posterJson: Record<string, unknown>;
+  /** 템플릿 무드에 맞춘 등장 모션. 편집기에서 그대로 이어받는다. */
+  scrollAnimation: ScrollAnimationSettings;
+  invitationEffects?: InvitationEffectsSettings;
 };
