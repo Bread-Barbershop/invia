@@ -1,7 +1,7 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef } from 'react';
+import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
+import { useCallback, useContext, useEffect, useRef } from 'react';
 
 import { INVITATION_PREVIEW_PATH } from '@/features/invitation/preview/previewSnapshot';
 
@@ -40,9 +40,12 @@ function scheduleWhenIdle(task: () => void) {
 /**
  * 편집기에서 미리보기 라우트를 미리 받아 두는 함수를 돌려준다.
  * 반환값은 버튼 hover/포커스나 미리보기 시작 시점에 바로 호출해도 된다.
+ *
+ * `useRouter()` 는 앱 라우터가 마운트되지 않은 화면(단위 테스트·다른 진입점)에서
+ * 예외를 던지므로, 라우터 컨텍스트를 직접 읽어 없으면 조용히 건너뛴다.
  */
 export function usePreviewRouteWarmup() {
-  const router = useRouter();
+  const router = useContext(AppRouterContext);
   const routerRef = useRef(router);
   const requestedRef = useRef(false);
 
@@ -50,7 +53,8 @@ export function usePreviewRouteWarmup() {
     routerRef.current = router;
   }, [router]);
 
-  const warmUp = useCallback(() => {
+  const prefetch = useCallback(() => {
+    if (!routerRef.current) return;
     requestedRef.current = true;
     routerRef.current.prefetch(INVITATION_PREVIEW_PATH);
   }, []);
@@ -59,11 +63,10 @@ export function usePreviewRouteWarmup() {
     () =>
       scheduleWhenIdle(() => {
         if (requestedRef.current) return;
-        requestedRef.current = true;
-        routerRef.current.prefetch(INVITATION_PREVIEW_PATH);
+        prefetch();
       }),
-    []
+    [prefetch]
   );
 
-  return warmUp;
+  return prefetch;
 }
