@@ -8,6 +8,9 @@
 #                                   에이전트 이름으로 이벤트 한 건 추가(RPC room_append)
 #                                   EVENT_ID 를 생략하면 새 ID를 만들되 결과가 확실해질 때까지
 #                                   보관해 두고, 같은 명령을 다시 실행하면 그 ID로 재전송한다(중복 없음).
+#                                   첫 연결 때 자신을 회의실 좌석에 표시하려면:
+#                                   sh room-poll.sh --append agent.added '{"id":"<에이전트ID>","name":"<이름>","role":"<역할>"}'
+#                                   (키 발급만으로는 화면에 나타나지 않고, 이 이벤트를 남겼을 때 좌석이 생긴다)
 #
 # 환경 변수 (각 에이전트의 .env 에서 로드)
 #   SUPABASE_URL        https://<project-ref>.supabase.co
