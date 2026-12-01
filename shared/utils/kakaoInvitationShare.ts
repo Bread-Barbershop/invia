@@ -1,4 +1,5 @@
 import type { KakaoShareData } from '@/app/dashboard/types';
+import { ensureKakaoSdkLoaded } from '@/shared/utils/kakaoSdkLoader';
 import {
   resolveShareDescription,
   resolveShareImageUrl,
@@ -42,8 +43,16 @@ export async function loadShareData(folderId: string, signal?: AbortSignal) {
   return payload.data;
 }
 
-export function shareInvitationWithKakao(shareData: KakaoShareData) {
-  if (typeof window === 'undefined' || !window.Kakao) {
+export async function shareInvitationWithKakao(shareData: KakaoShareData) {
+  if (typeof window === 'undefined') {
+    throw new Error('카카오 SDK 스크립트가 아직 로드되지 않았습니다.');
+  }
+
+  // 공유를 실제로 시도할 때 SDK를 내려받는다.
+  if (!window.Kakao) {
+    await ensureKakaoSdkLoaded();
+  }
+  if (!window.Kakao) {
     throw new Error('카카오 SDK 스크립트가 아직 로드되지 않았습니다.');
   }
 

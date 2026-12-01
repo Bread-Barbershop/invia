@@ -18,7 +18,7 @@ jest.mock('./NaverMapScript', () => ({
   NaverMapScript: function MockNaverMapScript({ onReady }: { onReady: () => void }) {
     const { useEffect }: typeof import('react') = jest.requireActual('react');
     useEffect(() => onReady(), [onReady]);
-    return null;
+    return <div data-testid="naver-map-script" />;
   },
 }));
 
@@ -190,5 +190,56 @@ describe('PlacePreview', () => {
     );
 
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('좌표가 없어 지도를 그리지 않을 때는 네이버 지도 SDK를 요청하지 않는다', () => {
+    render(
+      <PlacePreview
+        blockInfo={createBlock({ openMap: true, lng: 0, lat: 0 })}
+        className="test-place"
+      />
+    );
+
+    expect(screen.queryByTestId('naver-map-script')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('naver-map')).not.toBeInTheDocument();
+  });
+
+  it('지도를 꺼 둔 초대장은 네이버 지도 SDK를 요청하지 않는다', () => {
+    render(
+      <PlacePreview
+        blockInfo={createBlock({ openMap: false })}
+        className="test-place"
+      />
+    );
+
+    expect(screen.queryByTestId('naver-map-script')).not.toBeInTheDocument();
+  });
+
+  it('약도(SVG)로 그리는 경우에는 네이버 지도 SDK를 요청하지 않는다', () => {
+    render(
+      <PlacePreview
+        blockInfo={createBlock({
+          openMap: true,
+          mapStyle: 'sketch',
+          sketch: SKETCH,
+        })}
+        className="test-place"
+      />
+    );
+
+    expect(screen.queryByTestId('naver-map-script')).not.toBeInTheDocument();
+    expect(screen.getByRole('img')).toBeInTheDocument();
+  });
+
+  it('네이버 지도로 그리는 경우에만 네이버 지도 SDK를 요청한다', () => {
+    render(
+      <PlacePreview
+        blockInfo={createBlock({ openMap: true, lng: 127.04, lat: 37.54 })}
+        className="test-place"
+      />
+    );
+
+    expect(screen.getByTestId('naver-map-script')).toBeInTheDocument();
+    expect(screen.getByTestId('naver-map')).toBeInTheDocument();
   });
 });
