@@ -1,3 +1,4 @@
+import { buildInvitationFolderName } from '@/app/api/drive/_lib/ensureInvitationFolder';
 import { DEFAULT_TITLE } from '@/shared/utils/shareUrlDefaults';
 
 import { resolveDashboardTitle } from './resolveDashboardTitle';
@@ -66,5 +67,35 @@ describe('마이페이지 초대장 제목', () => {
         async () => null
       )
     ).resolves.toBe('초대장 (복사본)');
+  });
+
+  it('실제 폴더명 생성기로 만든 복사본에서도 저장된 제목과 복사 표시를 복원한다', async () => {
+    const clonedFolderName = buildInvitationFolderName({
+      baseName: '초대장 (복사본)',
+      createdAt: new Date('2026-11-18T12:18:00.000Z'),
+    });
+
+    await expect(
+      resolveDashboardTitle(clonedFolderName, '민서·지훈 결혼식', async () => ({
+        blocks: [],
+      }))
+    ).resolves.toBe('민서·지훈 결혼식 (복사본)');
+
+    await expect(
+      resolveDashboardTitle(clonedFolderName, DEFAULT_TITLE, async () => null)
+    ).resolves.toBe('초대장 (복사본)');
+  });
+
+  it('사용자가 직접 이름을 붙인 폴더의 복사본은 본문을 읽지 않고 이름과 복사 표시만 남긴다', async () => {
+    const load = jest.fn();
+    const clonedCustomFolderName = buildInvitationFolderName({
+      baseName: '가족 모임 (복사본)',
+      createdAt: new Date('2026-11-18T12:18:00.000Z'),
+    });
+
+    await expect(
+      resolveDashboardTitle(clonedCustomFolderName, '공유 제목', load)
+    ).resolves.toBe('가족 모임 (복사본)');
+    expect(load).not.toHaveBeenCalled();
   });
 });
