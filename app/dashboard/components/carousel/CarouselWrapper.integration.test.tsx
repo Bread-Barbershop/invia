@@ -675,6 +675,8 @@ describe('대시보드 초대장', () => {
     expect(postMessage).toHaveBeenCalledWith(
       {
         type: PREVIEW_MESSAGE.snapshot,
+        // 같은 snapshot을 다시 보내도 iframe이 중복으로 그리지 않도록 순번을 붙인다.
+        seq: expect.any(Number),
         snapshot: {
           previewFolderId: workGroup.folderId,
           payload: workPayload,
@@ -723,6 +725,8 @@ describe('대시보드 초대장', () => {
     expect(postMessage).toHaveBeenCalledWith(
       {
         type: PREVIEW_MESSAGE.snapshot,
+        // 같은 snapshot을 다시 보내도 iframe이 중복으로 그리지 않도록 순번을 붙인다.
+        seq: expect.any(Number),
         snapshot: {
           payload: savedPayload,
           previewFolderId: privateInvite.folderId,
