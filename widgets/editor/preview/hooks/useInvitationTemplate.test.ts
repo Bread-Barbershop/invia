@@ -152,6 +152,10 @@ describe('useInvitationTemplate', () => {
         animationDurationMs: 1300,
         animationEasing: 'soft',
       },
+      invitationEffects: {
+        ambientEffect: 'petals',
+        ambientOpacity: 40,
+      },
       titleData: { ...useEditorStore.getState().titleData },
       bodyData: { ...useEditorStore.getState().bodyData },
       selectedId: 'old-block',
@@ -209,6 +213,8 @@ describe('useInvitationTemplate', () => {
     expect(after.backgroundTexture).toBe(before.backgroundTexture);
     expect(after.titleData).toBe(before.titleData);
     expect(after.bodyData).toBe(before.bodyData);
+    expect(after.scrollAnimation).toEqual(before.scrollAnimation);
+    expect(after.invitationEffects).toEqual(before.invitationEffects);
     expect(after.selectedId).toBe('mainPoster');
     expect(after.isDirty).toBe(true);
     expect(mockConfirm.mock.calls[0][0].message).toContain('현재 표지만 교체');
@@ -497,5 +503,46 @@ describe('useInvitationTemplate', () => {
     expect(useEditorStore.getState().images).toBe(initialImages);
     expect(useEditorStore.getState().isDirty).toBe(false);
     expect(mockSuccess).not.toHaveBeenCalled();
+  });
+
+  it('전체 템플릿을 적용하면 템플릿의 등장 모션과 배경 효과를 함께 반영하고, 없는 템플릿으로 바꾸면 기존 효과를 비운다', async () => {
+    const templateWithEffects = {
+      ...(await createInvitationTemplate('test-template')),
+      scrollAnimation: {
+        animationType: 'focus-in' as const,
+        triggerMode: 'down-only' as const,
+        animationDurationMs: 1000,
+        animationEasing: 'soft' as const,
+      },
+      invitationEffects: {
+        ambientEffect: 'snow' as const,
+        ambientOpacity: 75,
+        entranceEffect: 'envelope-open' as const,
+      },
+    };
+    jest
+      .mocked(createInvitationTemplate)
+      .mockResolvedValueOnce(templateWithEffects);
+    const { result } = renderHook(() => useInvitationTemplate());
+
+    await act(async () => {
+      expect(await result.current.applyTemplate('test-template')).toBe(true);
+    });
+
+    expect(useEditorStore.getState().scrollAnimation).toEqual(
+      templateWithEffects.scrollAnimation
+    );
+    expect(useEditorStore.getState().invitationEffects).toEqual(
+      templateWithEffects.invitationEffects
+    );
+
+    await act(async () => {
+      expect(await result.current.applyTemplate('test-template')).toBe(true);
+    });
+
+    expect(useEditorStore.getState().scrollAnimation).toEqual(
+      DEFAULT_SCROLL_ANIMATION
+    );
+    expect(useEditorStore.getState().invitationEffects).toBeUndefined();
   });
 });
