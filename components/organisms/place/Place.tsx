@@ -12,6 +12,7 @@ import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationB
 import { Selector } from '@/components/molecules/selector';
 import { TextField } from '@/components/molecules/text-field';
 import { LeftEditorWrapper } from '@/components/organisms/wrapper/LeftEditorWrapper';
+import { useToast } from '@/shared/hooks/useToast';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { EditorBlock } from '@/shared/types/block';
 import {
@@ -41,6 +42,7 @@ export function Place({ blockInfo, id }: Props) {
   const [submittedQuery, setSubmittedQuery] = useState<string | null>(null);
   const geocodeRequest = useRef(0);
   const [isScriptLoaded, setIsScriptLoaded] = useState(false);
+  const { warning, error } = useToast();
 
   useEffect(() => {
     return () => {
@@ -82,7 +84,7 @@ export function Place({ blockInfo, id }: Props) {
 
   const searchAddress = (query: string) => {
     if (!isScriptLoaded || !window.naver) {
-      alert('지도를 불러오는 중입니다. 잠시후 다시 시도해주세요.');
+      warning('지도를 아직 불러오는 중이에요. 잠시 후 다시 검색해 주세요.');
       return;
     }
     const request = ++geocodeRequest.current;
@@ -90,7 +92,8 @@ export function Place({ blockInfo, id }: Props) {
       if (request !== geocodeRequest.current) return;
       const addr = response?.v2?.addresses[0];
       if (status !== naver.maps.Service.Status.OK || !addr) {
-        return alert('주소를 찾을 수 없습니다.');
+        error('주소를 찾을 수 없어요. 도로명이나 지번으로 다시 검색해 주세요.');
+        return;
       }
       const { x, y } = addr;
       if (x === undefined || y === undefined) return;

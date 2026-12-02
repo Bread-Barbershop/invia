@@ -1,5 +1,7 @@
 import { useMemo, useRef, type ChangeEvent } from 'react';
 
+import { useToast } from '@/shared/hooks/useToast';
+
 import { useBgmStore } from '../store/useBgmStore';
 import { formatDuration } from '../utils/formatDuration';
 import { getAudioDurationFromUrl } from '../utils/getAudioDurationFromUrl';
@@ -11,6 +13,7 @@ export const USER_BGM_ID = 'user-bgm';
 export function useUserBgmUpload() {
   const { userFile, userFileSrc, userFileName, userDuration, setUserFile } =
     useBgmStore();
+  const { error } = useToast();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -41,13 +44,13 @@ export function useUserBgmUpload() {
       file.type !== 'audio/mpeg' &&
       !file.name.toLowerCase().endsWith('.mp3')
     ) {
-      alert('MP3 파일만 업로드 가능합니다.');
+      error('MP3 파일만 올릴 수 있어요.');
       return false;
     }
 
     const maxSize = 10 * 1024 * 1024;
     if (file.size > maxSize) {
-      alert('파일 크기는 10MB를 초과할 수 없습니다.');
+      error('음악 파일은 10MB까지 올릴 수 있어요.');
       return false;
     }
 
