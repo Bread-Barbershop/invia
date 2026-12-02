@@ -7,7 +7,7 @@ import {
   Point,
   Rect,
 } from 'fabric';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   SLOT_UPLOAD_ICON_SVG,
@@ -45,6 +45,10 @@ import {
   getSlotImageRuntime,
   getSlotPlaceholderRuntime,
 } from '../slot/runtime';
+import {
+  claimSlotUploadRequest,
+  isSlotUploadRequestCurrent,
+} from '../slot/slotUploadRequest';
 import { FabricImageWithLock } from '../types/fabric';
 import {
   createFabricControlImage,
@@ -823,6 +827,12 @@ export const useFabricSlot = ({
   saveHistory,
   syncActiveObjectInfo,
 }: Props) => {
+  const canvasRef = useRef(canvas);
+
+  useEffect(() => {
+    canvasRef.current = canvas;
+  }, [canvas]);
+
   useEffect(() => {
     if (!canvas) return;
 
@@ -968,14 +978,15 @@ export const useFabricSlot = ({
   };
 
   const replaceSlotImage = async (targetImage: FabricObject, url: string) => {
-    if (!canvas) return null;
+    const startCanvas = canvas;
+    if (!startCanvas) return null;
 
-    const objectIndex = canvas.getObjects().indexOf(targetImage);
-    if (objectIndex < 0) return null;
+    if (!startCanvas.getObjects().includes(targetImage)) return null;
 
     const frame = getSlotFrameState(targetImage);
     const slot = getSlotMeta(targetImage);
     if (!slot) return null;
+    const applyToken = claimSlotUploadRequest(startCanvas, slot.key);
     const targetSlotImage =
       targetImage instanceof FabricImage
         ? getSlotImageState(targetImage)
@@ -983,6 +994,18 @@ export const useFabricSlot = ({
     const nextImage = await FabricImage.fromURL(url, {
       crossOrigin: 'anonymous',
     });
+    if (
+      canvasRef.current !== startCanvas ||
+      startCanvas.disposed ||
+      startCanvas.destroyed ||
+      !isSlotUploadRequestCurrent(startCanvas, slot.key, applyToken)
+    ) {
+      return null;
+    }
+
+    const currentIndex = startCanvas.getObjects().indexOf(targetImage);
+    if (currentIndex < 0) return null;
+
     const sourceSize = getImageSourceSize(nextImage);
     const initialBaseScale = getSlotCoverScale(
       frame.width,
@@ -1028,12 +1051,12 @@ export const useFabricSlot = ({
       zoomScale: SLOT_IMAGE_SCALE_MIN,
     });
 
-    canvas.remove(targetImage);
-    canvas.insertAt(objectIndex, nextImage);
+    startCanvas.remove(targetImage);
+    startCanvas.insertAt(currentIndex, nextImage);
     nextImage.setCoords();
-    canvas.setActiveObject(nextImage);
-    canvas.requestRenderAll();
-    syncActiveObjectInfo?.(canvas);
+    startCanvas.setActiveObject(nextImage);
+    startCanvas.requestRenderAll();
+    syncActiveObjectInfo?.(startCanvas);
     saveHistory();
 
     return nextImage;

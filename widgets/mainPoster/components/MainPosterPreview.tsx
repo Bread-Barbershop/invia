@@ -13,7 +13,7 @@ import {
   IText,
 } from 'fabric';
 // import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/shallow';
 
 import LoadingSpinner from '@/shared/assets/icons/loadingSpinner.svg';
@@ -21,11 +21,16 @@ import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { cn } from '@/shared/utils/cn';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 
+import { useImageUploadPreparation } from '../hooks/useImageUploadPreparation';
 import { useKeyboardEvents } from '../hooks/useKeyboardEvents';
 import { useSetFabricControls } from '../hooks/useSetFabricControls';
 import { preloadFonts, stabilizeCanvasAfterLoad } from '../hooks/useTemplate';
 import { initAligningGuidelines } from '../libs/aligning-guidelines';
 import { findPrimarySlotTargetBySlotId, getSlotId } from '../slot/queries';
+import {
+  claimSlotUploadRequest,
+  isSlotUploadRequestCurrent,
+} from '../slot/slotUploadRequest';
 import { FabricObjectWithLock } from '../types/fabric';
 import {
   getImagePanelMode,
@@ -41,6 +46,7 @@ import { canvasHasPosterContent } from '../utils/posterContent';
 
 import { ContextMenu } from './context-menu/ContextMenu';
 import EmptyPosterGuide from './EmptyPosterGuide';
+import { ImageUploadStatus } from './image/ImageUploadStatus';
 import { PosterPhotoCropDialog } from './image/PosterPhotoCropDialog';
 import Toolbar from './Toolbar';
 
@@ -50,11 +56,18 @@ export const MainPosterPreview = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isMouseInCanvasRef = useRef(false);
   const isInitialLoadDoneRef = useRef(false);
+  const mountedRef = useRef(true);
   const slotInputRef = useRef<HTMLInputElement>(null);
   const pendingSlotRef = useRef<string | null>(null);
   const suppressSelectionClearedRef = useRef(false);
   const suppressOutsideClickRef = useRef(false);
   const [isCanvasLoading, setIsCanvasLoading] = useState(false);
+  // 캔버스에서 빈 사진 슬롯을 눌러 바로 올리는 경로도 같은 준비 파이프라인을 쓴다.
+  const {
+    preparing: isPreparingPhoto,
+    error: photoPreparationError,
+    prepare: preparePhoto,
+  } = useImageUploadPreparation({ maxDimension: 1600 });
 
   const {
     activeTab,
@@ -83,13 +96,24 @@ export const MainPosterPreview = () => {
     cropTarget,
     initialData,
     toggleDrawingMode,
-    compressImage,
     replaceSlotImageBySlot,
   } = useFabricContext();
+  const currentCanvasRef = useRef(canvas);
   // 저장된 포스터가 있으면 처음부터 채워진 상태로 본다(불러오는 동안 안내가 번쩍이지 않도록).
   const [hasPosterContent, setHasPosterContent] = useState(() =>
     Boolean(initialData)
   );
+
+  useEffect(() => {
+    currentCanvasRef.current = canvas;
+  }, [canvas]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useSetFabricControls();
   useKeyboardEvents(canvas, isMouseInCanvasRef);
@@ -104,6 +128,93 @@ export const MainPosterPreview = () => {
     suppressOutsideClickRef.current = true;
     pendingSlotRef.current = slotId;
     slotInputRef.current?.click();
+  };
+
+  const resetPendingSlot = () => {
+    pendingSlotRef.current = null;
+    suppressSelectionClearedRef.current = false;
+    suppressOutsideClickRef.current = false;
+  };
+
+  const handleSlotPhotoChange = async (
+    event: ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (!event.target.files?.length) {
+      resetPendingSlot();
+      return;
+    }
+
+    const pendingSlotId = pendingSlotRef.current;
+    event.target.value = '';
+
+    const startCanvas = canvas;
+    if (!file || !startCanvas || !pendingSlotId) {
+      resetPendingSlot();
+      return;
+    }
+
+    const slotTarget = findPrimarySlotTargetBySlotId(
+      startCanvas,
+      pendingSlotId
+    );
+    if (!slotTarget || isFilledSlotImage(slotTarget)) {
+      resetPendingSlot();
+      return;
+    }
+
+    const uploadToken = claimSlotUploadRequest(startCanvas, pendingSlotId);
+
+    // 40MB 초과·15초 지연·브라우저가 읽지 못하는 형식은 공용 준비 유틸이 걸러낸다.
+    // 준비에 실패하면 캔버스는 그대로 두고 안내 문구·토스트로 이유를 알린다.
+    const prepared = await preparePhoto(file);
+    if (!prepared) {
+      resetPendingSlot();
+      return;
+    }
+
+    const currentCanvas = currentCanvasRef.current;
+    if (
+      !mountedRef.current ||
+      currentCanvas !== startCanvas ||
+      currentCanvas.disposed ||
+      currentCanvas.destroyed ||
+      !isSlotUploadRequestCurrent(startCanvas, pendingSlotId, uploadToken)
+    ) {
+      resetPendingSlot();
+      return;
+    }
+
+    // 준비하는 동안 오른쪽 패널 등으로 같은 슬롯이 이미 채워졌거나 교체됐다면 덮어쓰지 않는다.
+    const currentTarget = findPrimarySlotTargetBySlotId(
+      startCanvas,
+      pendingSlotId
+    );
+    if (
+      !currentTarget ||
+      currentTarget !== slotTarget ||
+      isFilledSlotImage(currentTarget)
+    ) {
+      resetPendingSlot();
+      return;
+    }
+
+    suppressSelectionClearedRef.current = true;
+    try {
+      const replacedImage = await replaceSlotImageBySlot(
+        pendingSlotId,
+        prepared.dataUrl
+      );
+      if (replacedImage) {
+        setActiveTab('image');
+      } else {
+        suppressSelectionClearedRef.current = false;
+        suppressOutsideClickRef.current = false;
+      }
+    } finally {
+      pendingSlotRef.current = null;
+      suppressOutsideClickRef.current = false;
+    }
   };
 
   useEffect(() => {
@@ -440,7 +551,6 @@ export const MainPosterPreview = () => {
     };
   }, [
     canvas,
-    compressImage,
     handleDeleteEmptyShape,
     replaceSlotImageBySlot,
     setActiveTab,
@@ -498,60 +608,15 @@ export const MainPosterPreview = () => {
         type="file"
         accept="image/*"
         className="hidden"
-        onChange={async event => {
-          const file = event.target.files?.[0];
-          if (!event.target.files?.length) {
-            pendingSlotRef.current = null;
-            suppressSelectionClearedRef.current = false;
-            suppressOutsideClickRef.current = false;
-            return;
-          }
-
-          const pendingSlotId = pendingSlotRef.current;
-          event.target.value = '';
-
-          if (!file || !canvas || !pendingSlotId) return;
-
-          const slotTarget = findPrimarySlotTargetBySlotId(canvas, pendingSlotId);
-          if (!slotTarget) {
-            pendingSlotRef.current = null;
-            suppressSelectionClearedRef.current = false;
-            suppressOutsideClickRef.current = false;
-            return;
-          }
-
-          const reader = new FileReader();
-          reader.onload = async loadEvent => {
-            const base64 = loadEvent.target?.result;
-            if (typeof base64 !== 'string') return;
-
-            const compressed = await compressImage(base64);
-            suppressSelectionClearedRef.current = true;
-
-            try {
-              const replacedImage = await replaceSlotImageBySlot(
-                pendingSlotId,
-                compressed
-              );
-              if (replacedImage) {
-                setActiveTab('image');
-              } else {
-                suppressSelectionClearedRef.current = false;
-                suppressOutsideClickRef.current = false;
-              }
-            } finally {
-              pendingSlotRef.current = null;
-              suppressOutsideClickRef.current = false;
-            }
-          };
-          reader.readAsDataURL(file);
-        }}
+        disabled={isPreparingPhoto}
+        onChange={handleSlotPhotoChange}
       />
       <div
         onClick={() => {
           setIsEdit(false);
           selectedBlock('mainPoster');
         }}
+        aria-busy={isPreparingPhoto || undefined}
         className={cn('relative w-[375px] h-[812px] shrink-0')}
       >
         {selectedId === 'mainPoster' && (
@@ -585,6 +650,16 @@ export const MainPosterPreview = () => {
         >
           <canvas ref={canvasRef} className="w-full h-full" />
         </div>
+        {(isPreparingPhoto || photoPreparationError) && (
+          <div className="pointer-events-none absolute inset-x-2 top-2 z-20 flex justify-center">
+            <div className="rounded-lg border border-black/5 bg-white/95 px-3 py-2 shadow-md">
+              <ImageUploadStatus
+                preparing={isPreparingPhoto}
+                error={photoPreparationError}
+              />
+            </div>
+          </div>
+        )}
         {isCanvasLoading && (
           <div className="absolute inset-0 z-20 flex cursor-progress flex-col items-center justify-center gap-3 bg-white/82 backdrop-blur-[1px]">
             <LoadingSpinner className="h-7 w-7 animate-spin text-text-primary" />

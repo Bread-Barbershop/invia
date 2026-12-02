@@ -2,7 +2,7 @@
 
 import AutoScroll from 'embla-carousel-auto-scroll';
 import useEmblaCarousel from 'embla-carousel-react';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 
 import { dashboardCarouselLayout } from '@/app/dashboard/components/carousel/carouselLayout';
 import CarouselTrack from '@/app/dashboard/components/carousel/CarouselTrack';
@@ -13,6 +13,7 @@ import {
   useShowcasePreview,
 } from '@/features/showcase/components/ShowcasePreviewProvider';
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
+import { getShowcaseCardLabel } from '@/shared/data/showcaseCardLabel';
 
 import type { showcaseItems } from './showcaseItems';
 
@@ -36,6 +37,11 @@ export default function HomeShowcaseCarousel({
   const [plugins] = useState(() => [
     AutoScroll({ speed: 0.45, startDelay: 0, playOnInit: false }),
   ]);
+  // 카드 이름표는 템플릿 데이터에서 다시 만든다("세미나 세미나" 같은 중복 방지).
+  const cards = useMemo(
+    () => items.map(item => ({ ...item, alt: getShowcaseCardLabel(item.id) })),
+    [items]
+  );
   const [emblaRef, emblaApi] = useEmblaCarousel(
     {
       loop: true,
@@ -85,7 +91,7 @@ export default function HomeShowcaseCarousel({
     >
       <CarouselTrack
         emblaRef={emblaRef}
-        items={items}
+        items={cards}
         isReady={Boolean(emblaApi)}
         selectedIndex={-1}
         preloadItemCount={5}
