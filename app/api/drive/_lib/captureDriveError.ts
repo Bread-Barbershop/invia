@@ -1,7 +1,5 @@
 import 'server-only';
 
-import * as Sentry from '@sentry/nextjs';
-
 type DriveErrorContext = Record<string, boolean | number | string | undefined>;
 
 function getHttpStatus(error: unknown, fallbackStatus?: number): number | undefined {
@@ -17,6 +15,11 @@ function getHttpStatus(error: unknown, fallbackStatus?: number): number | undefi
   return typeof status === 'number' ? status : undefined;
 }
 
+/**
+ * Google Drive 작업 실패를 서버 로그로 남긴다.
+ * 인증·잘못된 요청처럼 사용자가 되돌릴 수 있는 4xx 응답은 기록하지 않고,
+ * 5xx 응답만 작업명·상태 코드와 함께 남긴다.
+ */
 export function captureDriveError(params: {
   error: unknown;
   operation: string;
@@ -33,13 +36,11 @@ export function captureDriveError(params: {
       ? params.error
       : new Error(`Google Drive operation failed: ${params.operation}`);
 
-  Sentry.withScope(scope => {
-    scope.setTag('operation', params.operation);
-    scope.setTag('error_source', 'google_drive');
-    scope.setContext('drive_operation', {
-      httpStatus: status,
-      ...params.context,
-    });
-    Sentry.captureException(error);
+  console.error('[drive-error]', {
+    operation: params.operation,
+    errorSource: 'google_drive',
+    httpStatus: status,
+    message: error.message,
+    ...params.context,
   });
 }

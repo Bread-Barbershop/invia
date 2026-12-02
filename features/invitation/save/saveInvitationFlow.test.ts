@@ -7,21 +7,10 @@ jest.mock('./updateFileToDrive', () => ({
 }));
 jest.mock('./uploadFileToDrive');
 
-jest.mock('@sentry/nextjs', () => ({
-  withScope: jest.fn((callback: CallableFunction) =>
-    callback({
-      setTag: jest.fn(),
-      setContext: jest.fn(),
-    })
-  ),
-  captureException: jest.fn(),
-}));
-
 import { saveInvitationFlow, type SaveProgressStep } from './saveInvitationFlow';
 import { createHash, webcrypto } from 'node:crypto';
 import { updateFileToDrive } from './updateFileToDrive';
 import { uploadFileToDrive } from './uploadFileToDrive';
-import * as Sentry from '@sentry/nextjs';
 import type { EditorBlock } from '@/shared/types/block';
 import type { BulkJson } from '@/shared/types/invitationSave';
 import {
@@ -86,13 +75,6 @@ function jsonResponse(body: unknown, init: { ok?: boolean; status?: number } = {
 describe('saveInvitationFlow', () => {
   beforeEach(() => {
     jest.resetAllMocks();
-    (Sentry.withScope as jest.Mock).mockImplementation(
-      (callback: CallableFunction) =>
-        callback({
-          setTag: jest.fn(),
-          setContext: jest.fn(),
-        })
-    );
     global.fetch = mockFetch as unknown as typeof fetch;
     (updateFileToDrive as jest.Mock).mockResolvedValue({
       fileId: 'data-json-file-id',
@@ -765,14 +747,8 @@ describe('saveInvitationFlow', () => {
     });
   });
 
-  it('저장 결과로 처리된 실패는 단계 정보와 함께 한 번만 Sentry에 기록한다', async () => {
-    const scope = {
-      setTag: jest.fn(),
-      setContext: jest.fn(),
-    };
-    (Sentry.withScope as jest.Mock).mockImplementation(
-      (callback: CallableFunction) => callback(scope)
-    );
+  it('저장 결과로 처리된 실패는 단계 정보와 함께 한 번만 기록한다', async () => {
+    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
     const result = await saveInvitationFlow({
       bulkData,
@@ -796,20 +772,21 @@ describe('saveInvitationFlow', () => {
     });
 
     expect(result.success).toBe(false);
-    expect(Sentry.captureException).toHaveBeenCalledTimes(1);
-    expect(Sentry.captureException).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'thumbnail save failed: 503' })
-    );
-    expect(scope.setTag).toHaveBeenCalledWith('operation', 'invitation_save');
-    expect(scope.setTag).toHaveBeenCalledWith('failed_stage', 'save_thumbnail');
-    expect(scope.setContext).toHaveBeenCalledWith(
-      'invitation_save',
+    expect(
+      consoleErrorSpy.mock.calls.filter(([tag]) => tag === '[invitation-save] failed')
+    ).toHaveLength(1);
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      '[invitation-save] failed',
       expect.objectContaining({
+        message: 'thumbnail save failed: 503',
+        failedStages: ['save_thumbnail'],
         imageFailureCount: 0,
         audioFailureCount: 0,
         dataFailureCount: 0,
         httpStatus: 503,
       })
     );
+
+    consoleErrorSpy.mockRestore();
   });
 });
