@@ -26,6 +26,7 @@ function createHarness({
   validRoomKeys = ['valid-room-key', 'master-key'],
   validAdminKeys = ['master-key'],
   config = { name: '테스트 회의실', hero: './assets/room.webp', agents: [] },
+  listEventsImpl,
   verifyRoomKeyImpl,
   listKeysImpl,
   appendEventImpl,
@@ -37,6 +38,7 @@ function createHarness({
   let agentActive = true;
   const events = initialEvents.map(e => ({ ...e }));
   const calls = {
+    listEvents: [],
     verifyRoomKey: [],
     listKeys: [],
     appendEvent: [],
@@ -64,6 +66,8 @@ function createHarness({
       return { mode: 'supabase', user: null, error: null };
     },
     async listEvents() {
+      calls.listEvents.push(true);
+      if (listEventsImpl) return listEventsImpl(events, calls);
       return events.map(e => ({ ...e, payload: { ...e.payload } }));
     },
     async verifyRoomKey(candidateKey) {
@@ -497,12 +501,81 @@ test('좌석 회수(agent.removed)는 만료된 입장키 대신 관리키를 �
 
   assert.equal(h.calls.appendEvent.length, 2);
   assert.equal(h.calls.appendEvent[1].id, h.calls.appendEvent[0].id);
+  assert.equal(
+    h.calls.appendEvent[1].payload.registrationEventId,
+    h.calls.appendEvent[0].payload.registrationEventId
+  );
   assert.equal(h.calls.appendEvent[1].roomKey, 'master-key');
   assert.equal(
     h.root.querySelector('[data-action="retry-remove-seat"][data-id="pickle"]'),
     null
   );
   assert.match(h.notice(), /좌석 정리\(agent\.removed\)를 완료했습니다/);
+});
+
+test('키 회수 직후 새로 읽은 최신 등록 이벤트를 기준으로 좌석을 정리한다', async () => {
+  let reads = 0;
+  const oldAdd = { id: 'old-add', meetingId: 'room', type: 'agent.added', payload: { id: 'pickle', name: 'old' }, sequence: 1 };
+  const newAdd = { id: 'new-add', meetingId: 'room', type: 'agent.added', payload: { id: 'pickle', name: 'new' }, sequence: 2 };
+  const h = createHarness({
+    initialKey: 'master-key',
+    initialEvents: [oldAdd],
+    listEventsImpl: async events => {
+      reads++;
+      if (reads === 2) events.push(newAdd);
+      return events.map(e => ({ ...e, payload: { ...e.payload } }));
+    },
+  });
+
+  await h.mount();
+  await h.click('button[data-page="settings"]');
+  await h.click('button[data-action="open-manage"]');
+  await h.click('button[data-action="revoke-key"][data-id="pickle"]');
+
+  const removal = h.calls.appendEvent.find(event => event.type === 'agent.removed');
+  assert.equal(removal.payload.registrationEventId, 'new-add');
+  assert.equal(buildAgentRoster(h.events).active.length, 0);
+});
+
+test('회수 성공 뒤 등록 조회와 키 목록 조회가 실패해도 좌석 정리를 재시도해 최신 등록을 정리한다', async () => {
+  let eventReads = 0;
+  let keyReads = 0;
+  const oldAdd = { id: 'old-add', meetingId: 'room', type: 'agent.added', payload: { id: 'pickle', name: 'old' }, sequence: 1 };
+  const newAdd = { id: 'new-add', meetingId: 'room', type: 'agent.added', payload: { id: 'pickle', name: 'new' }, sequence: 2 };
+  const h = createHarness({
+    initialKey: 'master-key',
+    initialEvents: [oldAdd],
+    listEventsImpl: async events => {
+      eventReads++;
+      if (eventReads === 2) throw new Error('events offline');
+      if (eventReads === 3) events.push(newAdd);
+      return events.map(e => ({ ...e, payload: { ...e.payload } }));
+    },
+    listKeysImpl: async () => {
+      keyReads++;
+      if (keyReads === 2) throw new Error('keys offline');
+      return [{ kind: 'agent', id: 'pickle', active: keyReads === 1 }];
+    },
+  });
+
+  await h.mount();
+  await h.click('button[data-page="settings"]');
+  await h.click('button[data-action="open-manage"]');
+  await h.click('button[data-action="revoke-key"][data-id="pickle"]');
+  assert.match(h.notice(), /회수했지만 좌석 기록\(agent\.removed\)은 남기지 못했습니다/);
+  assert.doesNotMatch(h.notice(), /키를 회수하지 못했습니다/);
+  assert.ok(h.root.querySelector('[data-action="retry-remove-seat"][data-id="pickle"]'));
+  assert.equal(h.calls.appendEvent.length, 0);
+
+  await h.click('[data-action="retry-remove-seat"][data-id="pickle"]');
+  assert.ok(h.root.querySelector('[data-action="retry-remove-seat"][data-id="pickle"]'));
+  assert.equal(h.calls.appendEvent.length, 0);
+
+  await h.click('[data-action="retry-remove-seat"][data-id="pickle"]');
+  const removal = h.calls.appendEvent.find(event => event.type === 'agent.removed');
+  assert.equal(removal.payload.registrationEventId, 'new-add');
+  assert.equal(buildAgentRoster(h.events).active.length, 0);
+  assert.equal(h.root.querySelector('[data-action="retry-remove-seat"][data-id="pickle"]'), null);
 });
 
 test('저장 시 입장키가 회수돼 28000이 나도 작성 중이던 답변 입력과 대기 저장이 유지돼 새 키 입력 후 이어서 저장된다', async () => {

@@ -326,6 +326,7 @@ export async function startMeetingRoom({
       sourceId = byType('source.added').at(-1)?.payload.id || '';
     const activeIds = new Set(activeAgents().map(a => a.id));
     for (const [pendingId, pending] of pendingSeatRemovals) {
+      if (!pending.registrationResolved) continue;
       const latestAdd = events
         .filter(e => e.type === 'agent.added' && e.payload?.id === pendingId)
         .at(-1);
@@ -785,10 +786,21 @@ export async function startMeetingRoom({
     eventId,
     meetingId,
     credential,
-    lastAddId = events
-      .filter(e => e.type === 'agent.added' && e.payload?.id === targetId)
-      .at(-1)?.id || null,
+    lastAddId,
+    registrationResolved,
   }) {
+    if (!registrationResolved) {
+      const errorText = '에이전트 등록 기록을 아직 확인하지 못했습니다.';
+      pendingSeatRemovals.set(targetId, {
+        id: targetId,
+        eventId,
+        meetingId,
+        error: errorText,
+        lastAddId: null,
+        registrationResolved: false,
+      });
+      return { ok: false, error: errorText };
+    }
     try {
       await store.appendEvent({
         id: eventId,
@@ -809,9 +821,51 @@ export async function startMeetingRoom({
         meetingId,
         error: errorText,
         lastAddId,
+        registrationResolved: true,
       });
       return { ok: false, error: errorText };
     }
+  }
+
+  async function cleanRevokedAgentSeat(targetId, credential) {
+    const pending = {
+      id: targetId,
+      eventId: id(),
+      meetingId: selected || id(),
+      error: '좌석 정리를 확인하지 못했습니다.',
+      lastAddId: null,
+      registrationResolved: false,
+    };
+    pendingSeatRemovals.set(targetId, pending);
+
+    try {
+      await refresh();
+    } catch (err) {
+      pending.error = `키는 회수했지만 등록 기록을 새로 읽지 못했습니다: ${err?.message || err}`;
+      return { ok: false, error: pending.error };
+    }
+    pending.lastAddId = events
+      .filter(e => e.type === 'agent.added' && e.payload?.id === targetId)
+      .at(-1)?.id || null;
+    pending.registrationResolved = true;
+
+    try {
+      keyRows = await store.listKeys(credential);
+    } catch (err) {
+      keyRows = null;
+      pending.error = `키는 회수했지만 키 목록을 새로 고치지 못했습니다: ${err?.message || err}`;
+      return { ok: false, error: pending.error };
+    }
+    if (keyRows.some(row => row.kind === 'agent' && row.id === targetId && row.active)) {
+      pendingSeatRemovals.delete(targetId);
+      return { ok: true, reissued: true };
+    }
+
+    return attemptSeatRemoval({
+      ...pending,
+      targetId,
+      credential,
+    });
   }
 
   app.addEventListener('change', e => {
@@ -1004,30 +1058,47 @@ export async function startMeetingRoom({
       keyBusy = true;
       keyError = '';
       let noticeText = '';
+      let revokeSucceeded = false;
       render();
       try {
         await store.revokeKey({ adminKey, kind, id: target });
-        keyRows = await store.listKeys(adminKey);
+        revokeSucceeded = true;
         if (kind === 'agent') {
-          const outcome = await attemptSeatRemoval({
-            targetId: target,
-            eventId: id(),
-            meetingId: selected || id(),
-            credential: adminKey,
-          });
+          const outcome = await cleanRevokedAgentSeat(target, adminKey);
           noticeText = outcome.ok
-            ? `키 '${target}'를 회수했습니다.`
+            ? outcome.reissued
+              ? `키 '${target}'를 회수한 뒤 새 연결을 확인해 이전 좌석 정리를 취소했습니다.`
+              : `키 '${target}'를 회수했습니다.`
             : `키 '${target}'를 회수했지만 좌석 기록(agent.removed)은 남기지 못했습니다: ${outcome.error}`;
         } else {
           noticeText = `키 '${target}'를 회수했습니다.`;
-        }
-      } catch (err) {
-        keyError = keyErrorText(err, '키를 회수하지 못했습니다.');
-        if (/key not found/i.test(String(err?.message || ''))) {
           try {
             keyRows = await store.listKeys(adminKey);
-          } catch {
-            /* 목록을 새로 고치지 못하면 나온 목록을 그대로 둔다 */
+          } catch (err) {
+            keyRows = null;
+            keyError = `키 '${target}'는 회수했지만 목록을 새로 고치지 못했습니다: ${err?.message || err}`;
+          }
+        }
+      } catch (err) {
+        if (revokeSucceeded) {
+          const pending = pendingSeatRemovals.get(target) || {
+            id: target,
+            eventId: id(),
+            meetingId: selected || id(),
+            lastAddId: null,
+            registrationResolved: false,
+          };
+          pending.error = `키는 회수했지만 좌석 정리를 확인하지 못했습니다: ${err?.message || err}`;
+          pendingSeatRemovals.set(target, pending);
+          noticeText = `키 '${target}'를 회수했지만 좌석 정리가 대기 중입니다: ${pending.error}`;
+        } else {
+          keyError = keyErrorText(err, '키를 회수하지 못했습니다.');
+          if (/key not found/i.test(String(err?.message || ''))) {
+            try {
+              keyRows = await store.listKeys(adminKey);
+            } catch {
+              /* 목록을 새로 고치지 못하면 나온 목록을 그대로 둔다 */
+            }
           }
         }
       } finally {
@@ -1055,11 +1126,18 @@ export async function startMeetingRoom({
       render();
       try {
         await refresh();
+        if (!pendingSeatRemovals.has(target)) {
+          noticeText = `'${target}'의 좌석 상태가 이미 정리되었거나 새 등록이 확인되어 이전 좌석 정리를 취소했습니다.`;
+          return;
+        }
+        if (!pending.registrationResolved) {
+          pending.lastAddId = events
+            .filter(event => event.type === 'agent.added' && event.payload?.id === target)
+            .at(-1)?.id || null;
+          pending.registrationResolved = true;
+        }
         keyRows = await store.listKeys(adminKey);
-        if (
-          !pendingSeatRemovals.has(target) ||
-          keyRows.some(row => row.kind === 'agent' && row.id === target && row.active)
-        ) {
+        if (keyRows.some(row => row.kind === 'agent' && row.id === target && row.active)) {
           pendingSeatRemovals.delete(target);
           noticeText = `'${target}'의 새 연결이 확인되어 이전 좌석 정리를 취소했습니다.`;
           return;
@@ -1070,11 +1148,17 @@ export async function startMeetingRoom({
           meetingId: pending.meetingId,
           credential: adminKey,
           lastAddId: pending.lastAddId,
+          registrationResolved: pending.registrationResolved,
         });
         noticeText = outcome.ok
           ? `'${target}'의 좌석 정리(agent.removed)를 완료했습니다.`
           : `'${target}'의 좌석 정리를 다시 시도했지만 실패했습니다: ${outcome.error}`;
       } catch (err) {
+        const current = pendingSeatRemovals.get(target);
+        if (current) {
+          current.error = `좌석 정리를 다시 확인하지 못했습니다: ${err?.message || err}`;
+          keyRows = null;
+        }
         noticeText = `'${target}'의 좌석 정리를 확인하지 못했습니다: ${err?.message || err}`;
       } finally {
         keyBusy = false;
