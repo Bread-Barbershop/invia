@@ -62,6 +62,12 @@ const PRESETS: Partial<Record<InvitationType, Omit<ChecklistItem, 'id'>[]>> = {
     { label: '편한 신발', note: '서서 둘러보는 시간이 길어요.' },
     { label: '빈손으로 오세요', note: '음료와 다과는 저희가 준비합니다.' },
   ],
+  yearEnd: [
+    { label: '참석 여부 알려 주기', note: '자리와 음식을 맞추려고 합니다. 미리 알려 주세요.' },
+    { label: '주차', note: '주차가 어려운 곳이 많아요. 차량 번호를 미리 보내 주세요.' },
+    { label: '선물은 사양합니다', note: '오시는 마음만으로 충분합니다.' },
+    { label: '귀가 계획', note: '늦게 끝나면 택시가 잡기 어려워요. 미리 생각해 두세요.' },
+  ],
 };
 
 export function createChecklistItem(
