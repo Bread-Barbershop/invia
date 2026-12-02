@@ -1,0 +1,7 @@
+.greetingBody p + p {
+  margin-block-start: 8px;
+}
+
+.multiParagraphBody {
+  word-break: keep-all;
+}

@@ -102,7 +102,7 @@ export type ShowcaseSection =
       component: 'notice';
       title: string;
       heading: string;
-      message: string;
+      message: string | { label: string; body: string }[];
       preset: NoticePresetId;
       image?: string;
     }

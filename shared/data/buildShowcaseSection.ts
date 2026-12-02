@@ -21,6 +21,22 @@ function richText(...paragraphs: string[]) {
   return { messageJson, messageHtml: tiptapJsonToHtmlUniversal(messageJson) };
 }
 
+function labeledRichText(paragraphs: { label: string; body: string }[]) {
+  const messageJson: JSONContent = {
+    type: 'doc',
+    content: paragraphs.map(({ label, body }) => ({
+      type: 'paragraph',
+      attrs: { textAlign: 'left' },
+      content: [
+        { type: 'text', text: label, marks: [{ type: 'bold' }] },
+        { type: 'hardBreak' },
+        { type: 'text', text: body },
+      ],
+    })),
+  };
+  return { messageJson, messageHtml: tiptapJsonToHtmlUniversal(messageJson) };
+}
+
 export function buildShowcaseSection(
   design: ShowcaseInvitation,
   section: ShowcaseSection,
@@ -226,7 +242,11 @@ export function buildShowcaseSection(
         title: section.title,
         items: section.items.map(item => ({ ...item })),
       });
-    case 'notice':
+    case 'notice': {
+      const content =
+        typeof section.message === 'string'
+          ? richText(section.message)
+          : labeledRichText(section.message);
       return block('notice', {
         title: section.title,
         checkedSubTitle: false,
@@ -235,11 +255,12 @@ export function buildShowcaseSection(
             id: `${id}-notice`,
             presetId: section.preset,
             notice: section.heading,
-            content: richText(section.message),
+            content,
             image: section.image ? [section.image] : [],
           },
         ],
       });
+    }
     case 'transportation':
     case 'afterParty': {
       const { component, ...props } = section;
