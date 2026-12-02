@@ -8,10 +8,6 @@ jest.mock('./updateFileToDrive', () => ({
 jest.mock('./uploadFileToDrive', () => ({
   uploadFileToDrive: jest.fn(),
 }));
-jest.mock('@sentry/nextjs', () => ({
-  withScope: jest.fn(),
-  captureException: jest.fn(),
-}));
 
 import {
   InvitationSaveAuthRequiredError,
@@ -69,7 +65,12 @@ const bgmData = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.spyOn(console, 'error').mockImplementation(() => {});
   global.fetch = mockFetch as unknown as typeof fetch;
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
 });
 
 it('비로그인 상태의 저장 401은 로그인 필요 오류로 구분한다', async () => {

@@ -1,5 +1,3 @@
-import * as Sentry from '@sentry/nextjs';
-
 import type {
   EditorBlock,
   PersistedEditorBlock,
@@ -245,22 +243,17 @@ function captureSaveFailure(params: {
 }) {
   const error = toError(params.error, 'Invitation save failed');
 
-  Sentry.withScope(scope => {
-    scope.setTag('operation', 'invitation_save');
-    scope.setTag('failed_stage', params.failedStages.join(','));
-    scope.setTag('image_failure_count', String(params.imageFailureCount ?? 0));
-    scope.setTag('audio_failure_count', String(params.audioFailureCount ?? 0));
-    scope.setTag('data_failure_count', String(params.dataFailureCount ?? 0));
-    scope.setContext('invitation_save', {
-      imageFailureCount: params.imageFailureCount ?? 0,
-      audioFailureCount: params.audioFailureCount ?? 0,
-      dataFailureCount: params.dataFailureCount ?? 0,
-      tokenRefreshed: Boolean(params.tokenRefreshed),
-      usedPrepareFallback: Boolean(params.usedPrepareFallback),
-      visibilityStatus: params.visibilityStatus,
-      httpStatus: getHttpStatus(error),
-    });
-    Sentry.captureException(error);
+  console.error('[invitation-save] failed', {
+    message: error.message,
+    operation: 'invitation_save',
+    failedStages: params.failedStages,
+    imageFailureCount: params.imageFailureCount ?? 0,
+    audioFailureCount: params.audioFailureCount ?? 0,
+    dataFailureCount: params.dataFailureCount ?? 0,
+    tokenRefreshed: Boolean(params.tokenRefreshed),
+    usedPrepareFallback: Boolean(params.usedPrepareFallback),
+    visibilityStatus: params.visibilityStatus,
+    httpStatus: getHttpStatus(error),
   });
 }
 
