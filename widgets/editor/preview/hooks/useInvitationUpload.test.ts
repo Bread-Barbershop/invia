@@ -1,6 +1,10 @@
 import { act, renderHook } from '@testing-library/react';
 
 import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
+import {
+  DRIVE_NETWORK_USER_MESSAGE,
+  DriveNetworkError,
+} from '@/features/invitation/save/driveNetworkError';
 import { saveInvitationFlow } from '@/features/invitation/save/saveInvitationFlow';
 import { createInvitationTemplate } from '@/shared/data/invitationTemplates';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
@@ -8,6 +12,7 @@ import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useInvitationUpload } from './useInvitationUpload';
 
 jest.mock('@/features/invitation/save/saveInvitationFlow', () => ({
+  ...jest.requireActual('@/features/invitation/save/saveInvitationFlow'),
   saveInvitationFlow: jest.fn(),
 }));
 jest.mock('@/shared/hooks/useToast', () => ({
@@ -158,5 +163,68 @@ describe('템플릿 사진을 남겨 편집한 갤러리 저장', () => {
     );
     expect(result.current.isFail).toBe(false);
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('저장 결과가 네트워크 실패면 failureKind를 network로 노출한다', async () => {
+    const consoleErrorSpy = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+    mockSave.mockResolvedValueOnce({
+      success: false,
+      failure: {
+        kind: 'network',
+        stage: 'save_data_json',
+        message: DRIVE_NETWORK_USER_MESSAGE,
+      },
+      invitationUuid: 'invitation-uuid',
+      guestUrl: '/guest/data-file',
+      files: { dataJsonFileId: 'data-file' },
+      folders: {
+        workspaceFolderId: 'workspace-folder',
+        invitationFolderId: 'invitation-folder',
+        imageFolderId: 'image-folder',
+        audioFolderId: 'audio-folder',
+      },
+      results: {
+        images: { ok: [], fail: [] },
+        audio: { ok: [], fail: [] },
+        data: { ok: [], fail: [] },
+      },
+      visibility: { attempted: false, ok: false, published: false },
+      debug: { refreshedToken: false, usedAccessToken: 'mock-token' },
+    });
+    const { result } = renderHook(() => useInvitationUpload());
+
+    await act(async () => {
+      await result.current.handleUpload();
+    });
+
+    expect(result.current.isFail).toBe(true);
+    expect(result.current.failureKind).toBe('network');
+    consoleErrorSpy.mockRestore();
+  });
+
+  it('일반 저장 실패가 나면 failureKind를 unknown으로 두고 이전 failureKind를 초기화한다', async () => {
+    const consoleErrorSpy = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+    mockSave.mockRejectedValueOnce(
+      new DriveNetworkError(DRIVE_NETWORK_USER_MESSAGE)
+    );
+    const { result } = renderHook(() => useInvitationUpload());
+
+    await act(async () => {
+      await result.current.handleUpload();
+    });
+    expect(result.current.failureKind).toBe('network');
+
+    mockSave.mockRejectedValueOnce(new TypeError('unexpected type error'));
+    await act(async () => {
+      await result.current.handleUpload();
+    });
+
+    expect(result.current.isFail).toBe(true);
+    expect(result.current.failureKind).toBe('unknown');
+    consoleErrorSpy.mockRestore();
   });
 });

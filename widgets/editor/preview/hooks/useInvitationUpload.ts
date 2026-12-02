@@ -10,9 +10,14 @@ import {
   type EditorDraftKey,
 } from '@/features/editor/draft/editorDraft';
 import {
+  isDriveNetworkError,
+  DriveNetworkError,
+} from '@/features/invitation/save/driveNetworkError';
+import {
   isInvitationSaveAuthRequiredError,
   saveInvitationFlow,
   type PhotoUploadProgress,
+  type SaveFailureInfo,
   type SaveProgressStep,
 } from '@/features/invitation/save/saveInvitationFlow';
 import type { DashboardPendingInvitation } from '@/shared/constants/dashboardPendingInvitation';
@@ -90,6 +95,9 @@ export const useInvitationUpload = (
   }>({ step: 'preparing' });
   const isSaveLoadingRef = useRef(false);
   const [isFail, setIsFail] = useState(false);
+  const [failureKind, setFailureKind] = useState<
+    SaveFailureInfo['kind'] | null
+  >(null);
   const [isAuthRequired, setIsAuthRequired] = useState(false);
   const [isDraftPersisted, setIsDraftPersisted] = useState(false);
   const [isCleaningUp, setIsCleaningUp] = useState(false);
@@ -103,7 +111,10 @@ export const useInvitationUpload = (
   ) => {
     if (!saveResult.success) {
       console.error('[applySaveResult] 저장 실패:', saveResult.results);
-      throw new Error('Invitation save failed.');
+      if (saveResult.failure?.kind === 'network') {
+        throw new DriveNetworkError(saveResult.failure.message);
+      }
+      throw new Error(saveResult.failure?.message ?? 'Invitation save failed.');
     }
 
     editorData.setInvitationUuid(saveResult.invitationUuid);
@@ -229,6 +240,7 @@ export const useInvitationUpload = (
       setProgress({ step: 'preparing' });
       setIsLoading(true);
       setIsFail(false);
+      setFailureKind(null);
       setIsAuthRequired(false);
       setIsDraftPersisted(false);
       setPendingInvitation(null);
@@ -370,6 +382,7 @@ export const useInvitationUpload = (
         return null;
       }
 
+      setFailureKind(isDriveNetworkError(error) ? 'network' : 'unknown');
       setIsFail(true);
       return null;
     } finally {
@@ -382,6 +395,7 @@ export const useInvitationUpload = (
     handleUpload,
     isLoading,
     isFail,
+    failureKind,
     isAuthRequired,
     isDraftPersisted,
     isCleaningUp,

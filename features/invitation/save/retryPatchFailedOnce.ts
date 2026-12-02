@@ -1,3 +1,4 @@
+import { isDriveNetworkError } from './driveNetworkError';
 import { updateFileToDrive } from './updateFileToDrive';
 
 import type { UploadFail, UploadOk } from './uploadAllSettled';
@@ -54,8 +55,10 @@ export async function retryPatchFailedOnce(params: {
     };
   }
 
-  // 1 재시도할 가치가 있는 실패만 고르기 (401 또는 5xx)
-  const retryTargets = failures.filter(f => is401(f.error) || is5xx(f.error));
+  // 1 재시도할 가치가 있는 실패만 고르기 (401, 5xx, 일시적 네트워크 끊김)
+  const retryTargets = failures.filter(
+    f => is401(f.error) || is5xx(f.error) || isDriveNetworkError(f.error)
+  );
 
   // 재시도 대상이 없으면 그대로 반환
   if (retryTargets.length === 0) {
@@ -73,13 +76,15 @@ export async function retryPatchFailedOnce(params: {
     ? await refreshAccessToken()
     : accessToken;
 
-  // 3 재시도 실행 (PATCH)
+  // 3 재시도 실행 (PATCH). 네트워크 재시도는 이 단계에서 한 번만 하므로
+  // updateFileToDrive의 자체 백오프 재시도는 끄고 총 시도 횟수를 제한한다.
   const tasks = retryTargets.map(async ({ file }) => {
     const patchTarget = file instanceof File ? file : file.file;
     const { fileId: updatedFileId, name } = await updateFileToDrive(
       patchTarget,
       fileId,
-      usedAccessToken
+      usedAccessToken,
+      { networkRetries: 0 }
     );
     // update 결과의 id는 보통 입력 fileId와 동일하지만, 응답을 신뢰해서 넣어줌
     return {

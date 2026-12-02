@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
 import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
+import { DRIVE_NETWORK_USER_MESSAGE } from '@/features/invitation/save/driveNetworkError';
 import { rememberSavedAudioFile } from '@/features/invitation/save/savedAudioFiles';
 import { updateFileToDrive } from '@/features/invitation/save/updateFileToDrive';
 import { uploadFileToDrive } from '@/features/invitation/save/uploadFileToDrive';
@@ -231,4 +232,22 @@ describe('모두 저장하기 진행 단계', () => {
       await tick(100);
     }
   );
+
+  it('저장이 네트워크 오류로 실패하면 저장 모달에 Google Drive 안내를 표시한다', async () => {
+    const consoleErrorSpy = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+    try {
+      global.fetch = jest.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+      render(<EditorSaveButton />);
+
+      fireEvent.click(screen.getByRole('button', { name: '모두 저장하기' }));
+      await tick(0);
+
+      expect(screen.getByText('파일 저장에 실패했습니다.')).toBeInTheDocument();
+      expect(screen.getByText(DRIVE_NETWORK_USER_MESSAGE)).toBeInTheDocument();
+    } finally {
+      consoleErrorSpy.mockRestore();
+    }
+  });
 });
