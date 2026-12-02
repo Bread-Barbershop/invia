@@ -23,7 +23,10 @@ export async function generateMetadata({
 }: GuestPageProps) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const audienceSlug = getGuestAudienceSlug(query?.to);
-  return guestInvitationMetadata(loadGuestInvitation(id, audienceSlug));
+  return guestInvitationMetadata(loadGuestInvitation(id, audienceSlug), {
+    cardPath: `/guest/${encodeURIComponent(id)}`,
+    ...(typeof audienceSlug === 'string' && { audience: audienceSlug }),
+  });
 }
 
 export default async function GuestPage({

@@ -1,20 +1,14 @@
 import 'server-only';
 
-import { cache } from 'react';
-
-import {
-  isShortUrlStoreConfigured,
-  resolveShortCode,
-} from '@/app/api/short-url/_lib/shortUrlStore';
 import { guestInvitationMetadata } from '@/app/guest/[id]/server/guestInvitationMetadata';
 import {
   getGuestAudienceSlug,
-  type GuestInvitationResult,
   type GuestSearchParams,
-  loadGuestInvitation,
 } from '@/app/guest/[id]/server/loadGuestInvitation';
 import { renderGuestInvitationRoute } from '@/app/guest/[id]/server/renderGuestInvitationRoute';
 import { buildAudienceGuestUrl } from '@/features/invitation/audiences/model';
+
+import { loadShortGuestInvitation } from './server/loadShortGuestInvitation';
 
 type ShortGuestPageProps = {
   params: Promise<{ code: string }>;
@@ -23,41 +17,19 @@ type ShortGuestPageProps = {
 
 export const dynamic = 'force-dynamic';
 
-const loadShortGuestInvitation = cache(
-  async (
-    code: string,
-    audienceSlug: string | null | undefined
-  ): Promise<GuestInvitationResult> => {
-    if (audienceSlug === null) return { status: 'invalid-audience' };
-
-    let dataJsonFileId: string | null;
-    try {
-      dataJsonFileId = await resolveShortCode(code);
-    } catch {
-      return {
-        status: audienceSlug ? 'audience-unavailable' : 'missing-short-code',
-      };
-    }
-    if (!dataJsonFileId) {
-      if (!audienceSlug) return { status: 'missing-short-code' };
-      return {
-        status: isShortUrlStoreConfigured()
-          ? 'invalid-audience'
-          : 'audience-unavailable',
-      };
-    }
-
-    return loadGuestInvitation(dataJsonFileId, audienceSlug);
-  }
-);
-
 export async function generateMetadata({
   params,
   searchParams,
 }: ShortGuestPageProps) {
   const [{ code }, query] = await Promise.all([params, searchParams]);
   const audienceSlug = getGuestAudienceSlug(query?.to);
-  return guestInvitationMetadata(loadShortGuestInvitation(code, audienceSlug));
+  return guestInvitationMetadata(
+    loadShortGuestInvitation(code, audienceSlug),
+    {
+      cardPath: `/i/${encodeURIComponent(code)}`,
+      ...(typeof audienceSlug === 'string' && { audience: audienceSlug }),
+    }
+  );
 }
 
 export default async function ShortGuestPage({

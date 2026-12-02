@@ -172,7 +172,7 @@ function PrivacyNoticeModal({
                           <p>
                             현재 로그인된 Google Drive의{' '}
                             <strong className="font-semibold text-text-primary">
-                              ‘나의 모바일 청첩장’
+                              ‘모바일 초대장 invia’
                             </strong>{' '}
                             폴더에 우리 청첩장이 안전하게 저장돼요.
                           </p>

@@ -205,4 +205,22 @@ describe('ShortGuestPage', () => {
       twitter: { title: '카카오 제목' },
     });
   });
+
+  it('공유 썸네일이 없으면 표지를 짧은 링크 카드 주소로 넘긴다', async () => {
+    loadGuestPayloadMock.mockResolvedValue({
+      status: 'ok',
+      warnings: [],
+      payload: {
+        ...payload,
+        shareUrl: { ...payload.shareUrl, urlImage: [] },
+        mainPoster: { thumbnailFileId: 'poster-file-12345' },
+      },
+    });
+
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ code: 'aB7kQ2x' }),
+    });
+
+    expect(metadata.openGraph?.images).toBe('/i/aB7kQ2x/cover');
+  });
 });
