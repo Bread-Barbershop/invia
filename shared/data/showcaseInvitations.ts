@@ -2845,7 +2845,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   },
   {
     type: 'seminar',
-    id: 'showcase-60',
+    id: 'showcase-64',
     name: '별빛반의 첫 무대',
     description:
       '유치원 별빛반 아이들이 학부모와 조부모를 모시고 여는 작은 겨울 음악회.',

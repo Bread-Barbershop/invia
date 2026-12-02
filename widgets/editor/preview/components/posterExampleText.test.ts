@@ -8,7 +8,7 @@ import { getPosterExampleText } from './posterExampleText';
 it.each(
   INVITATION_TEMPLATES.filter(
     template =>
-      template.id !== 'showcase-58' && template.id !== 'showcase-60'
+      template.id !== 'showcase-58' && template.id !== 'showcase-64'
   )
 )(
   '$name 원본 표지에서 확인할 행사 문구를 찾는다',
@@ -29,7 +29,7 @@ it('겨울 웨딩 원본 표지에는 예시 문구 경고가 없다', () => {
 });
 
 it('유치원 음악회 원본 표지에는 예시 문구 경고가 없다', () => {
-  const template = INVITATION_TEMPLATES.find(item => item.id === 'showcase-60');
+  const template = INVITATION_TEMPLATES.find(item => item.id === 'showcase-64');
   if (!template) throw new Error('유치원 음악회 템플릿을 찾을 수 없습니다.');
 
   const source = path.join(process.cwd(), 'public', template.posterJsonUrl);
