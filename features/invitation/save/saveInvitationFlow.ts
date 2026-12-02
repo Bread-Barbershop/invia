@@ -21,6 +21,12 @@ import {
 
 import { createGuestRenderHints } from './createGuestRenderHints';
 import {
+  DriveNetworkError,
+  DRIVE_NETWORK_USER_MESSAGE,
+  isDriveNetworkError,
+  isFetchNetworkFailure,
+} from './driveNetworkError';
+import {
   getPreparedInvitation,
   invalidatePreparedInvitation,
   isPreparedTokenValid,
@@ -116,6 +122,8 @@ type SaveInvitationFlowParams = {
 
 type SaveInvitationFlowResult = {
   success: boolean;
+  // 저장에 실패했을 때 UI가 원인에 맞는 안내를 보여줄 수 있도록 남기는 정보.
+  failure?: SaveFailureInfo;
   invitationUuid: string;
   audienceSlug?: string;
   guestUrl: string;
@@ -168,6 +176,18 @@ type SaveFailureStage =
   | 'save_data_json'
   | 'save_share_meta'
   | 'publish_visibility';
+
+export type SaveFailureInfo = {
+  // 일시적 네트워크 끊김인지, 그 밖의 저장 오류인지 구분한다.
+  kind: 'network' | 'unknown';
+  stage: SaveFailureStage;
+  // 사용자에게 그대로 보여줄 수 있는 안내 문구.
+  message: string;
+};
+
+// 네트워크 문제가 아닌 저장 실패의 기본 안내 문구.
+export const SAVE_FAILURE_FALLBACK_MESSAGE =
+  '파일 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.';
 
 type SaveDiagnostics = {
   currentStage: SaveFailureStage;
@@ -236,6 +256,7 @@ function getHttpStatus(error: unknown): number | undefined {
 function captureSaveFailure(params: {
   error: unknown;
   failedStages: SaveFailureStage[];
+  failureKind?: SaveFailureInfo['kind'];
   imageFailureCount?: number;
   audioFailureCount?: number;
   dataFailureCount?: number;
@@ -248,10 +269,12 @@ function captureSaveFailure(params: {
   Sentry.withScope(scope => {
     scope.setTag('operation', 'invitation_save');
     scope.setTag('failed_stage', params.failedStages.join(','));
+    scope.setTag('failure_kind', params.failureKind ?? 'unknown');
     scope.setTag('image_failure_count', String(params.imageFailureCount ?? 0));
     scope.setTag('audio_failure_count', String(params.audioFailureCount ?? 0));
     scope.setTag('data_failure_count', String(params.dataFailureCount ?? 0));
     scope.setContext('invitation_save', {
+      failureKind: params.failureKind ?? 'unknown',
       imageFailureCount: params.imageFailureCount ?? 0,
       audioFailureCount: params.audioFailureCount ?? 0,
       dataFailureCount: params.dataFailureCount ?? 0,
@@ -937,7 +960,7 @@ async function runSaveInvitationFlow(
     saveFailedBeforeVisibility +
     (visibility.attempted && !visibility.ok ? 1 : 0);
 
-  const result = {
+  const result: SaveInvitationFlowResult = {
     success: totalFailed === 0,
     invitationUuid: prep.invitationUuid,
     audienceSlug: prep.audienceSlug,
@@ -993,9 +1016,17 @@ async function runSaveInvitationFlow(
       failedStages.push('publish_visibility');
     }
 
+    // 네트워크가 끊겨 실패한 경우와 그 밖의 저장 오류를 구분해 둔다.
+    const failureKind: SaveFailureInfo['kind'] = isDriveNetworkError(
+      firstFailure
+    )
+      ? 'network'
+      : 'unknown';
+
     captureSaveFailure({
       error: firstFailure,
       failedStages,
+      failureKind,
       imageFailureCount: uploadResult.imagesStep.final.fail.length,
       audioFailureCount: uploadResult.audioStep.final.fail.length,
       dataFailureCount: commitResult.dataStep.final.fail.length,
@@ -1003,6 +1034,24 @@ async function runSaveInvitationFlow(
       usedPrepareFallback,
       visibilityStatus: visibility.status,
     });
+
+    result.failure = {
+      kind: failureKind,
+      stage: failedStages[0] ?? diagnostics.currentStage,
+      message:
+        failureKind === 'network'
+          ? DRIVE_NETWORK_USER_MESSAGE
+          : SAVE_FAILURE_FALLBACK_MESSAGE,
+    };
+
+    if (failureKind === 'network') {
+      // 오프라인/일시 차단으로 저장하지 못한 경우는 사용자가 바로 다시 시도할 수 있도록
+      // 원인을 남기고, 무해한 실패임을 콘솔에도 남긴다.
+      console.warn(
+        '[saveInvitationFlow] 네트워크 문제로 저장하지 못했습니다.',
+        firstFailure
+      );
+    }
   }
 
   return result;
@@ -1016,14 +1065,25 @@ export async function saveInvitationFlow(
   try {
     return await runSaveInvitationFlow(params, diagnostics);
   } catch (error) {
+    const networkFailure = isFetchNetworkFailure(error);
+
     captureSaveFailure({
       error,
       failedStages: [diagnostics.currentStage],
+      failureKind: networkFailure ? 'network' : 'unknown',
     });
 
     // 어떤 단계에서든 401로 끝나면 로그인 안내로 이어진다.
     if (!isInvitationSaveAuthRequiredError(error) && getHttpStatus(error) === 401) {
       throw new InvitationSaveAuthRequiredError();
+    }
+
+    // 준비 단계 등에서 날것의 `TypeError: Failed to fetch`가 그대로 올라가지 않도록
+    // 사용자 안내 문구를 가진 오류로 바꿔 던진다.
+    if (networkFailure && !isDriveNetworkError(error)) {
+      throw new DriveNetworkError(DRIVE_NETWORK_USER_MESSAGE, {
+        cause: error,
+      });
     }
 
     throw error;

@@ -305,6 +305,12 @@ const SaveStepView = ({
             ? '저장 완료 · 공개 준비 중이에요.'
             : '성공적으로 저장되었습니다!'}
       </p>
+      {isFail && (
+        <p className="mt-2 text-xs leading-relaxed text-neutral-500">
+          인터넷 연결이나 Google Drive 통신이 잠시 불안정하면 저장하지 못할 수
+          있어요. 잠시 후 다시 시도해 주세요.
+        </p>
+      )}
     </div>
     <div>
       <SaveLottie variant={isFail ? 'fail' : 'success'} />
