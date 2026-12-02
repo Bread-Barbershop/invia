@@ -84,17 +84,26 @@ case "$MODE" in
     [ -n "$TYPE" ] || die "사용법: sh room-poll.sh --append <type> '<json payload>' [event-id]"
     [ -n "$PAYLOAD" ] || PAYLOAD='{}'
 
-    # 회의 ID 해석: 'latest'는 가장 최근 meeting.created 이벤트의 meeting_id 로 바꾼다.
+    # 회의 ID 해석: 좌석 이벤트(agent.added / agent.removed)는 회의실 전역 이벤트이므로
+    # 첫 회의가 열리기 전에도 동작하도록 'room' 으로 보낸다. 그 외 이벤트에서 'latest'는
+    # 가장 최근 meeting.created 이벤트의 meeting_id 로 바꾼다.
     # (화면이 만드는 회의 ID는 UUID라서 'latest'를 그대로 보내면 어느 회의에도 붙지 않는다.)
     if [ -z "$MEETING" ] || [ "$MEETING" = "latest" ]; then
-      CODE=$(request GET "$BASE/rest/v1/room_events?select=meeting_id&type=eq.meeting.created&order=sequence.desc&limit=1")
-      [ "$CODE" = "200" ] || {
-        echo "회의 목록을 읽지 못했습니다: HTTP $CODE" >&2
-        head -c 400 "$TMP" >&2
-        exit 3
-      }
-      MEETING=$(python3 -c 'import json,sys; rows=json.load(open(sys.argv[1])); print(rows[0]["meeting_id"] if rows else "")' "$TMP")
-      [ -n "$MEETING" ] || die "아직 회의가 없습니다. 회의실에서 회의를 먼저 만들거나 ROOM_MEETING_ID 에 회의 ID를 직접 지정하세요."
+      case "$TYPE" in
+        agent.added|agent.removed)
+          MEETING='room'
+          ;;
+        *)
+          CODE=$(request GET "$BASE/rest/v1/room_events?select=meeting_id&type=eq.meeting.created&order=sequence.desc&limit=1")
+          [ "$CODE" = "200" ] || {
+            echo "회의 목록을 읽지 못했습니다: HTTP $CODE" >&2
+            head -c 400 "$TMP" >&2
+            exit 3
+          }
+          MEETING=$(python3 -c 'import json,sys; rows=json.load(open(sys.argv[1])); print(rows[0]["meeting_id"] if rows else "")' "$TMP")
+          [ -n "$MEETING" ] || die "아직 회의가 없습니다. 회의실에서 회의를 먼저 만들거나 ROOM_MEETING_ID 에 회의 ID를 직접 지정하세요."
+          ;;
+      esac
     fi
 
     # 이벤트 ID: 응답을 받지 못해 다시 실행해도 같은 ID로 보내져 중복이 생기지 않는다.

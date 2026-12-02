@@ -70,6 +70,18 @@ export function publicConfig() {
   return cachedConfig ? { ...cachedConfig } : null;
 }
 
+/** 잘못되거나 회수된 키로 인한 인증 거절 오류인지 판별한다. (anon API key 오류와 구분) */
+export function isUnauthorizedKeyError(err) {
+  const message = String(err?.message || '');
+  if (/api key/i.test(message)) return false;
+  return (
+    err?.status === 401 ||
+    err?.status === 403 ||
+    err?.code === '28000' ||
+    /\bunauthorized\b/i.test(message)
+  );
+}
+
 /** 키 관리는 서버(DB)에서만 가능하다. 메모리 모드에서는 이유를 알려 준다. */
 export const MEMORY_KEY_HINT =
   '메모리 모드에서는 키 관리를 쓸 수 없습니다. site/supabase-config.js 에 Project URL 과 publishable 키를 넣으면 회의실이 Supabase 모드로 열리고, 그때 회의실 관리키로 키를 발급·회수할 수 있습니다.';
@@ -118,6 +130,15 @@ export function createMemoryStore() {
       };
       events.push(event);
       return clone(event);
+    },
+    async verifyRoomKey(candidateKey) {
+      if (!String(candidateKey || '').trim()) {
+        const error = new Error('회의실 입장키를 입력해 주세요.');
+        error.status = 401;
+        error.code = '28000';
+        throw error;
+      }
+      return true;
     },
     // 아래 세 개는 서버 저장소에만 있다. 화면은 이 안내 문구를 그대로 보여 준다.
     async listKeys() {

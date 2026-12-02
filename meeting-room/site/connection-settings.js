@@ -26,6 +26,8 @@ const esc = (x = '') =>
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
   );
 
+const shSingleQuote = value => `'${String(value).replace(/'/g, `'\\''`)}'`;
+
 const MODES = {
   supabase: {
     label: 'Supabase 연결됨',
@@ -81,6 +83,17 @@ export function agentGuideText({
     `에이전트 ID: ${agentId}`,
   ];
   if (label && label !== agentId) lines.push(`표시 이름: ${label}`);
+  const registrationPayload = shSingleQuote(
+    JSON.stringify({ id: agentId, name, role: '<역할>' })
+  );
+  const summaryPayload = shSingleQuote(
+    JSON.stringify({
+      id: '<요약 ID>',
+      sourceId: '<원문 ID>',
+      agentId,
+      text: '<요약 본문>',
+    })
+  );
   lines.push(
     '',
     '● 작업 폴더 .env 에 넣을 값 (커밋 금지)',
@@ -95,12 +108,12 @@ export function agentGuideText({
     'sh meeting-room/scripts/room-poll.sh          # 새 이벤트를 읽고 확인 위치 저장',
     'sh meeting-room/scripts/room-poll.sh --ack    # 지금까지를 확인 처리',
     '',
-    '● 첫 연결 때 회의실 좌석에 자신을 표시 (한 번만)',
+    '● 첫 연결 때 회의실 좌석에 자신을 표시 (한 번만 · 회의가 아직 없어도 실행됩니다)',
     '# 키만 발급한 상태에서는 회의실 화면에 보이지 않습니다. 실제로 연결한 뒤 이 이벤트를 남기면 좌석에 나타납니다.',
-    `sh meeting-room/scripts/room-poll.sh --append agent.added '{"id":"${agentId}","name":"${name}","role":"<역할>"}'`,
+    `sh meeting-room/scripts/room-poll.sh --append agent.added ${registrationPayload}`,
     '',
     '● 요약 남기기 (선택)',
-    `sh meeting-room/scripts/room-poll.sh --append summary.added '{"id":"<요약 ID>","sourceId":"<원문 ID>","agentId":"${agentId}","text":"<요약 본문>"}'`,
+    `sh meeting-room/scripts/room-poll.sh --append summary.added ${summaryPayload}`,
     '',
     '● 주의',
     '- 이 키는 비밀번호입니다. 저장소·이슈·채팅에 붙이지 말고 .env 나 비밀 저장소에만 두세요.',
@@ -111,16 +124,20 @@ export function agentGuideText({
   return lines.join('\n');
 }
 
-function joinPanel({ joinOpen }) {
+function joinPanel({ joinOpen, joinError = '', busy = false }) {
   if (!joinOpen) return '';
   return `<form id="room-key-form" class="key-form">
     <label for="room-key">회의실 입장키 <small>팀에서 받은 키 · 이 브라우저에만 저장</small></label>
-    <input id="room-key" name="roomKey" type="password" autocomplete="off" spellcheck="false" placeholder="회의실 입장키를 붙여넣으세요" />
+    <input id="room-key" name="roomKey" type="password" autocomplete="off" spellcheck="false" placeholder="회의실 입장키를 붙여넣으세요" ${busy ? 'disabled' : ''} />
     <div class="key-actions">
-      <button class="primary" type="submit">회의실 입장키 저장하고 입장</button>
-      <button type="button" data-action="close-join">닫기</button>
+      <button class="primary" type="submit" ${busy ? 'disabled' : ''}>${busy ? '입장키 확인 중…' : '회의실 입장키 저장하고 입장'}</button>
+      <button type="button" data-action="close-join" ${busy ? 'disabled' : ''}>닫기</button>
     </div>
-    <p class="key-state">회의를 읽는 것은 누구나 가능하고, 기록을 남기려면 회의실 입장키가 한 번 필요합니다.</p>
+    ${
+      joinError
+        ? `<p class="key-error" role="alert">${esc(joinError)}</p>`
+        : '<p class="key-state">회의를 읽는 것은 누구나 가능하고, 기록을 남기려면 올바른 회의실 입장키가 한 번 필요합니다.</p>'
+    }
   </form>`;
 }
 
@@ -290,6 +307,18 @@ function agentPanel(ui) {
   </section>`;
 }
 
+function pendingSeatRemovalBox(items = [], { busy = false } = {}) {
+  if (!items.length) return '';
+  return items
+    .map(
+      item => `<div class="key-error" role="alert" data-pending-seat="${esc(item.id)}">
+      <p>키 <code>${esc(item.id)}</code>는 회수되었지만 회의실 좌석에서 빼는 기록(agent.removed)을 남기지 못했습니다: ${esc(item.error)}</p>
+      <button type="button" data-action="retry-remove-seat" data-id="${esc(item.id)}" ${busy ? 'disabled' : ''}>좌석 정리 다시 시도</button>
+    </div>`
+    )
+    .join('');
+}
+
 function managePanel(ui) {
   if (!ui.manageOpen) return '';
   const keys = ui.keys || [];
@@ -310,6 +339,7 @@ function managePanel(ui) {
               ? `<p class="key-error" role="alert">${esc(ui.panelError)}</p>`
               : ''
           }
+    ${pendingSeatRemovalBox(ui.pendingSeatRemovals, { busy: ui.busy })}
     ${issuedBox(ui)}
     <h5>에이전트 입장키 <small>피클 등 에이전트가 room-poll.sh 로 쓰는 키</small></h5>
     ${keyTable(agentKeys, 'agent', { busy: ui.busy })}
@@ -353,13 +383,20 @@ export function renderConnectionSettings(state = {}, ui = {}) {
       <button type="button" data-action="${manageOpen ? 'close-manage' : 'open-manage'}" aria-expanded="${manageOpen}">회의실 관리하기</button>      <button type="button" class="danger" data-action="leave-room">회의실 나가기</button>
     </div>
     <p class="key-state">에이전트 입장하기 — 피클(에이전트)이 쓸 에이전트 입장키를 발급하고, 채팅창에 붙여넣을 입장 안내문을 복사합니다. 회의실 관리하기 — 회의실 관리키로 들어가 키를 추가·회수합니다. 회의실 나가기 — 이 브라우저의 회의실 입장키를 지웁니다.</p>
+    ${
+      !manageOpen && ui.pendingSeatRemovals?.length
+        ? `<p class="key-error" role="alert">회수된 에이전트의 좌석 정리가 아직 끝나지 않았습니다(${ui.pendingSeatRemovals
+            .map(item => esc(item.id))
+            .join(', ')}). 「회의실 관리하기」를 열어 다시 시도해 주세요.</p>`
+        : ''
+    }
     ${agentPanel({ ...ui, agentOpen })}
     ${managePanel({ ...ui, manageOpen })}`
         : `<div class="entry-actions">
       <button type="button" class="primary" data-action="${joinOpen ? 'close-join' : 'open-join'}" aria-expanded="${joinOpen}">회의실 입장하기</button>
     </div>
     <p class="key-state">팀에서 받은 회의실 입장키를 이 브라우저에 저장하면 입장이 끝납니다. 입장 전에는 에이전트 입장·회의실 관리·나가기가 보이지 않습니다.</p>
-    ${joinPanel({ joinOpen })}`;
+    ${joinPanel({ joinOpen, joinError: ui.joinError, busy: ui.busy })}`;
   return `<section aria-labelledby="connection-settings-title" class="connection">
     <h3 id="connection-settings-title">연결 상태</h3>
     <p><strong>${info.label}</strong> · ${info.detail}</p>

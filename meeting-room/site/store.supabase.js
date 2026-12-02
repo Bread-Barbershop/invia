@@ -136,8 +136,15 @@ export function createSupabaseStore({
       return events;
     },
 
-    async appendEvent({ id = crypto.randomUUID(), meetingId, type, payload }) {
-      const keyValue = roomKeyValue();
+    async appendEvent({
+      id = crypto.randomUUID(),
+      meetingId,
+      type,
+      payload,
+      roomKey: overrideKey,
+    }) {
+      const keyValue =
+        overrideKey !== undefined ? String(overrideKey || '').trim() : roomKeyValue();
       if (!keyValue)
         throw new Error('회의실 입장키가 없습니다. 설정에서 회의실 입장키를 먼저 입력해 주세요.');
       const res = await check(
@@ -155,6 +162,51 @@ export function createSupabaseStore({
         '이벤트 추가'
       );
       return toEvent(await res.json());
+    },
+
+    /**
+     * 회의실 입장키가 서버에서 유효한지 부작용 없이 확인한다.
+     * room_append RPC는 actor_for(p_key)를 먼저 검사해 무효 키면 28000(unauthorized)을 내고,
+     * 유효 키면 null meeting_id 제약(23502)에 걸려 아무 행도 쓰지 않고 즉시 롤백된다.
+     */
+    async verifyRoomKey(candidateKey = roomKeyValue()) {
+      const value = String(candidateKey || '').trim();
+      if (!value) {
+        const error = new Error('회의실 입장키를 입력해 주세요.');
+        error.status = 401;
+        error.code = '28000';
+        throw error;
+      }
+      const res = await fetchImpl(`${base}/rpc/${RPC}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          p_key: value,
+          p_id: null,
+          p_meeting_id: null,
+          p_type: null,
+          p_payload: null,
+        }),
+      });
+      if (res.ok) return true;
+      let body = null;
+      try {
+        body = await res.json();
+      } catch {
+        /* 본문이 없거나 JSON이 아니면 상태 코드만 남긴다 */
+      }
+      const message = body?.message || body?.error || `${res.status}`;
+      const code = body?.code;
+      if (
+        code === '23502' ||
+        /not-null|null value in column/i.test(String(message))
+      ) {
+        return true;
+      }
+      const error = new Error(`입장키 확인 실패: ${message}`);
+      error.status = res.status;
+      error.code = code;
+      throw error;
     },
 
     /** 회의실 관리키가 맞으면 키 목록(해시 없음)을 돌려준다. 틀리면 403 오류. */

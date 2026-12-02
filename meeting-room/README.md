@@ -103,7 +103,7 @@ sh meeting-room/scripts/room-poll.sh --append summary.added '{"id":"s1","sourceI
 
 - 같은 `id`로 다시 보내도 새 행이 생기지 않습니다(멱등). 내용이 다르면 `409 event id conflict`.
 - `--append` 는 선택 인자로 이벤트 ID를 받습니다(`--append TYPE '<json>' <event-id>`). 생략하면 새 ID를 만들되 응답을 확실히 받을 때까지 `<state>.pending` 에 보관하고, **같은 명령을 다시 실행하면 그 ID로 재전송**합니다. 그래서 응답이 유실돼도 요약·상태 이벤트가 두 번 생기지 않습니다.
-- `ROOM_MEETING_ID=latest`(기본)는 가장 최근 `meeting.created` 의 회의 ID로 해석됩니다. 화면이 만드는 회의 ID는 UUID라서 `latest`를 그대로 보내면 어느 회의에도 붙지 않습니다. 회의가 아직 없으면 `--append` 는 exit 2로 멈춥니다.
+- `ROOM_MEETING_ID=latest`(기본)는 가장 최근 `meeting.created` 의 회의 ID로 해석됩니다. 화면이 만드는 회의 ID는 UUID라서 `latest`를 그대로 보내면 어느 회의에도 붙지 않습니다. 아직 회의가 없을 때도 좌석 등록(`agent.added`)·회수(`agent.removed`)는 회의실 전역(`room`)으로 바로 기록되며, 요약 등 회의별 `--append` 는 회의가 없으면 exit 2로 멈춥니다.
 - 마지막으로 본 `sequence` 는 기본적으로 `${TMPDIR:-/tmp}/invia-room-poll.<project-ref>.<에이전트키해시>.state` 에 에이전트별로 저장됩니다. 한 호스트에서 여러 에이전트를 돌려도 한쪽의 `--ack` 이 다른 쪽 커서를 당기지 않습니다. 같은 파일을 공유하려면 `ROOM_STATE_FILE` 을 지정하세요.
 - `actor_id`는 서버가 키로 정합니다. 클라이언트가 남의 이름으로 쓸 수 없습니다.
 - 여러 에이전트가 같은 원문을 읽어도 되고, 화면에서는 `actor_id`로 구분됩니다.
