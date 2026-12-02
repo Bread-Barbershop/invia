@@ -190,4 +190,11 @@ export const SHOWCASE_PHOTOS = {
   winterGardenCeremony: '/images/showcase/winter-garden-ceremony.webp',
   winterGardenTable: '/images/showcase/winter-garden-table.webp',
   winterGardenWindow: '/images/showcase/winter-garden-window.webp',
+  baekilCover: '/images/showcase/baekil-cover.webp',
+  baekilCrib: '/images/showcase/baekil-crib.webp',
+  baekilHands: '/images/showcase/baekil-hands.webp',
+  baekilCake: '/images/showcase/baekil-cake.webp',
+  baekilHanok: '/images/showcase/baekil-hanok.webp',
+  baekilBooties: '/images/showcase/baekil-booties.webp',
+  baekilTea: '/images/showcase/baekil-tea.webp',
 } as const;
