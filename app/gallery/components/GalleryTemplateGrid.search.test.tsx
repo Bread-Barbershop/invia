@@ -24,10 +24,10 @@ describe('갤러리 검색', () => {
   });
 
   it('받침이 있는 검색어에는 과 를 붙인다', () => {
-    renderGallery('모던');
+    renderGallery('없는단어집');
 
     expect(
-      screen.getByText('‘모던’과 맞는 템플릿이 없어요.')
+      screen.getByText('‘없는단어집’과 맞는 템플릿이 없어요.')
     ).toBeInTheDocument();
   });
 
