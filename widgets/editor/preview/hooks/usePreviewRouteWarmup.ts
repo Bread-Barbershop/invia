@@ -115,17 +115,20 @@ async function runPreviewWarmup(): Promise<void> {
       collectCurrentDocumentAssets()
     );
 
-    await Promise.allSettled(
+    const results = await Promise.allSettled(
       assetUrls.map(async assetUrl => {
         const assetResponse = await globalThis.fetch(assetUrl, {
           credentials: 'same-origin',
         });
-        if (!assetResponse?.ok) return;
+        if (!assetResponse?.ok) return false;
         await assetResponse.arrayBuffer?.();
         warmedAssets.add(assetUrl);
+        return true;
       })
     );
-    warmedUp = true;
+    warmedUp = results.every(
+      result => result.status === 'fulfilled' && result.value === true
+    );
   } catch {
     // 오프라인·테스트 환경의 워밍업 실패는 실제 미리보기 클릭을 막지 않는다.
   }

@@ -144,4 +144,90 @@ describe('usePreviewRouteWarmup', () => {
 
     expect(true).toBe(true);
   });
+
+  it('일부 정적 청크 요청이 실패하면 완료로 간주하지 않고 다음 시도에서 실패한 청크만 다시 받는다', async () => {
+    let previewChunkAttempts = 0;
+    mockFetch.mockImplementation(async (input: unknown) => {
+      if (input === INVITATION_PREVIEW_PATH) {
+        return {
+          ok: true,
+          text: async () => PREVIEW_HTML,
+        };
+      }
+      if (input === '/_next/static/chunks/preview-only.js') {
+        previewChunkAttempts += 1;
+        if (previewChunkAttempts === 1) {
+          return { ok: false, status: 503 };
+        }
+      }
+      return {
+        ok: true,
+        arrayBuffer: async () => new ArrayBuffer(8),
+      };
+    });
+
+    const { result } = renderWarmup();
+
+    await act(async () => {
+      result.current();
+      await Promise.resolve();
+    });
+
+    expect(previewChunkAttempts).toBe(1);
+
+    await act(async () => {
+      result.current();
+      await Promise.resolve();
+    });
+
+    expect(previewChunkAttempts).toBe(2);
+    const cssCalls = mockFetch.mock.calls.filter(
+      ([url]) => url === '/_next/static/css/preview.css'
+    );
+    expect(cssCalls).toHaveLength(1);
+
+    const callsAfterAllSucceeded = mockFetch.mock.calls.length;
+    await act(async () => {
+      result.current();
+      await Promise.resolve();
+    });
+    expect(mockFetch).toHaveBeenCalledTimes(callsAfterAllSucceeded);
+  });
+
+  it('정적 청크 요청이 네트워크 예외로 거부돼도 다음 시도에서 다시 받는다', async () => {
+    let shouldReject = true;
+    mockFetch.mockImplementation(async (input: unknown) => {
+      if (input === INVITATION_PREVIEW_PATH) {
+        return {
+          ok: true,
+          text: async () => PREVIEW_HTML,
+        };
+      }
+      if (input === '/_next/static/chunks/preview-only.js' && shouldReject) {
+        shouldReject = false;
+        throw new Error('temporary failure');
+      }
+      return {
+        ok: true,
+        arrayBuffer: async () => new ArrayBuffer(8),
+      };
+    });
+
+    const { result } = renderWarmup();
+
+    await act(async () => {
+      result.current();
+      await Promise.resolve();
+    });
+
+    await act(async () => {
+      result.current();
+      await Promise.resolve();
+    });
+
+    const previewChunkCalls = mockFetch.mock.calls.filter(
+      ([url]) => url === '/_next/static/chunks/preview-only.js'
+    );
+    expect(previewChunkCalls).toHaveLength(2);
+  });
 });
