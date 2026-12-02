@@ -28,6 +28,10 @@ function renderWarmup() {
 
 describe('usePreviewRouteWarmup', () => {
   const originalFetch = global.fetch;
+  const originalConnection = Object.getOwnPropertyDescriptor(
+    navigator,
+    'connection'
+  );
 
   beforeEach(() => {
     jest.useFakeTimers();
@@ -56,6 +60,11 @@ describe('usePreviewRouteWarmup', () => {
     });
     jest.useRealTimers();
     global.fetch = originalFetch;
+    if (originalConnection) {
+      Object.defineProperty(navigator, 'connection', originalConnection);
+    } else {
+      Reflect.deleteProperty(navigator, 'connection');
+    }
     document
       .querySelectorAll('script[data-warmup-test], link[data-warmup-test]')
       .forEach(node => node.remove());
@@ -122,6 +131,28 @@ describe('usePreviewRouteWarmup', () => {
       await Promise.resolve();
     });
     expect(mockFetch).toHaveBeenCalledTimes(callCountAfterHover);
+  });
+
+  it('데이터 절약 모드에서는 반환된 워밍업 함수를 직접 호출해도 요청하지 않는다', async () => {
+    Object.defineProperty(navigator, 'connection', {
+      configurable: true,
+      value: { saveData: true },
+    });
+
+    const { result } = renderWarmup();
+
+    await act(async () => {
+      result.current();
+      await Promise.resolve();
+    });
+
+    expect(mockFetch).not.toHaveBeenCalled();
+
+    await act(async () => {
+      jest.advanceTimersByTime(2_000);
+      await Promise.resolve();
+    });
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it('fetch가 없거나 실패해도 예외를 던지지 않는다', async () => {

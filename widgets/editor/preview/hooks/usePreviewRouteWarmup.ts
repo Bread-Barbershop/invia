@@ -165,6 +165,8 @@ export function usePreviewRouteWarmup() {
   const requestedRef = useRef(false);
 
   const warmUp = useCallback(() => {
+    if (isDataSaverEnabled()) return;
+
     requestedRef.current = true;
     startPreviewWarmup();
   }, []);
@@ -172,7 +174,7 @@ export function usePreviewRouteWarmup() {
   useEffect(
     () =>
       scheduleWhenIdle(() => {
-        if (requestedRef.current || isDataSaverEnabled()) return;
+        if (requestedRef.current) return;
         warmUp();
       }),
     [warmUp]
