@@ -10,14 +10,19 @@ import {
 } from '@/shared/data/invitationTemplates/recommend';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
-import { useInvitationTemplate } from '@/widgets/editor/preview/hooks/useInvitationTemplate';
 
 /**
  * 지금 작성 중인 초대장(행사 유형·페이지 구성·제목/인사말·색감)을 읽어
  * 어울리는 표지를 패널 맨 위에 먼저 보여 준다.
  * 누르면 표지만 바뀌고 본문과 입력한 내용은 그대로다.
  */
-export function PosterRecommendationStrip() {
+export function PosterRecommendationStrip({
+  isApplying = false,
+  onSelectTemplate,
+}: {
+  isApplying?: boolean;
+  onSelectTemplate: (id: string) => void;
+}) {
   const { block, stylePresetId, titleColor } = useEditorStore(
     useShallow(state => ({
       block: state.block,
@@ -25,7 +30,6 @@ export function PosterRecommendationStrip() {
       titleColor: state.titleData?.color ?? null,
     }))
   );
-  const { applyTemplate, isApplying } = useInvitationTemplate();
   const headingId = useId();
   const hintId = useId();
 
@@ -73,9 +77,7 @@ export function PosterRecommendationStrip() {
             <button
               type="button"
               disabled={isApplying}
-              onClick={() =>
-                void applyTemplate(template.id, { posterOnly: true })
-              }
+              onClick={() => onSelectTemplate(template.id)}
               aria-label={`${template.name} 표지 바로 적용`}
               title={`${template.name} · ${reasons.join(' · ')}`}
               className="group flex w-full cursor-pointer flex-col text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-50"

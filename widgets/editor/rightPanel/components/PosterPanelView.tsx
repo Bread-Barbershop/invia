@@ -18,7 +18,10 @@ export function PosterPanelView({
 }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <PosterRecommendationStrip />
+      <PosterRecommendationStrip
+        isApplying={isApplying}
+        onSelectTemplate={onSelectTemplate}
+      />
       {templates.length === 0 ? (
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-lg bg-black/[0.02] px-4 py-10 text-center">
           <Search className="mb-1 size-7 text-neutral-300" aria-hidden="true" />

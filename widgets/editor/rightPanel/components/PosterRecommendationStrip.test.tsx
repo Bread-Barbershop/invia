@@ -9,13 +9,7 @@ import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 
 import { PosterRecommendationStrip } from './PosterRecommendationStrip';
 
-const mockApplyTemplate = jest.fn();
-jest.mock('@/widgets/editor/preview/hooks/useInvitationTemplate', () => ({
-  useInvitationTemplate: () => ({
-    applyTemplate: mockApplyTemplate,
-    isApplying: false,
-  }),
-}));
+const mockSelectTemplate = jest.fn();
 
 const block = (
   component: string,
@@ -28,12 +22,14 @@ const setBlocks = (blocks: ReturnType<typeof block>[]) =>
 
 describe('이 초대장에 어울리는 표지', () => {
   beforeEach(() => {
-    mockApplyTemplate.mockClear();
+    mockSelectTemplate.mockClear();
     useEditorStore.setState({ block: [] });
   });
 
   it('아직 블록이 없으면 추천을 보여 주지 않는다', () => {
-    render(<PosterRecommendationStrip />);
+    render(
+      <PosterRecommendationStrip onSelectTemplate={mockSelectTemplate} />
+    );
 
     expect(
       screen.queryByRole('heading', { name: '이 초대장에 어울리는 표지' })
@@ -50,7 +46,9 @@ describe('이 초대장에 어울리는 표지', () => {
       block('place', 'wedding'),
     ]);
 
-    render(<PosterRecommendationStrip />);
+    render(
+      <PosterRecommendationStrip onSelectTemplate={mockSelectTemplate} />
+    );
 
     expect(
       screen.getByRole('heading', { name: '이 초대장에 어울리는 표지' })
@@ -83,7 +81,9 @@ describe('이 초대장에 어울리는 표지', () => {
       block('timeline', 'seminar'),
     ]);
 
-    render(<PosterRecommendationStrip />);
+    render(
+      <PosterRecommendationStrip onSelectTemplate={mockSelectTemplate} />
+    );
 
     const buttons = screen.getAllByRole('button', {
       name: /표지 바로 적용$/,
@@ -97,15 +97,15 @@ describe('이 초대장에 어울리는 표지', () => {
       template => template.name === appliedName
     );
 
-    expect(mockApplyTemplate).toHaveBeenCalledTimes(1);
-    expect(mockApplyTemplate).toHaveBeenCalledWith(appliedTemplate?.id, {
-      posterOnly: true,
-    });
+    expect(mockSelectTemplate).toHaveBeenCalledTimes(1);
+    expect(mockSelectTemplate).toHaveBeenCalledWith(appliedTemplate?.id);
     expect(appliedTemplate?.type).toBe('seminar');
   });
 
   it('블록이 바뀌면 추천도 그 내용으로 다시 고른다', () => {
-    const { rerender } = render(<PosterRecommendationStrip />);
+    const { rerender } = render(
+      <PosterRecommendationStrip onSelectTemplate={mockSelectTemplate} />
+    );
     expect(
       screen.queryByRole('heading', { name: '이 초대장에 어울리는 표지' })
     ).not.toBeInTheDocument();
@@ -114,7 +114,9 @@ describe('이 초대장에 어울리는 표지', () => {
       block('greeting', 'birthday', { title: '민혁이의 스물일곱 번째 생일' }),
       block('gallery', 'birthday'),
     ]);
-    rerender(<PosterRecommendationStrip />);
+    rerender(
+      <PosterRecommendationStrip onSelectTemplate={mockSelectTemplate} />
+    );
 
     const buttons = screen.getAllByRole('button', {
       name: /표지 바로 적용$/,
