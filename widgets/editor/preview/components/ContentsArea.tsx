@@ -3,10 +3,12 @@ import { RefObject, useMemo } from 'react';
 import { useShallow } from 'zustand/shallow';
 
 import { UtilityButton } from '@/components/atoms/button';
+import StarterBlockSetPicker from '@/features/editor/starter-block-set/StarterBlockSetPicker';
 import { componentCls } from '@/shared/data/componentsInfo/componentInfo';
 import { prioritizeComponentCategories } from '@/shared/data/componentsInfo/componentOrder';
 import { filterComponentCategories } from '@/shared/data/componentsInfo/componentSearch';
 import type { InvitationTemplateType } from '@/shared/data/invitationTemplates';
+import { STARTER_BLOCK_SETS } from '@/shared/data/starterBlockSets';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { InvitationType } from '@/shared/types/block';
 import { BlockType } from '@/shared/types/editor';
@@ -34,6 +36,7 @@ interface Props {
   currentType?: InvitationType | null;
   onOpenTemplatePicker: (type: InvitationTemplateType) => void;
   onOpenMealMenuPicker: (type: InvitationType) => void;
+  onAppliedStarterSet?: () => void;
 }
 
 function ContentsArea({
@@ -43,6 +46,7 @@ function ContentsArea({
   currentType = null,
   onOpenTemplatePicker,
   onOpenMealMenuPicker,
+  onAppliedStarterSet,
 }: Props) {
   const { addBlock, selectedBlock, addAllBlock, setIsEdit } = useEditorStore(
     useShallow(state => ({
@@ -134,74 +138,90 @@ function ContentsArea({
           </p>
         </div>
       ) : (
-        visibleCategories.map(items => (
-          <div key={items.english} data-type={items.english}>
-            <div className="font-semibold flex justify-between items-center h-11">
-              <div className="flex items-center gap-1.5">
-                <h2 className="text-sm font-semibold">{items.korea}</h2>
-                {!query && items.english === currentType && (
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
-                    현재 초대장
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-2">
-                {items.english !== 'etc' && items.english !== 'layout' && (
-                  <UtilityButton
-                    className="text-primary w-fit"
-                    aria-label={`${items.korea} 템플릿 선택 열기`}
-                    onClick={() => {
-                      const type = items.english;
-                      if (type !== 'etc' && type !== 'layout')
-                        onOpenTemplatePicker(type);
-                    }}
-                  >
-                    템플릿 사용하기
-                  </UtilityButton>
-                )}
-                <UtilityButton
-                  className="text-primary w-fit"
-                  onClick={() => handleAddAll(items)}
-                >
-                  모두 추가하기
-                </UtilityButton>
-              </div>
-            </div>
-            <div>
-              <ul className="grid grid-cols-5 gap-x-7 gap-y-0.5 ">
-                {items.list.map((item, index) => (
-                  <li key={index} className="h-11 w-25.25">
-                    <button
-                      type="button"
-                      className="flex size-full items-center gap-0.5 rounded-sm transition-opacity hover:opacity-80"
+        visibleCategories.map(items => {
+          const starterSet = query
+            ? undefined
+            : STARTER_BLOCK_SETS.find(set => set.type === items.english);
+
+          return (
+            <div key={items.english} data-type={items.english}>
+              <div className="font-semibold flex justify-between items-center h-11">
+                <div className="flex items-center gap-1.5">
+                  <h2 className="text-sm font-semibold">{items.korea}</h2>
+                  {!query && items.english === currentType && (
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                      현재 초대장
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  {items.english !== 'etc' && items.english !== 'layout' && (
+                    <UtilityButton
+                      className="text-primary w-fit"
+                      aria-label={`${items.korea} 템플릿 선택 열기`}
                       onClick={() => {
-                        if (item.component === 'mealMenu') {
-                          onOpenMealMenuPicker(
-                            resolveInvitationType(items.english)
-                          );
-                        } else {
-                          handleAddComponent(items.english, item.component);
-                        }
+                        const type = items.english;
+                        if (type !== 'etc' && type !== 'layout')
+                          onOpenTemplatePicker(type);
                       }}
                     >
-                      <span
-                        aria-hidden="true"
-                        className={`shrink-0 text-white rounded-sm w-4.5 h-4.5 flex-center font-normal text-xs ${COLORS[items.english]}`}
+                      템플릿 사용하기
+                    </UtilityButton>
+                  )}
+                  {starterSet ? (
+                    <StarterBlockSetPicker
+                      variant="compact"
+                      set={starterSet}
+                      onAddAll={() => handleAddAll(items)}
+                      onApplied={onAppliedStarterSet}
+                    />
+                  ) : (
+                    <UtilityButton
+                      className="text-primary w-fit"
+                      aria-label={`${items.korea} 모두 추가하기`}
+                      onClick={() => handleAddAll(items)}
+                    >
+                      모두 추가하기
+                    </UtilityButton>
+                  )}
+                </div>
+              </div>
+              <div>
+                <ul className="grid grid-cols-5 gap-x-7 gap-y-0.5 ">
+                  {items.list.map((item, index) => (
+                    <li key={index} className="h-11 w-25.25">
+                      <button
+                        type="button"
+                        className="flex size-full items-center gap-0.5 rounded-sm transition-opacity hover:opacity-80"
+                        onClick={() => {
+                          if (item.component === 'mealMenu') {
+                            onOpenMealMenuPicker(
+                              resolveInvitationType(items.english)
+                            );
+                          } else {
+                            handleAddComponent(items.english, item.component);
+                          }
+                        }}
                       >
-                        {index + 1}
-                      </span>
-                      <span className="font-normal text-[13px] flex-1 flex flex-wrap justify-center text-center break-keep">
-                        <BlockLabel component={item.component}>
-                          {item.contents}
-                        </BlockLabel>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+                        <span
+                          aria-hidden="true"
+                          className={`shrink-0 text-white rounded-sm w-4.5 h-4.5 flex-center font-normal text-xs ${COLORS[items.english]}`}
+                        >
+                          {index + 1}
+                        </span>
+                        <span className="font-normal text-[13px] flex-1 flex flex-wrap justify-center text-center break-keep">
+                          <BlockLabel component={item.component}>
+                            {item.contents}
+                          </BlockLabel>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
-          </div>
-        ))
+          );
+        })
       )}
     </div>
   );

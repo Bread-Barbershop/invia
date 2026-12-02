@@ -39,12 +39,64 @@ describe('StarterBlockSetPicker', () => {
     expect(buttons[0]).toHaveAccessibleName('세미나·모임 기본 구성 넣기');
   });
 
-  it('패널 모드에서는 스타터 세트 제목만 간단히 보여 준다', () => {
-    render(<StarterBlockSetPicker variant="panel" />);
+  it('카테고리 옵션에서 기본 구성과 전체 추가를 고를 수 있다', async () => {
+    const onAddAll = jest.fn();
+    render(
+      <StarterBlockSetPicker
+        variant="compact"
+        set={seminarSet}
+        onAddAll={onAddAll}
+      />
+    );
 
+    const options = screen.getByRole('button', {
+      name: '세미나·모임 블록 추가 옵션',
+    });
+    expect(options).toHaveAttribute('aria-expanded', 'false');
     expect(
-      screen.getByRole('heading', { name: '스타터 세트' })
+      screen.queryByRole('button', { name: '세미나·모임 기본 구성 추가' })
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(options);
+
+    expect(options).toHaveAttribute('aria-expanded', 'true');
+    const addBasic = screen.getByRole('button', {
+      name: '세미나·모임 기본 구성 추가',
+    });
+    expect(
+      screen.getByRole('button', { name: '세미나·모임 모두 추가하기' })
     ).toBeInTheDocument();
+
+    await userEvent.click(addBasic);
+
+    expect(options).toHaveAttribute('aria-expanded', 'false');
+    expect(options).toHaveFocus();
+    expect(
+      useEditorStore.getState().block.map(block => block.component)
+    ).toEqual([...seminarSet.components]);
+  });
+
+  it('전체 추가를 선택하면 옵션을 닫고 기존 동작을 호출한다', async () => {
+    const onAddAll = jest.fn();
+    render(
+      <StarterBlockSetPicker
+        variant="compact"
+        set={seminarSet}
+        onAddAll={onAddAll}
+      />
+    );
+
+    const options = screen.getByRole('button', {
+      name: '세미나·모임 블록 추가 옵션',
+    });
+    await userEvent.click(options);
+    await userEvent.click(
+      screen.getByRole('button', { name: '세미나·모임 모두 추가하기' })
+    );
+
+    expect(options).toHaveAttribute('aria-expanded', 'false');
+    expect(options).toHaveFocus();
+    expect(onAddAll).toHaveBeenCalledTimes(1);
   });
 
   it('세트를 누르면 블록이 캔버스에 들어가고 결과를 알려 준다', async () => {
@@ -55,9 +107,9 @@ describe('StarterBlockSetPicker', () => {
       screen.getByRole('button', { name: '세미나·모임 기본 구성 넣기' })
     );
 
-    expect(useEditorStore.getState().block.map(block => block.component)).toEqual(
-      [...seminarSet.components]
-    );
+    expect(
+      useEditorStore.getState().block.map(block => block.component)
+    ).toEqual([...seminarSet.components]);
     expect(useToastStore.getState().message).toBe(
       '세미나·모임 기본 구성 6개 블록을 넣었어요.'
     );

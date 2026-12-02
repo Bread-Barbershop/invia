@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, useRef, useState } from 'react';
 
 import {
   getStarterBlockSets,
@@ -16,9 +16,13 @@ interface Props {
   currentType?: InvitationType | null;
   /**
    * guide: 빈 캔버스 안내 안에 넣는 2열 카드
-   * panel: 블록 추가 패널 위에 넣는 한 줄 칩
+   * compact: 블록 카테고리에서 추가 방식을 고르는 인라인 disclosure
    */
-  variant?: 'guide' | 'panel';
+  variant?: 'guide' | 'compact';
+  /** compact 모드에서 추가할 카테고리 기본 구성. */
+  set?: StarterBlockSet;
+  /** compact 모드에서 전체 카테고리를 추가할 동작. */
+  onAddAll?: () => void;
   /** 세트를 실제로 넣은 뒤 할 일(패널 닫기 등). */
   onApplied?: () => void;
 }
@@ -33,12 +37,22 @@ const HELP_TEXT =
 export default function StarterBlockSetPicker({
   currentType = null,
   variant = 'guide',
+  set,
+  onAddAll,
   onApplied,
 }: Props) {
   const titleId = useId();
   const helpId = useId();
+  const optionsId = useId();
+  const optionsButtonRef = useRef<HTMLButtonElement>(null);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const sets = getStarterBlockSets(currentType);
   const { success, info } = useToast();
+
+  const closeOptions = () => {
+    setOptionsOpen(false);
+    optionsButtonRef.current?.focus();
+  };
 
   const handleApply = (set: StarterBlockSet) => {
     const result = applyStarterBlockSet(set);
@@ -59,59 +73,52 @@ export default function StarterBlockSetPicker({
     onApplied?.();
   };
 
-  if (variant === 'panel') {
+  if (variant === 'compact') {
+    if (!set) return null;
+
     return (
-      <section
-        aria-labelledby={titleId}
-        aria-describedby={helpId}
-        className="flex flex-col gap-1 px-4"
-      >
-        <div className="flex items-baseline justify-between gap-2">
-          <h3
-            id={titleId}
-            className="shrink-0 text-[13px] font-semibold leading-5 text-text-plain"
+      <div className="flex items-center gap-1.5 whitespace-nowrap">
+        <button
+          ref={optionsButtonRef}
+          type="button"
+          aria-label={`${set.shortLabel} 블록 추가 옵션`}
+          aria-expanded={optionsOpen}
+          aria-controls={optionsId}
+          className="min-h-11 cursor-pointer list-none rounded px-2 text-[13px] font-medium text-primary transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          onClick={() => setOptionsOpen(open => !open)}
+        >
+          블록 추가 옵션
+        </button>
+        <div
+          id={optionsId}
+          hidden={!optionsOpen}
+          className="flex items-center gap-1.5"
+        >
+          <button
+            type="button"
+            aria-label={`${set.shortLabel} 기본 구성 추가`}
+            title={`${set.description}. 이미 있는 블록은 건너뛰고, 추가한 블록은 되돌릴 수 있어요.`}
+            className="min-h-11 rounded px-2 text-[13px] font-medium text-primary transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            onClick={() => {
+              closeOptions();
+              handleApply(set);
+            }}
           >
-            스타터 세트
-          </h3>
-          <span className="truncate text-[11px] text-text-tertiary">
-            이미 있는 블록은 건너뛰고 채워요
-          </span>
+            기본 구성 추가
+          </button>
+          <button
+            type="button"
+            aria-label={`${set.shortLabel} 모두 추가하기`}
+            className="min-h-11 rounded px-2 text-[13px] font-medium text-primary transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            onClick={() => {
+              closeOptions();
+              onAddAll?.();
+            }}
+          >
+            모두 추가하기
+          </button>
         </div>
-        <p id={helpId} className="sr-only">
-          {HELP_TEXT}
-        </p>
-        <ul className="popup-custom-scrollbar flex gap-1.5 overflow-x-auto pb-1">
-          {sets.map(set => (
-            <li key={set.id} className="shrink-0">
-              <button
-                type="button"
-                aria-label={`${set.label} 넣기`}
-                title={set.description}
-                className="flex min-h-11 w-28 cursor-pointer flex-col items-start justify-center gap-0.5 rounded-lg border border-[#E8EAEE] bg-white px-2.5 py-1.5 text-left transition-colors hover:border-neutral-400 hover:bg-[#F7F8FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                onClick={() => handleApply(set)}
-              >
-                <span className="flex w-full items-center gap-1">
-                  <span className="truncate text-[12px] font-semibold text-text-plain">
-                    {set.shortLabel}
-                  </span>
-                  {currentType === set.type && (
-                    <span
-                      aria-hidden="true"
-                      className="size-1.5 shrink-0 rounded-full bg-primary"
-                    />
-                  )}
-                </span>
-                <span className="text-[11px] leading-4 text-text-tertiary">
-                  {set.components.length}개 블록
-                  {currentType === set.type && (
-                    <span className="sr-only"> · 현재 초대장 유형</span>
-                  )}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+      </div>
     );
   }
 

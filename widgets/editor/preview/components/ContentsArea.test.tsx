@@ -91,6 +91,49 @@ describe('ContentsArea 컴포넌트', () => {
     expect(mockSetIsEdit).toHaveBeenCalledWith(false);
   });
 
+  it('검색 중 모두 추가하기는 현재 검색 결과에 직접 추가한다', () => {
+    render(
+      <ContentsArea
+        scrollContainerRef={scrollContainerRef}
+        searchQuery="신랑신부"
+        onOpenTemplatePicker={mockOpenTemplatePicker}
+        onOpenMealMenuPicker={mockOpenMealMenuPicker}
+      />
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: '결혼식 모두 추가하기' })
+    );
+
+    expect(mockAddBlock).toHaveBeenCalledTimes(1);
+    expect(mockAddBlock).toHaveBeenCalledWith(
+      'wedding',
+      'coupleIntroduction',
+      expect.any(String)
+    );
+    expect(mockAddAllBlock).not.toHaveBeenCalled();
+  });
+
+  it('기본 구성이 없는 분류에서는 기존 전체 추가 버튼을 유지한다', () => {
+    render(
+      <ContentsArea
+        scrollContainerRef={scrollContainerRef}
+        activeCategory="etc"
+        onOpenTemplatePicker={mockOpenTemplatePicker}
+        onOpenMealMenuPicker={mockOpenMealMenuPicker}
+      />
+    );
+
+    expect(
+      screen.queryByRole('button', { name: '기타 블록 추가 옵션' })
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: '기타 모두 추가하기' })
+    );
+
+    expect(mockAddAllBlock).toHaveBeenCalledWith('etc');
+  });
+
   it('행사 분류마다 템플릿 선택을 제공하고 기타 분류는 제외한다', () => {
     render(
       <ContentsArea

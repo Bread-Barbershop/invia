@@ -38,27 +38,30 @@ describe('ComponentsPopup 스타터 세트', () => {
     window.innerWidth = originalInnerWidth;
   });
 
-  it('블록 추가 패널 위쪽에 스타터 세트를 보여 준다', () => {
+  it('분류별 옵션으로 기본 구성을 제공하고 별도 스타터 띠는 보여 주지 않는다', () => {
     render(
       <ComponentsPopup anchorRef={createAnchorRef()} onPopClose={jest.fn()} />
     );
 
     expect(
-      screen.getByRole('heading', { name: '스타터 세트' })
-    ).toBeInTheDocument();
+      screen.queryByRole('heading', { name: '스타터 세트' })
+    ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: '결혼식 기본 구성 넣기' })
+      screen.getByRole('button', { name: '결혼식 블록 추가 옵션' })
     ).toBeInTheDocument();
   });
 
-  it('스타터 세트를 누르면 블록이 캔버스에 들어가고 패널이 닫힌다', async () => {
+  it('분류 옵션에서 기본 구성을 누르면 블록이 들어가고 패널이 닫힌다', async () => {
     const onPopClose = jest.fn();
     render(
       <ComponentsPopup anchorRef={createAnchorRef()} onPopClose={onPopClose} />
     );
 
     await userEvent.click(
-      screen.getByRole('button', { name: '결혼식 기본 구성 넣기' })
+      screen.getByRole('button', { name: '결혼식 블록 추가 옵션' })
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: '결혼식 기본 구성 추가' })
     );
 
     expect(
