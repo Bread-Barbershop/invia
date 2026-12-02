@@ -1,6 +1,8 @@
 import type { InvitationThumbnail } from '@/shared/types/invitationSave';
 import { sha256Hex } from '@/shared/utils/fileUtils';
 
+import { fetchWithDriveNetworkError } from './driveNetworkError';
+
 async function findMatchingThumbnail(
   folderId: string,
   dataUrl: string
@@ -41,7 +43,7 @@ export async function saveThumbnail(
     );
     if (currentId) return currentId;
   }
-  const response = await fetch('/api/drive/thumbnail', {
+  const response = await fetchWithDriveNetworkError('/api/drive/thumbnail', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ invitationFolderId, thumbnailData }),

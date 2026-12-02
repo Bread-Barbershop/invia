@@ -11,6 +11,7 @@ import {
   SHARE_URL,
 } from '@/components/molecules/link-share/fixtures/shareLink';
 import { toDataURL } from '@/components/molecules/link-share/invitationQr';
+import { DRIVE_NETWORK_USER_MESSAGE } from '@/features/invitation/save/driveNetworkError';
 import { DASHBOARD_PENDING_INVITATION_KEY } from '@/shared/constants/dashboardPendingInvitation';
 
 import {
@@ -204,14 +205,39 @@ describe('SaveModal', () => {
     await screen.findByRole('img', { name: '초대장 공유 QR 코드' });
   });
 
-  it('저장이 실패하면 공유 버튼을 표시하지 않는다', () => {
-    render(<SaveModal {...commonProps} isFail pendingInvitation={null} />);
+  it('저장이 실패하면 공유 버튼을 표시하지 않고 일반 실패에는 네트워크 안내를 숨긴다', () => {
+    render(
+      <SaveModal
+        {...commonProps}
+        isFail
+        failureKind="unknown"
+        pendingInvitation={null}
+      />
+    );
 
     expect(
       screen.queryByRole('button', { name: '링크 공유하기' })
     ).not.toBeInTheDocument();
+    expect(screen.getByText('파일 저장에 실패했습니다.')).toBeInTheDocument();
+    expect(
+      screen.queryByText(DRIVE_NETWORK_USER_MESSAGE)
+    ).not.toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: '다시 저장하기' })
     ).toBeInTheDocument();
+  });
+
+  it('네트워크 오류로 실패하면 Google Drive 연결 안내를 함께 표시한다', () => {
+    render(
+      <SaveModal
+        {...commonProps}
+        isFail
+        failureKind="network"
+        pendingInvitation={null}
+      />
+    );
+
+    expect(screen.getByText('파일 저장에 실패했습니다.')).toBeInTheDocument();
+    expect(screen.getByText(DRIVE_NETWORK_USER_MESSAGE)).toBeInTheDocument();
   });
 });

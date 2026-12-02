@@ -1,5 +1,3 @@
-import * as Sentry from '@sentry/nextjs';
-
 import type {
   EditorBlock,
   PersistedEditorBlock,
@@ -23,8 +21,8 @@ import { createGuestRenderHints } from './createGuestRenderHints';
 import {
   DriveNetworkError,
   DRIVE_NETWORK_USER_MESSAGE,
+  fetchWithDriveNetworkError,
   isDriveNetworkError,
-  isFetchNetworkFailure,
 } from './driveNetworkError';
 import {
   getPreparedInvitation,
@@ -266,24 +264,18 @@ function captureSaveFailure(params: {
 }) {
   const error = toError(params.error, 'Invitation save failed');
 
-  Sentry.withScope(scope => {
-    scope.setTag('operation', 'invitation_save');
-    scope.setTag('failed_stage', params.failedStages.join(','));
-    scope.setTag('failure_kind', params.failureKind ?? 'unknown');
-    scope.setTag('image_failure_count', String(params.imageFailureCount ?? 0));
-    scope.setTag('audio_failure_count', String(params.audioFailureCount ?? 0));
-    scope.setTag('data_failure_count', String(params.dataFailureCount ?? 0));
-    scope.setContext('invitation_save', {
-      failureKind: params.failureKind ?? 'unknown',
-      imageFailureCount: params.imageFailureCount ?? 0,
-      audioFailureCount: params.audioFailureCount ?? 0,
-      dataFailureCount: params.dataFailureCount ?? 0,
-      tokenRefreshed: Boolean(params.tokenRefreshed),
-      usedPrepareFallback: Boolean(params.usedPrepareFallback),
-      visibilityStatus: params.visibilityStatus,
-      httpStatus: getHttpStatus(error),
-    });
-    Sentry.captureException(error);
+  console.error('[invitation-save] failed', {
+    message: error.message,
+    operation: 'invitation_save',
+    failedStages: params.failedStages,
+    failureKind: params.failureKind ?? 'unknown',
+    imageFailureCount: params.imageFailureCount ?? 0,
+    audioFailureCount: params.audioFailureCount ?? 0,
+    dataFailureCount: params.dataFailureCount ?? 0,
+    tokenRefreshed: Boolean(params.tokenRefreshed),
+    usedPrepareFallback: Boolean(params.usedPrepareFallback),
+    visibilityStatus: params.visibilityStatus,
+    httpStatus: getHttpStatus(error),
   });
 }
 
@@ -301,7 +293,7 @@ function toPreparedInvitationSave(
 async function requestPrepare(
   invitationUuid: string | undefined
 ): Promise<PreparedInvitationSave> {
-  const prepRes = await fetch('/api/drive/saveInvitation', {
+  const prepRes = await fetchWithDriveNetworkError('/api/drive/saveInvitation', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ invitationUuid }),
@@ -347,7 +339,9 @@ function createTokenState(prep: PreparedInvitationSave): TokenState {
     currentExpiresAt: prep.expiresAt,
     refreshedToken: false,
     refreshAccessToken: async () => {
-      const r = await fetch('/api/drive/getToken', { method: 'POST' });
+      const r = await fetchWithDriveNetworkError('/api/drive/getToken', {
+        method: 'POST',
+      });
       if (r.status === 401) throw new InvitationSaveAuthRequiredError();
       if (!r.ok) throw new Error(`refresh-token failed: ${r.status}`);
       const j = await r.json();
@@ -738,7 +732,7 @@ async function commit(params: {
     const showLocationButton =
       hasValidLocation && normalizedShareUrl.showLocationButton;
 
-    const shareRes = await fetch('/api/drive/shareUrl', {
+    const shareRes = await fetchWithDriveNetworkError('/api/drive/shareUrl', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -790,7 +784,9 @@ async function commit(params: {
 async function getFreshPreparedAccessToken(
   prepared: PreparedInvitationSave
 ): Promise<PreparedInvitationSave> {
-  const r = await fetch('/api/drive/getToken', { method: 'POST' });
+  const r = await fetchWithDriveNetworkError('/api/drive/getToken', {
+    method: 'POST',
+  });
   if (r.status === 401) throw new InvitationSaveAuthRequiredError();
   if (!r.ok) throw new Error(`refresh-token failed: ${r.status}`);
   const j = await r.json();
@@ -818,46 +814,56 @@ async function prepareFallback(invitationUuid: string) {
 
 async function requestInitialPublicVisibility(
   invitationFolderId: string
-): Promise<InitialVisibilityResult> {
+): Promise<{ visibility: InitialVisibilityResult; error?: unknown }> {
   try {
-    const res = await fetch('/api/drive/invitationVisibility', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        invitationFolderId,
-        visible: true,
-        preserveAudienceScope: true,
-      }),
-    });
+    const res = await fetchWithDriveNetworkError(
+      '/api/drive/invitationVisibility',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          invitationFolderId,
+          visible: true,
+          preserveAudienceScope: true,
+        }),
+      }
+    );
     const payload = (await res
       .json()
       .catch(() => ({}))) as VisibilityResponsePayload;
 
     if (!res.ok || payload.ok === false) {
       return {
-        attempted: true,
-        ok: false,
-        published: false,
-        ready: false,
-        error: payload.error ?? `visibility_publish_failed:${res.status}`,
-        status: payload.status ?? res.status,
+        visibility: {
+          attempted: true,
+          ok: false,
+          published: false,
+          ready: false,
+          error: payload.error ?? `visibility_publish_failed:${res.status}`,
+          status: payload.status ?? res.status,
+        },
       };
     }
 
     return {
-      attempted: true,
-      ok: true,
-      published: payload.published ?? true,
-      ready: payload.ready,
-      status: payload.status ?? res.status,
+      visibility: {
+        attempted: true,
+        ok: true,
+        published: payload.published ?? true,
+        ready: payload.ready,
+        status: payload.status ?? res.status,
+      },
     };
   } catch (error) {
     return {
-      attempted: true,
-      ok: false,
-      published: false,
-      ready: false,
-      error: error instanceof Error ? error.message : String(error),
+      visibility: {
+        attempted: true,
+        ok: false,
+        published: false,
+        ready: false,
+        error: error instanceof Error ? error.message : String(error),
+      },
+      error,
     };
   }
 }
@@ -939,15 +945,18 @@ async function runSaveInvitationFlow(
     (commitResult.thumbnailSaveFailed ? 1 : 0) +
     (commitResult.metaSaveFailed ? 1 : 0);
   diagnostics.currentStage = 'publish_visibility';
-  const visibility =
+  const visibilityOutcome =
     saveFailedBeforeVisibility === 0 && !params.preserveVisibility
       ? await requestInitialPublicVisibility(prep.invitationFolderId)
       : {
-          attempted: false,
-          ok: false,
-          published: false,
-          ready: false,
+          visibility: {
+            attempted: false,
+            ok: false,
+            published: false,
+            ready: false,
+          },
         };
+  const { visibility } = visibilityOutcome;
 
   setPreparedInvitation({
     ...prep,
@@ -995,6 +1004,7 @@ async function runSaveInvitationFlow(
       commitResult.dataStep.final.fail[0]?.error ??
       commitResult.thumbnailSaveError ??
       commitResult.metaSaveError ??
+      visibilityOutcome.error ??
       visibility.error;
 
     if (uploadResult.imagesStep.final.fail.length) {
@@ -1065,7 +1075,8 @@ export async function saveInvitationFlow(
   try {
     return await runSaveInvitationFlow(params, diagnostics);
   } catch (error) {
-    const networkFailure = isFetchNetworkFailure(error);
+    // fetch 직접 호출 경계에서 DriveNetworkError로 정규화된 오류만 네트워크 장애로 분류한다.
+    const networkFailure = isDriveNetworkError(error);
 
     captureSaveFailure({
       error,
@@ -1078,9 +1089,8 @@ export async function saveInvitationFlow(
       throw new InvitationSaveAuthRequiredError();
     }
 
-    // 준비 단계 등에서 날것의 `TypeError: Failed to fetch`가 그대로 올라가지 않도록
-    // 사용자 안내 문구를 가진 오류로 바꿔 던진다.
-    if (networkFailure && !isDriveNetworkError(error)) {
+    // 내부용 메시지가 붙은 DriveNetworkError는 사용자 안내 문구로 통일해 올린다.
+    if (networkFailure && error.message !== DRIVE_NETWORK_USER_MESSAGE) {
       throw new DriveNetworkError(DRIVE_NETWORK_USER_MESSAGE, {
         cause: error,
       });

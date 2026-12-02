@@ -1,6 +1,5 @@
 import {
-  DriveNetworkError,
-  isFetchNetworkFailure,
+  fetchWithDriveNetworkError,
   withDriveNetworkRetry,
 } from './driveNetworkError';
 
@@ -40,28 +39,18 @@ async function requestUpdateFile(
   boundary: string,
   body: Blob
 ): Promise<Response> {
-  try {
-    return await fetch(
-      `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`,
-      {
-        method: 'PATCH',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': `multipart/related; boundary=${boundary}`,
-        },
-        body,
-      }
-    );
-  } catch (error) {
-    if (isFetchNetworkFailure(error)) {
-      // 네트워크가 끊긴 실패는 HTTP 상태가 없어서 호출부가 종류를 알 수 없다.
-      // 재시도·사용자 안내가 가능하도록 도메인 오류로 바꿔 던진다.
-      throw new DriveNetworkError('Drive update failed: network', {
-        cause: error,
-      });
-    }
-    throw error;
-  }
+  return fetchWithDriveNetworkError(
+    `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`,
+    {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': `multipart/related; boundary=${boundary}`,
+      },
+      body,
+    },
+    'Drive update failed: network'
+  );
 }
 
 async function buildMultipartBodyForUpdate(

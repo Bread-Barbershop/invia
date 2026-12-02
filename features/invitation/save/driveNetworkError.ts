@@ -43,12 +43,11 @@ export function isAbortError(error: unknown): boolean {
 const NETWORK_FAILURE_PATTERN =
   /failed to fetch|load failed|networkerror|network error|fetch failed|network request failed/i;
 
-// fetch 자체가 던진 네트워크 실패인지 판별한다. 사용자가 취소한 요청(AbortError)은
-// 일시적 장애가 아니므로 재시도·안내 대상에서 제외한다.
+// fetch 자체가 던진 네트워크 실패인지 판별한다. 사용자가 취소한 요청(AbortError)이나
+// 일반 TypeError(속성 접근 오류 등)는 네트워크 장애가 아니므로 재시도·안내 대상에서 제외한다.
 export function isFetchNetworkFailure(error: unknown): boolean {
   if (isDriveNetworkError(error)) return true;
   if (isAbortError(error)) return false;
-  if (error instanceof TypeError) return true;
 
   if (typeof error === 'object' && error !== null) {
     const { name, message } = error as { name?: unknown; message?: unknown };
@@ -59,6 +58,22 @@ export function isFetchNetworkFailure(error: unknown): boolean {
   }
 
   return false;
+}
+
+// fetch 직접 호출 경계에서만 브라우저 네트워크 예외를 DriveNetworkError로 정규화한다.
+export async function fetchWithDriveNetworkError(
+  input: RequestInfo | URL,
+  init?: RequestInit,
+  message = DRIVE_NETWORK_USER_MESSAGE
+): Promise<Response> {
+  try {
+    return await fetch(input, init);
+  } catch (error) {
+    if (isFetchNetworkFailure(error) && !isDriveNetworkError(error)) {
+      throw new DriveNetworkError(message, { cause: error });
+    }
+    throw error;
+  }
 }
 
 export type DriveNetworkRetryOptions = {

@@ -446,7 +446,7 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
     // ProseMirror의 트랜잭션 콜백은 에디터 emit 루프 안에서 동기로 실행된다. 이때
     // React가 커밋 중이면(예: effect에서 setContent/ setStoredMarks를 디스패치한 경우)
     // setState가 중첩 업데이트로 처리되어 50회를 넘기면 React가
-    // "Maximum update depth exceeded"로 중단한다 (Sentry /editor, onTransaction).
+    // "Maximum update depth exceeded"로 중단한다 (에디터 트랜지션 중첩 시).
     // 그래서 툴바 동기화는 emit 스택 밖으로 미루고, 같은 틱의 여러 트랜잭션은
     // 마이크로태스크 하나로 합쳐 한 번만 반영한다.
     const syncToolbarStateRef = useRef(syncToolbarState);

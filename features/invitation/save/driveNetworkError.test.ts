@@ -2,6 +2,7 @@ import {
   DRIVE_NETWORK_ERROR_CODE,
   DRIVE_NETWORK_USER_MESSAGE,
   DriveNetworkError,
+  fetchWithDriveNetworkError,
   isDriveNetworkError,
   isFetchNetworkFailure,
   withDriveNetworkRetry,
@@ -43,8 +44,44 @@ describe('driveNetworkError', () => {
       );
     });
 
+    it('일반 TypeError는 네트워크 실패로 보지 않는다', () => {
+      expect(
+        isFetchNetworkFailure(
+          new TypeError("Cannot read properties of undefined (reading 'objects')")
+        )
+      ).toBe(false);
+    });
+
     it('DriveNetworkError는 네트워크 실패로 본다', () => {
       expect(isFetchNetworkFailure(new DriveNetworkError())).toBe(true);
+    });
+  });
+
+  describe('fetchWithDriveNetworkError', () => {
+    const originalFetch = global.fetch;
+
+    afterEach(() => {
+      global.fetch = originalFetch;
+    });
+
+    it('fetch가 Failed to fetch TypeError를 던지면 DriveNetworkError로 정규화한다', async () => {
+      global.fetch = jest.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+
+      await expect(
+        fetchWithDriveNetworkError('/api/drive/saveInvitation')
+      ).rejects.toMatchObject({
+        name: 'DriveNetworkError',
+        message: DRIVE_NETWORK_USER_MESSAGE,
+      });
+    });
+
+    it('네트워크 패턴이 아닌 일반 TypeError는 그대로 올려보낸다', async () => {
+      const typeError = new TypeError('Invalid request init');
+      global.fetch = jest.fn().mockRejectedValue(typeError);
+
+      await expect(
+        fetchWithDriveNetworkError('/api/drive/saveInvitation')
+      ).rejects.toBe(typeError);
     });
   });
 
