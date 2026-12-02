@@ -5,6 +5,11 @@ import { useToastStore } from '@/shared/store/useToastStore';
 import MobileEditorShareButton, {
   EDITOR_LINK_COPIED_TOAST,
   EDITOR_LINK_COPY_FAILED_TOAST,
+  EDITOR_LINK_GUIDE_COPY,
+  SAVED_EDITOR_LINK_COPIED_TOAST,
+  SAVED_EDITOR_LINK_GUIDE_COPY,
+  TEMPLATE_EDITOR_LINK_COPIED_TOAST,
+  TEMPLATE_EDITOR_LINK_GUIDE_COPY,
 } from './MobileEditorShareButton';
 
 type ShareMock = jest.Mock<Promise<void>, [{ title?: string; url?: string }]>;
@@ -61,6 +66,7 @@ describe('MobileEditorShareButton', () => {
     originalClipboard = window.navigator.clipboard;
     originalShare = (window.navigator as unknown as { share?: unknown }).share;
     originalMatchMedia = window.matchMedia;
+    window.history.replaceState({}, '', '/editor');
     // 기본값은 모바일(터치 중심 포인터) 환경이다.
     installPointer('coarse');
     useToastStore.setState({ message: null, isVisible: false });
@@ -68,6 +74,7 @@ describe('MobileEditorShareButton', () => {
   });
 
   afterEach(() => {
+    window.history.replaceState({}, '', '/');
     window.matchMedia = originalMatchMedia;
     setNavigatorMember('clipboard', originalClipboard);
     if (originalShare === undefined) {
@@ -197,5 +204,60 @@ describe('MobileEditorShareButton', () => {
       )
     );
     expect(useToastStore.getState().variant).toBe('error');
+  });
+
+  it('새 초안(/editor) 경로에서는 미저장 초안이 PC로 옮겨지지 않는다는 범위를 안내한다', async () => {
+    window.history.replaceState({}, '', '/editor');
+    installPointer('fine');
+    const writeText = installClipboard();
+    writeText.mockResolvedValue(undefined);
+
+    render(<MobileEditorShareButton />);
+
+    expect(screen.getByText(EDITOR_LINK_GUIDE_COPY)).toBeInTheDocument();
+    clickShareButton();
+    await waitFor(() =>
+      expect(useToastStore.getState().message).toBe(EDITOR_LINK_COPIED_TOAST)
+    );
+  });
+
+  it('템플릿(/editor?template=...) 경로에서는 선택한 템플릿 링크 범위로 안내한다', async () => {
+    window.history.replaceState({}, '', '/editor?template=showcase-1');
+    installPointer('fine');
+    const writeText = installClipboard();
+    writeText.mockResolvedValue(undefined);
+
+    render(<MobileEditorShareButton />);
+
+    expect(
+      screen.getByText(TEMPLATE_EDITOR_LINK_GUIDE_COPY)
+    ).toBeInTheDocument();
+    clickShareButton();
+    await waitFor(() =>
+      expect(useToastStore.getState().message).toBe(
+        TEMPLATE_EDITOR_LINK_COPIED_TOAST
+      )
+    );
+  });
+
+  it('저장된 초대장(/editor/[id]?uuid=...) 경로에서는 저장된 초대장 링크로 이어서 편집할 수 있음을 안내한다', async () => {
+    window.history.replaceState(
+      {},
+      '',
+      '/editor/folder-123?uuid=invitation-456'
+    );
+    installPointer('fine');
+    const writeText = installClipboard();
+    writeText.mockResolvedValue(undefined);
+
+    render(<MobileEditorShareButton />);
+
+    expect(screen.getByText(SAVED_EDITOR_LINK_GUIDE_COPY)).toBeInTheDocument();
+    clickShareButton();
+    await waitFor(() =>
+      expect(useToastStore.getState().message).toBe(
+        SAVED_EDITOR_LINK_COPIED_TOAST
+      )
+    );
   });
 });

@@ -1,20 +1,73 @@
 'use client';
 
 import { Share2 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 
 import { useToast } from '@/shared/hooks/useToast';
 import { copyClipboardText } from '@/shared/utils/copyClipboardText';
 
 export const EDITOR_LINK_COPIED_TOAST =
-  '편집기 링크가 복사됐어요. PC에서 열어 이어서 작업해 보세요.';
+  '편집기 링크가 복사됐어요. 저장된 초대장·템플릿 외 미저장 초안은 PC로 옮겨지지 않아요.';
+export const SAVED_EDITOR_LINK_COPIED_TOAST =
+  '저장된 초대장 편집 링크가 복사됐어요. PC에서 열어 이어서 편집해 보세요.';
+export const TEMPLATE_EDITOR_LINK_COPIED_TOAST =
+  '선택한 템플릿 편집기 링크가 복사됐어요. PC에서 열어 시작해 보세요.';
 export const EDITOR_LINK_COPY_FAILED_TOAST =
   '링크를 복사하지 못했어요. 주소창의 주소를 복사해 PC에서 열어 주세요.';
 
+export const EDITOR_LINK_GUIDE_COPY =
+  '편집기 주소나 저장된 초대장 링크를 PC로 보낼 수 있어요. 저장 전 임시 초안은 이 브라우저에만 남아 기기 간에는 이어지지 않아요.';
+export const SAVED_EDITOR_LINK_GUIDE_COPY =
+  '저장된 초대장 편집 링크를 메시지로 보내 두면, PC에서 열어 이어서 편집할 수 있어요. (저장 전 임시 수정은 이 기기에만 남아요.)';
+export const TEMPLATE_EDITOR_LINK_GUIDE_COPY =
+  '선택한 템플릿 편집기 링크를 보내 PC에서 바로 열어볼 수 있어요. (이 기기의 미저장 초안은 옮겨지지 않아요.)';
+
 const SHARE_TITLE = 'Invia 초대장 편집기';
 const COARSE_POINTER_QUERY = '(pointer: coarse)';
+const emptySubscribe = () => () => {};
 
 export type EditorLinkShareResult = 'shared' | 'copied' | 'failed' | 'dismissed';
+
+export type EditorLinkKind = 'saved' | 'template' | 'draft';
+
+export function resolveEditorLinkGuide(href: string): {
+  kind: EditorLinkKind;
+  description: string;
+  copiedToast: string;
+} {
+  try {
+    const url = new URL(href, 'https://invia.local');
+    const normalizedPath = url.pathname.replace(/\/+$/, '') || '/';
+    if (
+      /^\/editor\/[^/]+$/.test(normalizedPath) &&
+      Boolean(url.searchParams.get('uuid')?.trim())
+    ) {
+      return {
+        kind: 'saved',
+        description: SAVED_EDITOR_LINK_GUIDE_COPY,
+        copiedToast: SAVED_EDITOR_LINK_COPIED_TOAST,
+      };
+    }
+    if (
+      normalizedPath === '/editor' &&
+      Boolean(url.searchParams.get('template')?.trim())
+    ) {
+      return {
+        kind: 'template',
+        description: TEMPLATE_EDITOR_LINK_GUIDE_COPY,
+        copiedToast: TEMPLATE_EDITOR_LINK_COPIED_TOAST,
+      };
+    }
+  } catch {
+    // URL 파싱에 실패해도 보수적인 기본 안내로 폴백한다.
+  }
+
+  return {
+    kind: 'draft',
+    description: EDITOR_LINK_GUIDE_COPY,
+    copiedToast: EDITOR_LINK_COPIED_TOAST,
+  };
+}
 
 /**
  * 터치 중심(모바일) 포인터 기기인지 확인합니다.
@@ -83,13 +136,21 @@ export async function sendEditorLinkToSelf(
 export default function MobileEditorShareButton() {
   const toast = useToast();
   const [isSending, setIsSending] = useState(false);
+  const currentHref = useSyncExternalStore(
+    emptySubscribe,
+    () => window.location.href,
+    () => ''
+  );
+  const guide = resolveEditorLinkGuide(currentHref);
 
   const handleClick = async () => {
     if (isSending) return;
     setIsSending(true);
     try {
-      const result = await sendEditorLinkToSelf(window.location.href);
-      if (result === 'copied') toast.success(EDITOR_LINK_COPIED_TOAST);
+      const href = window.location.href;
+      const clickGuide = resolveEditorLinkGuide(href);
+      const result = await sendEditorLinkToSelf(href);
+      if (result === 'copied') toast.success(clickGuide.copiedToast);
       if (result === 'failed') toast.error(EDITOR_LINK_COPY_FAILED_TOAST);
     } finally {
       setIsSending(false);
@@ -102,8 +163,7 @@ export default function MobileEditorShareButton() {
         CONTINUE ON DESKTOP
       </p>
       <p className="mt-3 max-w-md break-keep text-sm leading-6 text-black/55">
-        지금 만들던 초대장 주소를 메시지로 보내 두면, PC에서 열어 그대로
-        이어서 편집할 수 있어요.
+        {guide.description}
       </p>
       <button
         type="button"
