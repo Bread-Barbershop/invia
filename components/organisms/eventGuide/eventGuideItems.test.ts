@@ -30,6 +30,7 @@ describe('이벤트 안내 항목', () => {
         'etc',
         'bridalShower',
         'homeParty',
+        'yearEnd',
         'exhibition',
       ] as const
     ).forEach(type => {

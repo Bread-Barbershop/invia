@@ -28,7 +28,6 @@ jest.mock('@/app/editor/[id]/utils/fetchFile');
 jest.mock('@/shared/assets/icons/add.svg', () => () => null);
 jest.mock('@/shared/assets/icons/cancel.svg', () => () => null);
 jest.mock('@/shared/assets/icons/loadingSpinner.svg', () => () => null);
-jest.mock('@sentry/nextjs', () => ({ withScope: jest.fn() }));
 jest.mock('@/widgets/mainPoster/context/FabricContext', () => ({
   useFabricContext: () => ({
     exportIntersectedJSON: () => null,

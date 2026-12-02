@@ -21,6 +21,7 @@ export type InvitationType =
   | 'birthday'
   | 'bridalShower'
   | 'homeParty'
+  | 'yearEnd'
   | 'exhibition'
   | 'seminar'
   | 'etc';
