@@ -23,7 +23,7 @@ type DashboardMobileInvitationsPanelProps = DashboardMobileInvitationsProps & {
 };
 
 /** 목록을 처음 불러오는 동안 자리를 지키는 뼈대. */
-function DashboardMobileSkeleton() {
+export function DashboardMobileSkeleton() {
   return (
     <ul
       aria-hidden="true"
