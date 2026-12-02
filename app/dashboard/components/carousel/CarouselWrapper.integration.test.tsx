@@ -14,6 +14,10 @@ import {
   parsePreviewSnapshot,
   PREVIEW_MESSAGE,
 } from '@/features/invitation/preview/previewSnapshot';
+import {
+  KAKAO_SDK_SRC,
+  resetKakaoSdkLoaderForTest,
+} from '@/shared/utils/kakaoSdkLoader';
 
 import CarouselWrapper from './CarouselWrapper';
 import { sourceInvitation } from './fixtures/dashboardCopyInvitations';
@@ -1329,6 +1333,46 @@ describe('대시보드 초대장', () => {
       expect(mockFetch.mock.calls[1][1].signal.aborted).toBe(true);
       await act(async () => finish());
       expect(sendDefault).not.toHaveBeenCalled();
+    });
+
+    it('카카오 SDK 로드가 끝나기 전에 카드가 사라지면 로드 후에도 전송하지 않는다', async () => {
+      const user = userEvent.setup();
+      delete (window as unknown as { Kakao?: unknown }).Kakao;
+      document.head.innerHTML = '';
+      resetKakaoSdkLoaderForTest();
+
+      mockFetch
+        .mockResolvedValueOnce(shareAudienceResponse([baseGroup]))
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({ ok: true, data: baseKakaoCard }),
+        });
+
+      const view = showKakaoCard(true);
+      await user.click(await readyKakaoButton());
+
+      const script = await waitFor(() => {
+        const injected = document.querySelector<HTMLScriptElement>(
+          `script[src="${KAKAO_SDK_SRC}"]`
+        );
+        expect(injected).not.toBeNull();
+        return injected!;
+      });
+
+      view.unmount();
+
+      try {
+        await act(async () => {
+          window.Kakao = { isInitialized: () => true, Share: { sendDefault } };
+          script.dispatchEvent(new Event('load'));
+          await Promise.resolve();
+        });
+
+        expect(sendDefault).not.toHaveBeenCalled();
+      } finally {
+        document.head.innerHTML = '';
+        resetKakaoSdkLoaderForTest();
+      }
     });
   });
 

@@ -868,7 +868,7 @@ function useDashboardInvitations(
         const shareData = await loadShareData(audienceFolderId, signal);
         if (signal.aborted) return;
         if (typeof shareData === 'string') return shareData;
-        await shareInvitationWithKakao(shareData);
+        await shareInvitationWithKakao(shareData, signal);
       } catch (err) {
         if (signal.aborted) return;
         console.error(err);

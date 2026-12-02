@@ -5,6 +5,7 @@ import {
   loadShareData,
   shareInvitationWithKakao,
 } from '@/shared/utils/kakaoInvitationShare';
+import { ensureKakaoSdkLoaded } from '@/shared/utils/kakaoSdkLoader';
 
 import { ShareActionLabel, shareRow } from './ShareActionLabel';
 import { SmsShareAction } from './SmsShareAction';
@@ -55,7 +56,7 @@ export function QrShareActions({
         setFeedback('공개 상태를 확인한 뒤 카카오톡으로 보내 주세요.');
         return;
       }
-      await shareInvitationWithKakao(data);
+      await shareInvitationWithKakao(data, controller.signal);
     } catch (error) {
       if (
         controller.signal.aborted ||
@@ -84,6 +85,9 @@ export function QrShareActions({
             pending.current = null;
             setFeedback('');
             setBusy(false);
+          } else if (shareFolderId && canShareKakao) {
+            // 공유 목록을 펼치는 순간 SDK를 미리 받아 두어, 카카오톡 버튼을 누를 때 기다리지 않게 한다.
+            void ensureKakaoSdkLoaded().catch(() => {});
           }
           setExpanded(!expanded);
         }}
