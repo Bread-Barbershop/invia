@@ -1,18 +1,52 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { useCallback, useRef, useState } from 'react';
 
 import { getInvitationTemplates } from '@/shared/data/invitationTemplates/catalog';
+import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 
 import { PosterPanel } from './PosterPanel';
 
 const mockApplyTemplate = jest.fn();
+let pendingApplyResolve: (() => void) | null = null;
+let holdNextApply = false;
+
 jest.mock('@/widgets/editor/preview/hooks/useInvitationTemplate', () => ({
-  useInvitationTemplate: () => ({
-    applyTemplate: mockApplyTemplate,
-    isApplying: false,
-  }),
+  useInvitationTemplate: () => {
+    const [isApplying, setIsApplying] = useState(false);
+    const isApplyingRef = useRef(false);
+
+    const applyTemplate = useCallback(
+      async (id: string, options?: { posterOnly?: boolean }) => {
+        if (isApplyingRef.current) return false;
+        isApplyingRef.current = true;
+        setIsApplying(true);
+        mockApplyTemplate(id, options);
+        try {
+          if (holdNextApply) {
+            await new Promise<void>(resolve => {
+              pendingApplyResolve = resolve;
+            });
+          }
+          return true;
+        } finally {
+          isApplyingRef.current = false;
+          setIsApplying(false);
+        }
+      },
+      []
+    );
+
+    return { applyTemplate, isApplying };
+  },
 }));
 
 describe('카테고리별 실제 편집 가능한 표지 목록', () => {
+  beforeEach(() => {
+    mockApplyTemplate.mockClear();
+    pendingApplyResolve = null;
+    holdNextApply = false;
+    useEditorStore.setState({ block: [] });
+  });
   it('카탈로그 전체를 제공하고 웨딩 표지와 생일 표지를 선택해 표지만 적용한다', () => {
     render(<PosterPanel />);
     expect(screen.getAllByRole('button', { name: /표지 적용$/ })).toHaveLength(
@@ -99,5 +133,51 @@ describe('카테고리별 실제 편집 가능한 표지 목록', () => {
       screen.queryByRole('button', { name: /표지 적용$/ })
     ).not.toBeInTheDocument();
     expect(screen.getByText('검색 결과가 없어요')).toBeInTheDocument();
+  });
+
+  it('추천 표지를 적용하는 동안 일반 표지 목록과 추천 목록이 함께 잠긴다', async () => {
+    holdNextApply = true;
+    useEditorStore.setState({
+      block: [
+        {
+          id: 'greeting-1',
+          component: 'greeting',
+          type: 'wedding',
+          props: { title: '겨울 정원에서' },
+        } as never,
+        {
+          id: 'gallery-1',
+          component: 'gallery',
+          type: 'wedding',
+          props: {},
+        } as never,
+      ],
+    });
+
+    render(<PosterPanel />);
+
+    const recommendationButtons = screen.getAllByRole('button', {
+      name: /표지 바로 적용$/,
+    });
+    const listButtons = screen.getAllByRole('button', { name: /표지 적용$/ });
+
+    fireEvent.click(recommendationButtons[0]);
+
+    expect(mockApplyTemplate).toHaveBeenCalledTimes(1);
+    recommendationButtons.forEach(button => expect(button).toBeDisabled());
+    listButtons.forEach(button => expect(button).toBeDisabled());
+    expect(
+      screen.getByRole('button', { name: '결혼식', exact: true })
+    ).toBeDisabled();
+
+    fireEvent.click(listButtons[0]);
+    expect(mockApplyTemplate).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      pendingApplyResolve?.();
+    });
+
+    recommendationButtons.forEach(button => expect(button).toBeEnabled());
+    listButtons.forEach(button => expect(button).toBeEnabled());
   });
 });

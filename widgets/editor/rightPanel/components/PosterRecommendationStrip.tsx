@@ -1,0 +1,100 @@
+'use client';
+
+import { Sparkles } from 'lucide-react';
+import { useId, useMemo } from 'react';
+import { useShallow } from 'zustand/shallow';
+
+import {
+  collectPosterSignals,
+  recommendPosterTemplates,
+} from '@/shared/data/invitationTemplates/recommend';
+import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
+
+/**
+ * 지금 작성 중인 초대장(행사 유형·페이지 구성·제목/인사말·색감)을 읽어
+ * 어울리는 표지를 패널 맨 위에 먼저 보여 준다.
+ * 누르면 표지만 바뀌고 본문과 입력한 내용은 그대로다.
+ */
+export function PosterRecommendationStrip({
+  isApplying = false,
+  onSelectTemplate,
+}: {
+  isApplying?: boolean;
+  onSelectTemplate: (id: string) => void;
+}) {
+  const { block, stylePresetId, titleColor } = useEditorStore(
+    useShallow(state => ({
+      block: state.block,
+      stylePresetId: state.stylePresetId ?? null,
+      titleColor: state.titleData?.color ?? null,
+    }))
+  );
+  const headingId = useId();
+  const hintId = useId();
+
+  const recommendations = useMemo(() => {
+    const signals = collectPosterSignals({
+      blocks: block,
+      stylePresetId,
+      titleColor,
+    });
+    return signals ? recommendPosterTemplates(signals) : [];
+  }, [block, stylePresetId, titleColor]);
+
+  if (recommendations.length === 0) return null;
+
+  return (
+    <section
+      aria-labelledby={headingId}
+      aria-describedby={hintId}
+      aria-busy={isApplying}
+      className="shrink-0 rounded-xl border border-black/5 bg-gradient-to-b from-neutral-50 to-white px-3 py-2.5"
+    >
+      <div className="flex items-center gap-1.5">
+        <Sparkles
+          size={13}
+          className="shrink-0 text-primary"
+          aria-hidden="true"
+        />
+        <h3
+          id={headingId}
+          className="text-xs font-semibold text-text-primary"
+        >
+          이 초대장에 어울리는 표지
+        </h3>
+      </div>
+      <p id={hintId} className="mt-1 text-[11px] leading-4 text-text-secondary">
+        지금 쓴 제목·인사말과 페이지 구성을 읽어 골랐어요. 누르면 표지만
+        바뀝니다.
+      </p>
+      <ul
+        className="mt-2 flex gap-2 overflow-x-auto pb-1 scrollbar-hide"
+        aria-label="추천 표지 목록"
+      >
+        {recommendations.map(({ template, reasons }) => (
+          <li key={template.id} className="w-[76px] shrink-0">
+            <button
+              type="button"
+              disabled={isApplying}
+              onClick={() => onSelectTemplate(template.id)}
+              aria-label={`${template.name} 표지 바로 적용`}
+              title={`${template.name} · ${reasons.join(' · ')}`}
+              className="group flex w-full cursor-pointer flex-col text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-50"
+            >
+              <span className="block h-[165px] w-full overflow-hidden rounded-md border border-black/10 shadow-sm transition-shadow group-hover:shadow-md">
+                <InvitationTemplatePoster template={template} sizes="76px" />
+              </span>
+              <span className="mt-1 block truncate text-[11px] font-semibold text-text-primary">
+                {template.name}
+              </span>
+              <span className="block truncate text-[10px] leading-4 text-text-tertiary">
+                {reasons.join(' · ')}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
