@@ -48,4 +48,29 @@ describe('useConfirm', () => {
     act(() => useConfirmStore.getState().handleCancel());
     await expect(optionsPromise).resolves.toBe(false);
   });
+
+  it('confirmOutcome은 확인, 보조 버튼 취소, Esc/배경 닫기를 구분해 반환한다', async () => {
+    const { result } = renderHook(() => useConfirm());
+
+    let confirmPromise!: ReturnType<typeof result.current.confirmOutcome>;
+    act(() => {
+      confirmPromise = result.current.confirmOutcome('계속?');
+    });
+    act(() => useConfirmStore.getState().handleConfirm());
+    await expect(confirmPromise).resolves.toBe('confirm');
+
+    let cancelPromise!: ReturnType<typeof result.current.confirmOutcome>;
+    act(() => {
+      cancelPromise = result.current.confirmOutcome('보조 선택?');
+    });
+    act(() => useConfirmStore.getState().handleCancel());
+    await expect(cancelPromise).resolves.toBe('cancel');
+
+    let closePromise!: ReturnType<typeof result.current.confirmOutcome>;
+    act(() => {
+      closePromise = result.current.confirmOutcome('닫기?');
+    });
+    act(() => useConfirmStore.getState().handleClose());
+    await expect(closePromise).resolves.toBe('close');
+  });
 });

@@ -9,6 +9,8 @@ export interface ConfirmOptions {
   yPosition?: 'top' | 'center' | 'bottom';
 }
 
+export type ConfirmOutcome = 'confirm' | 'cancel' | 'close';
+
 interface ConfirmState {
   isOpen: boolean;
   message: string;
@@ -17,9 +19,10 @@ interface ConfirmState {
   variant: 'white' | 'glass';
   xPosition: 'left' | 'center' | 'right';
   yPosition: 'top' | 'center' | 'bottom';
-  resolveRef: ((value: boolean) => void) | null;
-  
+  resolveRef: ((outcome: ConfirmOutcome) => void) | null;
+
   openConfirm: (options: ConfirmOptions) => Promise<boolean>;
+  openConfirmWithOutcome: (options: ConfirmOptions) => Promise<ConfirmOutcome>;
   handleConfirm: () => void;
   handleCancel: () => void;
   handleClose: () => void;
@@ -35,8 +38,8 @@ export const useConfirmStore = create<ConfirmState>((set, get) => ({
   yPosition: 'top',
   resolveRef: null,
 
-  openConfirm: (options) => {
-    return new Promise<boolean>((resolve) => {
+  openConfirmWithOutcome: options => {
+    return new Promise<ConfirmOutcome>(resolve => {
       set({
         isOpen: true,
         message: options.message,
@@ -50,21 +53,26 @@ export const useConfirmStore = create<ConfirmState>((set, get) => ({
     });
   },
 
+  openConfirm: options =>
+    get()
+      .openConfirmWithOutcome(options)
+      .then(outcome => outcome === 'confirm'),
+
   handleConfirm: () => {
     const { resolveRef } = get();
-    if (resolveRef) resolveRef(true);
+    if (resolveRef) resolveRef('confirm');
     set({ isOpen: false, resolveRef: null });
   },
 
   handleCancel: () => {
     const { resolveRef } = get();
-    if (resolveRef) resolveRef(false);
+    if (resolveRef) resolveRef('cancel');
     set({ isOpen: false, resolveRef: null });
   },
 
   handleClose: () => {
     const { resolveRef } = get();
-    if (resolveRef) resolveRef(false);
+    if (resolveRef) resolveRef('close');
     set({ isOpen: false, resolveRef: null });
   },
 }));

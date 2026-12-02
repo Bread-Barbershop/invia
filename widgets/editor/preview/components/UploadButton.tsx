@@ -35,7 +35,7 @@ function UploadButton({
     loadingMessage,
     photoProgress,
   } = upload;
-  const { confirm } = useConfirm();
+  const { confirm, confirmOutcome } = useConfirm();
   const { canvas } = useFabricViewContext();
   const auth = useAuthGate();
 
@@ -72,7 +72,8 @@ function UploadButton({
     if (examples.length > shown.length) {
       shown.push(`외 ${examples.length - shown.length}개`);
     }
-    const isConfirm = await confirm({
+    const showEmptyPosterPrompt = posterEmpty && !examples.length;
+    const confirmOptions = {
       ...(examples.length
         ? {
             message: [
@@ -83,7 +84,7 @@ function UploadButton({
             confirmText: '그대로 저장',
             cancelText: '돌아가기',
           }
-        : posterEmpty
+        : showEmptyPosterPrompt
           ? {
               message: [
                 '표지를 아직 고르지 않았어요.',
@@ -95,21 +96,34 @@ function UploadButton({
           : {
               message: '저장하시겠습니까?\n다소 시간이 소요될 수 있습니다.',
             }),
-      variant: 'white',
-      xPosition: 'center',
-      yPosition: 'center',
-    });
-    if (!isConfirm) {
-      if (posterEmpty && !examples.length) {
-        // '표지 고르기'를 누르면 표지 패널로 바로 이동한다.
-        useEditorStore.getState().selectedBlock('mainPoster');
+      variant: 'white' as const,
+      xPosition: 'center' as const,
+      yPosition: 'center' as const,
+    };
+
+    if (showEmptyPosterPrompt) {
+      const outcome = confirmOutcome
+        ? await confirmOutcome(confirmOptions)
+        : (await confirm(confirmOptions))
+          ? 'confirm'
+          : 'close';
+      if (outcome !== 'confirm') {
+        if (outcome === 'cancel') {
+          // 명시적으로 '표지 고르기'를 누른 경우에만 표지 패널로 이동한다.
+          useEditorStore.getState().selectedBlock('mainPoster');
+        }
+        return;
       }
-      return;
+    } else {
+      const isConfirm = await confirm(confirmOptions);
+      if (!isConfirm) {
+        return;
+      }
     }
 
     void handleUpload();
     setIsModalOpen(true);
-  }, [canvas, confirm, handleUpload]);
+  }, [canvas, confirm, confirmOutcome, handleUpload]);
 
   // 저장 중이거나, 정리 중이거나, 저장/로그인 안내 창이 떠 있으면 단축키로 또 저장하지 않는다.
   useSaveShortcut({
