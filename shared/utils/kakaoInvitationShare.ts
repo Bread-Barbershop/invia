@@ -43,14 +43,50 @@ export async function loadShareData(folderId: string, signal?: AbortSignal) {
   return payload.data;
 }
 
-export async function shareInvitationWithKakao(shareData: KakaoShareData) {
+function awaitWithAbort(
+  promise: Promise<void>,
+  signal?: AbortSignal
+): Promise<void> {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.resolve();
+
+  return new Promise<void>((resolve, reject) => {
+    const onAbort = () => resolve();
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(
+      () => {
+        signal.removeEventListener('abort', onAbort);
+        resolve();
+      },
+      error => {
+        signal.removeEventListener('abort', onAbort);
+        if (signal.aborted) {
+          resolve();
+          return;
+        }
+        reject(error);
+      }
+    );
+  });
+}
+
+export async function shareInvitationWithKakao(
+  shareData: KakaoShareData,
+  signal?: AbortSignal
+) {
+  if (signal?.aborted) {
+    return;
+  }
   if (typeof window === 'undefined') {
     throw new Error('카카오 SDK 스크립트가 아직 로드되지 않았습니다.');
   }
 
   // 공유를 실제로 시도할 때 SDK를 내려받는다.
   if (!window.Kakao) {
-    await ensureKakaoSdkLoaded();
+    await awaitWithAbort(ensureKakaoSdkLoaded(), signal);
+  }
+  if (signal?.aborted) {
+    return;
   }
   if (!window.Kakao) {
     throw new Error('카카오 SDK 스크립트가 아직 로드되지 않았습니다.');

@@ -56,7 +56,7 @@ export function QrShareActions({
         setFeedback('공개 상태를 확인한 뒤 카카오톡으로 보내 주세요.');
         return;
       }
-      await shareInvitationWithKakao(data);
+      await shareInvitationWithKakao(data, controller.signal);
     } catch (error) {
       if (
         controller.signal.aborted ||
