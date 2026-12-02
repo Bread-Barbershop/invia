@@ -27,6 +27,10 @@ import { useSetFabricControls } from '../hooks/useSetFabricControls';
 import { preloadFonts, stabilizeCanvasAfterLoad } from '../hooks/useTemplate';
 import { initAligningGuidelines } from '../libs/aligning-guidelines';
 import { findPrimarySlotTargetBySlotId, getSlotId } from '../slot/queries';
+import {
+  claimSlotUploadRequest,
+  isSlotUploadRequestCurrent,
+} from '../slot/slotUploadRequest';
 import { FabricObjectWithLock } from '../types/fabric';
 import {
   getImagePanelMode,
@@ -52,6 +56,7 @@ export const MainPosterPreview = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isMouseInCanvasRef = useRef(false);
   const isInitialLoadDoneRef = useRef(false);
+  const mountedRef = useRef(true);
   const slotInputRef = useRef<HTMLInputElement>(null);
   const pendingSlotRef = useRef<string | null>(null);
   const suppressSelectionClearedRef = useRef(false);
@@ -93,10 +98,22 @@ export const MainPosterPreview = () => {
     toggleDrawingMode,
     replaceSlotImageBySlot,
   } = useFabricContext();
+  const currentCanvasRef = useRef(canvas);
   // 저장된 포스터가 있으면 처음부터 채워진 상태로 본다(불러오는 동안 안내가 번쩍이지 않도록).
   const [hasPosterContent, setHasPosterContent] = useState(() =>
     Boolean(initialData)
   );
+
+  useEffect(() => {
+    currentCanvasRef.current = canvas;
+  }, [canvas]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useSetFabricControls();
   useKeyboardEvents(canvas, isMouseInCanvasRef);
@@ -131,18 +148,53 @@ export const MainPosterPreview = () => {
     const pendingSlotId = pendingSlotRef.current;
     event.target.value = '';
 
-    if (!file || !canvas || !pendingSlotId) return;
-
-    const slotTarget = findPrimarySlotTargetBySlotId(canvas, pendingSlotId);
-    if (!slotTarget) {
+    const startCanvas = canvas;
+    if (!file || !startCanvas || !pendingSlotId) {
       resetPendingSlot();
       return;
     }
+
+    const slotTarget = findPrimarySlotTargetBySlotId(
+      startCanvas,
+      pendingSlotId
+    );
+    if (!slotTarget || isFilledSlotImage(slotTarget)) {
+      resetPendingSlot();
+      return;
+    }
+
+    const uploadToken = claimSlotUploadRequest(startCanvas, pendingSlotId);
 
     // 40MB 초과·15초 지연·브라우저가 읽지 못하는 형식은 공용 준비 유틸이 걸러낸다.
     // 준비에 실패하면 캔버스는 그대로 두고 안내 문구·토스트로 이유를 알린다.
     const prepared = await preparePhoto(file);
     if (!prepared) {
+      resetPendingSlot();
+      return;
+    }
+
+    const currentCanvas = currentCanvasRef.current;
+    if (
+      !mountedRef.current ||
+      currentCanvas !== startCanvas ||
+      currentCanvas.disposed ||
+      currentCanvas.destroyed ||
+      !isSlotUploadRequestCurrent(startCanvas, pendingSlotId, uploadToken)
+    ) {
+      resetPendingSlot();
+      return;
+    }
+
+    // 준비하는 동안 오른쪽 패널 등으로 같은 슬롯이 이미 채워졌거나 교체됐다면 덮어쓰지 않는다.
+    const currentTarget = findPrimarySlotTargetBySlotId(
+      startCanvas,
+      pendingSlotId
+    );
+    if (
+      !currentTarget ||
+      currentTarget !== slotTarget ||
+      isFilledSlotImage(currentTarget)
+    ) {
       resetPendingSlot();
       return;
     }

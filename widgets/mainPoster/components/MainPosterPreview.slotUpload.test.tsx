@@ -7,6 +7,7 @@ import {
 } from '@/shared/utils/imageUploadPreparation';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 
+import { TemplateImagePanel } from './image/TemplateImagePanel';
 import { MainPosterPreview } from './MainPosterPreview';
 
 jest.mock('fabric', () => ({
@@ -48,16 +49,19 @@ jest.mock('@/widgets/mainPoster/libs/aligning-guidelines', () => ({
   initAligningGuidelines: jest.fn(),
 }));
 
+let currentSlotTarget: { slotId: string; filled?: boolean } | null = null;
+
 jest.mock('@/widgets/mainPoster/slot/queries', () => ({
   getSlotId: (target: { slotId?: string }) => target?.slotId ?? null,
-  findPrimarySlotTargetBySlotId: jest.fn((_, slotId: string) => ({
-    slotId,
-  })),
+  findPrimarySlotTargetBySlotId: jest.fn((_, targetSlotId: string) =>
+    currentSlotTarget?.slotId === targetSlotId ? currentSlotTarget : null
+  ),
 }));
 
 jest.mock('@/widgets/mainPoster/utils/imageSlot', () => ({
   getImagePanelMode: () => null,
-  isFilledSlotImage: () => false,
+  isFilledSlotImage: (target: unknown) =>
+    Boolean((target as { filled?: boolean } | null)?.filled),
   isFrameTarget: () => false,
   isPointInsideSlotFrame: () => true,
   isReplaceableSlotImage: () => true,
@@ -109,7 +113,7 @@ const canvas = {
 
 const replaceSlotImageBySlot = jest.fn();
 
-function renderPreview() {
+function mockFabricContext() {
   jest.mocked(useFabricContext).mockReturnValue({
     canvas,
     setCanvas: jest.fn(),
@@ -120,7 +124,18 @@ function renderPreview() {
     initialData: undefined,
     toggleDrawingMode: jest.fn(),
     replaceSlotImageBySlot,
+    getSlotImagePositionBySlot: () => ({ x: 0, y: 0 }),
+    updateSlotImagePositionBySlot: jest.fn(),
+    getSlotImageScaleBySlot: () => 100,
+    updateSlotImageScaleBySlot: jest.fn(),
+    exportSlotImagePreviewBySlot: () => '',
+    getActiveSlotEntity: () => ({ slotId }),
+    activeInfo: null,
   } as unknown as ReturnType<typeof useFabricContext>);
+}
+
+function renderPreview() {
+  mockFabricContext();
 
   return render(<MainPosterPreview />);
 }
@@ -148,6 +163,7 @@ function getFileInput(container: HTMLElement) {
 beforeEach(() => {
   jest.clearAllMocks();
   canvasHandlers.clear();
+  currentSlotTarget = { slotId };
   jest.mocked(prepareImageForCanvas).mockResolvedValue(preparedImage);
 });
 
@@ -222,5 +238,95 @@ it('준비에 실패하면 이유를 알리고 캔버스는 그대로 둔다', a
       '사진 용량이 너무 커요. 40MB 이하 사진을 올려주세요.'
     );
   });
+  expect(replaceSlotImageBySlot).not.toHaveBeenCalled();
+});
+
+type PreparedResolve = Parameters<
+  ConstructorParameters<typeof Promise<typeof preparedImage>>[0]
+>[0];
+
+it('빈 슬롯 준비가 늦게 끝날 때 오른쪽 패널에서 먼저 채운 사진을 덮어쓰지 않는다', async () => {
+  const user = userEvent.setup();
+  let finishSlowFirst!: PreparedResolve;
+  let finishFastSecond!: PreparedResolve;
+  const secondImageUrl = 'data:image/webp;base64,ZmFzdA==';
+
+  jest
+    .mocked(prepareImageForCanvas)
+    .mockImplementationOnce(
+      () =>
+        new Promise<typeof preparedImage>(resolve => {
+          finishSlowFirst = resolve;
+        })
+    )
+    .mockImplementationOnce(
+      () =>
+        new Promise<typeof preparedImage>(resolve => {
+          finishFastSecond = resolve;
+        })
+    );
+
+  replaceSlotImageBySlot.mockImplementation(async () => {
+    currentSlotTarget = { slotId, filled: true };
+    return { slotId, filled: true };
+  });
+
+  mockFabricContext();
+  const preview = render(<MainPosterPreview />);
+  const panel = render(<TemplateImagePanel />);
+
+  await openEmptySlotPicker();
+  const canvasInput = getFileInput(preview.container);
+  const panelInput = getFileInput(panel.container);
+
+  await user.upload(
+    canvasInput,
+    new File(['slow'], 'slow-first.png', { type: 'image/png' })
+  );
+  await user.upload(
+    panelInput,
+    new File(['fast'], 'fast-second.png', { type: 'image/png' })
+  );
+
+  await act(async () => {
+    finishFastSecond({ ...preparedImage, dataUrl: secondImageUrl });
+  });
+
+  await waitFor(() => {
+    expect(replaceSlotImageBySlot).toHaveBeenCalledTimes(1);
+  });
+  expect(replaceSlotImageBySlot).toHaveBeenCalledWith(slotId, secondImageUrl);
+
+  await act(async () => {
+    finishSlowFirst(preparedImage);
+  });
+
+  expect(replaceSlotImageBySlot).toHaveBeenCalledTimes(1);
+});
+
+it('준비하는 동안 슬롯 대상이 사라지거나 이미 채워졌으면 뒤늦게 교체하지 않는다', async () => {
+  const user = userEvent.setup();
+  let finishPreparation!: PreparedResolve;
+  jest.mocked(prepareImageForCanvas).mockImplementationOnce(
+    () =>
+      new Promise<typeof preparedImage>(resolve => {
+        finishPreparation = resolve;
+      })
+  );
+
+  const { container } = renderPreview();
+  await openEmptySlotPicker();
+
+  await user.upload(
+    getFileInput(container),
+    new File(['photo'], 'photo.png', { type: 'image/png' })
+  );
+
+  currentSlotTarget = { slotId, filled: true };
+
+  await act(async () => {
+    finishPreparation(preparedImage);
+  });
+
   expect(replaceSlotImageBySlot).not.toHaveBeenCalled();
 });

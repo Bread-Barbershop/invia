@@ -7,6 +7,10 @@ import { LeftEditorWrapper } from '@/components/organisms/wrapper/LeftEditorWrap
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 
 import { useImageUploadPreparation } from '../../hooks/useImageUploadPreparation';
+import {
+  claimSlotUploadRequest,
+  isSlotUploadRequestCurrent,
+} from '../../slot/slotUploadRequest';
 import { isFilledSlotImage } from '../../utils/imageSlot';
 
 import { ImagePreview } from './ImagePreview';
@@ -44,7 +48,13 @@ export const TemplateImagePanel = () => {
     maxDimension: 1600,
   });
   const inputRef = useRef<HTMLInputElement>(null);
+  const mountedRef = useRef(true);
+  const currentCanvasRef = useRef(canvas);
   const [imageSrc, setImageSrc] = useState('');
+
+  useEffect(() => {
+    currentCanvasRef.current = canvas;
+  }, [canvas]);
   const [displayValue, setDisplayValue] = useState({
     x: '0',
     y: '0',
@@ -62,6 +72,13 @@ export const TemplateImagePanel = () => {
   const selectedImage = canvas?.getActiveObject();
   const filledImage = isFilledSlotImage(selectedImage) ? selectedImage : null;
   const canAdjustPhoto = Boolean(activeSlotKey && filledImage);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     setDisplayValue({
@@ -87,12 +104,26 @@ export const TemplateImagePanel = () => {
   const handleChangeImage = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
-    if (!file || !canvas || !activeSlotKey) return;
+    const startCanvas = canvas;
+    const startSlotKey = activeSlotKey;
+    if (!file || !startCanvas || !startSlotKey) return;
 
+    const uploadToken = claimSlotUploadRequest(startCanvas, startSlotKey);
     const prepared = await prepare(file);
     if (!prepared) return;
 
-    await replaceSlotImageBySlot(activeSlotKey, prepared.dataUrl);
+    const currentCanvas = currentCanvasRef.current;
+    if (
+      !mountedRef.current ||
+      currentCanvas !== startCanvas ||
+      currentCanvas.disposed ||
+      currentCanvas.destroyed ||
+      !isSlotUploadRequestCurrent(startCanvas, startSlotKey, uploadToken)
+    ) {
+      return;
+    }
+
+    await replaceSlotImageBySlot(startSlotKey, prepared.dataUrl);
   };
 
   const handleSlotPositionChange = (axis: 'x' | 'y', value: number) => {
