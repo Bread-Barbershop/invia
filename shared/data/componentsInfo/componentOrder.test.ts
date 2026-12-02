@@ -27,6 +27,7 @@ describe('블록 추가 패널 분류 정렬', () => {
       'exhibition',
       'bridalShower',
       'homeParty',
+      'yearEnd',
       'etc',
       'layout',
     ]);
@@ -38,6 +39,7 @@ describe('블록 추가 패널 분류 정렬', () => {
       'exhibition',
       'bridalShower',
       'homeParty',
+      'yearEnd',
       'etc',
       'layout',
     ]);
@@ -54,6 +56,7 @@ describe('블록 추가 패널 분류 정렬', () => {
       'seminar',
       'exhibition',
       'homeParty',
+      'yearEnd',
       'etc',
       'layout',
     ]);
@@ -70,6 +73,24 @@ describe('블록 추가 패널 분류 정렬', () => {
       'seminar',
       'exhibition',
       'bridalShower',
+      'yearEnd',
+      'etc',
+      'layout',
+    ]);
+
+    const yearEndOrdered = prioritizeComponentCategories(
+      componentCls,
+      'yearEnd'
+    );
+    expect(yearEndOrdered.map(category => category.english)).toEqual([
+      'yearEnd',
+      'wedding',
+      'firstBirthday',
+      'birthday',
+      'seminar',
+      'exhibition',
+      'bridalShower',
+      'homeParty',
       'etc',
       'layout',
     ]);

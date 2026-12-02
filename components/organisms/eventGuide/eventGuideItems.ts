@@ -143,6 +143,20 @@ const PRESETS: Record<InvitationType, Omit<EventGuideItem, 'id'>[]> = {
       place: '주방',
     },
   ],
+  yearEnd: [
+    {
+      title: '한 해 돌아보기',
+      description: '한 사람당 한 문장씩, 올해 가장 기억에 남는 일을 나눠요.',
+      time: '식사 뒤',
+      place: '',
+    },
+    {
+      title: '새해 첫 소원',
+      description: '종이에 한 줄씩 적어 접어 두고, 다음 해에 다시 열어요.',
+      time: '자정 전',
+      place: '테이블',
+    },
+  ],
   exhibition: [
     {
       title: '작가의 도슨트',

@@ -9,6 +9,7 @@ import { homePartyCollection } from './showcaseHomePartyCollection';
 import { SHOWCASE_PHOTOS } from './showcaseImages';
 import { seminarCollection } from './showcaseSeminarCollection';
 import { studioCollection } from './showcaseStudioCollection';
+import { yearEndCollection } from './showcaseYearEndCollection';
 
 import type { SectionStyle } from './sectionStyles';
 import type { ShowcaseSection } from './showcaseSections';
@@ -75,6 +76,7 @@ export const SHOWCASE_CATEGORY_LABELS = {
   bridalShower: '브라이덜샤워',
   homeParty: '홈파티',
   exhibition: '전시·팝업',
+  yearEnd: '송년·신년',
 } as const;
 
 // 표지에 담긴 날짜·이름·분위기를 본문에서도 이어가는, 공개용 완성 샘플이다.
@@ -2992,6 +2994,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   ...studioCollection,
   ...homePartyCollection,
   ...exhibitionCollection,
+  ...yearEndCollection,
 ];
 
 export function getShowcaseInvitation(id: string) {

@@ -276,6 +276,13 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
     'Hahmlet',
     '나눔 스퀘어 네오',
   ]),
+  'showcase-60': original('yearEnd_01', [
+    'Cormorant Garamond',
+    '고운 바탕',
+    'Pretendard',
+  ]),
+  'showcase-61': original('yearEnd_02', ['Clash Grotesk', 'SUIT', 'Hahmlet']),
+  'showcase-62': original('yearEnd_03', ['Prata', '나눔 스퀘어 네오']),
 };
 
 export function getShowcaseOriginalTemplate(id: string) {

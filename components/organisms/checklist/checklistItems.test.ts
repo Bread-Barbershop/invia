@@ -25,6 +25,7 @@ describe('체크리스트 항목', () => {
         'etc',
         'bridalShower',
         'homeParty',
+        'yearEnd',
         'exhibition',
       ] as const
     ).forEach(type => {

@@ -34,6 +34,9 @@ import alumniCover from '@/public/templates/thumbnails/seminar_11.webp';
 import kindergartenCover from '@/public/templates/thumbnails/seminar_12.webp';
 import weddingLetterCover from '@/public/templates/thumbnails/wedding_15.webp';
 import winterGardenCover from '@/public/templates/thumbnails/wedding_16.webp';
+import lastBottleCover from '@/public/templates/thumbnails/yearEnd_01.webp';
+import bye2026Cover from '@/public/templates/thumbnails/yearEnd_02.webp';
+import firstBrunchCover from '@/public/templates/thumbnails/yearEnd_03.webp';
 import showcase0 from '@/shared/assets/images/showcase/showcase-0.webp';
 import showcase1 from '@/shared/assets/images/showcase/showcase-1.webp';
 import showcase10 from '@/shared/assets/images/showcase/showcase-10.webp';
@@ -126,6 +129,9 @@ export const showcaseItems = [
   { id: 'showcase-55', image: popupOpeningCover },
   { id: 'showcase-56', image: bukchonCeramicCover },
   { id: 'showcase-57', image: hannamSalonCover },
+  { id: 'showcase-60', image: lastBottleCover },
+  { id: 'showcase-61', image: bye2026Cover },
+  { id: 'showcase-62', image: firstBrunchCover },
 ].map(item => {
   const invitation = getShowcaseInvitation(item.id)!;
   return {
