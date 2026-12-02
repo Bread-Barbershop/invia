@@ -1,32 +1,50 @@
 import { act, renderHook } from '@testing-library/react';
-import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
-import type { ReactNode } from 'react';
 
 import { INVITATION_PREVIEW_PATH } from '@/features/invitation/preview/previewSnapshot';
 
-import { usePreviewRouteWarmup } from './usePreviewRouteWarmup';
+import {
+  extractPreviewStaticAssetUrls,
+  resetPreviewWarmupForTests,
+  usePreviewRouteWarmup,
+} from './usePreviewRouteWarmup';
 
-import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
+const PREVIEW_HTML = `
+  <!doctype html>
+  <html>
+    <head>
+      <link rel="stylesheet" href="/_next/static/css/preview.css" />
+      <script src="/_next/static/chunks/shared-editor.js" async></script>
+      <script src="/_next/static/chunks/preview-only.js" async></script>
+    </head>
+    <body></body>
+  </html>
+`;
 
-const prefetch = jest.fn();
-const router = { prefetch } as unknown as AppRouterInstance;
-
-function wrapper({ children }: { children: ReactNode }) {
-  return (
-    <AppRouterContext.Provider value={router}>
-      {children}
-    </AppRouterContext.Provider>
-  );
-}
+const mockFetch = jest.fn();
 
 function renderWarmup() {
-  return renderHook(() => usePreviewRouteWarmup(), { wrapper });
+  return renderHook(() => usePreviewRouteWarmup());
 }
 
 describe('usePreviewRouteWarmup', () => {
+  const originalFetch = global.fetch;
+
   beforeEach(() => {
     jest.useFakeTimers();
-    prefetch.mockClear();
+    resetPreviewWarmupForTests();
+    mockFetch.mockReset().mockImplementation(async (input: unknown) => {
+      if (input === INVITATION_PREVIEW_PATH) {
+        return {
+          ok: true,
+          text: async () => PREVIEW_HTML,
+        };
+      }
+      return {
+        ok: true,
+        arrayBuffer: async () => new ArrayBuffer(8),
+      };
+    });
+    global.fetch = mockFetch as unknown as typeof fetch;
     // requestIdleCallback 이 없는 브라우저를 기준으로 타이머 경로를 검증한다.
     Reflect.deleteProperty(window, 'requestIdleCallback');
     Reflect.deleteProperty(window, 'cancelIdleCallback');
@@ -37,44 +55,93 @@ describe('usePreviewRouteWarmup', () => {
       jest.runOnlyPendingTimers();
     });
     jest.useRealTimers();
+    global.fetch = originalFetch;
+    document
+      .querySelectorAll('script[data-warmup-test], link[data-warmup-test]')
+      .forEach(node => node.remove());
   });
 
-  it('편집기 첫 화면을 막지 않도록 유휴 시간이 지난 뒤 미리보기 라우트를 미리 받는다', () => {
+  it('미리보기 HTML에서 편집기에 없는 정적 JS/CSS 청크만 골라낸다', () => {
+    const urls = extractPreviewStaticAssetUrls(PREVIEW_HTML, [
+      'https://invia.co.kr/_next/static/chunks/shared-editor.js',
+    ]);
+
+    expect(urls).toEqual([
+      '/_next/static/css/preview.css',
+      '/_next/static/chunks/preview-only.js',
+    ]);
+  });
+
+  it('유휴 시간이 지난 뒤 iframe 문서와 미로드 정적 청크를 HTTP 캐시로 워밍업한다', async () => {
+    const sharedScript = document.createElement('script');
+    sharedScript.src = '/_next/static/chunks/shared-editor.js';
+    sharedScript.dataset.warmupTest = '1';
+    document.head.appendChild(sharedScript);
+
     renderWarmup();
 
-    expect(prefetch).not.toHaveBeenCalled();
+    expect(mockFetch).not.toHaveBeenCalled();
 
-    act(() => {
+    await act(async () => {
       jest.advanceTimersByTime(2_000);
+      await Promise.resolve();
     });
 
-    expect(prefetch).toHaveBeenCalledTimes(1);
-    expect(prefetch).toHaveBeenCalledWith(INVITATION_PREVIEW_PATH);
+    expect(mockFetch).toHaveBeenCalledWith(INVITATION_PREVIEW_PATH, {
+      credentials: 'same-origin',
+    });
+    expect(mockFetch).toHaveBeenCalledWith('/_next/static/css/preview.css', {
+      credentials: 'same-origin',
+    });
+    expect(mockFetch).toHaveBeenCalledWith(
+      '/_next/static/chunks/preview-only.js',
+      { credentials: 'same-origin' }
+    );
+    expect(mockFetch).not.toHaveBeenCalledWith(
+      '/_next/static/chunks/shared-editor.js',
+      expect.anything()
+    );
   });
 
-  it('미리보기 버튼에 다가가면 기다리지 않고 바로 받는다', () => {
+  it('미리보기 버튼에 다가가면 기다리지 않고 바로 워밍업하고 중복 요청하지 않는다', async () => {
     const { result } = renderWarmup();
 
-    act(() => {
+    await act(async () => {
       result.current();
+      await Promise.resolve();
     });
 
-    expect(prefetch).toHaveBeenCalledWith(INVITATION_PREVIEW_PATH);
+    expect(mockFetch).toHaveBeenCalledWith(INVITATION_PREVIEW_PATH, {
+      credentials: 'same-origin',
+    });
+    const callCountAfterHover = mockFetch.mock.calls.length;
 
-    // 유휴 시간이 지나도 같은 라우트를 두 번 받지 않는다.
-    act(() => {
+    // 유휴 시간이 지나도 이미 워밍업한 문서·청크를 다시 받지 않는다.
+    await act(async () => {
       jest.advanceTimersByTime(2_000);
+      await Promise.resolve();
     });
-    expect(prefetch).toHaveBeenCalledTimes(1);
+    expect(mockFetch).toHaveBeenCalledTimes(callCountAfterHover);
   });
 
-  it('앱 라우터가 없는 화면에서는 아무 일도 하지 않는다', () => {
-    renderHook(() => usePreviewRouteWarmup());
+  it('fetch가 없거나 실패해도 예외를 던지지 않는다', async () => {
+    mockFetch.mockRejectedValueOnce(new Error('offline'));
 
-    act(() => {
-      jest.advanceTimersByTime(2_000);
+    const { result } = renderWarmup();
+    await act(async () => {
+      result.current();
+      await Promise.resolve();
     });
 
-    expect(prefetch).not.toHaveBeenCalled();
+    Reflect.deleteProperty(globalThis, 'fetch');
+    resetPreviewWarmupForTests();
+
+    const second = renderWarmup();
+    await act(async () => {
+      second.result.current();
+      await Promise.resolve();
+    });
+
+    expect(true).toBe(true);
   });
 });
