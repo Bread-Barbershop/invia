@@ -58,4 +58,14 @@ describe('홈 히어로 CTA', () => {
     expect(mockRunAfterAuth).not.toHaveBeenCalled();
     expect(mockPush).not.toHaveBeenCalled();
   });
+
+  it('히어로 패널과 CTA만 포인터 이벤트를 받아 뒤쪽 카드 클릭을 막지 않는다', () => {
+    render(<Cta />);
+
+    const link = screen.getByRole('link', { name: '무료로 제작하기' });
+    const panel = screen.getByText('Signature Invitation').parentElement;
+
+    expect(link).toHaveClass('pointer-events-auto');
+    expect(panel).toHaveClass('pointer-events-auto');
+  });
 });

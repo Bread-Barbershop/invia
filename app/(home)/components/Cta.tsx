@@ -55,6 +55,7 @@ function Cta({ initialIsLoggedIn }: CtaProps) {
       <section className="flex flex-col gap-[2.5em] text-[length:min(1rem,calc(100vw/120))]">
         <div
           className="
+          pointer-events-auto
           inline-flex w-fit flex-col gap-[0.5em] rounded-[2em] p-[2em]
           bg-white/6 backdrop-blur-xs
           border-x border-white/30
@@ -84,6 +85,7 @@ function Cta({ initialIsLoggedIn }: CtaProps) {
           onClick={handleStart}
           aria-disabled={isBusy || undefined}
           className="
+          pointer-events-auto
           flex h-[3.3125em] w-[13.375em] items-center justify-center rounded-full
           bg-bg-plain font-medium text-white
           transition-[background-color,scale] hover:bg-[#202020] active:scale-95 active:bg-[#0D0D0D] cursor-pointer
