@@ -34,6 +34,7 @@ type EditorDraftRecoveryDialogProps = {
 const TITLE_ID = 'editor-draft-recovery-title';
 const SUMMARY_ID = 'editor-draft-recovery-summary';
 const FACTS_ID = 'editor-draft-recovery-facts';
+const SAVED_AT_ID = 'editor-draft-recovery-saved-at';
 const DESCRIPTION_ID = 'editor-draft-recovery-description';
 
 /**
@@ -153,7 +154,7 @@ export default function EditorDraftRecoveryDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby={TITLE_ID}
-      aria-describedby={`${SUMMARY_ID} ${FACTS_ID} ${DESCRIPTION_ID}`}
+      aria-describedby={`${SUMMARY_ID} ${FACTS_ID} ${SAVED_AT_ID} ${DESCRIPTION_ID}`}
       data-editor-popup="draft-recovery"
     >
       <div className="absolute inset-0 bg-[rgb(0_0_0_/_28%)]" aria-hidden="true" />
@@ -193,6 +194,7 @@ export default function EditorDraftRecoveryDialog({
             ))}
           </ul>
           <p
+            id={SAVED_AT_ID}
             className="text-[12.5px] leading-5 text-text-secondary"
             data-testid="editor-draft-recovery-saved-at"
           >

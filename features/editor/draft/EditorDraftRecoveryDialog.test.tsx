@@ -263,6 +263,31 @@ describe('EditorDraftRecoveryDialog', () => {
     );
   });
 
+  it('대화상자 접근성 설명에 초안 제목, 구성 요소, 저장 시각이 모두 포함된다', () => {
+    renderDialog();
+
+    const dialog = screen.getByRole('dialog');
+    const summaryText =
+      screen.getByTestId('editor-draft-recovery-summary').textContent ?? '';
+    const savedAtElement = screen.getByTestId('editor-draft-recovery-saved-at');
+    const savedAtText = savedAtElement.textContent ?? '';
+
+    expect(savedAtElement).toHaveAttribute('id');
+    expect(dialog).toHaveAttribute(
+      'aria-describedby',
+      expect.stringContaining(savedAtElement.getAttribute('id') ?? '')
+    );
+    expect(dialog).toHaveAccessibleDescription(
+      expect.stringContaining(summaryText)
+    );
+    expect(dialog).toHaveAccessibleDescription(
+      expect.stringContaining(savedAtText)
+    );
+    expect(dialog).toHaveAccessibleDescription(
+      expect.stringContaining('초안은 일주일 동안 보관돼요.')
+    );
+  });
+
   it('초안 삭제는 한 번 더 묻고, 취소하면 아무것도 지우지 않는다', async () => {
     const { onDiscard } = renderDialog();
 
