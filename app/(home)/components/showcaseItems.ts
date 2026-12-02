@@ -99,6 +99,7 @@ export const showcaseItems = [
   { id: 'showcase-30', image: dinoCover },
   { id: 'showcase-31', image: postCover },
   { id: 'showcase-48', image: winterFirstBirthdayCover },
+  { id: 'showcase-63', image: hundredDaysCover },
   { id: 'showcase-32', image: vinylCover },
   { id: 'showcase-33', image: citrusCover },
   { id: 'showcase-34', image: cinemaCover },
@@ -125,7 +126,6 @@ export const showcaseItems = [
   { id: 'showcase-55', image: popupOpeningCover },
   { id: 'showcase-56', image: bukchonCeramicCover },
   { id: 'showcase-57', image: hannamSalonCover },
-  { id: 'showcase-63', image: hundredDaysCover },
 ].map(item => {
   const invitation = getShowcaseInvitation(item.id)!;
   return {

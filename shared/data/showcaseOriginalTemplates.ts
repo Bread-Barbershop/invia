@@ -275,7 +275,7 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
     'Hahmlet',
     '나눔 스퀘어 네오',
   ]),
-  'showcase-63': original('firstBirthday_11', ['Pretendard', '고운 바탕']),
+  'showcase-63': original('firstBirthday_11', ['고운 바탕']),
 };
 
 export function getShowcaseOriginalTemplate(id: string) {
