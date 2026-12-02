@@ -205,18 +205,18 @@ describe('일괄 편집 즉시 반영', () => {
   it('제목과 본문 편집에서 직접 선택한 글자색을 어두운 배경에서도 유지한다', () => {
     render(<BulkEdit />);
     const [titleColor, bodyColor] = screen.getAllByRole('button', {
-      name: 'Font color',
+      name: '글자 색',
     });
 
     fireEvent.click(titleColor);
-    fireEvent.change(screen.getByRole('textbox', { name: 'Hex color value' }), {
+    fireEvent.change(screen.getByRole('textbox', { name: '색상 코드(HEX)' }), {
       target: { value: '#070849' },
     });
-    fireEvent.change(screen.getByRole('textbox', { name: 'Hex color value' }), {
+    fireEvent.change(screen.getByRole('textbox', { name: '색상 코드(HEX)' }), {
       target: { value: TITLE_BULK_DATA.color },
     });
     fireEvent.click(bodyColor);
-    fireEvent.change(screen.getByRole('textbox', { name: 'Hex color value' }), {
+    fireEvent.change(screen.getByRole('textbox', { name: '색상 코드(HEX)' }), {
       target: { value: '#660020' },
     });
     fireEvent.click(screen.getByRole('button', { name: '네이비' }));
@@ -240,7 +240,7 @@ describe('일괄 편집 즉시 반영', () => {
     fireEvent.click(trigger);
     const dialog = screen.getByRole('dialog', { name: '배경색 직접 선택' });
     const input = within(dialog).getByRole('textbox', {
-      name: 'Hex color value',
+      name: '색상 코드(HEX)',
     });
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     expect(input).toHaveFocus();

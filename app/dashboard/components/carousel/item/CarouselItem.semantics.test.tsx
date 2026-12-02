@@ -233,6 +233,71 @@ describe('제목으로 구분되지 않는 카드', () => {
   );
 });
 
+describe('제목이 겹치는 카드', () => {
+  function renderCardPair() {
+    const invites: InviteListItem[] = [
+      { ...folderNamedInvite, folderId: 'folder-copy-1' },
+      { ...folderNamedInvite, folderId: 'folder-copy-2' },
+    ];
+
+    return render(
+      <>
+        {invites.map((invite, index) => (
+          <CarouselItem
+            key={invite.folderId}
+            item={{ id: invite.folderId, image: '/cover.webp', alt: '초대장', invite }}
+            index={index}
+            cardCount={invites.length}
+            isSelected={false}
+            showHeader
+            onSelect={jest.fn()}
+            onClone={jest.fn()}
+            onDelete={jest.fn()}
+            onPreview={jest.fn()}
+            onUpdate={jest.fn()}
+            onToggleVisibility={jest.fn()}
+            guestUrl={null}
+            isDeleting={false}
+            isSharing={false}
+            isVisibilityUpdating={false}
+            visibilityError={null}
+          />
+        ))}
+      </>
+    );
+  }
+
+  it('같은 시각에 만든 기본 제목 카드도 순번으로 서로 다른 이름을 갖는다', () => {
+    renderCardPair();
+
+    expect(
+      screen.getByRole('button', {
+        name: '초대장, 전체 2개 중 1번째, 비공개, 2026년 11월 18일 오전 1:06 생성',
+      })
+    ).toBeVisible();
+    expect(
+      screen.getByRole('button', {
+        name: '초대장, 전체 2개 중 2번째, 비공개, 2026년 11월 18일 오전 1:06 생성',
+      })
+    ).toBeVisible();
+  });
+
+  it('복사본 카드는 24시간제 폴더명 대신 "초대장 (복사본)"으로 보인다', () => {
+    renderCard({
+      ...folderNamedInvite,
+      name: '초대장 - 2026년 11월 18일 21시 18분 (복사본)',
+      displayTitle: undefined,
+    });
+
+    const card = screen.getByRole('button', {
+      name: '초대장 (복사본), 비공개, 2026년 11월 18일 오전 1:06 생성',
+    });
+
+    expect(within(card).getByText('초대장 (복사본)')).toBeVisible();
+    expect(within(card).queryByText(/21시 18분/)).not.toBeInTheDocument();
+  });
+});
+
 describe('홈 쇼케이스 카드', () => {
   it('카드 전체가 미리보기 버튼 하나로 동작한다', () => {
     renderCard(folderNamedInvite, {

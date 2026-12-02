@@ -108,6 +108,7 @@ function CarouselTrack({
             key={item.id}
             item={item}
             index={index}
+            cardCount={items.length}
             isSelected={selectedIndex === index}
             showHeader={showHeader}
             showSideActions={showSideActions}

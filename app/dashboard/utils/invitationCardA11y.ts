@@ -11,10 +11,27 @@ const GENERIC_TITLES = [
 
 // Drive 폴더 기본 이름("초대장 - 2026년 11월 18일 01시 06분")에서 날짜 꼬리표를 떼어낸다.
 const FOLDER_NAME_SUFFIX = / - \d{4}년 \d{2}월 \d{2}일 \d{2}시 \d{2}분$/;
+// 복사한 초대장 폴더 이름에 붙는 꼬리표. 여러 번 복사하면 반복해서 붙는다.
+const COPY_SUFFIX = /(?:\s*\(복사본\))+$/;
 const UNTITLED_CARD_TITLE = '제목 없는 초대장';
 
 function normalizeTitle(title?: string | null) {
   return (title ?? '').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * "(복사본)" 꼬리표를 떼고, 남은 이름에서 Drive 폴더명 날짜 꼬리표까지 뗀다.
+ * "초대장 - 2026년 11월 18일 21시 18분 (복사본)" → { core: "초대장", copySuffix: "(복사본)" }
+ */
+function splitGeneratedName(normalized: string) {
+  const copyMatch = normalized.match(COPY_SUFFIX);
+  const copySuffix = copyMatch ? copyMatch[0].trim() : '';
+  const withoutCopy = copyMatch
+    ? normalized.slice(0, copyMatch.index).trim()
+    : normalized;
+  const core = withoutCopy.replace(FOLDER_NAME_SUFFIX, '').trim();
+
+  return { core, copySuffix };
 }
 
 /**
@@ -24,8 +41,8 @@ function normalizeTitle(title?: string | null) {
 export function isGenericInvitationTitle(title?: string | null) {
   const normalized = normalizeTitle(title);
   if (!normalized) return true;
-  const base = normalized.replace(FOLDER_NAME_SUFFIX, '').trim();
-  const candidates = [normalized.toLowerCase(), base.toLowerCase()];
+  const { core } = splitGeneratedName(normalized);
+  const candidates = [normalized.toLowerCase(), core.toLowerCase()];
   return candidates.some(candidate => GENERIC_TITLES.includes(candidate));
 }
 
@@ -39,6 +56,7 @@ export type InvitationCardTitleParts = {
 
 /**
  * 기본 폴더명은 "초대장"으로 줄이고, 모든 제목 아래에 생성일을 표시한다.
+ * 복사본은 "(복사본)" 표시를 남기되 24시간제 폴더명 대신 짧은 제목으로 보여 준다.
  */
 export function getInvitationCardTitleParts(
   rawTitle?: string | null,
@@ -51,19 +69,27 @@ export function getInvitationCardTitleParts(
     return { title: normalized, meta: options.createdLabel, isGeneric: false };
   }
 
-  const base =
-    normalized.replace(FOLDER_NAME_SUFFIX, '').trim() || UNTITLED_CARD_TITLE;
+  const { core, copySuffix } = splitGeneratedName(normalized);
+  const base = core || UNTITLED_CARD_TITLE;
 
   return {
-    title: base,
+    title: copySuffix ? `${base} ${copySuffix}` : base,
     meta: options.createdLabel,
     isGeneric: true,
   };
 }
 
+export type InvitationCardOrder = {
+  /** 카드 목록 안에서의 순번 (1부터 시작) */
+  position: number;
+  /** 카드 목록 전체 개수 */
+  total: number;
+};
+
 /**
  * 스크린리더가 카드를 읽을 때 쓰는 이름. 제목이 기본값이면 생성일과 공개 상태를
- * 함께 읽어 목록 안에서 카드를 구분할 수 있게 한다.
+ * 함께 읽어 목록 안에서 카드를 구분할 수 있게 한다. 같은 시각에 만든 카드처럼
+ * 그래도 이름이 겹치면 목록 안 순번까지 붙여 서로 다른 이름을 갖게 한다.
  */
 export function buildInvitationCardAccessibleName(params: {
   title: string;
@@ -71,11 +97,17 @@ export function buildInvitationCardAccessibleName(params: {
   isPublished?: boolean;
   audienceVisibility?: AudienceVisibilityStatus;
   createdLabel?: string;
+  order?: InvitationCardOrder;
 }) {
   const title = normalizeTitle(params.title) || UNTITLED_CARD_TITLE;
   if (!params.isGeneric) return title;
 
   const parts = [title];
+  if (params.order && params.order.total > 1) {
+    parts.push(
+      `전체 ${params.order.total}개 중 ${params.order.position}번째`
+    );
+  }
   if (typeof params.isPublished === 'boolean') {
     parts.push(
       getInvitationVisibilityLabel(
