@@ -35,9 +35,15 @@ test('agentGuideText는 큰따옴표와 작은따옴표가 들어간 표시 이�
 test('renderConnectionSettings는 입장 오류 alert와 회수 후 남은 좌석 정리 재시도 버튼을 렌더한다', () => {
   const joinHtml = renderConnectionSettings(
     { mode: 'supabase' },
-    { joinOpen: true, joinError: '잘못되었거나 회수된 회의실 입장키입니다.', busy: true }
+    {
+      joinOpen: true,
+      joinError: '잘못되었거나 회수된 회의실 입장키입니다.',
+      busy: true,
+      hasPendingSave: true,
+    }
   );
   assert.match(joinHtml, /role="alert">잘못되었거나 회수된 회의실 입장키입니다\./);
+  assert.match(joinHtml, /아직 저장하지 못한 기록이 대기 중입니다/);
   assert.match(joinHtml, /입장키 확인 중…/);
 
   const retryHtml = renderConnectionSettings(

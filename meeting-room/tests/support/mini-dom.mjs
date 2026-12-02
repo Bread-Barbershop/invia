@@ -99,6 +99,9 @@ export class MiniElement {
         ? selectedOpt.attrs.get('value')
         : selectedOpt.textContent;
     }
+    if (this.tagName === 'TEXTAREA' && !this._hasExplicitValue) {
+      return this.textContent;
+    }
     return this._value;
   }
 
@@ -107,6 +110,7 @@ export class MiniElement {
       this._explicitValue = String(v);
       return;
     }
+    this._hasExplicitValue = true;
     this._value = String(v);
   }
 

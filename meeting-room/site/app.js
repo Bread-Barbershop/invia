@@ -167,7 +167,8 @@ export async function startMeetingRoom({
     masterChecking = false,
     autoNote = '',
     autoCheckedKey = '',
-    masterCheckToken = 0;
+    masterCheckToken = 0,
+    pendingSave = null;
 
   const pendingSeatRemovals = new Map();
 
@@ -176,6 +177,7 @@ export async function startMeetingRoom({
   const keyUi = () => ({
     joinOpen,
     joinError,
+    hasPendingSave: Boolean(pendingSave),
     agentOpen,
     manageOpen,
     joined: Boolean(keyStorage.read()),
@@ -334,12 +336,15 @@ export async function startMeetingRoom({
     status('추가 중…');
     try {
       await store.appendEvent({ id: eventId, meetingId, type, payload });
+      if (pendingSave?.eventId === eventId) pendingSave = null;
+      if (type === 'meeting.created') selected = meetingId;
       await refresh();
       render();
       status('화면에 추가했습니다.');
       return true;
     } catch (e) {
       if (state.mode === 'supabase' && isUnauthorizedKeyError(e)) {
+        pendingSave = { type, payload, meetingId, eventId };
         const failedKey = keyStorage.read();
         keyStorage.clear();
         if (adminKey && failedKey && adminKey === failedKey) {
@@ -350,9 +355,10 @@ export async function startMeetingRoom({
         joinOpen = true;
         joinError =
           '회의실 입장키가 잘못되었거나 회수되었습니다. 새 회의실 입장키를 입력해 주세요.';
-        render();
+        // 입력 중인 폼이 있을 때 render()로 DOM을 덮어쓰면 작성 내용이 사라지므로 설정 화면일 때만 다시 그린다.
+        if (page === 'settings') render();
         status(
-          '회의실 입장키가 잘못되었거나 회수되어 기록을 저장할 수 없습니다. 새 입장키를 입력해 주세요. '
+          '회의실 입장키가 잘못되었거나 회수되어 기록을 저장할 수 없습니다. 작성한 내용은 그대로 유지됩니다. '
         );
         const doc = app.ownerDocument || globalThis.document;
         if (doc?.createElement) {
@@ -365,7 +371,11 @@ export async function startMeetingRoom({
             render();
             status('새 회의실 입장키를 입력해 주세요.');
           };
-          app.querySelector('#notice')?.append(openJoinBtn);
+          const retry = doc.createElement('button');
+          retry.type = 'button';
+          retry.textContent = '같은 내용 다시 확인';
+          retry.onclick = () => save(type, payload, meetingId, eventId);
+          app.querySelector('#notice')?.append(openJoinBtn, retry);
         }
         return false;
       }
@@ -389,6 +399,8 @@ export async function startMeetingRoom({
     const hero = /^\.\/assets\/[\w.-]+$/.test(config.hero || '')
       ? config.hero
       : './assets/room.webp';
+    const draftMeeting =
+      pendingSave?.type === 'meeting.created' ? pendingSave.payload : null;
     return `<section class="hero">
     <div class="scene" style="background-image: url('${esc(hero)}')" role="img" aria-label="팀 회의실 배경">
     </div>
@@ -403,9 +415,9 @@ export async function startMeetingRoom({
     <h2>팀이 모일 주소를 올려주세요.</h2>
     <p>한 회의실에서 회의와 기록을 이어갑니다.</p>
     <form id="create">
-    <label>회의 주소<input name="url" type="url" placeholder="https://meet.google.com/abc-defg-hij" required>
+    <label>회의 주소<input name="url" type="url" value="${esc(draftMeeting?.url || '')}" placeholder="https://meet.google.com/abc-defg-hij" required>
     </label>
-    <label>안건<input name="title" maxlength="120" placeholder="예: 다음 스프린트 계획" required>
+    <label>안건<input name="title" maxlength="120" value="${esc(draftMeeting?.title || '')}" placeholder="예: 다음 스프린트 계획" required>
     </label>
     <button class="primary">회의 등록</button>
     </form>`
@@ -436,6 +448,10 @@ export async function startMeetingRoom({
   }
 
   function renderRawView({ m, raws }) {
+    const draftRaw =
+      pendingSave?.type === 'source.added' && pendingSave.meetingId === selected
+        ? pendingSave.payload
+        : null;
     return `<div class="grid">
     <section class="panel">
     <small>TACTIQ · RAW</small>
@@ -446,9 +462,9 @@ export async function startMeetingRoom({
         ? `<form id="raw-form">
     <label>TXT 파일<input type="file" name="file" accept=".txt,text/plain">
     </label>
-    <label>또는 전사 원문 붙여넣기<textarea name="text" rows="9" placeholder="발언자와 시간이 있다면 함께 붙여넣으세요."></textarea>
+    <label>또는 전사 원문 붙여넣기<textarea name="text" rows="9" placeholder="발언자와 시간이 있다면 함께 붙여넣으세요.">${esc(draftRaw?.text || '')}</textarea>
     </label>
-    <label>버전 이름 <input name="label" placeholder="예: 회의 종료 후 전사">
+    <label>버전 이름 <input name="label" value="${esc(draftRaw?.label || '')}" placeholder="예: 회의 종료 후 전사">
     </label>
     <button class="primary">원문 버전 추가</button>
     </form>`
@@ -490,6 +506,19 @@ export async function startMeetingRoom({
       : !canActOnAgent
         ? '회수된 에이전트의 과거 답변을 보고 있습니다. 새 요청 복사·상태 변경·답변 추가는 현재 연결된 에이전트를 선택해 주세요.'
         : '';
+    const draftSummary =
+      pendingSave?.type === 'summary.added' &&
+      pendingSave.meetingId === selected &&
+      pendingSave.payload?.sourceId === sourceId &&
+      pendingSave.payload?.agentId === agentId
+        ? pendingSave.payload
+        : null;
+    const effectiveStatus =
+      pendingSave?.type === 'agent.status' &&
+      pendingSave.meetingId === selected &&
+      pendingSave.payload?.agentId === agentId
+        ? pendingSave.payload.status
+        : selectedStatus;
     return `<section class="panel">
     <small>MANUAL HANDOFF</small>
     <h2>같은 원문을 역할별로 검토해요.</h2>
@@ -514,7 +543,7 @@ export async function startMeetingRoom({
     ${agentHint ? `<p class="key-state">${esc(agentHint)}</p>` : ''}
     <div class="actions">
     <button data-action="copy" ${canActOnAgent ? '' : 'disabled'}>전체 근거 요청 복사</button>
-    <label>진행 상태<select id="agent-status" ${canActOnAgent ? '' : 'disabled'}>${['대기', '전달함', '답변 받음', '검토 완료'].map(x => `<option ${x === selectedStatus ? 'selected' : ''}>${x}</option>`).join('')}</select>
+    <label>진행 상태<select id="agent-status" ${canActOnAgent ? '' : 'disabled'}>${['대기', '전달함', '답변 받음', '검토 완료'].map(x => `<option ${x === effectiveStatus ? 'selected' : ''}>${x}</option>`).join('')}</select>
     </label>
     <button data-action="status" ${canActOnAgent ? '' : 'disabled'}>상태 변경</button>
     </div>
@@ -523,7 +552,7 @@ export async function startMeetingRoom({
       canActOnAgent
         ? '에이전트가 응답한 내용을 그대로 붙여넣으세요.'
         : '현재 연결된 에이전트를 선택하면 답변을 추가할 수 있습니다.'
-    }"></textarea>
+    }">${esc(draftSummary?.text || '')}</textarea>
     </label>
     <button class="primary" ${canActOnAgent ? '' : 'disabled'}>답변 버전 추가</button>
     </form>`
@@ -543,27 +572,36 @@ export async function startMeetingRoom({
                 o => o.payload.summaryId === e.payload.id
               );
               const src = raws.find(r => r.payload.id === e.payload.sourceId);
+              const draftReview =
+                pendingSave?.type === 'review.added' &&
+                pendingSave.meetingId === selected &&
+                pendingSave.payload?.summaryId === e.payload.id
+                  ? pendingSave.payload
+                  : null;
+              const draftOutcome =
+                pendingSave?.type === 'outcome.added' &&
+                pendingSave.meetingId === selected &&
+                pendingSave.payload?.summaryId === e.payload.id
+                  ? pendingSave.payload
+                  : null;
               return `<article id="summary-${esc(e.payload.id)}" tabindex="-1">
     <small>${esc(agent(e.payload.agentId).name)} · 답변 v${filteredSummaries.findIndex(x => x.id === e.id) + 1} · ${esc(date(e.createdAt))} · 원문: ${esc(src?.payload.label || e.payload.sourceId)}</small>
     <button data-raw="${esc(e.payload.sourceId)}">연결된 원문 전체 보기</button>
     <pre>${esc(e.payload.text)}</pre>${rs.map(r => `<p class="review">검토: ${esc(r.payload.status)} · ${esc(r.payload.note)}</p>`).join('')}${os.map(o => `<p class="review">${esc(o.payload.kind)}: ${esc(o.payload.text)}</p>`).join('')}<form class="review-form" data-id="${esc(e.payload.id)}">
     <label>사람의 검토<select name="status">
-    <option>검토 완료</option>
-    <option>수정 필요</option>
-    <option>보류</option>
+    ${['검토 완료', '수정 필요', '보류'].map(x => `<option ${x === draftReview?.status ? 'selected' : ''}>${x}</option>`).join('')}
     </select>
     </label>
-    <label>검토 메모<input name="note" placeholder="근거 확인 내용">
+    <label>검토 메모<input name="note" value="${esc(draftReview?.note || '')}" placeholder="근거 확인 내용">
     </label>
     <button>검토 기록</button>
     </form>
     <form class="outcome-form" data-id="${esc(e.payload.id)}">
     <label>기록 종류<select name="kind">
-    <option>결정</option>
-    <option>인사이트</option>
+    ${['결정', '인사이트'].map(x => `<option ${x === draftOutcome?.kind ? 'selected' : ''}>${x}</option>`).join('')}
     </select>
     </label>
-    <label>내용<input name="text" required placeholder="팀이 확인한 내용">
+    <label>내용<input name="text" value="${esc(draftOutcome?.text || '')}" required placeholder="팀이 확인한 내용">
     </label>
     <button>연결해 기록</button>
     </form>
@@ -772,6 +810,7 @@ export async function startMeetingRoom({
       keyStorage.clear();
       joinOpen = true;
       joinError = '';
+      pendingSave = null;
       pendingSeatRemovals.clear();
       resetMasterState({ closePanels: true });
       const leaveToken = masterCheckToken;
@@ -983,6 +1022,7 @@ export async function startMeetingRoom({
         keyBusy = true;
         joinError = '';
         let noticeText = '';
+        let shouldRenderInFinally = true;
         render();
         try {
           state = await store.init();
@@ -1000,6 +1040,24 @@ export async function startMeetingRoom({
             resetMasterState({ closePanels: false });
             joinOpen = false;
             joinError = '';
+            const queued = pendingSave;
+            if (queued) {
+              shouldRenderInFinally = false;
+              keyBusy = false;
+              render();
+              const recovered = await save(
+                queued.type,
+                queued.payload,
+                queued.meetingId,
+                queued.eventId
+              );
+              if (recovered) {
+                status(
+                  '새 회의실 입장키로 입장했고, 대기 중이던 기록도 이어서 저장했습니다.'
+                );
+              }
+              return;
+            }
             noticeText =
               '회의실에 입장했습니다. 회의실 입장키는 이 브라우저에만 저장했습니다. 이제 기록을 남길 수 있습니다.';
           } else {
@@ -1024,8 +1082,10 @@ export async function startMeetingRoom({
           noticeText = joinError;
         } finally {
           keyBusy = false;
-          render();
-          if (noticeText) status(noticeText);
+          if (shouldRenderInFinally) {
+            render();
+            if (noticeText) status(noticeText);
+          }
         }
         return;
       }
@@ -1128,6 +1188,7 @@ export async function startMeetingRoom({
           status('회의 안건을 입력해 주세요.');
           return;
         }
+        const prevSelected = selected;
         const meetingId = id();
         selected = meetingId;
         if (
@@ -1137,7 +1198,7 @@ export async function startMeetingRoom({
             meetingId
           ))
         )
-          selected = '';
+          selected = prevSelected;
       } else if (f.id === 'raw-form') {
         const file = d.get('file');
         const input = await readTranscript({

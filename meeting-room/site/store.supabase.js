@@ -22,6 +22,7 @@
 
 const TABLE = 'room_events';
 const RPC = 'room_append';
+const RPC_VERIFY_KEY = 'room_verify_key';
 const RPC_LIST_KEYS = 'room_list_keys';
 const RPC_ISSUE_KEY = 'room_issue_key';
 const RPC_REVOKE_KEY = 'room_revoke_key';
@@ -165,9 +166,8 @@ export function createSupabaseStore({
     },
 
     /**
-     * 회의실 입장키가 서버에서 유효한지 부작용 없이 확인한다.
-     * room_append RPC는 actor_for(p_key)를 먼저 검사해 무효 키면 28000(unauthorized)을 내고,
-     * 유효 키면 null meeting_id 제약(23502)에 걸려 아무 행도 쓰지 않고 즉시 롤백된다.
+     * 회의실 입장키가 활성 room_keys 인지 서버에서 읽기 전용으로 확인한다.
+     * agent_keys(에이전트 키)와 회수·비활성 키는 false 를 받아 거절한다.
      */
     async verifyRoomKey(candidateKey = roomKeyValue()) {
       const value = String(candidateKey || '').trim();
@@ -177,35 +177,38 @@ export function createSupabaseStore({
         error.code = '28000';
         throw error;
       }
-      const res = await fetchImpl(`${base}/rpc/${RPC}`, {
+      const res = await fetchImpl(`${base}/rpc/${RPC_VERIFY_KEY}`, {
         method: 'POST',
         headers,
-        body: JSON.stringify({
-          p_key: value,
-          p_id: null,
-          p_meeting_id: null,
-          p_type: null,
-          p_payload: null,
-        }),
+        body: JSON.stringify({ p_key: value }),
       });
-      if (res.ok) return true;
-      let body = null;
-      try {
-        body = await res.json();
-      } catch {
-        /* 본문이 없거나 JSON이 아니면 상태 코드만 남긴다 */
+      if (!res.ok) {
+        let body = null;
+        try {
+          body = await res.json();
+        } catch {
+          /* 본문이 없거나 JSON이 아니면 상태 코드만 남긴다 */
+        }
+        const message = body?.message || body?.error || `${res.status}`;
+        const code = body?.code;
+        const error = new Error(
+          res.status === 404 || code === 'PGRST202'
+            ? '회의실 입장키 검증 함수(0006_verify_room_key.sql)가 DB에 없습니다. 마이그레이션 0006을 먼저 실행해 주세요.'
+            : `입장키 확인 실패: ${message}`
+        );
+        error.status = res.status;
+        error.code = code;
+        throw error;
       }
-      const message = body?.message || body?.error || `${res.status}`;
-      const code = body?.code;
-      if (
-        code === '23502' ||
-        /not-null|null value in column/i.test(String(message))
-      ) {
+      const verified = await res.json();
+      if (verified === true || verified?.valid === true) {
         return true;
       }
-      const error = new Error(`입장키 확인 실패: ${message}`);
-      error.status = res.status;
-      error.code = code;
+      const error = new Error(
+        '회의실 입장키가 올바르지 않거나 회수되었습니다. (에이전트 키로는 웹 회의실에 입장할 수 없습니다.)'
+      );
+      error.status = 403;
+      error.code = '28000';
       throw error;
     },
 

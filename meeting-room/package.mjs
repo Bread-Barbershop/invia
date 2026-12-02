@@ -38,6 +38,7 @@ const files = [
   'meeting-room/supabase/migrations/0003_room_append.sql',
   'meeting-room/supabase/migrations/0004_issue_keys.sql',
   'meeting-room/supabase/migrations/0005_key_management.sql',
+  'meeting-room/supabase/migrations/0006_verify_room_key.sql',
   'meeting-room/scripts/room-poll.sh',
   '.github/workflows/meeting-room-pages.yml',
 ];

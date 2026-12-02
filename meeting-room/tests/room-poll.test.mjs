@@ -15,17 +15,25 @@ const bashExe =
   process.platform === 'win32' ? 'C:\\Program Files\\Git\\bin\\sh.exe' : 'sh';
 
 function findPythonExe() {
-  if (process.platform !== 'win32') return 'python3';
+  if (process.platform === 'win32') {
+    const resolved = execFileSync(
+      'where.exe',
+      ['python'],
+      { encoding: 'utf8' }
+    )
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .find(line => line && !line.includes('WindowsApps'));
+    assert.ok(resolved, '테스트 실행에 Python이 필요합니다.');
+    return resolved.replace(/\\/g, '/');
+  }
   const resolved = execFileSync(
-    'where.exe',
-    ['python'],
+    '/bin/sh',
+    ['-c', 'command -v python3 || command -v python'],
     { encoding: 'utf8' }
-  )
-    .split(/\r?\n/)
-    .map(line => line.trim())
-    .find(line => line && !line.includes('WindowsApps'));
-  assert.ok(resolved, '테스트 실행에 Python이 필요합니다.');
-  return resolved.replace(/\\/g, '/');
+  ).trim();
+  assert.ok(resolved && resolved.startsWith('/'), '테스트 실행에 Python 절대 경로가 필요합니다.');
+  return resolved;
 }
 
 function setupFakeShellEnv() {

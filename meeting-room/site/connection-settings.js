@@ -124,7 +124,7 @@ export function agentGuideText({
   return lines.join('\n');
 }
 
-function joinPanel({ joinOpen, joinError = '', busy = false }) {
+function joinPanel({ joinOpen, joinError = '', busy = false, hasPendingSave = false }) {
   if (!joinOpen) return '';
   return `<form id="room-key-form" class="key-form">
     <label for="room-key">회의실 입장키 <small>팀에서 받은 키 · 이 브라우저에만 저장</small></label>
@@ -133,6 +133,11 @@ function joinPanel({ joinOpen, joinError = '', busy = false }) {
       <button class="primary" type="submit" ${busy ? 'disabled' : ''}>${busy ? '입장키 확인 중…' : '회의실 입장키 저장하고 입장'}</button>
       <button type="button" data-action="close-join" ${busy ? 'disabled' : ''}>닫기</button>
     </div>
+    ${
+      hasPendingSave
+        ? '<p class="key-state" role="status">아직 저장하지 못한 기록이 대기 중입니다. 새 회의실 입장키로 입장하면 이어서 저장합니다.</p>'
+        : ''
+    }
     ${
       joinError
         ? `<p class="key-error" role="alert">${esc(joinError)}</p>`
@@ -396,7 +401,7 @@ export function renderConnectionSettings(state = {}, ui = {}) {
       <button type="button" class="primary" data-action="${joinOpen ? 'close-join' : 'open-join'}" aria-expanded="${joinOpen}">회의실 입장하기</button>
     </div>
     <p class="key-state">팀에서 받은 회의실 입장키를 이 브라우저에 저장하면 입장이 끝납니다. 입장 전에는 에이전트 입장·회의실 관리·나가기가 보이지 않습니다.</p>
-    ${joinPanel({ joinOpen, joinError: ui.joinError, busy: ui.busy })}`;
+    ${joinPanel({ joinOpen, joinError: ui.joinError, busy: ui.busy, hasPendingSave: ui.hasPendingSave })}`;
   return `<section aria-labelledby="connection-settings-title" class="connection">
     <h3 id="connection-settings-title">연결 상태</h3>
     <p><strong>${info.label}</strong> · ${info.detail}</p>

@@ -499,7 +499,90 @@ test('좌석 회수(agent.removed)는 만료된 입장키 대신 관리키를 �
   assert.match(h.notice(), /좌석 정리\(agent\.removed\)를 완료했습니다/);
 });
 
-test('meeting-room/package.mjs는 테스트 디렉터리 없이 정적 사이트와 템플릿을 정상 패키징한다', () => {
+test('저장 시 입장키가 회수돼 28000이 나도 작성 중이던 답변 입력과 대기 저장이 유지돼 새 키 입력 후 이어서 저장된다', async () => {
+  let activeKey = 'old-room-key';
+  const h = createHarness({
+    initialKey: 'old-room-key',
+    validRoomKeys: ['old-room-key', 'new-room-key'],
+    verifyRoomKeyImpl: async key => {
+      if (key === activeKey) return true;
+      throw unauthorizedError('입장키 확인 실패: unauthorized');
+    },
+    initialEvents: [
+      {
+        id: 'ev-m1',
+        meetingId: 'm1',
+        type: 'meeting.created',
+        payload: { title: '주간 회의', url: 'https://meet.google.com/abc-defg-hij' },
+        createdAt: '2026-12-01T00:00:00Z',
+        sequence: 1,
+      },
+      {
+        id: 'ev-s1',
+        meetingId: 'm1',
+        type: 'source.added',
+        payload: { id: 'src1', label: '원문 1', text: '발언 내용' },
+        createdAt: '2026-12-01T00:01:00Z',
+        sequence: 2,
+      },
+      {
+        id: 'ev-a1',
+        meetingId: 'room',
+        type: 'agent.added',
+        payload: { id: 'pickle', name: '피클', role: '진행' },
+        createdAt: '2026-12-01T00:02:00Z',
+        sequence: 3,
+      },
+    ],
+    appendEventImpl: async arg => {
+      if ((arg.roomKey ?? h.readStoredKey()) !== activeKey) {
+        throw unauthorizedError('이벤트 추가 실패: unauthorized');
+      }
+      return null;
+    },
+  });
+
+  await h.mount();
+  await h.click('button[data-page="summary"]');
+
+  // 화면을 연 뒤 서버에서 기존 입장키가 회수되고 새 입장키로 교체된 상황을 재현한다.
+  activeKey = 'new-room-key';
+
+  await h.submit('#summary-form', { text: '작성 중이던 중요한 에이전트 답변' });
+
+  // 1) 28000 실패 직후 입력 폼이 덮어써지지 않고 답변 textarea가 그대로 남아 있어야 한다.
+  assert.equal(h.readStoredKey(), '');
+  assert.equal(
+    h.root.querySelector('#summary-form textarea[name="text"]')?.value,
+    '작성 중이던 중요한 에이전트 답변'
+  );
+  assert.match(h.notice(), /작성한 내용은 그대로 유지/);
+
+  // 2) 설정 화면에서 새 키로 교체하지 않고 요약 화면으로 돌아가도 대기 중 입력이 보존돼야 한다.
+  await h.click('button[data-page="settings"]');
+  assert.match(
+    h.root.querySelector('#room-key-form')?.textContent || '',
+    /아직 저장하지 못한 기록이 대기 중입니다/
+  );
+  await h.click('button[data-page="summary"]');
+  assert.equal(
+    h.root.querySelector('#summary-form textarea[name="text"]')?.value,
+    '작성 중이던 중요한 에이전트 답변'
+  );
+
+  // 3) 설정 화면에서 새 키로 입장하면 대기 중이던 답변이 같은 이벤트 ID로 자동 저장된다.
+  await h.click('button[data-page="settings"]');
+  await h.submit('#room-key-form', { roomKey: 'new-room-key' });
+
+  assert.equal(h.readStoredKey(), 'new-room-key');
+  const savedSummaries = h.calls.appendEvent.filter(c => c.type === 'summary.added');
+  assert.equal(savedSummaries.length, 2);
+  assert.equal(savedSummaries[1].id, savedSummaries[0].id);
+  assert.equal(savedSummaries[1].payload.text, '작성 중이던 중요한 에이전트 답변');
+  assert.equal(h.events.some(e => e.type === 'summary.added' && e.payload.text === '작성 중이던 중요한 에이전트 답변'), true);
+});
+
+test('meeting-room/package.mjs는 테스트 디렉터리 없이 정적 사이트와 0006 마이그레이션을 정상 패키징한다', () => {
   const base = mkdtempSync(path.join(os.tmpdir(), 'meeting-room-pkg-'));
   const siteOut = path.join(base, 'site');
   const templateOut = path.join(base, 'template');
@@ -508,6 +591,7 @@ test('meeting-room/package.mjs는 테스트 디렉터리 없이 정적 사이트
       cwd: repoRoot,
     });
     assert.equal(existsSync(path.join(siteOut, 'app.js')), true);
+    assert.equal(existsSync(path.join(templateOut, 'meeting-room/supabase/migrations/0006_verify_room_key.sql')), true);
     assert.equal(existsSync(path.join(siteOut, 'tests')), false);
     assert.equal(existsSync(path.join(templateOut, 'meeting-room/tests')), false);
   } finally {
