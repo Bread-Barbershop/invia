@@ -110,4 +110,28 @@ describe('순서 패널 스크린리더 안내', () => {
 
     expect(announcement()).toHaveTextContent('교통 / 주차 블록을 삭제했어요.');
   });
+
+  it('6초 안에 같은 종류의 블록을 연달아 삭제해도 라이브 영역이 새로 갱신된다', () => {
+    addBlocks(['gallery', 'gallery-1'], ['gallery', 'gallery-2']);
+    act(() => useEditorStore.getState().selectedBlock('gallery-1'));
+    render(<OrderPanel />);
+
+    fireEvent.keyDown(window, { key: 'Delete' });
+    expect(announcement()).toHaveTextContent('갤러리 블록을 삭제했어요.');
+    const firstAnnouncementNode = announcement().firstChild;
+    expect(firstAnnouncementNode).not.toBeNull();
+
+    act(() => jest.advanceTimersByTime(3000));
+    act(() => useEditorStore.getState().selectedBlock('gallery-2'));
+    fireEvent.keyDown(window, { key: 'Delete' });
+
+    expect(announcement()).toHaveTextContent('갤러리 블록을 삭제했어요.');
+    expect(announcement().firstChild).not.toBe(firstAnnouncementNode);
+
+    act(() => jest.advanceTimersByTime(3000));
+    expect(announcement()).toHaveTextContent('갤러리 블록을 삭제했어요.');
+
+    act(() => jest.advanceTimersByTime(3000));
+    expect(announcement()).toHaveTextContent('');
+  });
 });

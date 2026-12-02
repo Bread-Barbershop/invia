@@ -90,18 +90,21 @@ function OrderPanel() {
   const canReorder = visibleBlocks.length >= 2;
 
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, setAnnouncement] = useState({ seq: 0, message: '' });
   const [isDrag, setIsDrag] = useState(false);
   const announcementTimerRef = useRef<number | null>(null);
+  const announcementSeqRef = useRef(0);
 
   const announce = useCallback((message: string) => {
-    setAnnouncement(message);
+    announcementSeqRef.current += 1;
+    // 같은 문구가 6초 안에 연달아 나와도 라이브 영역 DOM이 바뀌어 다시 읽히도록 순번을 올린다.
+    setAnnouncement({ seq: announcementSeqRef.current, message });
     if (announcementTimerRef.current !== null) {
       window.clearTimeout(announcementTimerRef.current);
     }
     announcementTimerRef.current = window.setTimeout(() => {
       announcementTimerRef.current = null;
-      setAnnouncement('');
+      setAnnouncement({ seq: announcementSeqRef.current, message: '' });
     }, ANNOUNCEMENT_CLEAR_DELAY_MS);
   }, []);
 
@@ -464,10 +467,13 @@ function OrderPanel() {
         <div
           role="status"
           aria-live="polite"
+          aria-atomic="true"
           data-testid="order-announcement"
           className="sr-only"
         >
-          {announcement}
+          {announcement.message ? (
+            <span key={announcement.seq}>{announcement.message}</span>
+          ) : null}
         </div>
       </div>
       {visibleBlocks.length > 0 && (
