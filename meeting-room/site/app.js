@@ -41,6 +41,7 @@ const keyErrorText = (err, fallback) => {
 export function buildAgentRoster(events = [], configuredAgents = []) {
   const activeMap = new Map();
   const knownMap = new Map();
+  const registrations = new Map();
   for (const item of configuredAgents || []) {
     if (!item?.id) continue;
     activeMap.set(item.id, item);
@@ -48,10 +49,13 @@ export function buildAgentRoster(events = [], configuredAgents = []) {
   }
   for (const e of events) {
     if (e.type === 'agent.added' && e.payload?.id) {
+      registrations.set(e.payload.id, e.id);
       activeMap.set(e.payload.id, e.payload);
       knownMap.set(e.payload.id, e.payload);
     }
     if (e.type === 'agent.removed' && e.payload?.id) {
+      if (Object.hasOwn(e.payload, 'registrationEventId') &&
+          e.payload.registrationEventId !== (registrations.get(e.payload.id) || null)) continue;
       activeMap.delete(e.payload.id);
     }
   }
@@ -178,6 +182,7 @@ export async function startMeetingRoom({
     joinOpen,
     joinError,
     hasPendingSave: Boolean(pendingSave),
+    hasAmbiguousSave: Boolean(pendingSave?.ambiguous),
     agentOpen,
     manageOpen,
     joined: Boolean(keyStorage.read()),
@@ -320,31 +325,97 @@ export async function startMeetingRoom({
     if (!byType('source.added').some(e => e.payload.id === sourceId))
       sourceId = byType('source.added').at(-1)?.payload.id || '';
     const activeIds = new Set(activeAgents().map(a => a.id));
-    for (const pendingId of [...pendingSeatRemovals.keys()]) {
-      if (!activeIds.has(pendingId)) pendingSeatRemovals.delete(pendingId);
+    for (const [pendingId, pending] of pendingSeatRemovals) {
+      const latestAdd = events
+        .filter(e => e.type === 'agent.added' && e.payload?.id === pendingId)
+        .at(-1);
+      if (!activeIds.has(pendingId) || (latestAdd?.id || null) !== pending.lastAddId)
+        pendingSeatRemovals.delete(pendingId);
     }
     reconcileAgentSelection();
   }
 
-  async function save(type, payload, meetingId = selected, eventId = id()) {
+  const formSnapshot = form =>
+    form
+      ? [...form.querySelectorAll('input, textarea, select')].map(field => [
+          field.name,
+          field.value,
+          field.files?.[0] || null,
+        ])
+      : [];
+  const sameSnapshot = (a, b) =>
+    a.length === b.length &&
+    a.every((row, i) => row.every((value, j) => value === b[i][j]));
+
+  async function save(
+    type, payload, meetingId = selected, eventId = id(), form = null, exactRetry = false
+  ) {
     if (busy) return false;
+    const pendingAtStart = pendingSave;
+    const samePending = pendingSave && type === pendingSave.type && (
+      form
+        ? form === pendingSave.form
+        : !pendingSave.form && type === 'agent.status' &&
+          meetingId === pendingSave.meetingId && payload.agentId === pendingSave.payload.agentId
+    );
+    if (exactRetry && (
+      !samePending || !pendingSave.ambiguous || pendingSave.ambiguous.eventId !== eventId
+    )) return false;
+    if (pendingSave && !samePending) {
+      status('대기 중인 기록을 먼저 저장해 주세요.');
+      return false;
+    }
+    if (samePending && pendingSave.ambiguous && !exactRetry) {
+      status('이전 저장 결과를 먼저 확인해 주세요. 설정에서 대기 기록을 다시 확인할 수 있습니다.');
+      return false;
+    }
+    if (samePending) {
+      eventId = pendingSave.eventId;
+      if (type === 'meeting.created') meetingId = pendingSave.meetingId;
+      if (payload.id && pendingSave.payload.id) payload.id = pendingSave.payload.id;
+    }
+    const submittedSnapshot = exactRetry
+      ? pendingSave.ambiguous.snapshot
+      : formSnapshot(form);
     busy = true;
     const lockedButtons = [...app.querySelectorAll('button[type=submit]')].filter(
       b => !b.disabled
     );
     lockedButtons.forEach(b => (b.disabled = true));
     status('추가 중…');
+    let appended = false;
     try {
       await store.appendEvent({ id: eventId, meetingId, type, payload });
-      if (pendingSave?.eventId === eventId) pendingSave = null;
+      appended = true;
+      if (pendingSave?.eventId === eventId) {
+        if (form && !sameSnapshot(submittedSnapshot, formSnapshot(form))) {
+          pendingSave = {
+            ...pendingSave,
+            eventId: id(),
+            meetingId: type === 'meeting.created' ? id() : meetingId,
+            payload: { ...payload, ...(payload.id ? { id: id() } : {}) },
+            ambiguous: null,
+          };
+        } else pendingSave = null;
+      }
       if (type === 'meeting.created') selected = meetingId;
       await refresh();
       render();
       status('화면에 추가했습니다.');
       return true;
     } catch (e) {
+      if (appended) {
+        render();
+        status(`기록은 저장했지만 화면을 새로고침하지 못했습니다: ${e.message || e}`);
+        return true;
+      }
       if (state.mode === 'supabase' && isUnauthorizedKeyError(e)) {
-        pendingSave = { type, payload, meetingId, eventId };
+        if (!samePending || pendingSave === pendingAtStart) {
+          pendingSave = {
+            type, payload, meetingId, eventId, form, sourceId, agentId,
+            ambiguous: exactRetry ? pendingAtStart.ambiguous : null,
+          };
+        }
         const failedKey = keyStorage.read();
         keyStorage.clear();
         if (adminKey && failedKey && adminKey === failedKey) {
@@ -371,21 +442,23 @@ export async function startMeetingRoom({
             render();
             status('새 회의실 입장키를 입력해 주세요.');
           };
-          const retry = doc.createElement('button');
-          retry.type = 'button';
-          retry.textContent = '같은 내용 다시 확인';
-          retry.onclick = () => save(type, payload, meetingId, eventId);
-          app.querySelector('#notice')?.append(openJoinBtn, retry);
+          app.querySelector('#notice')?.append(openJoinBtn);
         }
         return false;
       }
       status(`화면에 추가하지 못했습니다: ${e.message || e} `);
+      if (samePending && pendingSave === pendingAtStart) {
+        pendingSave.ambiguous = {
+          type, payload, meetingId, eventId, form, snapshot: submittedSnapshot,
+        };
+      }
       const doc = app.ownerDocument || globalThis.document;
-      if (doc?.createElement) {
+      if (doc?.createElement && (!samePending || pendingSave === pendingAtStart)) {
         const retry = doc.createElement('button');
         retry.type = 'button';
         retry.textContent = '같은 내용 다시 확인';
-        retry.onclick = () => save(type, payload, meetingId, eventId);
+        retry.onclick = () =>
+          save(type, payload, meetingId, eventId, form, Boolean(pendingSave?.ambiguous));
         app.querySelector('#notice')?.append(retry);
       }
       return false;
@@ -405,7 +478,7 @@ export async function startMeetingRoom({
     <div class="scene" style="background-image: url('${esc(hero)}')" role="img" aria-label="팀 회의실 배경">
     </div>
     <div class="intake">${
-      m
+      m && !draftMeeting
         ? `<small>GOOGLE MEET · 현재 회의</small>
     <h2>${esc(m.payload.title)}</h2>
     <p>회의에 참여하고, 끝난 뒤 원문을 가져와 주세요.</p>
@@ -691,6 +764,20 @@ export async function startMeetingRoom({
     if (sourceSelect) sourceSelect.value = sourceId;
     const agentSelect = app.querySelector('#agent');
     if (agentSelect) agentSelect.value = agentId;
+    if (pendingSave?.form) {
+      const draft = pendingSave.form;
+      const sameContext =
+        (pendingSave.type === 'meeting.created' || pendingSave.meetingId === selected) &&
+        (pendingSave.type !== 'summary.added' ||
+          (pendingSave.sourceId === sourceId && pendingSave.agentId === agentId));
+      const formClass = draft.classList.contains('review-form') ? 'review-form' : 'outcome-form';
+      const replacement = draft.id
+        ? app.querySelector(`#${draft.id}`)
+        : [...app.querySelectorAll('form')].find(
+            f => f.classList.contains(formClass) && f.dataset.id === draft.dataset.id
+          );
+      if (sameContext && replacement) replacement.replaceWith(draft);
+    }
   }
 
   async function attemptSeatRemoval({
@@ -698,13 +785,16 @@ export async function startMeetingRoom({
     eventId,
     meetingId,
     credential,
+    lastAddId = events
+      .filter(e => e.type === 'agent.added' && e.payload?.id === targetId)
+      .at(-1)?.id || null,
   }) {
     try {
       await store.appendEvent({
         id: eventId,
         meetingId,
         type: 'agent.removed',
-        payload: { id: targetId },
+        payload: { id: targetId, registrationEventId: lastAddId },
         roomKey: credential,
       });
       pendingSeatRemovals.delete(targetId);
@@ -718,6 +808,7 @@ export async function startMeetingRoom({
         eventId,
         meetingId,
         error: errorText,
+        lastAddId,
       });
       return { ok: false, error: errorText };
     }
@@ -820,6 +911,19 @@ export async function startMeetingRoom({
       status(
         '회의실에서 나왔습니다. 이 브라우저에 저장된 회의실 입장키를 지웠고, 다시 입장 전 화면입니다.'
       );
+      return;
+    }
+    if (a === 'discard-pending-save') {
+      if (pendingSave && confirmFn('저장하지 못한 기록을 버릴까요?')) {
+        pendingSave = null;
+        render();
+        status('대기 중인 기록을 버렸습니다.');
+      }
+      return;
+    }
+    if (a === 'retry-pending-save') {
+      const queued = pendingSave?.ambiguous;
+      if (queued) await save(queued.type, queued.payload, queued.meetingId, queued.eventId, queued.form, true);
       return;
     }
     if (a === 'dismiss-issued') {
@@ -950,15 +1054,28 @@ export async function startMeetingRoom({
       let noticeText = '';
       render();
       try {
+        await refresh();
+        keyRows = await store.listKeys(adminKey);
+        if (
+          !pendingSeatRemovals.has(target) ||
+          keyRows.some(row => row.kind === 'agent' && row.id === target && row.active)
+        ) {
+          pendingSeatRemovals.delete(target);
+          noticeText = `'${target}'의 새 연결이 확인되어 이전 좌석 정리를 취소했습니다.`;
+          return;
+        }
         const outcome = await attemptSeatRemoval({
           targetId: pending.id,
           eventId: pending.eventId,
           meetingId: pending.meetingId,
           credential: adminKey,
+          lastAddId: pending.lastAddId,
         });
         noticeText = outcome.ok
           ? `'${target}'의 좌석 정리(agent.removed)를 완료했습니다.`
           : `'${target}'의 좌석 정리를 다시 시도했지만 실패했습니다: ${outcome.error}`;
+      } catch (err) {
+        noticeText = `'${target}'의 좌석 정리를 확인하지 못했습니다: ${err?.message || err}`;
       } finally {
         keyBusy = false;
         render();
@@ -1022,7 +1139,6 @@ export async function startMeetingRoom({
         keyBusy = true;
         joinError = '';
         let noticeText = '';
-        let shouldRenderInFinally = true;
         render();
         try {
           state = await store.init();
@@ -1040,22 +1156,8 @@ export async function startMeetingRoom({
             resetMasterState({ closePanels: false });
             joinOpen = false;
             joinError = '';
-            const queued = pendingSave;
-            if (queued) {
-              shouldRenderInFinally = false;
-              keyBusy = false;
-              render();
-              const recovered = await save(
-                queued.type,
-                queued.payload,
-                queued.meetingId,
-                queued.eventId
-              );
-              if (recovered) {
-                status(
-                  '새 회의실 입장키로 입장했고, 대기 중이던 기록도 이어서 저장했습니다.'
-                );
-              }
+            if (pendingSave) {
+              noticeText = '새 회의실 입장키를 저장했습니다. 작성 중인 내용을 확인한 뒤 다시 저장해 주세요.';
               return;
             }
             noticeText =
@@ -1082,10 +1184,8 @@ export async function startMeetingRoom({
           noticeText = joinError;
         } finally {
           keyBusy = false;
-          if (shouldRenderInFinally) {
-            render();
-            if (noticeText) status(noticeText);
-          }
+          render();
+          if (noticeText) status(noticeText);
         }
         return;
       }
@@ -1166,6 +1266,7 @@ export async function startMeetingRoom({
             id: keyId,
             label,
           });
+          if (kind === 'agent') pendingSeatRemovals.delete(keyId);
           issuedKey = created;
           keyRows = await store.listKeys(adminKey);
           noticeText = `${kind === 'agent' ? '에이전트' : '회의실'} 입장키 '${created.id}'를 발급했습니다. 이 값은 화면에서 한 번만 보입니다.`;
@@ -1195,7 +1296,9 @@ export async function startMeetingRoom({
           !(await save(
             'meeting.created',
             { title: String(d.get('title')).trim(), url },
-            meetingId
+            meetingId,
+            id(),
+            f
           ))
         )
           selected = prevSelected;
@@ -1210,7 +1313,7 @@ export async function startMeetingRoom({
           status('같은 내용의 원문이 이미 화면에 있습니다.');
           return;
         }
-        await save('source.added', { id: id(), ...input });
+        await save('source.added', { id: id(), ...input }, selected, id(), f);
       } else if (f.id === 'summary-form') {
         const activeTarget = activeAgents().find(x => x.id === agentId);
         if (!activeTarget) {
@@ -1223,28 +1326,27 @@ export async function startMeetingRoom({
           status('에이전트 답변을 입력해 주세요.');
           return;
         }
-        await save('summary.added', {
-          id: id(),
-          sourceId,
-          agentId: activeTarget.id,
-          text: String(d.get('text')),
-        });
+        await save(
+          'summary.added',
+          { id: id(), sourceId, agentId: activeTarget.id, text: String(d.get('text')) },
+          selected, id(), f
+        );
       } else if (f.classList.contains('review-form')) {
-        await save('review.added', {
-          summaryId: f.dataset.id,
-          status: d.get('status'),
-          note: d.get('note'),
-        });
+        await save(
+          'review.added',
+          { summaryId: f.dataset.id, status: d.get('status'), note: d.get('note') },
+          selected, id(), f
+        );
       } else if (f.classList.contains('outcome-form')) {
         if (!String(d.get('text')).trim()) {
           status('결정 또는 인사이트 내용을 입력해 주세요.');
           return;
         }
-        await save('outcome.added', {
-          summaryId: f.dataset.id,
-          kind: d.get('kind'),
-          text: d.get('text'),
-        });
+        await save(
+          'outcome.added',
+          { summaryId: f.dataset.id, kind: d.get('kind'), text: d.get('text') },
+          selected, id(), f
+        );
       }
     } catch (err) {
       status(`처리하지 못했습니다: ${err.message || err}`);

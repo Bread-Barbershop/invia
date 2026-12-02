@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { startMeetingRoom } from '../site/app.js';
+import { buildAgentRoster, startMeetingRoom } from '../site/app.js';
 
 import { createMiniDocument, readMiniFormData } from './support/mini-dom.mjs';
 
@@ -34,6 +34,7 @@ function createHarness({
   const { doc, root } = createMiniDocument();
   let storedKey = initialKey;
   let seq = initialEvents.length;
+  let agentActive = true;
   const events = initialEvents.map(e => ({ ...e }));
   const calls = {
     verifyRoomKey: [],
@@ -85,7 +86,7 @@ function createHarness({
           id: 'pickle',
           label: '피클',
           isAdmin: false,
-          active: true,
+          active: agentActive,
           createdAt: '2026-12-01T00:00:00Z',
         },
         {
@@ -129,7 +130,12 @@ function createHarness({
       if (!validAdminKeys.includes(arg.adminKey)) {
         throw unauthorizedError('키 회수 실패: unauthorized');
       }
+      if (arg.kind === 'agent') agentActive = false;
       return true;
+    },
+    async issueKey(arg) {
+      agentActive = true;
+      return { ...arg, secret: 'new-key' };
     },
   };
 
@@ -570,16 +576,21 @@ test('저장 시 입장키가 회수돼 28000이 나도 작성 중이던 답변 
     '작성 중이던 중요한 에이전트 답변'
   );
 
-  // 3) 설정 화면에서 새 키로 입장하면 대기 중이던 답변이 같은 이벤트 ID로 자동 저장된다.
+  // 3) 수정한 내용을 보존하고, 입장만으로 이전 내용이 자동 저장되지 않는다.
+  h.root.querySelector('#summary-form textarea[name="text"]').value = '수정한 답변';
   await h.click('button[data-page="settings"]');
   await h.submit('#room-key-form', { roomKey: 'new-room-key' });
 
   assert.equal(h.readStoredKey(), 'new-room-key');
+  assert.equal(h.calls.appendEvent.filter(c => c.type === 'summary.added').length, 1);
+  await h.click('button[data-page="summary"]');
+  assert.equal(h.root.querySelector('#summary-form textarea[name="text"]').value, '수정한 답변');
+  await h.submit('#summary-form');
   const savedSummaries = h.calls.appendEvent.filter(c => c.type === 'summary.added');
   assert.equal(savedSummaries.length, 2);
   assert.equal(savedSummaries[1].id, savedSummaries[0].id);
-  assert.equal(savedSummaries[1].payload.text, '작성 중이던 중요한 에이전트 답변');
-  assert.equal(h.events.some(e => e.type === 'summary.added' && e.payload.text === '작성 중이던 중요한 에이전트 답변'), true);
+  assert.equal(savedSummaries[1].payload.text, '수정한 답변');
+  assert.equal(h.events.some(e => e.type === 'summary.added' && e.payload.text === '수정한 답변'), true);
 });
 
 test('meeting-room/package.mjs는 테스트 디렉터리 없이 정적 사이트와 0006 마이그레이션을 정상 패키징한다', () => {
@@ -597,4 +608,90 @@ test('meeting-room/package.mjs는 테스트 디렉터리 없이 정적 사이트
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
+});
+
+test('새 등록 뒤 이전 좌석 정리를 재시도하지 않고 경합한 정리도 새 좌석을 지우지 않는다', async () => {
+  let failOnce = true;
+  const initial = { id: 'old-add', meetingId: 'room', type: 'agent.added', payload: { id: 'pickle', name: 'old' }, sequence: 1 };
+  const h = createHarness({ initialKey: 'master-key', initialEvents: [initial], appendEventImpl: async arg => {
+    if (arg.type === 'agent.removed' && failOnce) { failOnce = false; throw new Error('offline'); }
+    return null;
+  } });
+  await h.mount();
+  await h.click('button[data-page="settings"]');
+  await h.click('button[data-action="open-manage"]');
+  await h.click('button[data-action="revoke-key"][data-id="pickle"]');
+  assert.ok(h.root.querySelector('[data-action="retry-remove-seat"][data-id="pickle"]'));
+  const newAdd = { id: 'new-add', meetingId: 'room', type: 'agent.added', payload: { id: 'pickle', name: 'new' }, sequence: 2 };
+  h.events.push(newAdd);
+  await h.click('[data-action="retry-remove-seat"][data-id="pickle"]');
+  assert.equal(h.calls.appendEvent.length, 1);
+  assert.equal(h.root.querySelector('[data-action="retry-remove-seat"][data-id="pickle"]'), null);
+  const removal = { type: 'agent.removed', payload: { id: 'pickle', registrationEventId: 'old-add' } };
+  assert.equal(buildAgentRoster([initial, newAdd, removal]).active[0].name, 'new');
+  assert.equal(buildAgentRoster([initial, { type: 'agent.removed', payload: { id: 'pickle' } }]).active.length, 0);
+});
+
+test('같은 세션에서 키를 재발급하면 이전 좌석 정리를 취소한다', async () => {
+  const h = createHarness({ initialKey: 'master-key', initialEvents: [
+    { id: 'old-add', meetingId: 'room', type: 'agent.added', payload: { id: 'pickle', name: 'old' }, sequence: 1 },
+  ], appendEventImpl: async arg => { if (arg.type === 'agent.removed') throw new Error('offline'); return null; } });
+  await h.mount();
+  await h.click('button[data-page="settings"]');
+  await h.click('button[data-action="open-manage"]');
+  await h.click('button[data-action="revoke-key"][data-id="pickle"]');
+  assert.ok(h.root.querySelector('[data-action="retry-remove-seat"][data-id="pickle"]'));
+  await h.submit('#issue-key-form', { kind: 'agent', id: 'pickle', label: 'new' });
+  assert.equal(h.root.querySelector('[data-action="retry-remove-seat"][data-id="pickle"]'), null);
+  assert.equal(h.calls.appendEvent.length, 1);
+});
+
+test('저장 성공 후 새로고침 실패는 저장 실패로 재대기하지 않는다', async () => {
+  let failAuth = true;
+  const h = createHarness({ initialKey: 'master-key', appendEventImpl: async arg => {
+    if (arg.type === 'meeting.created' && failAuth) { failAuth = false; throw unauthorizedError(); }
+    return null;
+  } });
+  await h.mount();
+  await h.submit('#create', { title: '회의', url: 'https://meet.google.com/abc-defg-hij' });
+  await h.click('button[data-page="settings"]');
+  await h.submit('#room-key-form', { roomKey: 'master-key' });
+  await h.click('button[data-page="room"]');
+  h.store.listEvents = async () => { throw new Error('offline'); };
+  await h.submit('#create');
+  assert.equal(h.calls.appendEvent.length, 2);
+  assert.match(h.notice(), /기록은 저장했지만/);
+  await h.click('button[data-page="settings"]');
+  assert.equal(h.root.querySelector('[data-action="retry-pending-save"]'), null);
+  assert.equal(h.root.querySelector('[data-action="discard-pending-save"]'), null);
+});
+
+test('결과가 불확실한 저장을 같은 내용과 ID로 확인해도 이후 수정은 보존한다', async () => {
+  let attempts = 0;
+  const h = createHarness({ initialKey: 'master-key', appendEventImpl: async arg => {
+    if (arg.type === 'meeting.created') {
+      attempts++;
+      if (attempts === 1) throw unauthorizedError();
+      if (attempts === 2) throw new Error('offline');
+      if (attempts === 3) throw unauthorizedError();
+    }
+    return null;
+  } });
+  await h.mount();
+  await h.submit('#create', { title: '첫 내용', url: 'https://meet.google.com/abc-defg-hij' });
+  await h.click('button[data-page="settings"]');
+  await h.submit('#room-key-form', { roomKey: 'master-key' });
+  await h.click('button[data-page="room"]');
+  await h.submit('#create', { title: '저장할 내용' });
+  h.root.querySelector('#create input[name="title"]').value = '나중 수정';
+  await h.click('button[data-page="settings"]');
+  await h.click('[data-action="retry-pending-save"]');
+  assert.equal(h.calls.appendEvent[2].id, h.calls.appendEvent[1].id);
+  assert.equal(h.calls.appendEvent[2].payload.title, '저장할 내용');
+  await h.submit('#room-key-form', { roomKey: 'master-key' });
+  await h.click('[data-action="retry-pending-save"]');
+  assert.equal(h.calls.appendEvent[3].id, h.calls.appendEvent[1].id);
+  assert.equal(h.calls.appendEvent[3].payload.title, '저장할 내용');
+  await h.click('button[data-page="room"]');
+  assert.equal(h.root.querySelector('#create input[name="title"]').value, '나중 수정');
 });

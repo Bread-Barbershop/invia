@@ -189,6 +189,15 @@ export class MiniElement {
     if (node.nodeType === 1) this.children.push(node);
   }
 
+  replaceWith(node) {
+    const parent = this.parentNode;
+    if (!parent) return;
+    parent.childNodes[parent.childNodes.indexOf(this)] = node;
+    parent.children[parent.children.indexOf(this)] = node;
+    node.parentNode = parent;
+    this.parentNode = null;
+  }
+
   addEventListener(type, fn) {
     const list = this.listeners.get(type) || [];
     list.push(fn);

@@ -135,7 +135,7 @@ function joinPanel({ joinOpen, joinError = '', busy = false, hasPendingSave = fa
     </div>
     ${
       hasPendingSave
-        ? '<p class="key-state" role="status">아직 저장하지 못한 기록이 대기 중입니다. 새 회의실 입장키로 입장하면 이어서 저장합니다.</p>'
+        ? '<p class="key-state" role="status">아직 저장하지 못한 기록이 대기 중입니다. 새 회의실 입장키로 입장한 뒤 내용을 확인하고 다시 저장해 주세요. <button type="button" data-action="discard-pending-save">대기 기록 버리기</button></p>'
         : ''
     }
     ${
@@ -388,6 +388,8 @@ export function renderConnectionSettings(state = {}, ui = {}) {
       <button type="button" data-action="${manageOpen ? 'close-manage' : 'open-manage'}" aria-expanded="${manageOpen}">회의실 관리하기</button>      <button type="button" class="danger" data-action="leave-room">회의실 나가기</button>
     </div>
     <p class="key-state">에이전트 입장하기 — 피클(에이전트)이 쓸 에이전트 입장키를 발급하고, 채팅창에 붙여넣을 입장 안내문을 복사합니다. 회의실 관리하기 — 회의실 관리키로 들어가 키를 추가·회수합니다. 회의실 나가기 — 이 브라우저의 회의실 입장키를 지웁니다.</p>
+    ${ui.hasPendingSave ? '<p class="key-state">저장하지 못한 기록이 대기 중입니다. <button type="button" data-action="discard-pending-save">대기 기록 버리기</button></p>' : ''}
+    ${ui.hasAmbiguousSave ? '<p class="key-state">이전 저장 결과를 확인해 주세요. <button type="button" data-action="retry-pending-save">이전 저장 다시 확인</button></p>' : ''}
     ${
       !manageOpen && ui.pendingSeatRemovals?.length
         ? `<p class="key-error" role="alert">회수된 에이전트의 좌석 정리가 아직 끝나지 않았습니다(${ui.pendingSeatRemovals
