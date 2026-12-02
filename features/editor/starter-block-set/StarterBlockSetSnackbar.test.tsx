@@ -68,4 +68,39 @@ describe('StarterBlockSetSnackbar', () => {
 
     expect(useStarterBlockSetStore.getState().lastInsertion).toBeNull();
   });
+
+  it('다른 초대장으로 이동해 스낵바가 내려가면 새 캔버스에서 이전 안내가 다시 뜨지 않는다', () => {
+    applyStarterBlockSet(weddingSet);
+    const { unmount } = render(<StarterBlockSetSnackbar />);
+
+    expect(
+      screen.getByText('결혼식 기본 구성 6개 블록을 넣었어요.')
+    ).toBeInTheDocument();
+
+    unmount();
+    expect(useStarterBlockSetStore.getState().lastInsertion).toBeNull();
+
+    render(<StarterBlockSetSnackbar />);
+    expect(
+      screen.queryByText('결혼식 기본 구성 6개 블록을 넣었어요.')
+    ).not.toBeInTheDocument();
+  });
+
+  it('편집기 상태가 초기화되면 떠 있던 실행 취소 안내도 바로 지워진다', () => {
+    applyStarterBlockSet(weddingSet);
+    render(<StarterBlockSetSnackbar />);
+
+    expect(
+      screen.getByText('결혼식 기본 구성 6개 블록을 넣었어요.')
+    ).toBeInTheDocument();
+
+    act(() => {
+      useEditorStore.getState().reset();
+    });
+
+    expect(
+      screen.queryByText('결혼식 기본 구성 6개 블록을 넣었어요.')
+    ).not.toBeInTheDocument();
+    expect(useStarterBlockSetStore.getState().lastInsertion).toBeNull();
+  });
 });

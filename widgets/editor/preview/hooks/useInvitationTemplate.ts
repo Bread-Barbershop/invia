@@ -11,6 +11,7 @@ import { useConfirm } from '@/shared/hooks/useConfirm';
 import { useToast } from '@/shared/hooks/useToast';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useConfirmStore } from '@/shared/store/useConfirmStore';
+import { useStarterBlockSetStore } from '@/shared/store/useStarterBlockSetStore';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 import {
   preloadFonts,
@@ -325,6 +326,7 @@ export function useInvitationTemplate({
           isEdit: false,
           isDirty: true,
         }));
+        useStarterBlockSetStore.getState().clearInsertion();
 
         success(`${template.name} 템플릿을 적용했습니다.`);
         onApplied?.();

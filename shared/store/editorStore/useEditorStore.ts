@@ -11,6 +11,8 @@ import {
 import { EditorState } from '@/shared/types/block';
 import { createDefaultShareUrlState } from '@/shared/utils/shareUrlDefaults';
 
+import { useStarterBlockSetStore } from '../useStarterBlockSetStore';
+
 import { createBlockSlice } from './slices/blockSlice';
 import { createBulkSlice } from './slices/bulkSlice';
 import { createDriveSlice } from './slices/driveSlice';
@@ -29,7 +31,8 @@ export const useEditorStore = create<EditorState>()(
         ...createDriveSlice(...a),
         ...createBulkSlice(...a),
         ...createShareUrlSlice(...a),
-      reset: () =>
+      reset: () => {
+        useStarterBlockSetStore.getState().clearInsertion();
         set({
           block: [],
           images: [],
@@ -62,7 +65,8 @@ export const useEditorStore = create<EditorState>()(
           cleanUpFiles: [],
           shareUrlTab: 'url',
           isDirty: false,
-        }),
+        });
+      },
       };
     })
   )

@@ -9,6 +9,7 @@ import { resolveSectionStyle } from '@/shared/data/sectionStyles';
 import { resolveStylePresetId } from '@/shared/data/stylePresets';
 import { preloadFontFamilyWeights } from '@/shared/fonts/fontLoader';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { useStarterBlockSetStore } from '@/shared/store/useStarterBlockSetStore';
 import { extractFileGroups } from '@/shared/utils/extractFileGroups';
 import { getFileKey } from '@/shared/utils/fileUtils';
 import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
@@ -100,9 +101,10 @@ export const useInitData = ({
         preloadFontFamilyWeights(family)
       )
     );
-    // 새 데이터 로딩 전 이전 해시 캐시 이력 초기화
+    // 새 데이터 로딩 전 이전 해시 캐시와 스타터 세트 안내 이력 초기화
     clearHashFiles();
     clearCleanUpFiles();
+    useStarterBlockSetStore.getState().clearInsertion();
 
     if (blocks) {
       setBlock(blocks);

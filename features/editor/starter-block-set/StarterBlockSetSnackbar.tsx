@@ -29,6 +29,9 @@ export default function StarterBlockSetSnackbar() {
     return () => clearTimeout(timer);
   }, [insertion, clearInsertion]);
 
+  // 다른 초대장이나 화면으로 이동하면 이전 초대장의 실행 취소 안내를 남기지 않는다.
+  useEffect(() => () => clearInsertion(), [clearInsertion]);
+
   if (!insertion) return null;
 
   const handleUndo = () => {
