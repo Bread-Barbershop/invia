@@ -70,9 +70,10 @@ function Cta({ initialIsLoggedIn }: CtaProps) {
             Signature Invitation
           </p>
 
-          {/* 문서 제목(h1)은 모바일 히어로에 하나만 둔다. 데스크톱 히어로는 같은 글자를
-              시각 요소로만 쓰고, 검색로봇이 모바일·데스크톱에서 같은 문서로 보게 한다. */}
-          <p className="text-[4em] font-black leading-tight text-text-plain select-none whitespace-nowrap">
+          <p
+            aria-hidden="true"
+            className="text-[4em] font-black leading-tight text-text-plain select-none whitespace-nowrap"
+          >
             우리의 이야기
             <br />첫 시작은 초대장으로.
           </p>

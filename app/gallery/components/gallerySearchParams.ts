@@ -11,3 +11,15 @@ export const GALLERY_LARGE_PRINT_PARAM = 'largePrint';
 export function isLargePrintFilterOn(value: string | null): boolean {
   return value === '1' || value === 'true';
 }
+
+export function readGalleryFilters(
+  getParam: (name: string) => string | null | undefined
+) {
+  return {
+    category: getParam('category') || 'all',
+    query: getParam(GALLERY_QUERY_PARAM)?.trim() ?? '',
+    largePrintOnly: isLargePrintFilterOn(
+      getParam(GALLERY_LARGE_PRINT_PARAM) ?? null
+    ),
+  };
+}

@@ -7,6 +7,7 @@ import { buildPageMetadata } from '@/shared/config/pageMetadata';
 import GalleryCategoryTabs from './components/GalleryCategoryTabs';
 import GalleryLargePrintFilter from './components/GalleryLargePrintFilter';
 import GallerySearchBar from './components/GallerySearchBar';
+import { readGalleryFilters } from './components/gallerySearchParams';
 import GalleryTemplateGrid from './components/GalleryTemplateGrid';
 import GalleryTemplateIndex from './components/GalleryTemplateIndex';
 import GalleryTitleBox from './components/GalleryTitleBox';
@@ -25,7 +26,18 @@ const curtainStyle = {
   '--gallery-background': `url(${homeBackgroundImage.src})`,
 } as CSSProperties;
 
-export default function GalleryPage() {
+export default async function GalleryPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const { category, query, largePrintOnly } = readGalleryFilters(name => {
+    const value = params[name];
+    return Array.isArray(value) ? value[0] : value;
+  });
+  const showTemplateIndex = category === 'all' && !query && !largePrintOnly;
+
   return (
     <DashboardShell>
       <div
@@ -59,9 +71,8 @@ export default function GalleryPage() {
           <GalleryTemplateGrid />
         </Suspense>
 
-        {/* 카드 그리드는 마우스를 올려야 이름이 나오므로, 이름·설명·상세 링크를
-            서버에서 그려 두어 검색로봇이 템플릿을 발견할 수 있게 한다. */}
-        <GalleryTemplateIndex />
+        {/* 기본 갤러리에 서버 렌더 상세 링크를 제공한다. */}
+        {showTemplateIndex && <GalleryTemplateIndex />}
       </div>
     </DashboardShell>
   );

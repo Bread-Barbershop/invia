@@ -153,16 +153,14 @@ function MobileHomeHero() {
               <p className="select-none text-[13px] font-medium leading-none tracking-[-0.01em]">
                 Signature Invitation
               </p>
-              <h1 className="select-none whitespace-nowrap text-[32px] font-black leading-[1.12] tracking-[-0.01em]">
+              <p
+                aria-hidden="true"
+                className="select-none whitespace-nowrap text-[32px] font-black leading-[1.12] tracking-[-0.01em]"
+              >
                 우리의 이야기
                 <br />
                 첫 시작은 초대장으로
-                {/* 화면 글자는 그대로 두고, 문서 제목에만 검색어를 붙인다. (네이버 SEO P0-5) */}
-                <span className="sr-only">
-                  {' '}
-                  인비아에서 무료로 만드는 모바일 청첩장·돌잔치 초대장
-                </span>
-              </h1>
+              </p>
               <p className="max-w-full select-none break-keep text-[12px] font-medium leading-[1.5] tracking-[-0.01em]">
                 폰트·컬러·레이아웃까지, 우리만의 시그니처로 마무리해요.
               </p>

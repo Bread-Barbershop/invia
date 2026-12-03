@@ -17,7 +17,7 @@ import InvitationTemplatePoster from '@/widgets/editor/preview/components/Invita
 import {
   GALLERY_LARGE_PRINT_PARAM,
   GALLERY_QUERY_PARAM,
-  isLargePrintFilterOn,
+  readGalleryFilters,
 } from './gallerySearchParams';
 
 const ACTION_CLASS =
@@ -29,10 +29,8 @@ const ACTION_STYLE = {
 export default function GalleryTemplateGrid() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
-  const category = searchParams.get('category') || 'all';
-  const query = searchParams.get(GALLERY_QUERY_PARAM)?.trim() ?? '';
-  const largePrintOnly = isLargePrintFilterOn(
-    searchParams.get(GALLERY_LARGE_PRINT_PARAM)
+  const { category, query, largePrintOnly } = readGalleryFilters(name =>
+    searchParams.get(name)
   );
   const templates = useMemo(
     () =>

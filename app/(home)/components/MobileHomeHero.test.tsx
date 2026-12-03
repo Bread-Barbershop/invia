@@ -34,15 +34,14 @@ afterAll(() => {
 });
 
 describe('모바일 홈 문서 구조', () => {
-  it('문서 제목(h1)은 하나이고, 초대장 검색어를 담는다', () => {
+  it('시각용 문구는 홈의 공용 제목을 반복해서 읽지 않는다', () => {
     render(<MobileHomeHero />);
 
-    const headings = screen.getAllByRole('heading', { level: 1 });
-
-    expect(headings).toHaveLength(1);
-    // 화면에 보이는 글자는 그대로 두고, 읽어 주는 제목에만 검색어를 붙인다.
-    expect(headings[0]).toHaveTextContent('우리의 이야기');
-    expect(headings[0]).toHaveTextContent('무료로 만드는 모바일 청첩장·돌잔치 초대장');
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(screen.getByText(/첫 시작은 초대장으로/)).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
   });
 
   it('대표 디자인 묶음과 둘러보기 묶음에 h2 제목이 있다', () => {
