@@ -1,5 +1,7 @@
 'use client';
 
+import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect } from 'react';
 
 import GuestRenderer from '@/app/guest/[id]/components/GuestRenderer';
@@ -48,8 +50,24 @@ export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
       <GuestSurfaceProvider>
         <GuestRenderer blocks={blocks} bulkData={bulkData} isGuestPage />
       </GuestSurfaceProvider>
-      <footer className="px-6 pb-10 text-center text-[10px] text-black/45">
-        디자인 예시 · 이름, 일정, 장소는 자유롭게 바꿀 수 있어요.
+      <footer className="flex flex-col items-center gap-4 px-6 pt-2 pb-12 text-center">
+        <Link
+          href={`/editor?template=${encodeURIComponent(design.id)}`}
+          className="inline-flex h-12 items-center gap-2 rounded-full px-7 text-sm font-semibold tracking-[-0.01em] shadow-[0_12px_30px_-22px_rgba(0,0,0,0.65)] transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:hover:-translate-y-0.5"
+          style={{
+            backgroundColor: design.palette[2],
+            color: design.palette[0],
+          }}
+        >
+          이 템플릿으로 만들기
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+        <p
+          className="text-[10px] opacity-50"
+          style={{ color: design.palette[2] }}
+        >
+          디자인 예시 · 이름, 일정, 장소는 자유롭게 바꿀 수 있어요.
+        </p>
       </footer>
     </article>
   );

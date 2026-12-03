@@ -31,6 +31,19 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
     }
   );
 
+  it('초대장을 다 보면 같은 디자인으로 제작을 시작할 수 있게 한다', () => {
+    const design = SHOWCASE_INVITATIONS[3];
+    render(
+      <ShowcaseDocument design={design} {...buildShowcaseInvitation(design)} />
+    );
+    expect(
+      screen.getByRole('link', { name: /이 템플릿으로 만들기/ })
+    ).toHaveAttribute(
+      'href',
+      `/editor?template=${encodeURIComponent(design.id)}`
+    );
+  });
+
   it('사진 팝업에서 누른 Escape가 바깥 미리보기까지 닫지 않게 한다', () => {
     const design = SHOWCASE_INVITATIONS[0];
     render(
