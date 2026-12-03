@@ -1,6 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
+import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import NoticeConfirmButton from '@/components/atoms/button/NoticeConfirmButton';
@@ -173,18 +174,48 @@ function MobileHomeHero() {
             onPreview={openPreview}
           />
 
-          <button
-            type="button"
-            onClick={() => setIsPcGuideOpen(true)}
-            className="
-              mt-[27px] inline-flex cursor-pointer items-center justify-center rounded-full
-              bg-[#121212] px-10 py-[13.5px] text-[14px] font-semibold
-              leading-none tracking-[-0.01em] text-white transition-all
-              hover:bg-[#202020] active:bg-[#0D0D0D]
-            "
-          >
-            무료로 제작하기
-          </button>
+          {/*
+           * 모바일 방문자는 PC 제작 화면에 막히므로, 휴대폰에서도 끝까지 볼 수 있는
+           * 갤러리 둘러보기를 첫 화면의 주 행동으로 둔다. 제작 진입은 PC 안내와 함께
+           * 보조 행동으로 남겨, 버튼이 막다른 길이 되지 않게 한다. (P3)
+           */}
+          <div className="mt-[27px] flex w-full flex-col items-center gap-2">
+            <Link
+              href="/gallery"
+              className="
+                inline-flex min-h-12 w-fit cursor-pointer items-center justify-center
+                rounded-full bg-[#121212] px-10 py-[13.5px] text-[14px] font-semibold
+                leading-none tracking-[-0.01em] text-white transition-all
+                hover:bg-[#202020] active:bg-[#0D0D0D]
+                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5ca9]
+              "
+            >
+              초대장 디자인 둘러보기
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setIsPcGuideOpen(true)}
+              aria-describedby="mobile-pc-cta-note"
+              className="
+                inline-flex min-h-9 cursor-pointer items-center justify-center
+                rounded-full border border-black/15 bg-white/55 px-5 py-2
+                text-[12px] font-semibold leading-none tracking-[-0.01em]
+                text-[#33363a] backdrop-blur-xs transition-colors
+                hover:border-black/25 hover:bg-white/80
+                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5ca9]
+              "
+            >
+              무료로 제작하기 (PC)
+            </button>
+
+            <p
+              id="mobile-pc-cta-note"
+              className="break-keep text-[11px] font-medium leading-[1.45] tracking-[-0.01em] text-[#4d4d4d]"
+            >
+              초대장 제작은 PC에서 이용할 수 있습니다.
+            </p>
+          </div>
 
           <MobileHomeQuickLinks />
         </div>
