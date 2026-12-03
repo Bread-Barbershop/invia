@@ -485,4 +485,164 @@ export const seminarCollection: ShowcaseInvitation[] = [
       },
     ],
   },
+  {
+    name: '편지 쓰는 겨울',
+    description:
+      '동네 문구점 2층에서 여는 열 자리 편지 쓰기 모임, 겨울 저녁의 두 시간.',
+    palette: ['#F3EFE6', '#3F4E52', '#2C2A26'],
+    font: '고운 바탕',
+    bodyFont: 'Pretendard',
+    sectionStyle: 'paper',
+    eyebrow: 'A WINTER LETTER EVENING',
+    heading: '편지 쓰는 겨울',
+    message: [
+      '12월이 되면 문구점 창가에 편지지 상자를 꺼내 둡니다. 한 해 동안 미뤄 둔 인사가 있다면 이번 겨울에 한 장 써 보시길 권합니다.',
+      '2층 작업실에 긴 탁자를 놓고 열 자리를 준비합니다. 편지지와 봉투, 만년필과 우표는 저희가 준비합니다. 오시는 분은 마음속에 한 사람만 데려오시면 됩니다. 다 쓰신 편지는 그날 저희가 우체통에 넣어 드립니다.',
+    ],
+    date: '2026-12-20',
+    time: '19:00',
+    venue: '문구점 종이 · 2층 작업실',
+    venueAddress: '서울특별시 마포구 성미산로 27 2층',
+    venueLat: 37.5629,
+    venueLng: 126.9255,
+    type: 'seminar',
+    id: 'showcase-65',
+    sections: [
+      {
+        component: 'greeting',
+      },
+      {
+        component: 'picture',
+        title: '손으로 쓰는 저녁',
+        image: SHOWCASE_PHOTOS.letterHands,
+        caption:
+          '잘 쓰지 않아도 괜찮습니다. 지우고 싶으면 새 장을 드립니다. 한 장에 세 문장이면 충분합니다.',
+      },
+      {
+        component: 'calendar',
+        title: '모임 일시',
+        template: 'calendarType7',
+      },
+      {
+        component: 'timeline',
+        title: '저녁의 순서',
+        items: [
+          {
+            time: '18:45',
+            title: '문을 열고 차를 올립니다',
+            description:
+              '작업실 문은 조금 일찍 엽니다. 오셔서 앉아 계셔도 좋습니다. 유자차와 군밤을 준비해 둡니다.',
+          },
+          {
+            time: '19:10',
+            title: '편지지 고르기',
+            description:
+              '두꺼운 것, 얇은 것, 줄이 있는 것. 손에 드는 종이를 먼저 고릅니다.',
+          },
+          {
+            time: '19:30',
+            title: '첫 문장',
+            description:
+              '누구에게 쓸지 잠깐 이야기하고, 첫 문장만 같이 써 봅니다. 그다음은 각자 조용히.',
+          },
+          {
+            time: '20:20',
+            title: '봉투와 우표',
+            description:
+              '주소를 쓰고 봉합니다. 주소를 모르면 그 자리에서 여쭤보고 적어 둡니다.',
+          },
+          {
+            time: '21:00',
+            title: '마지막 인사',
+            description:
+              '다 쓴 편지는 저희가 모아 두었다가 다음 날 아침 우체통에 넣습니다.',
+          },
+        ],
+      },
+      {
+        component: 'place',
+        title: '오시는 곳',
+        detail: '· 초록 문을 열고 2층으로 올라오세요',
+      },
+      {
+        component: 'transportation',
+        title: '오시는 길',
+        subwayLine: '2호선 · 공항철도',
+        subwayStation: '홍대입구역',
+        subwayExit: '3번 출구',
+        subwayWalk:
+          '홍대입구역 3번 출구에서 연남동 골목으로 8분쯤 걸어오세요. 성미산로를 따라 오시면 오른쪽에 초록 문이 있습니다.',
+        busRoutes: '지선 7011 · 7711 (연남동 주민센터 앞 하차, 도보 2분)',
+        parkingHours:
+          '골목 안에는 차를 세울 곳이 거의 없습니다. 근처 공영주차장을 이용해 주세요.',
+        alternativeParking:
+          '성미산로 공영주차장(도보 4분)을 권합니다. 저녁에는 자리가 넉넉한 편입니다.',
+      },
+      {
+        component: 'gallery',
+        title: '모임을 준비하며',
+        subTitle: 'BEFORE THE EVENING',
+        template: 'galleryType1',
+        ratio: '4:3',
+        images: [
+          SHOWCASE_PHOTOS.letterEnvelopes,
+          SHOWCASE_PHOTOS.letterShop,
+          SHOWCASE_PHOTOS.letterTable,
+        ],
+      },
+      {
+        component: 'checklist',
+        title: '와서 하실 세 가지',
+        description: '준비물은 없습니다. 다만 마음에 두고 오시면 좋은 것들입니다.',
+        items: [
+          {
+            label: '편지 쓸 사람 한 명',
+            note: '오래 연락하지 못한 사람이어도 좋습니다.',
+          },
+          {
+            label: '그 사람의 주소',
+            note: '모르면 그날 저희가 여쭤보고 적어 둡니다.',
+          },
+          {
+            label: '편하게 쓸 수 있는 손',
+            note: '만년필이 익숙하지 않으시면 연필과 볼펜도 준비해 둡니다.',
+          },
+        ],
+      },
+      {
+        component: 'notice',
+        preset: 'time',
+        title: '열 자리 안내',
+        heading: '늦으셔도 괜찮습니다',
+        message:
+          '정원은 열 명입니다. 자리를 잡아 두어야 해서 오시기 전에 문자 한 통만 주세요. 19시에 시작하지만 늦게 오셔도 편지 쓸 시간은 넉넉합니다. 그날 다 못 쓰셨어도 괜찮습니다. 봉투와 우표를 드리니 집에 가져가셔서 마저 쓰셔도 좋고, 다음 모임에 가져오셔도 됩니다.',
+        image: SHOWCASE_PHOTOS.letterShop,
+      },
+      {
+        component: 'faq',
+        title: '자주 묻는 질문',
+        items: [
+          {
+            question: '편지를 처음 써 보는데 괜찮을까요?',
+            answer:
+              '괜찮습니다. 첫 문장을 어떻게 시작할지 같이 이야기하는 시간이 있습니다. 잘 쓰는 것보다 오래 남는 한 장을 목표로 합니다.',
+          },
+          {
+            question: '혼자 가도 되나요?',
+            answer:
+              '그렇습니다. 혼자 오시는 분이 절반쯤 됩니다. 옆자리와 가볍게 인사하고 각자 쓰시면 됩니다.',
+          },
+          {
+            question: '아이와 함께 가도 되나요?',
+            answer:
+              '작업실이 좁아 열 명이면 가득 찹니다. 아쉽지만 이번 모임은 어른만 모시려 합니다. 다음 달 낮 모임에는 아이 자리를 따로 만들 예정입니다.',
+          },
+        ],
+      },
+      {
+        component: 'closingComment',
+        message: '12월 20일 저녁, 창가 자리를 비워 두겠습니다. 문구점 종이 드림',
+      },
+    ],
+  },
 ];

@@ -240,6 +240,12 @@ const exampleDetails = new Set([
   '올해의 첫 식탁에 초대합니다. 천천히 오세요.',
   'from seyeon',
   'ten seats, one table',
+  'a winter letter evening',
+  '편지 쓰는 겨울',
+  '열 자리의 작은 모임 · 문구점 종이',
+  '2026. 12. 20 일요일 저녁 7:00',
+  '서울 연남동 · 문구점 종이 2층',
+  '봉투 하나, 마음 하나',
 ]);
 
 interface PosterLayer {
