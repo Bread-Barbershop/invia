@@ -3,7 +3,10 @@ import { render, screen } from '@testing-library/react';
 import { buildShowcaseInvitation } from '@/shared/data/buildShowcaseInvitation';
 import { SHOWCASE_INVITATIONS } from '@/shared/data/showcaseInvitations';
 
+import { SHOWCASE_ACTION_CLASS_NAME } from '@/features/showcase/components/showcaseActionStyles';
+
 import ShowcaseDocument from './ShowcaseDocument';
+import styles from './ShowcaseDocument.module.css';
 
 jest.mock('@/app/guest/[id]/components/GuestRenderer', () => ({
   __esModule: true,
@@ -14,6 +17,10 @@ let mockEmbedded = false;
 jest.mock('./isEmbeddedShowcasePreview', () => ({
   useEmbeddedShowcasePreview: () => mockEmbedded,
 }));
+
+afterEach(() => {
+  mockEmbedded = false;
+});
 
 describe('디자인마다 바로 읽을 수 있는 초대장', () => {
   it.each([0, 1, 4, 12, 18, 20, 22])(
@@ -36,32 +43,66 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
     }
   );
 
-  it('초대장을 다 보면 같은 디자인으로 제작을 시작할 수 있게 한다', () => {
-    const design = SHOWCASE_INVITATIONS[3];
-    render(
-      <ShowcaseDocument design={design} {...buildShowcaseInvitation(design)} />
+  it('독립형 미리보기는 고정 글래스 제작 링크 하나만 제공한다', () => {
+    const { container } = render(
+      <ShowcaseDocument
+        design={SHOWCASE_INVITATIONS[3]}
+        {...buildShowcaseInvitation(SHOWCASE_INVITATIONS[3])}
+      />
     );
-    expect(
-      screen.getByRole('link', { name: /이 템플릿으로 만들기/ })
-    ).toHaveAttribute(
+    const design = SHOWCASE_INVITATIONS[3];
+    const action = screen.getByRole('link', { name: '이거 쓸래요' });
+    const dock = screen.getByRole('region', { name: '템플릿 제작' });
+
+    expect(action).toHaveAttribute(
       'href',
       `/editor?template=${encodeURIComponent(design.id)}`
     );
+    expect(action).toHaveClass(...SHOWCASE_ACTION_CLASS_NAME.split(/\s+/));
+    expect(screen.getAllByRole('link', { name: '이거 쓸래요' })).toHaveLength(
+      1
+    );
+    expect(screen.queryByRole('button', { name: '이거 쓸래요' })).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(dock).toHaveAttribute('data-showcase-action-dock', '');
+    expect(dock.style.getPropertyValue('--showcase-dock-background')).toBe(
+      design.palette[0]
+    );
+    expect(container.querySelector('article')).toHaveClass(styles.standalone);
   });
 
-  it('미리보기 iframe 안에서는 하단 제작 링크를 그리지 않는다', () => {
-    mockEmbedded = true;
+  it('홈과 갤러리 링크는 고정 제작 바 밖의 디자인 예시 푸터에 둔다', () => {
     const design = SHOWCASE_INVITATIONS[3];
     render(
       <ShowcaseDocument design={design} {...buildShowcaseInvitation(design)} />
     );
     expect(
-      screen.queryByRole('link', { name: /이 템플릿으로 만들기/ })
-    ).not.toBeInTheDocument();
+      screen.getByRole('link', { name: '홈' })
+    ).toHaveAttribute('href', '/');
+    const galleryLink = screen.getByRole('link', { name: '갤러리' });
+    expect(galleryLink).toHaveAttribute('href', '/gallery');
+    expect(screen.getByText(/디자인 예시/).closest('footer')).toContainElement(
+      galleryLink
+    );
+    const homeLink = screen.getByRole('link', { name: '홈' });
+    expect(homeLink.closest('[data-showcase-action-dock]')).toBeNull();
+    expect(galleryLink.closest('[data-showcase-action-dock]')).toBeNull();
+  });
+
+  it('미리보기 iframe에는 고정 바, 독립형 링크, 여백을 넣지 않는다', () => {
+    mockEmbedded = true;
+    const design = SHOWCASE_INVITATIONS[3];
+    const { container } = render(
+      <ShowcaseDocument design={design} {...buildShowcaseInvitation(design)} />
+    );
     expect(
-      screen.getByText(/디자인 예시/)
-    ).toBeVisible();
-    mockEmbedded = false;
+      screen.queryByRole('region', { name: '템플릿 제작' })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: '이거 쓸래요' })).toBeNull();
+    expect(screen.queryByRole('link', { name: '홈' })).toBeNull();
+    expect(screen.queryByRole('link', { name: '갤러리' })).toBeNull();
+    expect(screen.getByText(/디자인 예시/)).toBeVisible();
+    expect(container.querySelector('article')).not.toHaveClass(styles.standalone);
   });
 
   it('사진 팝업에서 누른 Escape가 바깥 미리보기까지 닫지 않게 한다', () => {

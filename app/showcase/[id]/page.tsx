@@ -8,7 +8,6 @@ import {
 
 import ShowcaseDocument from './ShowcaseDocument';
 import { buildShowcaseMetadata } from './showcaseMetadata';
-import ShowcaseSiteBar from './ShowcaseSiteBar';
 
 import type { Metadata } from 'next';
 
@@ -41,7 +40,6 @@ export default async function ShowcasePage({
       style={{ backgroundColor: design.palette[0] }}
       className="min-h-dvh"
     >
-      <ShowcaseSiteBar templateId={design.id} palette={design.palette} />
       <div className="mx-auto w-full max-w-[430px]">
         <ShowcaseDocument {...invitation} design={design} />
       </div>
