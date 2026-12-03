@@ -21,6 +21,11 @@ export default function Home() {
 
   return (
     <ShowcasePreviewProvider>
+      <h1 className="sr-only">
+        우리의 이야기 첫 시작은 초대장으로. 인비아에서 무료로 만드는 모바일
+        청첩장·돌잔치 초대장
+      </h1>
+
       <div className="min-[1340px]:hidden" data-home-variant="mobile">
         <MobileHomeHero />
       </div>

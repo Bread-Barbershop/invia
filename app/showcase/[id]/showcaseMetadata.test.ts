@@ -46,10 +46,25 @@ describe('buildShowcaseMetadata', () => {
     });
   });
 
-  it('검색 노출은 막아 둔 채로 공유 정보만 채운다', () => {
+  it('검색에 연 대표 템플릿은 canonical을 스스로 가리키고 로봇 지시를 두지 않는다', () => {
     const metadata = buildShowcaseMetadata('showcase-0');
 
-    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.robots).toBeUndefined();
+    expect(metadata.alternates?.canonical).toBe('/showcase/showcase-0');
+  });
+
+  it('아직 열지 않은 템플릿은 색인을 막되 이어지는 링크는 따라가게 한다', () => {
+    const metadata = buildShowcaseMetadata('showcase-2');
+
+    expect(metadata.robots).toEqual({ index: false, follow: true });
+    expect(metadata.alternates?.canonical).toBe('/showcase/showcase-2');
+  });
+
+  it('템플릿마다 canonical이 자기 주소를 가리킨다', () => {
+    SHOWCASE_INVITATIONS.forEach(design => {
+      const metadata = buildShowcaseMetadata(design.id);
+      expect(metadata.alternates?.canonical).toBe(`/showcase/${design.id}`);
+    });
   });
 
   it('모르는 주소에서는 기본 제목·설명을 쓰고 OG는 루트 값을 그대로 둔다', () => {

@@ -70,11 +70,13 @@ function Cta({ initialIsLoggedIn }: CtaProps) {
             Signature Invitation
           </p>
 
-          <h1 className="text-[4em] font-black leading-tight text-text-plain select-none whitespace-nowrap">
+          <p
+            aria-hidden="true"
+            className="text-[4em] font-black leading-tight text-text-plain select-none whitespace-nowrap"
+          >
             우리의 이야기
             <br />첫 시작은 초대장으로.
-          </h1>
-
+          </p>
           <p className="text-[1.5em] leading-[1.333333] font-medium text-text-plain select-none whitespace-nowrap">
             폰트·컬러·레이아웃까지, 우리만의 시그니처로 마무리해요.
           </p>

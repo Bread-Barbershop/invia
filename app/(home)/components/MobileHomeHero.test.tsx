@@ -1,0 +1,57 @@
+import { render, screen } from '@testing-library/react';
+
+import MobileHomeHero from './MobileHomeHero';
+
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useRouter: () => ({
+    push: jest.fn(),
+    replace: jest.fn(),
+    prefetch: jest.fn(),
+    back: jest.fn(),
+    forward: jest.fn(),
+    refresh: jest.fn(),
+  }),
+}));
+
+const originalMatchMedia = window.matchMedia;
+
+beforeAll(() => {
+  window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addEventListener: jest.fn(),
+    removeEventListener: jest.fn(),
+    addListener: jest.fn(),
+    removeListener: jest.fn(),
+    dispatchEvent: jest.fn(),
+  })) as unknown as typeof window.matchMedia;
+});
+
+afterAll(() => {
+  window.matchMedia = originalMatchMedia;
+});
+
+describe('모바일 홈 문서 구조', () => {
+  it('시각용 문구는 홈의 공용 제목을 반복해서 읽지 않는다', () => {
+    render(<MobileHomeHero />);
+
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(screen.getByText(/첫 시작은 초대장으로/)).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+  });
+
+  it('대표 디자인 묶음과 둘러보기 묶음에 h2 제목이 있다', () => {
+    render(<MobileHomeHero />);
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: '대표 초대장 디자인' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: '인비아 둘러보기' })
+    ).toBeInTheDocument();
+  });
+});
