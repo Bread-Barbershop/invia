@@ -2,13 +2,14 @@
 
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
 
 import InviaLogo from '@/shared/assets/logo/invia-logo.svg';
 import type { ShowcaseInvitation } from '@/shared/data/showcaseInvitations';
 
 import { useEmbeddedShowcasePreview } from './isEmbeddedShowcasePreview';
 import styles from './ShowcaseSiteBar.module.css';
+
+import type { CSSProperties } from 'react';
 
 type Props = {
   templateId: string;
