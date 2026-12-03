@@ -105,6 +105,43 @@ describe('초대장 갤러리', () => {
     );
   });
 
+  it('1340px 미만에서 선택한 디자인의 링크를 복사해 PC 제작으로 안내한다', async () => {
+    const viewport = jest.replaceProperty(window, 'innerWidth', 390);
+    try {
+      const user = userEvent.setup();
+      renderGallery('seminar');
+
+      await user.click(
+        screen.getByRole('button', { name: '커피 감각 연구소' })
+      );
+      await user.click(screen.getByRole('button', { name: '디자인 미리보기' }));
+
+      const dialog = screen.getByRole('dialog', { name: '커피 감각 연구소' });
+      expect(
+        within(dialog).getByText('PC에서 링크를 열어 제작할 수 있어요')
+      ).toBeVisible();
+      expect(
+        within(dialog).getByText('제작비 0원 · 광고·워터마크 없음')
+      ).toBeVisible();
+      expect(
+        within(dialog).queryByRole('link', { name: '이 템플릿으로 시작하기' })
+      ).not.toBeInTheDocument();
+
+      await user.click(
+        within(dialog).getByRole('button', { name: '이 디자인 링크 복사' })
+      );
+
+      expect(await navigator.clipboard.readText()).toBe(
+        `${window.location.origin}/editor?template=showcase-40`
+      );
+      expect(
+        within(dialog).getByRole('button', { name: '링크 복사 완료' })
+      ).toBeVisible();
+    } finally {
+      viewport.restore();
+    }
+  });
+
   it('큰 글씨 필터를 켜면 그 분류의 큰 글씨 디자인만 남는다', async () => {
     const user = userEvent.setup();
     renderGallery('birthday', 'largePrint=1');
