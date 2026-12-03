@@ -35,9 +35,9 @@ describe('PrivacyNoticeModal', () => {
       screen.getByText(/Google Drive 계정에 직접 업로드/i)
     ).toBeInTheDocument();
 
-    // Check callout box content
+    // Check callout box content — 실제로 만들어지는 Drive 폴더명과 같아야 한다.
     expect(
-      screen.getByText(/‘나의 모바일 청첩장’/i)
+      screen.getByText(/‘모바일 초대장 invia’/i)
     ).toBeInTheDocument();
     expect(
       screen.getByText(/우리 청첩장이 안전하게 저장돼요/i)
