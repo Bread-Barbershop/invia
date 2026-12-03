@@ -22,15 +22,6 @@ export const NoticePreviewItem = ({
   const html =
     notice.content.messageHtml ??
     tiptapJsonToHtmlUniversal(notice.content.messageJson);
-  const paragraphs = notice.content.messageJson?.content ?? [];
-  const isLabeledNotice =
-    paragraphs.length > 1 &&
-    paragraphs.every(
-      paragraph =>
-        paragraph.type === 'paragraph' &&
-        paragraph.content?.[0]?.marks?.some(mark => mark.type === 'bold') &&
-        paragraph.content?.[1]?.type === 'hardBreak'
-    );
   const customPreview = useResolvedImageSource(notice.image?.[0]);
   const preview = customPreview ?? defaultImage;
   const { fontFamily, fontSize } = useBodyFontInfo();
@@ -59,7 +50,7 @@ export const NoticePreviewItem = ({
           html={html}
           className={cn(
             styles.noticeBody,
-            isLabeledNotice && styles.labeledNoticeBody
+            notice.layout === 'labeled' && styles.labeledNoticeBody
           )}
         />
       </div>

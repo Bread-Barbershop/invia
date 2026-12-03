@@ -2872,6 +2872,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'calendar',

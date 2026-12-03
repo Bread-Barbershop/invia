@@ -36,8 +36,23 @@ describe('첫 화면 초대장 샘플', () => {
     const { blocks } = buildShowcaseInvitation(design);
     const greeting = blocks.find(block => block.component === 'greeting');
     expect(greeting?.props.messageJson?.content).toHaveLength(4);
+    expect(greeting?.props.paragraphLayout).toBe('letter');
+
+    const legacyMultiParagraphDesign = SHOWCASE_INVITATIONS.find(
+      candidate =>
+        candidate.id !== design.id && candidate.message.length > 1
+    );
+    expect(legacyMultiParagraphDesign).toBeDefined();
+    if (!legacyMultiParagraphDesign) {
+      throw new Error('기존 여러 문단 샘플을 찾을 수 없습니다.');
+    }
+    const legacyGreeting = buildShowcaseInvitation(
+      legacyMultiParagraphDesign
+    ).blocks.find(block => block.component === 'greeting');
+    expect(legacyGreeting?.props.paragraphLayout).toBeNull();
 
     const notice = blocks.find(block => block.component === 'notice');
+    expect(notice?.props.noticeList?.[0]?.layout).toBe('labeled');
     const noticeContent = notice?.props.noticeList?.[0]?.content.messageJson;
     const noticeParagraphs = noticeContent?.content ?? [];
     expect(noticeParagraphs).toMatchObject([
@@ -102,6 +117,7 @@ describe('첫 화면 초대장 샘플', () => {
         },
       ]
     );
+    expect(notice?.props.noticeList?.[0]?.layout).toBeUndefined();
   });
 
   it.each(SHOWCASE_INVITATIONS)(

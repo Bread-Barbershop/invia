@@ -1,7 +1,7 @@
-.greetingBody p + p {
+.letterLayout p + p {
   margin-block-start: 8px;
 }
 
-.multiParagraphBody {
+.letterLayout {
   word-break: keep-all;
 }

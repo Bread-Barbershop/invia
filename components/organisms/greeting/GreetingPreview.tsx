@@ -2,7 +2,6 @@ import { PreviewBody } from '@/components/atoms/preview-body/PreviewBody';
 import { tiptapJsonToHtmlUniversal } from '@/components/molecules/text-editor/utils/tiptapJsonToHtml';
 import { MiddlePreviewWrapper } from '@/components/organisms/wrapper/MiddlePreviewWrapper';
 import { EditorBlock } from '@/shared/types/block';
-import { cn } from '@/shared/utils/cn';
 
 import styles from './greetingBody.module.css';
 
@@ -24,13 +23,12 @@ function GreetingPreview({
     title,
     checkedSubTitle = true,
     subTitle = '',
+    paragraphLayout,
     messageJson,
     messageHtml,
   } = blockInfo.props;
   const html =
     messageHtml ?? tiptapJsonToHtmlUniversal(messageJson);
-  const paragraphCount =
-    messageJson?.content?.filter(node => node.type === 'paragraph').length ?? 0;
 
   return (
     <MiddlePreviewWrapper
@@ -45,10 +43,7 @@ function GreetingPreview({
     >
       <PreviewBody
         html={html}
-        className={cn(
-          styles.greetingBody,
-          paragraphCount > 1 && styles.multiParagraphBody
-        )}
+        className={paragraphLayout === 'letter' ? styles.letterLayout : undefined}
       />
     </MiddlePreviewWrapper>
   );

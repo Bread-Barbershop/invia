@@ -66,6 +66,9 @@ export function buildShowcaseSection(
       return block('greeting', {
         title: section.title ?? design.heading,
         subTitle: section.subTitle ?? design.eyebrow,
+        ...(section.paragraphLayout === 'letter' && {
+          paragraphLayout: section.paragraphLayout,
+        }),
         ...(design.largePrint && { checkedSubTitle: false }),
         ...richText(...design.message),
       });
@@ -257,6 +260,7 @@ export function buildShowcaseSection(
             notice: section.heading,
             content,
             image: section.image ? [section.image] : [],
+            ...(typeof section.message !== 'string' && { layout: 'labeled' }),
           },
         ],
       });
