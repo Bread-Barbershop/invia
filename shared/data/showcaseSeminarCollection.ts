@@ -497,7 +497,9 @@ export const seminarCollection: ShowcaseInvitation[] = [
     heading: '편지 쓰는 겨울',
     message: [
       '12월이 되면 문구점 창가에 편지지 상자를 꺼내 둡니다. 한 해 동안 미뤄 둔 인사가 있다면 이번 겨울에 한 장 써 보시길 권합니다.',
-      '2층 작업실에 긴 탁자를 놓고 열 자리를 준비합니다. 편지지와 봉투, 만년필과 우표는 저희가 준비합니다. 오시는 분은 마음속에 한 사람만 데려오시면 됩니다. 다 쓰신 편지는 그날 저희가 우체통에 넣어 드립니다.',
+      '2층 작업실에 긴 탁자를 놓고 열 자리를 준비합니다. 편지지와 봉투, 만년필과 우표는 저희가 준비합니다.',
+      '오시는 분은 마음속에 한 사람만 데려오시면 됩니다. 다 쓰신 편지는 그날 저희가 우체통에 넣어 드립니다.',
+      '문구점 종이 드림',
     ],
     date: '2026-12-20',
     time: '19:00',
@@ -510,6 +512,7 @@ export const seminarCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'picture',
@@ -614,8 +617,20 @@ export const seminarCollection: ShowcaseInvitation[] = [
         preset: 'time',
         title: '열 자리 안내',
         heading: '늦으셔도 괜찮습니다',
-        message:
-          '정원은 열 명입니다. 자리를 잡아 두어야 해서 오시기 전에 문자 한 통만 주세요. 19시에 시작하지만 늦게 오셔도 편지 쓸 시간은 넉넉합니다. 그날 다 못 쓰셨어도 괜찮습니다. 봉투와 우표를 드리니 집에 가져가셔서 마저 쓰셔도 좋고, 다음 모임에 가져오셔도 됩니다.',
+        message: [
+          {
+            label: '자리',
+            body: '정원은 열 명입니다. 자리를 잡아 두어야 해서 오시기 전에 문자 한 통만 주세요.',
+          },
+          {
+            label: '시간',
+            body: '19시에 시작하지만 늦게 오셔도 편지 쓸 시간은 넉넉합니다.',
+          },
+          {
+            label: '편지',
+            body: '그날 다 못 쓰셨어도 괜찮습니다. 봉투와 우표를 드리니 집에 가져가셔서 마저 쓰셔도 좋고, 다음 모임에 가져오셔도 됩니다.',
+          },
+        ],
         image: SHOWCASE_PHOTOS.letterShop,
       },
       {
