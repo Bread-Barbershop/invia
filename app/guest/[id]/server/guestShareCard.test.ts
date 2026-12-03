@@ -39,6 +39,31 @@ const posterWebp = () =>
     .webp()
     .toBuffer();
 
+const landscapePng = async () => {
+  const greenStripe = await sharp({
+    create: {
+      width: 100,
+      height: 600,
+      channels: 3,
+      background: { r: 0, g: 255, b: 0 },
+    },
+  })
+    .png()
+    .toBuffer();
+
+  return sharp({
+    create: {
+      width: 1600,
+      height: 600,
+      channels: 3,
+      background: { r: 0, g: 0, b: 0 },
+    },
+  })
+    .composite([{ input: greenStripe, left: 0, top: 0 }])
+    .png()
+    .toBuffer();
+};
+
 describe('resolveGuestShareImageSource', () => {
   it('사용자가 지정한 공유 썸네일을 가장 먼저 쓴다', () => {
     const payload = basePayload({
@@ -160,12 +185,13 @@ describe('renderGuestShareCard', () => {
     warnings: [],
   });
 
-  it('webp 표지를 1200×630 JPEG 카드로 다시 그린다', async () => {
+  it('같은 카드 URL이 공개에서 비공개로 바뀌어도 응답을 캐시하지 않는다', async () => {
     global.fetch = jest.fn(
       async () =>
         new Response(new Uint8Array(await posterWebp()), { status: 200 })
     ) as unknown as typeof fetch;
 
+    const cardUrl = 'https://invia.co.kr/guest/abc/cover';
     const response = await renderGuestShareCard(
       okResult(
         basePayload({
@@ -176,12 +202,12 @@ describe('renderGuestShareCard', () => {
           },
         })
       ),
-      'https://invia.co.kr/guest/abc/cover'
+      cardUrl
     );
 
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('image/jpeg');
-    expect(response.headers.get('cache-control')).toContain('s-maxage');
+    expect(response.headers.get('cache-control')).toBe('private, no-store');
 
     const image = await sharp(
       Buffer.from(await response.arrayBuffer())
@@ -189,6 +215,56 @@ describe('renderGuestShareCard', () => {
     expect(image.format).toBe('jpeg');
     expect(image.width).toBe(GUEST_SHARE_CARD_SIZE.width);
     expect(image.height).toBe(GUEST_SHARE_CARD_SIZE.height);
+
+    const privateResponse = await renderGuestShareCard(
+      { status: 'private' },
+      cardUrl
+    );
+
+    expect(privateResponse.status).toBe(307);
+    expect(privateResponse.headers.get('location')).toBe(
+      'https://invia.co.kr/opengraph-image.png'
+    );
+    expect(privateResponse.headers.get('cache-control')).toBe(
+      'private, no-store'
+    );
+  });
+
+  it('1600×600 풍경형 표지는 너비와 높이 제한 안에 비율을 유지해 그린다', async () => {
+    global.fetch = jest.fn(
+      async () =>
+        new Response(new Uint8Array(await landscapePng()), {
+          status: 200,
+          headers: { 'content-type': 'image/png' },
+        })
+    ) as unknown as typeof fetch;
+
+    const response = await renderGuestShareCard(
+      okResult(
+        basePayload({
+          mainPoster: {
+            version: '1',
+            objects: [],
+            thumbnailFileId: 'landscape-file-12345',
+          },
+        })
+      ),
+      'https://invia.co.kr/guest/abc/cover'
+    );
+
+    expect(response.status).toBe(200);
+
+    const { data, info } = await sharp(
+      Buffer.from(await response.arrayBuffer())
+    )
+      .extract({ left: 25, top: 315, width: 1, height: 1 })
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+
+    expect(info.width).toBe(1);
+    expect(data[1]).toBeGreaterThan(data[0] + 80);
+    expect(data[1]).toBeGreaterThan(data[2] + 80);
   });
 
   it.each([

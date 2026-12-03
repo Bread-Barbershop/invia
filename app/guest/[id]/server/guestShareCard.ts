@@ -21,11 +21,10 @@ export const GUEST_SHARE_CARD_SIZE = { width: 1200, height: 630 } as const;
 const COVER_HEIGHT_RATIO = 0.9;
 
 /**
- * 표지는 거의 바뀌지 않으므로 CDN에서 오래 재사용하고, 초대장을 다시 저장하면
- * 새 주소가 아니라 같은 주소를 갱신하므로 하루 안에 반영한다.
+ * 같은 카드 URL에서도 초대장 접근 권한이 바뀔 수 있으므로 응답을 저장하지 않아
+ * 매 요청마다 현재 공개 상태를 다시 확인한다.
  */
-const CACHE_CONTROL =
-  'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800';
+const CACHE_CONTROL = 'private, no-store';
 
 const SOURCE_FETCH_TIMEOUT_MS = 8_000;
 
@@ -164,6 +163,7 @@ async function renderShareCardImage(source: Buffer): Promise<Buffer> {
       .toBuffer(),
     sharp(source)
       .resize({
+        width,
         height: Math.round(height * COVER_HEIGHT_RATIO),
         fit: 'inside',
       })
@@ -189,6 +189,7 @@ export async function renderGuestShareCard(
   const fallback = NextResponse.redirect(
     new URL(DEFAULT_OG_IMAGE_PATH, requestUrl)
   );
+  fallback.headers.set('Cache-Control', CACHE_CONTROL);
   if (result.status !== 'ok') return fallback;
 
   const source = resolveGuestShareImageSource(result.payload);
