@@ -22,10 +22,10 @@
    "originY": "top",
    "left": 0,
    "top": 0,
-   "width": 750,
-   "height": 1046,
-   "scaleX": 0.5,
-   "scaleY": 0.5,
+   "width": 1500,
+   "height": 2092,
+   "scaleX": 0.25,
+   "scaleY": 0.25,
    "src": "/images/showcase/letter-cover.webp"
   },
   {
