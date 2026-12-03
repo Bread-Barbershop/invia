@@ -11,6 +11,7 @@ import ShowcasePreviewProvider, {
 import { getInvitationTemplates } from '@/shared/data/invitationTemplates/catalog';
 import { filterInvitationTemplates } from '@/shared/data/invitationTemplates/search';
 import type { InvitationTemplate } from '@/shared/data/invitationTemplates/types';
+import { trackTemplatePreviewOpen } from '@/shared/utils/analytics';
 import { withParticle } from '@/shared/utils/koreanParticle';
 import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
 
@@ -160,7 +161,13 @@ function GalleryTemplateCards({
                   aria-haspopup="dialog"
                   className={`pointer-events-auto bg-bg-plain text-white hover:bg-[#202020] ${ACTION_CLASS}`}
                   style={ACTION_STYLE}
-                  onClick={() => openPreview(template.id)}
+                  onClick={() => {
+                    trackTemplatePreviewOpen({
+                      id: template.id,
+                      type: template.type,
+                    });
+                    openPreview(template.id);
+                  }}
                 >
                   <Eye className="size-5" aria-hidden="true" />
                   디자인 미리보기
