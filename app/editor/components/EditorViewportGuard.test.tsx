@@ -255,4 +255,19 @@ describe('EditorViewportGuard & SaveModal layering', () => {
     const description = screen.getByText(/섬세한 편집을 위해/);
     expect(description.textContent).toContain('만들어주세요. 섬세한');
   });
+
+  it('좁은 화면 안내에 내게 PC 링크 보내기 버튼을 함께 보여 준다', () => {
+    window.innerWidth = 390;
+
+    render(
+      <EditorViewportGuard>
+        <div data-testid="editor-content">Editor Body</div>
+      </EditorViewportGuard>
+    );
+
+    expect(
+      screen.getByRole('button', { name: /내게 PC 링크 보내기/ })
+    ).toBeInTheDocument();
+    expect(screen.getByText('CONTINUE ON DESKTOP')).toBeInTheDocument();
+  });
 });

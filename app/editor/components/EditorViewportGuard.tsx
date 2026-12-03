@@ -14,6 +14,8 @@ import homeBackgroundImage from '@/shared/assets/images/home/home-background.png
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import { useEditorCalloutStore } from '@/shared/store/useEditorCalloutStore';
 
+import MobileEditorShareButton from './MobileEditorShareButton';
+
 import type { ReactNode } from 'react';
 
 const HEADER_NAV_LINK_CLASS =
@@ -138,6 +140,8 @@ function EditorDesktopNotice({
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
+
+          <MobileEditorShareButton />
         </section>
       </main>
 
