@@ -12,7 +12,7 @@ jest.mock('@/shared/assets/logo/invia-logo.svg', () => {
 
 let mockEmbedded = false;
 jest.mock('./isEmbeddedShowcasePreview', () => ({
-  isEmbeddedShowcasePreview: () => mockEmbedded,
+  useEmbeddedShowcasePreview: () => mockEmbedded,
 }));
 
 const design = SHOWCASE_INVITATIONS[0];

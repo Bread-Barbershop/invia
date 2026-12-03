@@ -10,6 +10,11 @@ jest.mock('@/app/guest/[id]/components/GuestRenderer', () => ({
   default: () => <p>편집 가능한 초대장 본문</p>,
 }));
 
+let mockEmbedded = false;
+jest.mock('./isEmbeddedShowcasePreview', () => ({
+  useEmbeddedShowcasePreview: () => mockEmbedded,
+}));
+
 describe('디자인마다 바로 읽을 수 있는 초대장', () => {
   it.each([0, 1, 4, 12, 18, 20, 22])(
     '디자인 %i는 공통 봉투 모션 없이 고유 표지와 본문을 바로 보여준다',
@@ -42,6 +47,21 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
       'href',
       `/editor?template=${encodeURIComponent(design.id)}`
     );
+  });
+
+  it('미리보기 iframe 안에서는 하단 제작 링크를 그리지 않는다', () => {
+    mockEmbedded = true;
+    const design = SHOWCASE_INVITATIONS[3];
+    render(
+      <ShowcaseDocument design={design} {...buildShowcaseInvitation(design)} />
+    );
+    expect(
+      screen.queryByRole('link', { name: /이 템플릿으로 만들기/ })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/디자인 예시/)
+    ).toBeVisible();
+    mockEmbedded = false;
   });
 
   it('사진 팝업에서 누른 Escape가 바깥 미리보기까지 닫지 않게 한다', () => {

@@ -2,12 +2,12 @@
 
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { useSyncExternalStore, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 
 import InviaLogo from '@/shared/assets/logo/invia-logo.svg';
 import type { ShowcaseInvitation } from '@/shared/data/showcaseInvitations';
 
-import { isEmbeddedShowcasePreview } from './isEmbeddedShowcasePreview';
+import { useEmbeddedShowcasePreview } from './isEmbeddedShowcasePreview';
 import styles from './ShowcaseSiteBar.module.css';
 
 type Props = {
@@ -15,21 +15,14 @@ type Props = {
   palette: ShowcaseInvitation['palette'];
 };
 
-const subscribeToEmbedState = () => () => {};
-
 /**
  * /showcase/:id 상단의 미니 헤더이자 제작 전환 바. (NEW-36 · IDEA-26)
  * 검색·공유로 초대장에 바로 들어온 방문자가 홈·갤러리로 돌아가거나
  * 같은 디자인으로 제작을 시작할 수 있게 한다.
  */
 export default function ShowcaseSiteBar({ templateId, palette }: Props) {
-  // 갤러리·홈의 미리보기 모달은 이 페이지를 iframe으로 띄운다.
-  // 그 안에서는 초대장 자체만 보여야 하므로 사이트 바를 그리지 않는다.
-  const embedded = useSyncExternalStore(
-    subscribeToEmbedState,
-    isEmbeddedShowcasePreview,
-    () => false
-  );
+  // 갤러리·홈의 미리보기 모달 iframe 안에서는 초대장만 보여야 한다.
+  const embedded = useEmbeddedShowcasePreview();
 
   if (embedded) return null;
 
