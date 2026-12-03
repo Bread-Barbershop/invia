@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 
+import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import { SaveModal } from '@/widgets/editor/preview/components/SaveModal';
 
 import EditorViewportGuard from './EditorViewportGuard';
@@ -253,7 +254,11 @@ describe('EditorViewportGuard & SaveModal layering', () => {
     expect(faqLink).toBeDefined();
 
     const description = screen.getByText(/섬세한 편집을 위해/);
-    expect(description.textContent).toContain('만들어주세요. 섬세한');
+    // 같은 안내를 두 번 반복하지 않는다. (NEW-40)
+    expect(description.textContent).toBe(
+      `섬세한 편집을 위해 ${DESKTOP_CONTENT_MIN_WIDTH}px 이상의 데스크톱 브라우저에서 열어주세요.`
+    );
+    expect(description.textContent?.match(/1340px/g)).toHaveLength(1);
   });
 
   it('좁은 화면 안내에 내게 PC 링크 보내기 버튼을 함께 보여 준다', () => {
