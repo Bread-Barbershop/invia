@@ -77,7 +77,7 @@ export default function HomeShowcaseCarousel({
 
   return (
     <section
-      aria-label="초대장 디자인"
+      aria-labelledby="home-showcase-title"
       className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden"
       style={{ height: dashboardCarouselLayout.stageHeight }}
       onPointerOver={event =>
@@ -89,6 +89,10 @@ export default function HomeShowcaseCarousel({
       }
       onBlur={() => setKeyboardFocused(false)}
     >
+      {/* 디자인은 카드로만 보이므로, 문서 구조를 설명하는 제목을 함께 둔다. (네이버 SEO P0-5) */}
+      <h2 id="home-showcase-title" className="sr-only">
+        대표 초대장 디자인
+      </h2>
       <CarouselTrack
         emblaRef={emblaRef}
         items={cards}

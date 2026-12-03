@@ -39,6 +39,13 @@ describe('홈 히어로 CTA', () => {
     expect(link).toHaveAttribute('href', '/editor');
   });
 
+  it('문서 제목(h1)을 만들지 않는다 — 홈 h1은 모바일 히어로 하나만 둔다', () => {
+    render(<Cta />);
+
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(screen.getByText(/첫 시작은 초대장으로/)).toBeInTheDocument();
+  });
+
   it('클릭하면 로그인 게이트를 거쳐 편집기로 이동한다', () => {
     render(<Cta />);
 

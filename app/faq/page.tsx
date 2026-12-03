@@ -1,22 +1,17 @@
 import DashboardShell from '@/features/session/components/DashboardShell';
+import { buildPageMetadata } from '@/shared/config/pageMetadata';
 
 import FaqContent from './components/FaqContent';
 import { FAQ_ITEMS } from './data';
 
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'FAQ',
+  socialTitle: 'FAQ | Invia',
   description: 'Invia 서비스 이용에 관한 자주 묻는 질문과 답변입니다.',
-  alternates: {
-    canonical: '/faq',
-  },
-  openGraph: {
-    title: 'FAQ | Invia',
-    description: 'Invia 서비스 이용에 관한 자주 묻는 질문과 답변입니다.',
-    url: '/faq',
-  },
-};
+  path: '/faq',
+});
 
 const faqJsonLd = {
   '@context': 'https://schema.org',

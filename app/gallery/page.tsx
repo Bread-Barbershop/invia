@@ -2,22 +2,24 @@ import { Suspense, type CSSProperties } from 'react';
 
 import DashboardShell from '@/features/session/components/DashboardShell';
 import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
+import { buildPageMetadata } from '@/shared/config/pageMetadata';
 
 import GalleryCategoryTabs from './components/GalleryCategoryTabs';
 import GalleryLargePrintFilter from './components/GalleryLargePrintFilter';
 import GallerySearchBar from './components/GallerySearchBar';
 import GalleryTemplateGrid from './components/GalleryTemplateGrid';
+import GalleryTemplateIndex from './components/GalleryTemplateIndex';
 import GalleryTitleBox from './components/GalleryTitleBox';
 
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: '초대장 갤러리',
-  description: '초대장 디자인을 미리 보고 원하는 템플릿으로 바로 시작하세요.',
-  alternates: {
-    canonical: '/gallery',
-  },
-};
+  socialTitle: '초대장 갤러리 | 인비아(Invia)',
+  description:
+    '청첩장·돌잔치·생일·세미나 등 초대장 디자인 60여 종을 미리 보고 원하는 템플릿으로 바로 시작하세요.',
+  path: '/gallery',
+});
 
 const curtainStyle = {
   '--gallery-background': `url(${homeBackgroundImage.src})`,
@@ -56,6 +58,10 @@ export default function GalleryPage() {
         <Suspense fallback={null}>
           <GalleryTemplateGrid />
         </Suspense>
+
+        {/* 카드 그리드는 마우스를 올려야 이름이 나오므로, 이름·설명·상세 링크를
+            서버에서 그려 두어 검색로봇이 템플릿을 발견할 수 있게 한다. */}
+        <GalleryTemplateIndex />
       </div>
     </DashboardShell>
   );

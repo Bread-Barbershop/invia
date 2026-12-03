@@ -14,3 +14,11 @@ it('모바일 홈에서 갤러리와 FAQ로 이동하는 링크를 제공한다'
     screen.getByRole('navigation', { name: '둘러보기' })
   ).toBeInTheDocument();
 });
+
+it('둘러보기 묶음에 문서 구조상 제목(h2)이 있다', () => {
+  render(<MobileHomeQuickLinks />);
+
+  expect(
+    screen.getByRole('heading', { level: 2, name: '인비아 둘러보기' })
+  ).toBeInTheDocument();
+});
