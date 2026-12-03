@@ -12,6 +12,13 @@ export const SHOWCASE_PHOTOS = {
   augustFlowers: 'https://lh3.googleusercontent.com/d/18givuCJzpJ50fe2G28rtVvjU2MqGqr4N',
   augustFruit: 'https://lh3.googleusercontent.com/d/13po16881oRh4H5npKt_cuJEWgtp_XZy6',
   augustWatermelon: 'https://lh3.googleusercontent.com/d/101QcV61j4ydO0tiIep0hdqZ2FNLJH6s8',
+  baekilCover: '/images/showcase/baekil-cover.webp',
+  baekilCrib: '/images/showcase/baekil-crib.webp',
+  baekilHands: '/images/showcase/baekil-hands.webp',
+  baekilCake: '/images/showcase/baekil-cake.webp',
+  baekilHanok: '/images/showcase/baekil-hanok.webp',
+  baekilBooties: '/images/showcase/baekil-booties.webp',
+  baekilTea: '/images/showcase/baekil-tea.webp',
   b1GardenBench:
     'https://lh3.googleusercontent.com/d/1WjACLAl2YXLZcVihF9XNRoypCQv3mYjh',
   b1GardenBride:

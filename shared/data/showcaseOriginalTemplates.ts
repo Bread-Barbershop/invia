@@ -188,6 +188,7 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
   ]),
   'showcase-31': original('firstBirthday_09', ['SUIT', '고운 바탕']),
   'showcase-48': original('firstBirthday_10', ['고운 바탕', 'SUIT']),
+  'showcase-63': original('firstBirthday_11', ['고운 바탕']),
   'showcase-32': original('birthday_05', [
     'SUIT',
     'Anton',

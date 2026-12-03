@@ -22,6 +22,7 @@ import portraitCover from '@/public/templates/thumbnails/firstBirthday_07.webp';
 import dinoCover from '@/public/templates/thumbnails/firstBirthday_08.webp';
 import postCover from '@/public/templates/thumbnails/firstBirthday_09.webp';
 import winterFirstBirthdayCover from '@/public/templates/thumbnails/firstBirthday_10.webp';
+import hundredDaysCover from '@/public/templates/thumbnails/firstBirthday_11.webp';
 import brunchCover from '@/public/templates/thumbnails/homeParty_01.webp';
 import jazzNightCover from '@/public/templates/thumbnails/homeParty_02.webp';
 import newHomeDinnerCover from '@/public/templates/thumbnails/homeParty_03.webp';
@@ -103,6 +104,7 @@ export const showcaseItems = [
   { id: 'showcase-30', image: dinoCover },
   { id: 'showcase-31', image: postCover },
   { id: 'showcase-48', image: winterFirstBirthdayCover },
+  { id: 'showcase-63', image: hundredDaysCover },
   { id: 'showcase-32', image: vinylCover },
   { id: 'showcase-33', image: citrusCover },
   { id: 'showcase-34', image: cinemaCover },
