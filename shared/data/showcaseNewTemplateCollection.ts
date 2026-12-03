@@ -144,8 +144,16 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
         preset: 'time',
         title: '예식 안내',
         heading: '이웃집과 붙어 있는 마당이라',
-        message:
-          '예식 동안은 목소리를 조금만 낮춰 주세요. 사진은 예식이 끝난 뒤에 다 같이 찍겠습니다. 아이와 함께 오셔도 좋습니다. 마당 한쪽에 돗자리와 아이 의자를 펴 두겠습니다.',
+        message: [
+          {
+            label: '소리 · 사진',
+            body: '예식 동안은 목소리를 조금만 낮춰 주세요. 사진은 예식이 끝난 뒤에 다 같이 찍겠습니다.',
+          },
+          {
+            label: '아이와 함께',
+            body: '아이와 함께 오셔도 좋습니다. 마당 한쪽에 돗자리와 아이 의자를 펴 두겠습니다.',
+          },
+        ],
       },
       {
         component: 'place',
@@ -303,8 +311,16 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
         preset: 'time',
         title: '관람 안내',
         heading: '좁은 작업실이라',
-        message:
-          '작업실이 넓지 않아 한 번에 여덟 명까지만 들어옵니다. 자리가 없으면 계단에서 잠깐 기다려 주세요. 엽서는 현금과 계좌이체로 받고, 카드 단말기는 준비하지 못했습니다.',
+        message: [
+          {
+            label: '인원',
+            body: '작업실이 넓지 않아 한 번에 여덟 명까지만 들어옵니다. 자리가 없으면 계단에서 잠깐 기다려 주세요.',
+          },
+          {
+            label: '결제',
+            body: '엽서는 현금과 계좌이체로 받고, 카드 단말기는 준비하지 못했습니다.',
+          },
+        ],
       },
       {
         component: 'place',
