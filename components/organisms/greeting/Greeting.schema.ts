@@ -15,6 +15,10 @@ export const greetingSchema = {
       default: 'INVITATION',
       required: false,
     },
+    paragraphLayout: {
+      default: null as 'letter' | null,
+      required: false,
+    },
     messageJson: {
       default: null as JSONContent | null,
       required: false,
