@@ -49,7 +49,7 @@ export default function GalleryTemplateIndex() {
 
       <div className="mt-6 grid gap-x-8 gap-y-7 md:grid-cols-2 xl:grid-cols-3">
         {groups.map(({ type, label, designs }) => (
-          <nav key={type} aria-labelledby={`gallery-template-index-${type}`}>
+          <section key={type} aria-labelledby={`gallery-template-index-${type}`}>
             <h3
               id={`gallery-template-index-${type}`}
               className="flex items-baseline gap-2 text-sm font-semibold text-[#494949] md:text-base"
@@ -74,7 +74,7 @@ export default function GalleryTemplateIndex() {
                 </li>
               ))}
             </ul>
-          </nav>
+          </section>
         ))}
       </div>
     </section>

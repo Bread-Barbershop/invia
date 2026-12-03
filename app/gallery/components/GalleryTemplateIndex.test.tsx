@@ -18,7 +18,7 @@ describe('갤러리 템플릿 목록(서버 렌더)', () => {
   it('카테고리마다 제목을 두고 템플릿을 묶는다', () => {
     render(<GalleryTemplateIndex />);
 
-    const wedding = screen.getByRole('navigation', { name: /웨딩/ });
+    const wedding = screen.getByRole('region', { name: /웨딩/ });
 
     expect(
       within(wedding).getByRole('link', { name: '클래식 모먼트' })
