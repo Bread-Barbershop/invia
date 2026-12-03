@@ -13,6 +13,8 @@ export default function MobileHomeQuickLinks() {
       aria-label="둘러보기"
       className="flex items-center justify-center gap-1 text-text-plain"
     >
+      {/* 모바일 홈에는 푸터가 없어, 둘러보기 묶음에 문서 구조상 제목을 준다. */}
+      <h2 className="sr-only">인비아 둘러보기</h2>
       <Link href="/gallery" className={LINK_CLASS}>
         갤러리 둘러보기
       </Link>

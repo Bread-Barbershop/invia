@@ -106,6 +106,14 @@ const TEXT_ALIGN_OPTIONS: TextAlignOption[] = [
   { label: <AlignRightIcon />, value: 'right' },
 ];
 
+/** 정렬 버튼의 화면 낭독기 이름. 아이콘만 보이는 버튼이라 한국어로 읽어 준다. */
+const TEXT_ALIGN_LABELS: Record<TextAlignValue, string> = {
+  left: '왼쪽 정렬',
+  'center-left': '문장 시작 일렬 가운데 정렬',
+  center: '가운데 정렬',
+  right: '오른쪽 정렬',
+};
+
 const DEFAULT_FONT_SIZE_OPTION =
   FONT_SIZE_OPTIONS.find(option => option.value === '14px') ??
   FONT_SIZE_OPTIONS[0];
@@ -446,7 +454,7 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
     // ProseMirror의 트랜잭션 콜백은 에디터 emit 루프 안에서 동기로 실행된다. 이때
     // React가 커밋 중이면(예: effect에서 setContent/ setStoredMarks를 디스패치한 경우)
     // setState가 중첩 업데이트로 처리되어 50회를 넘기면 React가
-    // "Maximum update depth exceeded"로 중단한다 (Sentry /editor, onTransaction).
+    // "Maximum update depth exceeded"로 중단한다 (에디터 트랜지션 중첩 시).
     // 그래서 툴바 동기화는 emit 스택 밖으로 미루고, 같은 틱의 여러 트랜잭션은
     // 마이크로태스크 하나로 합쳐 한 번만 반영한다.
     const syncToolbarStateRef = useRef(syncToolbarState);
@@ -794,7 +802,7 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
             <div className="relative" ref={colorPickerContainerRef}>
               <button
                 type="button"
-                aria-label="Font color"
+                aria-label="글자 색"
                 aria-pressed={colorPickerOpen}
                 onMouseDown={event => event.preventDefault()}
                 onClick={handleColorPickerToggle}
@@ -831,7 +839,7 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
 
             <TextEditorButton
               icon={<ItalicIcon />}
-              label="Italic"
+              label="기울임"
               active={italicActive}
               className={inlineButtonClassName}
               onClick={handleItalicToggle}
@@ -839,7 +847,7 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
 
             <TextEditorButton
               icon={<UnderlineIcon />}
-              label="Underline"
+              label="밑줄"
               active={underlineActive}
               className={inlineButtonClassName}
               onClick={handleUnderlineToggle}
@@ -853,11 +861,7 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
                   <TextEditorButton
                     key={option.value}
                     icon={option.label}
-                    label={
-                      option.value === 'center-left'
-                        ? 'Align center-left (문장 시작 일렬 가운데 맞춤)'
-                        : `Align ${option.value}`
-                    }
+                    label={TEXT_ALIGN_LABELS[option.value]}
                     active={active}
                     className={cn(
                       'h-[30px] w-[30px] rounded-[5px] hover:bg-[#FAFAFB] active:bg-[#F5F8FF] aria-pressed:bg-white aria-pressed:shadow-sm text-text-primary',

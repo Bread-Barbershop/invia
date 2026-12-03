@@ -1,3 +1,5 @@
+import { fetchWithDriveNetworkError } from './driveNetworkError';
+
 export async function uploadFileToDrive(
   file: File,
   folderId: string,
@@ -7,7 +9,7 @@ export async function uploadFileToDrive(
 
   const body = await buildMultipartBody(file, folderId, boundary);
 
-  const res = await fetch(
+  const res = await fetchWithDriveNetworkError(
     'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
     {
       method: 'POST',
@@ -16,7 +18,8 @@ export async function uploadFileToDrive(
         'Content-Type': `multipart/related; boundary=${boundary}`,
       },
       body,
-    }
+    },
+    'Drive upload failed: network'
   );
 
   if (!res.ok) {

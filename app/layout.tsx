@@ -2,7 +2,6 @@ import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
-import Script from 'next/script';
 import { ReactNode } from 'react';
 
 import { ConfirmContainer } from '@/components/molecules/confirm/ConfirmContainer';
@@ -118,12 +117,6 @@ export default function RootLayout({
         <ClarityInit />
         <ToastContainer />
         <ConfirmContainer />
-        <Script
-          src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.9/kakao.min.js"
-          integrity="sha384-JpLApTkB8lPskhVMhT+m5Ln8aHlnS0bsIexhaak0jOhAkMYedQoVghPfSpjNi9K1"
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
       </body>
     </html>
   );

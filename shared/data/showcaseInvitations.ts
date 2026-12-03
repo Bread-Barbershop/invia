@@ -9,6 +9,7 @@ import { homePartyCollection } from './showcaseHomePartyCollection';
 import { SHOWCASE_PHOTOS } from './showcaseImages';
 import { seminarCollection } from './showcaseSeminarCollection';
 import { studioCollection } from './showcaseStudioCollection';
+import { yearEndCollection } from './showcaseYearEndCollection';
 
 import type { SectionStyle } from './sectionStyles';
 import type { ShowcaseSection } from './showcaseSections';
@@ -75,6 +76,7 @@ export const SHOWCASE_CATEGORY_LABELS = {
   bridalShower: '브라이덜샤워',
   homeParty: '홈파티',
   exhibition: '전시·팝업',
+  yearEnd: '송년·신년',
 } as const;
 
 // 표지에 담긴 날짜·이름·분위기를 본문에서도 이어가는, 공개용 완성 샘플이다.
@@ -2843,6 +2845,163 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
       },
     ],
   },
+  {
+    type: 'seminar',
+    id: 'showcase-64',
+    name: '별빛반의 첫 무대',
+    description:
+      '유치원 별빛반 아이들이 학부모와 조부모를 모시고 여는 작은 겨울 음악회.',
+    palette: ['#FAF6EC', '#5E4833', '#48423B'],
+    font: '고운 바탕',
+    bodyFont: 'Pretendard',
+    sectionStyle: 'paper',
+    eyebrow: 'INVITATION',
+    heading: '별빛반의 첫 무대',
+    message: [
+      '올겨울, 별빛반 아이들은 첫눈만큼이나 첫 무대를 기다리고 있어요.',
+      '함께 부르는 노래로 시작해 율동과 작은 합주, 아이들이 직접 고른 마지막 곡까지 준비했어요. 아이들과 눈을 맞추고 따뜻한 박수를 보내 주세요.',
+      '12월 19일 토요일 오전 11시, 해솔유치원 강당에서 만나요. 공연이 끝나면 다 함께 사진도 남겨요.',
+      '별빛반 담임 드림',
+    ],
+    date: '2026-12-19',
+    time: '11:00',
+    venue: '해솔유치원 강당',
+    venueAddress: '서울특별시 성북구 성북로 24',
+    venueLat: 37.5902027,
+    venueLng: 127.0045633,
+    sections: [
+      {
+        component: 'greeting',
+        paragraphLayout: 'letter',
+      },
+      {
+        component: 'calendar',
+        title: '공연 일시',
+        template: 'calendarType1',
+      },
+      {
+        component: 'countdown',
+        title: '공연까지',
+        eventDateTime: '2026-12-19T11:00',
+        onDayMessage: '오늘입니다. 강당에서 뵙겠습니다.',
+        afterMessage: '함께해 주셔서 고마웠습니다. 사진은 아이 편으로 보내 드릴게요.',
+      },
+      {
+        component: 'timeline',
+        title: '공연 순서',
+        items: [
+          {
+            time: '10:30',
+            title: '입장하고 자리 잡기',
+            description:
+              '강당 문은 10시 30분에 엽니다. 앞쪽 두 줄은 아이들이 잘 보이도록 비워 둘게요.',
+          },
+          {
+            time: '11:00',
+            title: '1부, 다 같이 부르는 노래',
+            description:
+              "별빛반 스물한 명이 모두 무대에 올라 '겨울 나무'를 부릅니다.",
+          },
+          {
+            time: '11:25',
+            title: '2부, 율동과 작은 연주',
+            description:
+              '조별 율동에 이어 실로폰과 북으로 짧은 곡을 연주합니다. 박수는 크게 보내 주세요.',
+          },
+          {
+            time: '11:45',
+            title: '다 같이 한 장',
+            description:
+              '강당 앞에서 반별로 사진을 찍고, 아이들은 교실로 돌아갑니다.',
+          },
+        ],
+      },
+      {
+        component: 'notice',
+        preset: 'time',
+        title: '관람 안내',
+        heading: '무대 위의 아이들을 위해',
+        message: [
+          {
+            label: '좌석',
+            body: '자유석으로 운영합니다. 아이들이 잘 보이도록 앞쪽 두 줄은 비워 두고, 뒤쪽에서는 서서 관람하셔도 괜찮습니다.',
+          },
+          {
+            label: '공연 중 · 촬영',
+            body: '아이들 목소리를 들을 수 있도록 조용히 관람해 주세요. 사진과 영상은 자리에서 짧게 남겨 주세요.',
+          },
+          {
+            label: '꽃다발 · 선물',
+            body: '공연이 끝난 뒤 교실 앞에서 전해 주세요.',
+          },
+        ],
+        image: SHOWCASE_PHOTOS.kindergartenGarland,
+      },
+      {
+        component: 'gallery',
+        title: '공연 전, 강당',
+        subTitle: 'BEFORE THE CONCERT',
+        template: 'galleryType6',
+        ratio: '4:3',
+        images: [
+          SHOWCASE_PHOTOS.kindergartenStage,
+          SHOWCASE_PHOTOS.kindergartenChairs,
+          SHOWCASE_PHOTOS.kindergartenPiano,
+        ],
+      },
+      {
+        component: 'picture',
+        title: '공연을 기다리는 교실',
+        image: SHOWCASE_PHOTOS.kindergartenInstruments,
+        caption:
+          '실로폰과 북, 종을 나눠 들고 한 달 동안 연습한 오후. 무대에 오르기 전까지는 이 교실이 아이들의 작은 연습장입니다.',
+      },
+      {
+        component: 'place',
+        title: '오시는 곳',
+        detail: '· 별관 2층',
+      },
+      {
+        component: 'transportation',
+        title: '오시는 길',
+        subwayLine: '4호선',
+        subwayStation: '한성대입구역',
+        subwayExit: '1번 출구',
+        subwayWalk:
+          '한성대입구역 1번 출구에서 성북로를 따라 12분쯤 걸어오시면 됩니다. 아이와 함께라면 버스를 권합니다.',
+        busRoutes: '간선 111 · 지선 2112 (성북초등학교 앞 하차, 도보 3분)',
+        parkingHours:
+          '유치원 마당에 열 대까지 세울 수 있습니다. 강당 옆 주차장으로 들어와 주세요.',
+        alternativeParking:
+          '자리가 없으면 성북로 공영주차장(도보 5분)을 이용해 주세요. 길이 좁으니 큰 차는 가급적 대중교통을 권합니다.',
+      },
+      {
+        component: 'faq',
+        title: '자주 묻는 질문',
+        items: [
+          {
+            question: '사진은 언제 찍을 수 있나요?',
+            answer:
+              '공연 중에는 자리에서 조용히 한두 장만 찍어 주세요. 공연이 끝나면 강당 앞에서 다 같이 한 장을 남깁니다. 아이들이 무대에 집중할 수 있도록 앞으로 나가지는 않아 주시면 좋겠습니다.',
+          },
+          {
+            question: '꽃다발과 선물은 어디에 두나요?',
+            answer:
+              '공연이 끝난 뒤 교실 앞에 마련한 자리에 놓아 주세요. 무대 위에서 바로 받으면 다음 순서를 놓치기 쉬워서요. 선물은 담임이 아이에게 직접 전합니다.',
+          },
+          {
+            question: '동생이나 할머니도 함께 가도 되나요?',
+            answer:
+              '물론입니다. 자리는 따로 없고, 유아용 의자를 몇 개 준비해 둘게요. 유모차는 강당 옆 복도에 세워 두시면 됩니다. 아이가 가만히 앉아 있기 어렵다면 뒤쪽 자리를 권합니다.',
+          },
+        ],
+      },
+      {
+        component: 'closingComment',
+        message: '12월 19일, 강당에서 만나요. 별빛반 담임 드림',
+      },
+    ],
+  },
   ...firstBirthdayCollection,
   ...birthdayCollection,
   ...seminarCollection,
@@ -2851,6 +3010,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   ...studioCollection,
   ...homePartyCollection,
   ...exhibitionCollection,
+  ...yearEndCollection,
 ];
 
 export function getShowcaseInvitation(id: string) {

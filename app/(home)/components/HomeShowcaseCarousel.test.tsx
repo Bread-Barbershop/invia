@@ -43,6 +43,17 @@ beforeEach(() => {
   };
 });
 
+it('쇼케이스 영역은 문서 구조상 “대표 초대장 디자인” 제목으로 묶인다', () => {
+  renderShowcase();
+
+  expect(
+    screen.getByRole('region', { name: '대표 초대장 디자인' })
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole('heading', { level: 2, name: '대표 초대장 디자인' })
+  ).toBeInTheDocument();
+});
+
 it('쇼케이스는 선택된 카드 없이 흐르고, 카드에서 포인터를 떼면 이동을 재개한다', () => {
   const card = renderShowcase();
   expect(card).not.toHaveAttribute('aria-pressed');

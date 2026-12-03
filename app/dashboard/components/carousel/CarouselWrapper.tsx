@@ -10,12 +10,14 @@ import Confirm from '@/components/molecules/confirm/Confirm';
 import { LinkShareModal } from '@/components/molecules/link-share/LinkShareModal';
 import type { GroupShareVisibility } from '@/features/invitation/audiences/visibility';
 
+import DashboardMobileInvitationsPanel from '../mobile/DashboardMobileInvitationsPanel';
+import { useDashboardDesktopLayout } from '../mobile/useDashboardDesktopLayout';
 import DashboardInvitationPreviewModal from '../preview/DashboardInvitationPreviewModal';
 
 import AudienceVisibilityDialog from './AudienceVisibilityDialog';
 import CarouselBase from './CarouselBase';
 import { dashboardCarouselLayout } from './carouselLayout';
-import { CarouselCardItem } from './carouselTypes';
+import { CarouselCardItem, type ShareOption } from './carouselTypes';
 import CopyInvitationDialog from './CopyInvitationDialog';
 import DashboardCarouselSkeleton from './DashboardCarouselSkeleton';
 import DashboardErrorCard from './DashboardErrorCard';
@@ -295,27 +297,73 @@ function CarouselWrapper({
     };
   }, [initialImagesReady, initialPreloadIds, items]);
 
-  if (loading || (items.length > 0 && readyInitialPreloadKey === null)) {
-    return <DashboardCarouselSkeleton />;
-  }
-
-  if (items.length === 0) {
-    if (error) {
-      return (
-        <DashboardErrorCard
-          message={error}
-          retrying={refreshing}
-          onRetry={refreshInvitations}
-        />
-      );
-    }
-
-    return <EmptyInvitationCard />;
-  }
-
+  // 목록을 처음 불러오는 중인지(보여 줄 카드가 없이 기다리는지)를 한 값으로 모은다.
+  const isDesktopLayout = useDashboardDesktopLayout();
+  const isInitialLoading =
+    loading || (items.length > 0 && readyInitialPreloadKey === null);
   const showRefreshError = Boolean(error) && error !== dismissedRefreshError;
 
-  return (
+  // 데스크톱 캐러셀과 모바일 목록이 같은 핸들러를 쓰도록 한 번만 만들어 넘긴다.
+  const invitationActions = {
+    onClone: setCloneTarget,
+    onDelete: (folderId: string) => setDeleteTargetId(folderId),
+    onPreview: preview.openPreview,
+    onUpdate: handleUpdate,
+    onToggleVisibility: (folderId: string, nextVisible: boolean) => {
+      const invite = invites.find(item => item.folderId === folderId);
+      if (invite?.hasAudienceGroups) setVisibilityTarget(invite);
+      else void handleToggleVisibility(folderId, nextVisible);
+    },
+    onOpenLinkShare: (folderId: string, option: ShareOption) => {
+      const invite = invites.find(item => item.folderId === folderId);
+      if (!invite) return;
+
+      setLinkShare({
+        url: option.url,
+        recipient: `${invite.displayTitle ?? invite.name} · ${option.name}`,
+        downloadName: option.downloadName,
+        shareFolderId: option.folderId,
+        canShareKakao:
+          option.folderId !== folderId || Boolean(invite.hasKakaoShareData),
+        visibility: option.visibility,
+      });
+    },
+    onShare: async (
+      folderId: string,
+      option: ShareOption,
+      signal: AbortSignal
+    ) => {
+      const invite = invites.find(item => item.folderId === folderId);
+      if (!invite) return;
+      const blocked =
+        option.visibility === 'public'
+          ? await handleShare(folderId, option.folderId, signal)
+          : option.visibility;
+      if (blocked && !signal.aborted)
+        setBlockedShare({ invite, name: option.name, visibility: blocked });
+    },
+    getGuestUrl,
+    isDeleting,
+    isSharing,
+    isVisibilityUpdating,
+    getVisibilityError,
+  };
+
+  // 1340px 이상: 지금의 캐러셀 스테이지. 세로가 짧은 데스크톱에서도 카드가 잘리지 않도록
+  // 스테이지가 화면보다 커지면 이 영역만 세로로 스크롤된다.
+  const desktopContent = isInitialLoading ? (
+    <DashboardCarouselSkeleton />
+  ) : items.length === 0 ? (
+    error ? (
+      <DashboardErrorCard
+        message={error}
+        retrying={refreshing}
+        onRetry={refreshInvitations}
+      />
+    ) : (
+      <EmptyInvitationCard />
+    )
+  ) : (
     <>
       {showRefreshError && (
         <DashboardRefreshErrorNotice
@@ -323,6 +371,51 @@ function CarouselWrapper({
           onRetry={refreshInvitations}
           onDismiss={dismissRefreshError}
         />
+      )}
+      <CarouselBase
+        items={displayItems}
+        startIndex={startIndex}
+        stageHeight={dashboardCarouselLayout.dashboardStageHeight}
+        selectedLift={dashboardCarouselLayout.dashboardSelectedLift}
+        showHeader
+        showSideActions
+        showCenterActions
+        focusCardId={focusCardId}
+        {...invitationActions}
+      />
+    </>
+  );
+
+  // 두 레이아웃은 한 번에 하나만 그린다(같은 관리 버튼이 두 번 노출되지 않도록).
+  const mobileContent = (
+    <div
+      data-dashboard-mobile-view
+      className="flex w-full flex-1 flex-col min-[1340px]:hidden"
+    >
+      <DashboardMobileInvitationsPanel
+        items={displayItems}
+        loading={isInitialLoading}
+        refreshing={refreshing}
+        error={error}
+        showRefreshError={showRefreshError}
+        onRetry={refreshInvitations}
+        onDismissRefreshError={dismissRefreshError}
+        {...invitationActions}
+      />
+    </div>
+  );
+
+  return (
+    <>
+      {isDesktopLayout ? (
+        <div
+          data-dashboard-desktop-view
+          className="hidden w-full min-[1340px]:block min-[1340px]:max-h-[calc(100dvh-6rem)] min-[1340px]:overflow-x-clip min-[1340px]:overflow-y-auto"
+        >
+          {desktopContent}
+        </div>
+      ) : (
+        mobileContent
       )}
       {blockedShare && (
         <Confirm
@@ -388,54 +481,6 @@ function CarouselWrapper({
           onClose={closeCloneDialog}
         />
       )}
-      <CarouselBase
-        items={displayItems}
-        startIndex={startIndex}
-        stageHeight={dashboardCarouselLayout.dashboardStageHeight}
-        selectedLift={dashboardCarouselLayout.dashboardSelectedLift}
-        showHeader
-        showSideActions
-        showCenterActions
-        focusCardId={focusCardId}
-        onClone={setCloneTarget}
-        onDelete={setDeleteTargetId}
-        onPreview={preview.openPreview}
-        onUpdate={handleUpdate}
-        onToggleVisibility={(folderId, nextVisible) => {
-          const invite = invites.find(item => item.folderId === folderId);
-          if (invite?.hasAudienceGroups) setVisibilityTarget(invite);
-          else void handleToggleVisibility(folderId, nextVisible);
-        }}
-        onOpenLinkShare={(folderId, option) => {
-          const invite = invites.find(item => item.folderId === folderId);
-          if (!invite) return;
-
-          setLinkShare({
-            url: option.url,
-            recipient: `${invite.displayTitle ?? invite.name} · ${option.name}`,
-            downloadName: option.downloadName,
-            shareFolderId: option.folderId,
-            canShareKakao:
-              option.folderId !== folderId || Boolean(invite.hasKakaoShareData),
-            visibility: option.visibility,
-          });
-        }}
-        onShare={async (folderId, option, signal) => {
-          const invite = invites.find(item => item.folderId === folderId);
-          if (!invite) return;
-          const blocked =
-            option.visibility === 'public'
-              ? await handleShare(folderId, option.folderId, signal)
-              : option.visibility;
-          if (blocked && !signal.aborted)
-            setBlockedShare({ invite, name: option.name, visibility: blocked });
-        }}
-        getGuestUrl={getGuestUrl}
-        isDeleting={isDeleting}
-        isSharing={isSharing}
-        isVisibilityUpdating={isVisibilityUpdating}
-        getVisibilityError={getVisibilityError}
-      />
       {linkShare && (
         <LinkShareModal
           url={linkShare.url}

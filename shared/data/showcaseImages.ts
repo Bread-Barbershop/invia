@@ -12,6 +12,13 @@ export const SHOWCASE_PHOTOS = {
   augustFlowers: 'https://lh3.googleusercontent.com/d/18givuCJzpJ50fe2G28rtVvjU2MqGqr4N',
   augustFruit: 'https://lh3.googleusercontent.com/d/13po16881oRh4H5npKt_cuJEWgtp_XZy6',
   augustWatermelon: 'https://lh3.googleusercontent.com/d/101QcV61j4ydO0tiIep0hdqZ2FNLJH6s8',
+  baekilCover: '/images/showcase/baekil-cover.webp',
+  baekilCrib: '/images/showcase/baekil-crib.webp',
+  baekilHands: '/images/showcase/baekil-hands.webp',
+  baekilCake: '/images/showcase/baekil-cake.webp',
+  baekilHanok: '/images/showcase/baekil-hanok.webp',
+  baekilBooties: '/images/showcase/baekil-booties.webp',
+  baekilTea: '/images/showcase/baekil-tea.webp',
   b1GardenBench:
     'https://lh3.googleusercontent.com/d/1WjACLAl2YXLZcVihF9XNRoypCQv3mYjh',
   b1GardenBride:
@@ -72,6 +79,17 @@ export const SHOWCASE_PHOTOS = {
   gardenWateringCan: 'https://lh3.googleusercontent.com/d/1hVCofK7C3e0kG0TgWPKOrprfCQfs3x4k',
   hanbokBojagi: 'https://lh3.googleusercontent.com/d/1G4KbaYMHsW13W6FUWw1G7AVfuSbM9OI6',
   horizonSpeakerStage: 'https://lh3.googleusercontent.com/d/10HQDwhKzvItQbuxf65s7vY6wQN2xcCao',
+  kindergartenCover: '/images/showcase/kindergarten-cover.webp',
+  kindergartenStage: '/images/showcase/kindergarten-stage.webp',
+  kindergartenChairs: '/images/showcase/kindergarten-chairs.webp',
+  kindergartenPiano: '/images/showcase/kindergarten-piano.webp',
+  kindergartenInstruments: '/images/showcase/kindergarten-instruments.webp',
+  kindergartenGarland: '/images/showcase/kindergarten-garland.webp',
+  letterCover: '/images/showcase/letter-cover.webp',
+  letterEnvelopes: '/images/showcase/letter-envelopes.webp',
+  letterHands: '/images/showcase/letter-hands.webp',
+  letterShop: '/images/showcase/letter-shop.webp',
+  letterTable: '/images/showcase/letter-table.webp',
   lemonTart: 'https://lh3.googleusercontent.com/d/18A4F-b5mzhMMojUiy9JNruvjlSw6Z7pW',
   letterPaper: 'https://lh3.googleusercontent.com/d/100mcTFOS2_iLQWB3SgbtQa9Ho-XVonhC',
   letterRings: 'https://lh3.googleusercontent.com/d/14Pp7e0yTFkkM7-dQjDQDzm4NSgr17o1V',
@@ -190,4 +208,29 @@ export const SHOWCASE_PHOTOS = {
   winterGardenCeremony: '/images/showcase/winter-garden-ceremony.webp',
   winterGardenTable: '/images/showcase/winter-garden-table.webp',
   winterGardenWindow: '/images/showcase/winter-garden-window.webp',
+  // 송년·신년 본문 사진
+  y1WineHost:
+    'https://lh3.googleusercontent.com/d/1h7YUsDRwUw3SB7-WH4Rw0GsRoXyk_E9_',
+  y1WinePour:
+    'https://lh3.googleusercontent.com/d/1ggUtv7iXlAnGvJXIV3JLPXLn2bQ8tWYr',
+  y1WineRoom:
+    'https://lh3.googleusercontent.com/d/1i4bL6jIy-KaMGhjcoMV0WNAoEu2_i5Nj',
+  y1WineTable:
+    'https://lh3.googleusercontent.com/d/1T8cDYcmLW7nly2gETKChOKytWMpEYL-h',
+  y2PartyFriends:
+    'https://lh3.googleusercontent.com/d/1s53AemTRxmUB3kRzMy7bxrWGi1ojIj-0',
+  y2PartyHost:
+    'https://lh3.googleusercontent.com/d/1iKVkUCKqxIN2cXsN6jL40nB8760cjCAn',
+  y2PartyRoom:
+    'https://lh3.googleusercontent.com/d/1d-kz3A49oe6R9ZyzIM8tsyaB0KOzQAMw',
+  y2PartyToast:
+    'https://lh3.googleusercontent.com/d/1I_OS1hnECrVA_atDl1kuC6xoje6Hitb-',
+  y3BrunchCoffee:
+    'https://lh3.googleusercontent.com/d/1-DY75tSJt7qT5APw8Tda-1KtmmTBeEcO',
+  y3BrunchHost:
+    'https://lh3.googleusercontent.com/d/163OVgzz4JnWfUIEIVlJPP1bqrRXZevHy',
+  y3BrunchTable:
+    'https://lh3.googleusercontent.com/d/1cQw44WyffUeENB-ALhU9C1JK96n0m68O',
+  y3BrunchWindow:
+    'https://lh3.googleusercontent.com/d/1hMpbgEiYGXA2Wkl-nbrpz6e-bRGSyhp9',
 } as const;

@@ -155,6 +155,7 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
     'Pathway Gothic One',
   ]),
   'showcase-58': original('wedding_16', ['Pretendard', '고운 바탕']),
+  'showcase-64': original('seminar_12', ['Pretendard', '고운 바탕']),
   'showcase-25': original('firstBirthday_03', ['고운 바탕', 'SUIT']),
   'showcase-26': original('firstBirthday_04', [
     'DM Serif Display',
@@ -187,6 +188,7 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
   ]),
   'showcase-31': original('firstBirthday_09', ['SUIT', '고운 바탕']),
   'showcase-48': original('firstBirthday_10', ['고운 바탕', 'SUIT']),
+  'showcase-63': original('firstBirthday_11', ['고운 바탕']),
   'showcase-32': original('birthday_05', [
     'SUIT',
     'Anton',
@@ -227,6 +229,7 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
     '고운 바탕',
   ]),
   'showcase-59': original('seminar_11', ['Pretendard', '마루 부리']),
+  'showcase-65': original('seminar_13', ['고운 바탕']),
   'showcase-41': original('birthday_10', ['고운 바탕', 'SUIT']),
   'showcase-42': original('birthday_11', ['고운 바탕', 'SUIT']),
   'showcase-43': original('birthday_12', ['SUIT']),
@@ -275,6 +278,13 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
     'Hahmlet',
     '나눔 스퀘어 네오',
   ]),
+  'showcase-60': original('yearEnd_01', [
+    'Cormorant Garamond',
+    '고운 바탕',
+    'Pretendard',
+  ]),
+  'showcase-61': original('yearEnd_02', ['Clash Grotesk', 'SUIT', 'Hahmlet']),
+  'showcase-62': original('yearEnd_03', ['Prata', '나눔 스퀘어 네오']),
 };
 
 export function getShowcaseOriginalTemplate(id: string) {

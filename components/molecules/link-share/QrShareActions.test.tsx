@@ -1,4 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+
+import {
+  KAKAO_SDK_SRC,
+  resetKakaoSdkLoaderForTest,
+} from '@/shared/utils/kakaoSdkLoader';
 
 import { QR_DATA_URL } from './fixtures/shareLink';
 import { QrShareActions } from './QrShareActions';
@@ -112,4 +117,83 @@ it('초안 조회 실패 후 다시 시도하고 서버에서 비공개로 확�
     await screen.findByRole('button', { name: /공개 후 보낼 수 있어요/ })
   ).toBeDisabled();
   expect(screen.queryByRole('link', { name: '문자로 보내기' })).toBeNull();
+});
+
+it('카카오 SDK 로드가 끝나기 전에 공유 목록을 닫으면 로드 완료 후에도 sendDefault를 호출하지 않는다', async () => {
+  const originalKey = process.env.NEXT_PUBLIC_KAKAO_JS_KEY;
+  const originalKakao = (window as unknown as { Kakao?: unknown }).Kakao;
+  const sendDefault = jest.fn();
+  process.env.NEXT_PUBLIC_KAKAO_JS_KEY = 'test-key';
+  delete (window as unknown as { Kakao?: unknown }).Kakao;
+  document.head.innerHTML = '';
+  resetKakaoSdkLoaderForTest();
+
+  prepareSms.mockImplementation(async (input: unknown) => {
+    const target = String(input);
+    if (target.includes('intent=share')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          ok: true,
+          data: {
+            title: '민서·지훈 결혼식',
+            description: '초대합니다',
+            imageFileId: null,
+            invitationUrl: 'https://invia.example/i/wedding?to=family',
+            showLocationButton: false,
+            locationInfo: null,
+          },
+        }),
+      };
+    }
+    return { ok: true, status: 200, json: async () => ({ message }) };
+  });
+
+  try {
+    openActions();
+    const script = document.querySelector<HTMLScriptElement>(
+      `script[src="${KAKAO_SDK_SRC}"]`
+    );
+    expect(script).not.toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: '카카오톡으로 보내기' }));
+    await waitFor(() =>
+      expect(
+        prepareSms.mock.calls.some(([input]) =>
+          String(input).includes('intent=share')
+        )
+      ).toBe(true)
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    // SDK가 아직 로드되기 전에 공유 목록을 접어 취소한다.
+    fireEvent.click(screen.getByRole('button', { name: '공유하기' }));
+
+    await act(async () => {
+      (window as unknown as { Kakao?: unknown }).Kakao = {
+        isInitialized: () => true,
+        Share: { sendDefault },
+      };
+      script?.dispatchEvent(new Event('load'));
+      await Promise.resolve();
+    });
+
+    expect(sendDefault).not.toHaveBeenCalled();
+  } finally {
+    if (originalKey === undefined) {
+      delete process.env.NEXT_PUBLIC_KAKAO_JS_KEY;
+    } else {
+      process.env.NEXT_PUBLIC_KAKAO_JS_KEY = originalKey;
+    }
+    if (originalKakao === undefined) {
+      delete (window as unknown as { Kakao?: unknown }).Kakao;
+    } else {
+      (window as unknown as { Kakao?: unknown }).Kakao = originalKakao;
+    }
+    document.head.innerHTML = '';
+    resetKakaoSdkLoaderForTest();
+  }
 });

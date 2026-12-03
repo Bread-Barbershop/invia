@@ -1084,4 +1084,151 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
       },
     ],
   },
+  {
+    name: '백일, 한 해의 마지막 식탁',
+    tags: ['백일'],
+    description:
+      '백일을 겸해 차리는 연말 가족 저녁, 촛불 켜진 한옥 사랑채의 초대.',
+    palette: ['#F7F2E9', '#7C6A55', '#33302B'],
+    eyebrow: 'ONE HUNDRED DAYS · WINTER',
+    heading: '백일, 한 해의 마지막 식탁',
+    date: '2026-12-27',
+    time: '18:00',
+    venue: '한옥 밥집 온기',
+    venueAddress: '서울특별시 종로구 옥인길 24',
+    venueLat: 37.5808777,
+    venueLng: 126.9673542,
+    font: '고운 바탕',
+    bodyFont: 'LINESeedKR',
+    sectionStyle: 'paper',
+    id: 'showcase-63',
+    type: 'firstBirthday',
+    message: [
+      '9월에 태어난 온이가 백 번째 날을 맞습니다. 마침 한 해의 끝자락이라, 올해의 마지막 식탁을 아이의 백일상으로 차리기로 했어요.',
+      '잔치라 부르기엔 작게, 가까운 가족만 모여 저녁 한 끼 나누려 합니다. 선물은 마음만 받겠습니다.',
+      '12월 27일 저녁, 잠깐 들러 온이 얼굴 한 번 봐 주세요.',
+    ],
+    sections: [
+      { component: 'greeting' },
+      {
+        component: 'myChild',
+        title: '온이의 백 번째 날',
+        subTitle: 'MY CHILD',
+        name: '온',
+        birthday: '2026.09.19',
+        message:
+          '잘 먹고 잘 자라는 중입니다. 요즘은 손끝으로 담요 결을 만지는 걸 좋아하고, 할머니 품에 안기면 금방 잠이 들어요.',
+        image: SHOWCASE_PHOTOS.baekilCrib,
+      },
+      {
+        component: 'calendar',
+        title: '오시는 날',
+        subTitle: 'WHEN',
+        template: 'calendarType9',
+      },
+      {
+        component: 'gallery',
+        title: '겨울의 조각들',
+        subTitle: 'LITTLE MOMENTS',
+        template: 'galleryType1',
+        ratio: '3:4',
+        images: [
+          SHOWCASE_PHOTOS.baekilHanok,
+          SHOWCASE_PHOTOS.baekilBooties,
+          SHOWCASE_PHOTOS.baekilCake,
+        ],
+      },
+      {
+        component: 'place',
+        title: '오시는 곳',
+        subTitle: 'WHERE',
+        detail: '· 안쪽 사랑채',
+        address: '서울특별시 종로구 옥인길 24',
+        lat: 37.5808777,
+        lng: 126.9673542,
+      },
+      {
+        component: 'timeline',
+        title: '그날의 순서',
+        items: [
+          {
+            time: '17:30',
+            title: '도착',
+            description: '마루에 앉아 따뜻한 차 한 잔.',
+          },
+          {
+            time: '18:00',
+            title: '백일상 인사',
+            description: '짧게 인사하고 아이 얼굴을 보여 드릴게요.',
+          },
+          { time: '18:30', title: '저녁', description: '한 상 가득 차려 두겠습니다.' },
+          {
+            time: '20:00',
+            title: '사진과 손도장',
+            description: '마루에서 한 장씩, 손도장은 종이에 남겨 주세요.',
+          },
+        ],
+      },
+      {
+        component: 'mealMenu',
+        title: '그날의 밥상',
+        subtitle: 'ON THE TABLE',
+        style: 'garden',
+        note: '아이 먹을 것은 따로 챙겨 두겠습니다.',
+        courses: [
+          {
+            name: '먼저',
+            dishes: [
+              { name: '겨울 나물', description: '도라지와 시래기를 무쳐 놓았습니다.' },
+            ],
+          },
+          {
+            name: '함께',
+            dishes: [
+              { name: '소갈비찜과 미역국', description: '갓 지은 밥과 같이 나갑니다.' },
+            ],
+          },
+          {
+            name: '마지막',
+            dishes: [
+              { name: '백설기와 수정과', description: '직접 쪄 낸 백설기에 약과를 곁들여.' },
+            ],
+          },
+        ],
+      },
+      {
+        component: 'transportation',
+        title: '오시는 길',
+        subwayLine: '3호선',
+        subwayStation: '경복궁역',
+        subwayExit: '2번 출구',
+        subwayWalk: '걸어서 8분, 은행나무가 있는 골목으로 들어오세요.',
+        busRoutes: '종로 11번 마을버스 · 옥인동 정류장 하차',
+        parkingHours:
+          '골목 안에는 차가 들어갈 수 없습니다. 옥인동 공영주차장을 이용해 주세요.',
+        alternativeParking: '옥인동 공영주차장 · 도보 3분',
+      },
+      {
+        component: 'dressCode',
+        title: '옷차림',
+        colors: ['#8C7A63', '#B8A48C', '#4A443C'],
+        guidelines: [
+          '마루에 앉아 식사하니 편한 옷과 따뜻한 양말을 챙겨 주세요.',
+        ],
+      },
+      {
+        component: 'notice',
+        title: '알려드릴 것',
+        heading: '조용한 골목, 느린 저녁',
+        message:
+          '이웃이 사는 주택가라 목소리는 조금만 낮춰 주세요. 아이가 잠들면 방 안에 작은 요람을 두겠습니다. 마루에 방석은 넉넉히 준비해 두었어요.',
+        preset: 'party',
+        image: SHOWCASE_PHOTOS.baekilTea,
+      },
+      {
+        component: 'closingComment',
+        message: '12월 27일, 한 해의 마지막 식탁에서 뵙겠습니다. — 온이 엄마 아빠',
+      },
+    ],
+  },
 ];

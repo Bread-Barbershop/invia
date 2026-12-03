@@ -102,6 +102,7 @@ function NotFound() {
               <Link
                 key={href}
                 href={href}
+                aria-label={label}
                 className="group flex cursor-pointer items-center gap-4 border-b border-black/15 py-5 transition-colors hover:border-black"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/15 transition-colors group-hover:bg-black group-hover:text-white">

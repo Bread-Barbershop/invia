@@ -5,7 +5,10 @@ const carouselCardHeight = '520px';
 export const dashboardCarouselLayout = {
   // 대시보드 셸 내부에서 캐러셀이 차지하는 전체 높이
   stageHeight: '75%',
-  dashboardStageHeight: 'max(82%, 680px)',
+  // 선택 카드(520px) + 헤더(44px)가 위아래 여백(3rem)과 하단 컨트롤 바 여유(2.5rem)를
+  // 포함해도 잘리지 않는 최소 높이(724px)를 보장한다. 예전 680px에서는 1440×900 같은
+  // 작은 데스크톱에서 카드 아래쪽이 컨트롤 바와 겹치고 페이지를 스크롤할 수 없었다.
+  dashboardStageHeight: 'max(82%, 724px)',
   // 캐러셀 전체 트랙이 아래로 얼마나 묻혀 보일지 결정하는 값
   buriedOffset: '21rem',
   // 선택된 카드가 기본 위치에서 위로 얼마나 떠오를지 결정하는 값

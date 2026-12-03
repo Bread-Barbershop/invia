@@ -46,6 +46,7 @@ export type NoticePresetId = (typeof NOTICE_PRESETS)[number]['id'];
 export type NoticeListItem = {
   id: string;
   presetId?: NoticePresetId;
+  layout?: 'labeled';
   notice: string;
   content: {
     messageJson: JSONContent | null;

@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 
-import DashboardCarouselSkeleton from './components/carousel/DashboardCarouselSkeleton';
 import DashboardInvitations from './components/DashboardInvitations';
+import DashboardInvitationsFallback from './components/mobile/DashboardInvitationsFallback';
 import DashboardTitleActions from './components/title/DashboardTitleActions';
 
 import type { Metadata } from 'next';
@@ -16,7 +16,7 @@ export default function DashboardPage() {
   return (
     <>
       <DashboardTitleActions />
-      <Suspense fallback={<DashboardCarouselSkeleton />}>
+      <Suspense fallback={<DashboardInvitationsFallback />}>
         <DashboardInvitations />
       </Suspense>
     </>

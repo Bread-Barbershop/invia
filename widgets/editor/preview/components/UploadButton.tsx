@@ -1,5 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
 
+import type { SaveFailureInfo } from '@/features/invitation/save/saveInvitationFlow';
 import DrivePermissionRequiredModal from '@/features/session/components/DrivePermissionRequiredModal';
 import LoginModal from '@/features/session/components/LoginModal';
 import PrivacyNoticeModal from '@/features/session/components/PrivacyNoticeModal';
@@ -14,10 +15,17 @@ import { SaveModal } from './SaveModal';
 
 import type { useInvitationUpload } from '../hooks/useInvitationUpload';
 
+type UploadButtonState = Omit<
+  ReturnType<typeof useInvitationUpload>,
+  'failureKind'
+> & {
+  failureKind?: SaveFailureInfo['kind'] | null;
+};
+
 function UploadButton({
   upload,
 }: {
-  upload: ReturnType<typeof useInvitationUpload>;
+  upload: UploadButtonState;
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const tabRef = useRef<HTMLDivElement>(null);
@@ -26,6 +34,7 @@ function UploadButton({
     handleUpload,
     isLoading,
     isFail,
+    failureKind,
     isAuthRequired,
     isDraftPersisted,
     isCleaningUp,
@@ -116,6 +125,7 @@ function UploadButton({
           ref={modalRef}
           isLoading={isLoading}
           isFail={isFail}
+          failureKind={failureKind}
           authRequired={isAuthRequired}
           isDraftPersisted={isDraftPersisted}
           onGoogleLogin={handleGoogleLogin}

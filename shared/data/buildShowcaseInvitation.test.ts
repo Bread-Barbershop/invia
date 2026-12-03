@@ -13,7 +13,10 @@ import {
 
 describe('첫 화면 초대장 샘플', () => {
   it('모든 카드가 고유한 본문과 일대일로 연결된다', () => {
-    expect(showcaseItems).toHaveLength(60);
+    expect(showcaseItems.length).toBeGreaterThanOrEqual(60);
+    expect(new Set(showcaseItems.map(item => item.id)).size).toBe(
+      showcaseItems.length
+    );
     expect(SHOWCASE_INVITATIONS).toHaveLength(showcaseItems.length);
     expect(new Set(SHOWCASE_INVITATIONS.map(item => item.id)).size).toBe(
       showcaseItems.length
@@ -24,6 +27,97 @@ describe('첫 화면 초대장 샘플', () => {
     for (const card of showcaseItems)
       expect(getShowcaseInvitation(card.id)).toBeDefined();
     expect(getShowcaseInvitation('unknown')).toBeUndefined();
+  });
+
+  it('별빛반 인사말은 문단으로 나뉘고 관람 안내는 굵은 항목명으로 구성된다', () => {
+    const design = getShowcaseInvitation('showcase-64');
+    if (!design) throw new Error('별빛반 샘플을 찾을 수 없습니다.');
+
+    const { blocks } = buildShowcaseInvitation(design);
+    const greeting = blocks.find(block => block.component === 'greeting');
+    expect(greeting?.props.messageJson?.content).toHaveLength(4);
+    expect(greeting?.props.paragraphLayout).toBe('letter');
+
+    const legacyMultiParagraphDesign = SHOWCASE_INVITATIONS.find(
+      candidate =>
+        candidate.id !== design.id && candidate.message.length > 1
+    );
+    expect(legacyMultiParagraphDesign).toBeDefined();
+    if (!legacyMultiParagraphDesign) {
+      throw new Error('기존 여러 문단 샘플을 찾을 수 없습니다.');
+    }
+    const legacyGreeting = buildShowcaseInvitation(
+      legacyMultiParagraphDesign
+    ).blocks.find(block => block.component === 'greeting');
+    expect(legacyGreeting?.props.paragraphLayout).toBeNull();
+
+    const notice = blocks.find(block => block.component === 'notice');
+    expect(notice?.props.noticeList?.[0]?.layout).toBe('labeled');
+    const noticeContent = notice?.props.noticeList?.[0]?.content.messageJson;
+    const noticeParagraphs = noticeContent?.content ?? [];
+    expect(noticeParagraphs).toMatchObject([
+      {
+        type: 'paragraph',
+        attrs: { textAlign: 'left' },
+        content: [
+          { type: 'text', text: '좌석', marks: [{ type: 'bold' }] },
+          { type: 'hardBreak' },
+          { type: 'text', text: expect.stringContaining('자유석') },
+        ],
+      },
+      {
+        type: 'paragraph',
+        attrs: { textAlign: 'left' },
+        content: [
+          { type: 'text', text: '공연 중 · 촬영', marks: [{ type: 'bold' }] },
+          { type: 'hardBreak' },
+          { type: 'text', text: expect.stringContaining('사진과 영상') },
+        ],
+      },
+      {
+        type: 'paragraph',
+        attrs: { textAlign: 'left' },
+        content: [
+          { type: 'text', text: '꽃다발 · 선물', marks: [{ type: 'bold' }] },
+          { type: 'hardBreak' },
+          { type: 'text', text: expect.stringContaining('교실 앞') },
+        ],
+      },
+    ]);
+    expect(notice?.props.noticeList?.[0]?.image).toEqual([
+      '/images/showcase/kindergarten-garland.webp',
+    ]);
+    expect(notice?.props.noticeList?.[0]?.content.messageHtml).toContain(
+      '<strong>좌석</strong>'
+    );
+  });
+
+  it('문자열 관람 안내는 기존 한 문단 형태로 계속 생성된다', () => {
+    const design = getShowcaseInvitation('showcase-0');
+    if (!design) throw new Error('기존 샘플을 찾을 수 없습니다.');
+
+    const legacyNoticeSection = design.sections.find(
+      section => section.component === 'notice'
+    );
+    if (!legacyNoticeSection || legacyNoticeSection.component !== 'notice') {
+      throw new Error('기존 안내 문구를 찾을 수 없습니다.');
+    }
+    if (typeof legacyNoticeSection.message !== 'string') {
+      throw new Error('기존 안내 문구 형식이 문자열이 아닙니다.');
+    }
+
+    const notice = buildShowcaseInvitation(design).blocks.find(
+      block => block.component === 'notice'
+    );
+    expect(notice?.props.noticeList?.[0]?.content.messageJson?.content).toEqual(
+      [
+        {
+          type: 'paragraph',
+          content: [{ type: 'text', text: legacyNoticeSection.message }],
+        },
+      ]
+    );
+    expect(notice?.props.noticeList?.[0]?.layout).toBeUndefined();
   });
 
   it.each(SHOWCASE_INVITATIONS)(

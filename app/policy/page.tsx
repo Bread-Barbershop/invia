@@ -3,24 +3,18 @@ import { ShieldCheck } from 'lucide-react';
 import ContactEmailActions from '@/features/contact/components/ContactEmailActions';
 import { CONTACT_EMAIL } from '@/features/contact/contactEmail';
 import DashboardShell from '@/features/session/components/DashboardShell';
+import { buildPageMetadata } from '@/shared/config/pageMetadata';
 
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: '개인정보처리방침',
+  socialTitle: '개인정보처리방침 | Invia',
   description:
     'Invia가 개인정보와 Google Drive 데이터를 어떻게 처리하고 보호하는지 안내합니다.',
-  alternates: {
-    canonical: '/policy',
-  },
-  openGraph: {
-    title: '개인정보처리방침 | Invia',
-    description:
-      'Invia가 개인정보와 Google Drive 데이터를 어떻게 처리하고 보호하는지 안내합니다.',
-    url: '/policy',
-  },
-};
+  path: '/policy',
+});
 
 type PolicyContent =
   | {

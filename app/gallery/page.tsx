@@ -2,27 +2,42 @@ import { Suspense, type CSSProperties } from 'react';
 
 import DashboardShell from '@/features/session/components/DashboardShell';
 import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
+import { buildPageMetadata } from '@/shared/config/pageMetadata';
 
 import GalleryCategoryTabs from './components/GalleryCategoryTabs';
+import GalleryLargePrintFilter from './components/GalleryLargePrintFilter';
 import GallerySearchBar from './components/GallerySearchBar';
+import { readGalleryFilters } from './components/gallerySearchParams';
 import GalleryTemplateGrid from './components/GalleryTemplateGrid';
+import GalleryTemplateIndex from './components/GalleryTemplateIndex';
 import GalleryTitleBox from './components/GalleryTitleBox';
 
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: '초대장 갤러리',
-  description: '초대장 디자인을 미리 보고 원하는 템플릿으로 바로 시작하세요.',
-  alternates: {
-    canonical: '/gallery',
-  },
-};
+  socialTitle: '초대장 갤러리 | 인비아(Invia)',
+  description:
+    '청첩장·돌잔치·생일·세미나 등 초대장 디자인 60여 종을 미리 보고 원하는 템플릿으로 바로 시작하세요.',
+  path: '/gallery',
+});
 
 const curtainStyle = {
   '--gallery-background': `url(${homeBackgroundImage.src})`,
 } as CSSProperties;
 
-export default function GalleryPage() {
+export default async function GalleryPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const { category, query, largePrintOnly } = readGalleryFilters(name => {
+    const value = params[name];
+    return Array.isArray(value) ? value[0] : value;
+  });
+  const showTemplateIndex = category === 'all' && !query && !largePrintOnly;
+
   return (
     <DashboardShell>
       <div
@@ -39,12 +54,15 @@ export default function GalleryPage() {
             className="pointer-events-none absolute inset-y-0 -inset-x-5 bg-[#fcfcfc]/[.97] md:-inset-x-10 md:-top-60 md:-bottom-6 md:bg-transparent md:bg-fixed md:bg-cover md:bg-center md:bg-no-repeat md:[background-image:var(--gallery-background)]"
             style={curtainStyle}
           />
-          <div className="relative z-10 flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center md:gap-4">
+          <div className="relative z-10 flex w-full flex-col gap-2 md:w-auto md:flex-row md:flex-wrap md:items-center md:gap-4">
             <Suspense fallback={null}>
               <GalleryCategoryTabs />
             </Suspense>
             <Suspense fallback={null}>
               <GallerySearchBar />
+            </Suspense>
+            <Suspense fallback={null}>
+              <GalleryLargePrintFilter />
             </Suspense>
           </div>
         </section>
@@ -52,6 +70,9 @@ export default function GalleryPage() {
         <Suspense fallback={null}>
           <GalleryTemplateGrid />
         </Suspense>
+
+        {/* 기본 갤러리에 서버 렌더 상세 링크를 제공한다. */}
+        {showTemplateIndex && <GalleryTemplateIndex />}
       </div>
     </DashboardShell>
   );

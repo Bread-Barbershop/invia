@@ -11,6 +11,7 @@ import {
 import { createPortal } from 'react-dom';
 
 import type { ColorPickerValue } from '@/components/molecules/color-picker/components/colorPicker.types';
+import { HEX_COLOR_INPUT_LABEL } from '@/components/molecules/color-picker/components/HexColorInput';
 import SmallColorPicker from '@/components/molecules/color-picker/SmallColorPicker';
 import {
   clampFloatingValue,
@@ -124,7 +125,7 @@ export default function BulkColorPicker({
   useLayoutEffect(() => {
     if (!dialogId || !dialogVisible) return;
     const input = pickerRef.current?.querySelector(
-      'input[aria-label="Hex color value"]'
+      `input[aria-label="${HEX_COLOR_INPUT_LABEL}"]`
     );
     if (input instanceof HTMLInputElement) {
       input.focus();

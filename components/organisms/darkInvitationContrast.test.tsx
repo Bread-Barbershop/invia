@@ -17,6 +17,35 @@ import { NoticePreviewItem } from './notice/NoticePreviewItem';
 import { OrganizerInformationPreview } from './organizerInfo/OrganizerInformationPreview';
 import { TimelinePreview } from './timeline/TimelinePreview';
 import { WreathPreview } from './wreath/WreathPreview';
+import noticeBodyStyles from './notice/noticeBody.module.css';
+
+import type { NoticeListItem } from './notice/noticeList';
+
+const makeLabeledNotice = (layout?: 'labeled'): NoticeListItem => ({
+  id: 'notice-labeled',
+  notice: '관람 안내',
+  ...(layout && { layout }),
+  content: {
+    messageJson: {
+      type: 'doc',
+      content: [
+        ['좌석', '자유석으로 운영합니다.'],
+        ['공연 중 · 촬영', '사진과 영상은 자리에서 남겨 주세요.'],
+        ['꽃다발 · 선물', '공연이 끝난 뒤 전해 주세요.'],
+      ].map(([label, body]) => ({
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: label, marks: [{ type: 'bold' }] },
+          { type: 'hardBreak' },
+          { type: 'text', text: body },
+        ],
+      })),
+    },
+    messageHtml:
+      '<p><strong>좌석</strong><br>자유석으로 운영합니다.</p><p><strong>공연 중 · 촬영</strong><br>사진과 영상은 자리에서 남겨 주세요.</p><p><strong>꽃다발 · 선물</strong><br>공연이 끝난 뒤 전해 주세요.</p>',
+  },
+  image: [],
+});
 
 /**
  * 초대장 다크 카드(`[data-invitation-dark]`) 안에서 고정 회색 토큰은 배경에 묻힌다.
@@ -287,6 +316,26 @@ describe('어두운 초대장 배경에서 블록 텍스트 대비', () => {
 
     expectDarkTextVariant(container);
     expectNoFixedTextWithoutDarkVariant(container);
+  });
+
+  it('항목 모양이 같은 기존 공지는 명시적 레이아웃 없이 기본 스타일을 쓴다', () => {
+    const { container } = render(
+      <NoticePreviewItem notice={makeLabeledNotice()} />
+    );
+
+    expect(
+      container.querySelector(`.${noticeBodyStyles.labeledNoticeBody}`)
+    ).toBeNull();
+  });
+
+  it('템플릿이 명시한 항목형 공지만 레이블 스타일을 쓴다', () => {
+    const { container } = render(
+      <NoticePreviewItem notice={makeLabeledNotice('labeled')} />
+    );
+
+    expect(
+      container.querySelector(`.${noticeBodyStyles.labeledNoticeBody}`)
+    ).not.toBeNull();
   });
 
   it('아이 소개 이름·생일이 다크 카드에서 읽힌다', () => {

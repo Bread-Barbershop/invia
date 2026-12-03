@@ -28,7 +28,6 @@ jest.mock('@/features/invitation/save/uploadFileToDrive');
 jest.mock('@/app/editor/[id]/utils/fetchFile', () => ({
   fetchAudioFiles: jest.fn(),
 }));
-jest.mock('@sentry/nextjs', () => ({ withScope: jest.fn() }));
 jest.mock('@/widgets/mainPoster/context/FabricContext', () => ({
   useFabricContext: () => ({
     exportIntersectedJSON: () => null,

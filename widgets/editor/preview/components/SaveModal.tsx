@@ -6,7 +6,11 @@ import React, { forwardRef, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { LinkShareModal } from '@/components/molecules/link-share/LinkShareModal';
-import type { PhotoUploadProgress } from '@/features/invitation/save/saveInvitationFlow';
+import { DRIVE_NETWORK_USER_MESSAGE } from '@/features/invitation/save/driveNetworkError';
+import type {
+  PhotoUploadProgress,
+  SaveFailureInfo,
+} from '@/features/invitation/save/saveInvitationFlow';
 import {
   DASHBOARD_PENDING_INVITATION_KEY,
   type DashboardPendingInvitation,
@@ -18,6 +22,7 @@ import { SaveLottie } from './SaveLottie';
 interface Props {
   isLoading: boolean;
   isFail: boolean;
+  failureKind?: SaveFailureInfo['kind'] | null;
   authRequired?: boolean;
   isDraftPersisted?: boolean;
   onGoogleLogin?: () => void;
@@ -283,6 +288,7 @@ const SaveAuthRequiredView = ({
 
 const SaveStepView = ({
   isFail,
+  failureKind,
   publicationPending,
   onShare,
   onRetry,
@@ -290,6 +296,7 @@ const SaveStepView = ({
   onExit,
 }: {
   isFail: boolean;
+  failureKind?: SaveFailureInfo['kind'] | null;
   publicationPending: boolean;
   onShare?: () => void;
   onRetry: () => void;
@@ -305,6 +312,11 @@ const SaveStepView = ({
             ? '저장 완료 · 공개 준비 중이에요.'
             : '성공적으로 저장되었습니다!'}
       </p>
+      {isFail && failureKind === 'network' && (
+        <p className="mt-2 text-xs leading-relaxed text-neutral-500">
+          {DRIVE_NETWORK_USER_MESSAGE}
+        </p>
+      )}
     </div>
     <div>
       <SaveLottie variant={isFail ? 'fail' : 'success'} />
@@ -356,6 +368,7 @@ export const SaveModal = forwardRef<HTMLDivElement, Props>(
     {
       isLoading,
       isFail,
+      failureKind,
       authRequired = false,
       isDraftPersisted = false,
       onGoogleLogin,
@@ -425,6 +438,7 @@ export const SaveModal = forwardRef<HTMLDivElement, Props>(
         ) : (
           <SaveStepView
             isFail={isFail}
+            failureKind={failureKind}
             publicationPending={
               pendingInvitation?.published === true &&
               pendingInvitation.ready === false

@@ -9,10 +9,12 @@ import {
 import { filterInvitationTemplates } from '@/shared/data/invitationTemplates/search';
 
 import GalleryCategoryTabs from './GalleryCategoryTabs';
+import GalleryLargePrintFilter from './GalleryLargePrintFilter';
 import GalleryTemplateGrid from './GalleryTemplateGrid';
 
 jest.mock('next/navigation', () => ({
   usePathname: () => '/gallery',
+  useRouter: () => ({ replace: jest.fn() }),
   useSearchParams: jest.fn(),
 }));
 
@@ -25,6 +27,7 @@ function renderGallery(category?: string, query?: string) {
   render(
     <>
       <GalleryCategoryTabs />
+      <GalleryLargePrintFilter />
       <GalleryTemplateGrid />
     </>
   );
@@ -50,6 +53,7 @@ describe('초대장 갤러리', () => {
     'bridalShower',
     'homeParty',
     'exhibition',
+    'yearEnd',
   ])('%s 카테고리에 공용 카탈로그의 모든 해당 디자인을 표시한다', category => {
     renderGallery(category);
     const grid = screen.getByRole('region', { name: '초대장 디자인' });
@@ -88,46 +92,88 @@ describe('초대장 갤러리', () => {
     await user.click(
       within(dialog).getByRole('button', { name: '다음 초대장' })
     );
+    expect(screen.getByTitle('편지 쓰는 겨울 초대장 내용')).toHaveAttribute(
+      'src',
+      '/showcase/showcase-65'
+    );
+    await user.click(
+      within(dialog).getByRole('button', { name: '다음 초대장' })
+    );
     expect(screen.getByTitle('빛이 머문 방 초대장 내용')).toHaveAttribute(
       'src',
       '/showcase/showcase-51'
     );
   });
 
-  it('예전 큰 글씨 필터 링크에서도 카테고리의 모든 디자인을 탐색한다', async () => {
+  it('큰 글씨 필터를 켜면 그 분류의 큰 글씨 디자인만 남는다', async () => {
     const user = userEvent.setup();
     renderGallery('birthday', 'largePrint=1');
-
-    expect(screen.getByRole('link', { name: '생일' })).toHaveAttribute(
-      'aria-current',
-      'page'
+    const expected = INVITATION_TEMPLATES.filter(
+      template => template.type === 'birthday' && template.largePrint
     );
+    const grid = screen.getByRole('region', { name: '초대장 디자인' });
+
     expect(
-      screen.queryByRole('checkbox', { name: '큰 글씨만 보기' })
+      screen.getByRole('checkbox', { name: '큰 글씨만 보기' })
+    ).toBeChecked();
+    expect(within(grid).getAllByRole('button')).toHaveLength(expected.length);
+    for (const template of expected) {
+      expect(
+        within(grid).getByRole('button', { name: template.name })
+      ).toBeInTheDocument();
+    }
+    expect(
+      within(grid).queryByRole('button', { name: '생신 꽃편지' })
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: '생신 꽃편지' })
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: '칠순 감사연' }));
-    await user.click(screen.getByRole('button', { name: '디자인 미리보기' }));
-    await user.click(screen.getByRole('button', { name: '이전 초대장' }));
-    expect(screen.getByTitle('생신 꽃편지 초대장 내용')).toHaveAttribute(
-      'src',
-      '/showcase/showcase-41'
+    expect(screen.getByRole('status')).toHaveTextContent(
+      `큰 글씨 템플릿 ${expected.length}개`
     );
+
+    await user.click(
+      within(grid).getByRole('button', { name: expected[0].name })
+    );
+    await user.click(screen.getByRole('button', { name: '디자인 미리보기' }));
+    expect(
+      screen.getByRole('dialog', { name: expected[0].name })
+    ).toBeInTheDocument();
   });
 
-  it('카테고리 링크에서 예전 필터를 제거하고 다른 검색 매개변수를 유지한다', () => {
+  it('큰 글씨 디자인이 없는 분류에는 필터를 끄는 길을 보여준다', () => {
+    const emptyCategory = [
+      'seminar',
+      'firstBirthday',
+      'bridalShower',
+      'homeParty',
+      'exhibition',
+    ].find(
+      category =>
+        !INVITATION_TEMPLATES.some(
+          template => template.type === category && template.largePrint
+        )
+    );
+    expect(emptyCategory).toBeDefined();
+
+    renderGallery(emptyCategory, 'largePrint=1');
+
+    expect(
+      screen.getByText('이 분류에는 큰 글씨 템플릿이 아직 없어요.')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: '큰 글씨 필터 끄기' })
+    ).toHaveAttribute('href', `/gallery?category=${emptyCategory}`);
+    expect(screen.getByRole('status')).toHaveTextContent('큰 글씨 템플릿 0개');
+  });
+
+  it('카테고리 링크가 큰 글씨 필터와 다른 검색 매개변수를 유지한다', () => {
     renderGallery('birthday', 'category=birthday&largePrint=1&source=shared');
 
     expect(screen.getByRole('link', { name: '세미나' })).toHaveAttribute(
       'href',
-      '/gallery?category=seminar&source=shared'
+      '/gallery?category=seminar&largePrint=1&source=shared'
     );
     expect(screen.getByRole('link', { name: '전체' })).toHaveAttribute(
       'href',
-      '/gallery?source=shared'
+      '/gallery?largePrint=1&source=shared'
     );
   });
 

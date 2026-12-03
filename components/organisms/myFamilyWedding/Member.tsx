@@ -76,7 +76,7 @@ export const Member = ({
           />
         </div>
         <ActionMenuButton
-          aria-label="wedding family menu"
+          aria-label="가족 소개 메뉴"
           isOpen={isOpen}
           onToggle={() => onToggle(type, index)}
           onClose={() => onToggle(type, index)}

@@ -2,6 +2,7 @@ import { PreviewBody } from '@/components/atoms/preview-body/PreviewBody';
 import { tiptapJsonToHtmlUniversal } from '@/components/molecules/text-editor/utils/tiptapJsonToHtml';
 import { useBodyFontInfo } from '@/shared/hooks/useBodyFontInfo';
 import { useResolvedImageSource } from '@/shared/hooks/useResolvedImageSource';
+import { useToast } from '@/shared/hooks/useToast';
 import { EditorBlock } from '@/shared/types/block';
 import { cn } from '@/shared/utils/cn';
 import { isValidUrl } from '@/shared/utils/media/isValidUrl';
@@ -34,6 +35,7 @@ export const OrganizerInformationPreview = ({
     checkedSubTitle,
   } = blockInfo.props;
   const { fontFamily } = useBodyFontInfo();
+  const { warning } = useToast();
   const html = messageHtml ?? tiptapJsonToHtmlUniversal(messageJson);
 
   const preview = useResolvedImageSource(
@@ -44,7 +46,9 @@ export const OrganizerInformationPreview = ({
     if (hasUrl && url && isValidUrl(url)) {
       window.open(url, '_blank', 'noopener,noreferrer');
     } else if (hasUrl && url && !isValidUrl(url)) {
-      alert('유효하지 않은 URL입니다.');
+      warning(
+        '주소(URL) 형식이 올바르지 않아요. https://로 시작하는 주소인지 확인해 주세요.'
+      );
     }
   };
   return (

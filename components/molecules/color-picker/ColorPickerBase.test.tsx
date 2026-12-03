@@ -15,7 +15,7 @@ describe('투명도 유지가 켜진 색상 선택기', () => {
         />
       );
 
-      const hexInput = screen.getByRole('textbox', { name: 'Hex color value' });
+      const hexInput = screen.getByRole('textbox', { name: '색상 코드(HEX)' });
       const label = `투명도 ${Math.round((1 - alpha) * 100)}%`;
       fireEvent.change(hexInput, { target: { value: '#182433' } });
       expect(onChange).toHaveBeenLastCalledWith({

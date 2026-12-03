@@ -1,0 +1,7 @@
+.letterLayout p + p {
+  margin-block-start: 8px;
+}
+
+.letterLayout {
+  word-break: keep-all;
+}

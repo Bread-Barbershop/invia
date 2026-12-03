@@ -46,7 +46,13 @@ export const NoticePreviewItem = ({
         >
           {notice.notice}
         </p>
-        <PreviewBody html={html} className={styles.noticeBody} />
+        <PreviewBody
+          html={html}
+          className={cn(
+            styles.noticeBody,
+            notice.layout === 'labeled' && styles.labeledNoticeBody
+          )}
+        />
       </div>
     </div>
   );

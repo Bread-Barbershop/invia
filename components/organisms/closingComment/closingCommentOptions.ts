@@ -7,6 +7,7 @@ export const CLOSING_CATEGORIES: { label: string; value: InvitationType }[] = [
   { label: '생일', value: 'birthday' },
   { label: '브라이덜샤워', value: 'bridalShower' },
   { label: '홈파티', value: 'homeParty' },
+  { label: '송년·신년', value: 'yearEnd' },
   { label: '전시·팝업', value: 'exhibition' },
   { label: 'etc.', value: 'etc' },
 ];
@@ -144,6 +145,23 @@ function homePartyOptions(name = '') {
   ];
 }
 
+function yearEndOptions(names: ClosingExampleNames) {
+  const event = names.eventName?.trim().normalize('NFC');
+  const host = event ? `${event}에서 ` : '이 자리에서 ';
+  return [
+    '한 해를 잘 보내신 것 같아 이 자리를 마련했습니다. 함께 마무리해 주세요.',
+    `${host}첫 잔을 나누고 싶습니다. 빈손으로 오세요.`,
+    '올해 가장 고마웠던 마음을 이 자리에서 한 번씩 전해요.',
+    '잘 보낸 한 해도, 아쉬운 한 해도 마지막은 같이 보내면 좋겠습니다.',
+    '새해 첫인사를 이 자리에서 미리 드릴게요.',
+    '먹을 것과 마실 것은 넉넉히 준비했습니다. 편하게 오세요.',
+    '늦게 오셔도 자리는 그대로 두었습니다. 조심히 오세요.',
+    '내년에도 같은 자리에서 뵐 수 있으면 좋겠습니다.',
+    '한 해의 마지막 인사를 아껴 두었다가 여기서 하려고 합니다.',
+    '따뜻하게 입고 오세요. 밤에는 많이 추워집니다.',
+  ];
+}
+
 function exhibitionOptions(names: ClosingExampleNames) {
   const event = names.eventName?.trim().normalize('NFC') || '이번 전시';
   const subject = withParticle(event, '이', '가', '전시가');
@@ -174,6 +192,7 @@ export function getClosingCommentOptions(
   if (category === 'bridalShower')
     return bridalShowerOptions(names.birthdayName);
   if (category === 'homeParty') return homePartyOptions(names.eventName);
+  if (category === 'yearEnd') return yearEndOptions(names);
   if (category === 'seminar' || category === 'etc')
     return eventOptions(category, names);
 

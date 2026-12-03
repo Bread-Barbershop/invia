@@ -7,21 +7,14 @@ jest.mock('./updateFileToDrive', () => ({
 }));
 jest.mock('./uploadFileToDrive');
 
-jest.mock('@sentry/nextjs', () => ({
-  withScope: jest.fn((callback: CallableFunction) =>
-    callback({
-      setTag: jest.fn(),
-      setContext: jest.fn(),
-    })
-  ),
-  captureException: jest.fn(),
-}));
-
 import { saveInvitationFlow, type SaveProgressStep } from './saveInvitationFlow';
 import { createHash, webcrypto } from 'node:crypto';
+import {
+  DRIVE_NETWORK_USER_MESSAGE,
+  DriveNetworkError,
+} from './driveNetworkError';
 import { updateFileToDrive } from './updateFileToDrive';
 import { uploadFileToDrive } from './uploadFileToDrive';
-import * as Sentry from '@sentry/nextjs';
 import type { EditorBlock } from '@/shared/types/block';
 import type { BulkJson } from '@/shared/types/invitationSave';
 import {
@@ -86,13 +79,6 @@ function jsonResponse(body: unknown, init: { ok?: boolean; status?: number } = {
 describe('saveInvitationFlow', () => {
   beforeEach(() => {
     jest.resetAllMocks();
-    (Sentry.withScope as jest.Mock).mockImplementation(
-      (callback: CallableFunction) =>
-        callback({
-          setTag: jest.fn(),
-          setContext: jest.fn(),
-        })
-    );
     global.fetch = mockFetch as unknown as typeof fetch;
     (updateFileToDrive as jest.Mock).mockResolvedValue({
       fileId: 'data-json-file-id',
@@ -765,14 +751,8 @@ describe('saveInvitationFlow', () => {
     });
   });
 
-  it('저장 결과로 처리된 실패는 단계 정보와 함께 한 번만 Sentry에 기록한다', async () => {
-    const scope = {
-      setTag: jest.fn(),
-      setContext: jest.fn(),
-    };
-    (Sentry.withScope as jest.Mock).mockImplementation(
-      (callback: CallableFunction) => callback(scope)
-    );
+  it('저장 결과로 처리된 실패는 단계 정보와 함께 한 번만 기록한다', async () => {
+    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
     const result = await saveInvitationFlow({
       bulkData,
@@ -796,20 +776,153 @@ describe('saveInvitationFlow', () => {
     });
 
     expect(result.success).toBe(false);
-    expect(Sentry.captureException).toHaveBeenCalledTimes(1);
-    expect(Sentry.captureException).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'thumbnail save failed: 503' })
-    );
-    expect(scope.setTag).toHaveBeenCalledWith('operation', 'invitation_save');
-    expect(scope.setTag).toHaveBeenCalledWith('failed_stage', 'save_thumbnail');
-    expect(scope.setContext).toHaveBeenCalledWith(
-      'invitation_save',
+    expect(
+      consoleErrorSpy.mock.calls.filter(([tag]) => tag === '[invitation-save] failed')
+    ).toHaveLength(1);
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      '[invitation-save] failed',
       expect.objectContaining({
+        message: 'thumbnail save failed: 503',
+        failedStages: ['save_thumbnail'],
         imageFailureCount: 0,
         audioFailureCount: 0,
         dataFailureCount: 0,
         httpStatus: 503,
       })
     );
+
+    consoleErrorSpy.mockRestore();
+  });
+
+  describe('일시적 네트워크 실패', () => {
+    const saveParams = (invitationUuid: string) => ({
+      bulkData,
+      images: [],
+      audio: null,
+      data: [],
+      shareUrl,
+      bgmData,
+      invitationUuid,
+      mainPoster: {
+        version: '7.1.0',
+        objects: [],
+      },
+      invitationThumbnail: {
+        name: '',
+        mimeType: 'image/png',
+        dataUrl: '',
+        width: 0,
+        height: 0,
+        createdAt: '',
+      },
+    });
+
+    it('prepare 단계에서 Failed to fetch가 나면 안내 문구를 가진 오류로 바꿔 던진다', async () => {
+      const consoleErrorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
+      mockFetch.mockImplementation(async () => {
+        throw new TypeError('Failed to fetch');
+      });
+
+      await expect(
+        saveInvitationFlow(saveParams('network-prepare-failure'))
+      ).rejects.toMatchObject({
+        name: 'DriveNetworkError',
+        message: DRIVE_NETWORK_USER_MESSAGE,
+      });
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        '[invitation-save] failed',
+        expect.objectContaining({ failureKind: 'network' })
+      );
+
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('응답 처리나 파일 조립에서 발생한 일반 TypeError는 네트워크 오류로 분류하지 않는다', async () => {
+      const consoleErrorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
+      const typeError = new TypeError("Cannot read properties of null (reading 'id')");
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: jest.fn().mockRejectedValue(typeError),
+      });
+
+      const caught = await saveInvitationFlow(
+        saveParams('non-network-type-error')
+      ).catch((error: unknown) => error);
+
+      expect(caught).toBe(typeError);
+      expect(caught).not.toBeInstanceOf(DriveNetworkError);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        '[invitation-save] failed',
+        expect.objectContaining({ failureKind: 'unknown' })
+      );
+
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('data.json 저장이 재시도 후에도 네트워크로 실패하면 원인·안내를 결과에 남긴다', async () => {
+      const consoleErrorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
+      const networkError = new DriveNetworkError(
+        'Drive update failed: network',
+        { cause: new TypeError('Failed to fetch') }
+      );
+      (updateFileToDrive as jest.Mock).mockRejectedValue(networkError);
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+      const result = await saveInvitationFlow(
+        saveParams('network-data-failure')
+      );
+
+      expect(result.success).toBe(false);
+      expect(result.failure).toEqual({
+        kind: 'network',
+        stage: 'save_data_json',
+        message: DRIVE_NETWORK_USER_MESSAGE,
+      });
+      // 첫 시도 + retryPatchFailedOnce의 네트워크 재시도 1회
+      expect(updateFileToDrive).toHaveBeenCalledTimes(2);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        '[invitation-save] failed',
+        expect.objectContaining({ failureKind: 'network' })
+      );
+      expect(warn).toHaveBeenCalledWith(
+        '[saveInvitationFlow] 네트워크 문제로 저장하지 못했습니다.',
+        networkError
+      );
+
+      warn.mockRestore();
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('네트워크가 아닌 저장 실패는 기존처럼 unknown으로 남긴다', async () => {
+      const consoleErrorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
+      (updateFileToDrive as jest.Mock).mockRejectedValue(
+        new Error('Drive update failed: 500')
+      );
+
+      const result = await saveInvitationFlow(
+        saveParams('unknown-data-failure')
+      );
+
+      expect(result.failure).toEqual({
+        kind: 'unknown',
+        stage: 'save_data_json',
+        message: '파일 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+      });
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        '[invitation-save] failed',
+        expect.objectContaining({ failureKind: 'unknown' })
+      );
+
+      consoleErrorSpy.mockRestore();
+    });
   });
 });

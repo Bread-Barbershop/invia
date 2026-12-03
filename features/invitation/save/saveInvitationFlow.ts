@@ -1,5 +1,3 @@
-import * as Sentry from '@sentry/nextjs';
-
 import type {
   EditorBlock,
   PersistedEditorBlock,
@@ -20,6 +18,12 @@ import {
 } from '@/shared/utils/shareUrlDefaults';
 
 import { createGuestRenderHints } from './createGuestRenderHints';
+import {
+  DriveNetworkError,
+  DRIVE_NETWORK_USER_MESSAGE,
+  fetchWithDriveNetworkError,
+  isDriveNetworkError,
+} from './driveNetworkError';
 import {
   getPreparedInvitation,
   invalidatePreparedInvitation,
@@ -116,6 +120,8 @@ type SaveInvitationFlowParams = {
 
 type SaveInvitationFlowResult = {
   success: boolean;
+  // 저장에 실패했을 때 UI가 원인에 맞는 안내를 보여줄 수 있도록 남기는 정보.
+  failure?: SaveFailureInfo;
   invitationUuid: string;
   audienceSlug?: string;
   guestUrl: string;
@@ -168,6 +174,18 @@ type SaveFailureStage =
   | 'save_data_json'
   | 'save_share_meta'
   | 'publish_visibility';
+
+export type SaveFailureInfo = {
+  // 일시적 네트워크 끊김인지, 그 밖의 저장 오류인지 구분한다.
+  kind: 'network' | 'unknown';
+  stage: SaveFailureStage;
+  // 사용자에게 그대로 보여줄 수 있는 안내 문구.
+  message: string;
+};
+
+// 네트워크 문제가 아닌 저장 실패의 기본 안내 문구.
+export const SAVE_FAILURE_FALLBACK_MESSAGE =
+  '파일 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.';
 
 type SaveDiagnostics = {
   currentStage: SaveFailureStage;
@@ -236,6 +254,7 @@ function getHttpStatus(error: unknown): number | undefined {
 function captureSaveFailure(params: {
   error: unknown;
   failedStages: SaveFailureStage[];
+  failureKind?: SaveFailureInfo['kind'];
   imageFailureCount?: number;
   audioFailureCount?: number;
   dataFailureCount?: number;
@@ -245,22 +264,18 @@ function captureSaveFailure(params: {
 }) {
   const error = toError(params.error, 'Invitation save failed');
 
-  Sentry.withScope(scope => {
-    scope.setTag('operation', 'invitation_save');
-    scope.setTag('failed_stage', params.failedStages.join(','));
-    scope.setTag('image_failure_count', String(params.imageFailureCount ?? 0));
-    scope.setTag('audio_failure_count', String(params.audioFailureCount ?? 0));
-    scope.setTag('data_failure_count', String(params.dataFailureCount ?? 0));
-    scope.setContext('invitation_save', {
-      imageFailureCount: params.imageFailureCount ?? 0,
-      audioFailureCount: params.audioFailureCount ?? 0,
-      dataFailureCount: params.dataFailureCount ?? 0,
-      tokenRefreshed: Boolean(params.tokenRefreshed),
-      usedPrepareFallback: Boolean(params.usedPrepareFallback),
-      visibilityStatus: params.visibilityStatus,
-      httpStatus: getHttpStatus(error),
-    });
-    Sentry.captureException(error);
+  console.error('[invitation-save] failed', {
+    message: error.message,
+    operation: 'invitation_save',
+    failedStages: params.failedStages,
+    failureKind: params.failureKind ?? 'unknown',
+    imageFailureCount: params.imageFailureCount ?? 0,
+    audioFailureCount: params.audioFailureCount ?? 0,
+    dataFailureCount: params.dataFailureCount ?? 0,
+    tokenRefreshed: Boolean(params.tokenRefreshed),
+    usedPrepareFallback: Boolean(params.usedPrepareFallback),
+    visibilityStatus: params.visibilityStatus,
+    httpStatus: getHttpStatus(error),
   });
 }
 
@@ -278,7 +293,7 @@ function toPreparedInvitationSave(
 async function requestPrepare(
   invitationUuid: string | undefined
 ): Promise<PreparedInvitationSave> {
-  const prepRes = await fetch('/api/drive/saveInvitation', {
+  const prepRes = await fetchWithDriveNetworkError('/api/drive/saveInvitation', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ invitationUuid }),
@@ -324,7 +339,9 @@ function createTokenState(prep: PreparedInvitationSave): TokenState {
     currentExpiresAt: prep.expiresAt,
     refreshedToken: false,
     refreshAccessToken: async () => {
-      const r = await fetch('/api/drive/getToken', { method: 'POST' });
+      const r = await fetchWithDriveNetworkError('/api/drive/getToken', {
+        method: 'POST',
+      });
       if (r.status === 401) throw new InvitationSaveAuthRequiredError();
       if (!r.ok) throw new Error(`refresh-token failed: ${r.status}`);
       const j = await r.json();
@@ -715,7 +732,7 @@ async function commit(params: {
     const showLocationButton =
       hasValidLocation && normalizedShareUrl.showLocationButton;
 
-    const shareRes = await fetch('/api/drive/shareUrl', {
+    const shareRes = await fetchWithDriveNetworkError('/api/drive/shareUrl', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -767,7 +784,9 @@ async function commit(params: {
 async function getFreshPreparedAccessToken(
   prepared: PreparedInvitationSave
 ): Promise<PreparedInvitationSave> {
-  const r = await fetch('/api/drive/getToken', { method: 'POST' });
+  const r = await fetchWithDriveNetworkError('/api/drive/getToken', {
+    method: 'POST',
+  });
   if (r.status === 401) throw new InvitationSaveAuthRequiredError();
   if (!r.ok) throw new Error(`refresh-token failed: ${r.status}`);
   const j = await r.json();
@@ -795,46 +814,56 @@ async function prepareFallback(invitationUuid: string) {
 
 async function requestInitialPublicVisibility(
   invitationFolderId: string
-): Promise<InitialVisibilityResult> {
+): Promise<{ visibility: InitialVisibilityResult; error?: unknown }> {
   try {
-    const res = await fetch('/api/drive/invitationVisibility', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        invitationFolderId,
-        visible: true,
-        preserveAudienceScope: true,
-      }),
-    });
+    const res = await fetchWithDriveNetworkError(
+      '/api/drive/invitationVisibility',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          invitationFolderId,
+          visible: true,
+          preserveAudienceScope: true,
+        }),
+      }
+    );
     const payload = (await res
       .json()
       .catch(() => ({}))) as VisibilityResponsePayload;
 
     if (!res.ok || payload.ok === false) {
       return {
-        attempted: true,
-        ok: false,
-        published: false,
-        ready: false,
-        error: payload.error ?? `visibility_publish_failed:${res.status}`,
-        status: payload.status ?? res.status,
+        visibility: {
+          attempted: true,
+          ok: false,
+          published: false,
+          ready: false,
+          error: payload.error ?? `visibility_publish_failed:${res.status}`,
+          status: payload.status ?? res.status,
+        },
       };
     }
 
     return {
-      attempted: true,
-      ok: true,
-      published: payload.published ?? true,
-      ready: payload.ready,
-      status: payload.status ?? res.status,
+      visibility: {
+        attempted: true,
+        ok: true,
+        published: payload.published ?? true,
+        ready: payload.ready,
+        status: payload.status ?? res.status,
+      },
     };
   } catch (error) {
     return {
-      attempted: true,
-      ok: false,
-      published: false,
-      ready: false,
-      error: error instanceof Error ? error.message : String(error),
+      visibility: {
+        attempted: true,
+        ok: false,
+        published: false,
+        ready: false,
+        error: error instanceof Error ? error.message : String(error),
+      },
+      error,
     };
   }
 }
@@ -916,15 +945,18 @@ async function runSaveInvitationFlow(
     (commitResult.thumbnailSaveFailed ? 1 : 0) +
     (commitResult.metaSaveFailed ? 1 : 0);
   diagnostics.currentStage = 'publish_visibility';
-  const visibility =
+  const visibilityOutcome =
     saveFailedBeforeVisibility === 0 && !params.preserveVisibility
       ? await requestInitialPublicVisibility(prep.invitationFolderId)
       : {
-          attempted: false,
-          ok: false,
-          published: false,
-          ready: false,
+          visibility: {
+            attempted: false,
+            ok: false,
+            published: false,
+            ready: false,
+          },
         };
+  const { visibility } = visibilityOutcome;
 
   setPreparedInvitation({
     ...prep,
@@ -937,7 +969,7 @@ async function runSaveInvitationFlow(
     saveFailedBeforeVisibility +
     (visibility.attempted && !visibility.ok ? 1 : 0);
 
-  const result = {
+  const result: SaveInvitationFlowResult = {
     success: totalFailed === 0,
     invitationUuid: prep.invitationUuid,
     audienceSlug: prep.audienceSlug,
@@ -972,6 +1004,7 @@ async function runSaveInvitationFlow(
       commitResult.dataStep.final.fail[0]?.error ??
       commitResult.thumbnailSaveError ??
       commitResult.metaSaveError ??
+      visibilityOutcome.error ??
       visibility.error;
 
     if (uploadResult.imagesStep.final.fail.length) {
@@ -993,9 +1026,17 @@ async function runSaveInvitationFlow(
       failedStages.push('publish_visibility');
     }
 
+    // 네트워크가 끊겨 실패한 경우와 그 밖의 저장 오류를 구분해 둔다.
+    const failureKind: SaveFailureInfo['kind'] = isDriveNetworkError(
+      firstFailure
+    )
+      ? 'network'
+      : 'unknown';
+
     captureSaveFailure({
       error: firstFailure,
       failedStages,
+      failureKind,
       imageFailureCount: uploadResult.imagesStep.final.fail.length,
       audioFailureCount: uploadResult.audioStep.final.fail.length,
       dataFailureCount: commitResult.dataStep.final.fail.length,
@@ -1003,6 +1044,24 @@ async function runSaveInvitationFlow(
       usedPrepareFallback,
       visibilityStatus: visibility.status,
     });
+
+    result.failure = {
+      kind: failureKind,
+      stage: failedStages[0] ?? diagnostics.currentStage,
+      message:
+        failureKind === 'network'
+          ? DRIVE_NETWORK_USER_MESSAGE
+          : SAVE_FAILURE_FALLBACK_MESSAGE,
+    };
+
+    if (failureKind === 'network') {
+      // 오프라인/일시 차단으로 저장하지 못한 경우는 사용자가 바로 다시 시도할 수 있도록
+      // 원인을 남기고, 무해한 실패임을 콘솔에도 남긴다.
+      console.warn(
+        '[saveInvitationFlow] 네트워크 문제로 저장하지 못했습니다.',
+        firstFailure
+      );
+    }
   }
 
   return result;
@@ -1016,14 +1075,25 @@ export async function saveInvitationFlow(
   try {
     return await runSaveInvitationFlow(params, diagnostics);
   } catch (error) {
+    // fetch 직접 호출 경계에서 DriveNetworkError로 정규화된 오류만 네트워크 장애로 분류한다.
+    const networkFailure = isDriveNetworkError(error);
+
     captureSaveFailure({
       error,
       failedStages: [diagnostics.currentStage],
+      failureKind: networkFailure ? 'network' : 'unknown',
     });
 
     // 어떤 단계에서든 401로 끝나면 로그인 안내로 이어진다.
     if (!isInvitationSaveAuthRequiredError(error) && getHttpStatus(error) === 401) {
       throw new InvitationSaveAuthRequiredError();
+    }
+
+    // 내부용 메시지가 붙은 DriveNetworkError는 사용자 안내 문구로 통일해 올린다.
+    if (networkFailure && error.message !== DRIVE_NETWORK_USER_MESSAGE) {
+      throw new DriveNetworkError(DRIVE_NETWORK_USER_MESSAGE, {
+        cause: error,
+      });
     }
 
     throw error;

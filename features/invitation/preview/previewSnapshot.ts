@@ -14,6 +14,18 @@ export const PREVIEW_MESSAGE = {
   close: 'invia:draft-preview-close',
 } as const;
 
+/**
+ * 미리보기 iframe 핸드셰이크는 한 번의 메시지로 끝나지 않는다.
+ * iframe 문서가 캐시에서 즉시 뜨면 `ready`가 부모의 리스너보다 먼저 도착해
+ * snapshot을 영영 받지 못하고 45초를 기다리게 되므로, 받을 때까지 다시 알린다.
+ */
+export const PREVIEW_HANDSHAKE = {
+  /** snapshot을 받을 때까지 ready를 다시 보내는 간격(ms). */
+  readyRetryMs: 300,
+  /** ready 재전송을 그만두는 시점(ms). 이후에는 부모의 안내·재시도에 맡긴다. */
+  readyRetryLimitMs: 20_000,
+} as const;
+
 export type PreviewSnapshot = {
   payload: NormalizedGuestPayload;
   previewFolderId: string;

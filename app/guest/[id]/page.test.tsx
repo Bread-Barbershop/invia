@@ -17,6 +17,7 @@ jest.mock('next/navigation', () => ({
 
 jest.mock('@/app/api/drive/_lib/audienceLinkStore', () => ({
   readAudienceVisibility: async () => null,
+  resolveAudienceLink: async () => 'child-data-file-id',
 }));
 
 jest.mock('@/app/guest/[id]/server/loadGuestPayload', () => ({
@@ -182,5 +183,65 @@ describe('GuestPage (/guest/[id])', () => {
       title: linkTitle,
       openGraph: { title: linkTitle },
     });
+  });
+
+  it('공유 썸네일이 없으면 초대장 표지를 공유 카드 이미지로 넘긴다', async () => {
+    loadGuestPayloadMock.mockResolvedValue({
+      status: 'ok',
+      warnings: [],
+      payload: {
+        ...payload,
+        mainPoster: {
+          version: '1.0.0',
+          objects: [],
+          thumbnailFileId: 'poster-file-12345',
+        },
+      },
+    });
+
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ id: 'guest-file-123' }),
+    });
+
+    expect(metadata.openGraph?.images).toBe('/guest/guest-file-123/cover');
+    expect(metadata.twitter?.images).toBe('/guest/guest-file-123/cover');
+  });
+
+  it('그룹 링크로 열면 같은 그룹 표지를 쓰는 카드 주소를 준다', async () => {
+    loadGuestPayloadMock.mockResolvedValue({
+      status: 'ok',
+      warnings: [],
+      payload: {
+        ...payload,
+        mainPoster: {
+          version: '1.0.0',
+          objects: [],
+          thumbnailFileId: 'poster-file-12345',
+        },
+      },
+    });
+
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ id: 'guest-file-123' }),
+      searchParams: Promise.resolve({ to: 'family' }),
+    });
+
+    expect(metadata.openGraph?.images).toBe(
+      '/guest/guest-file-123/cover?to=family'
+    );
+  });
+
+  it('초대장에 사진이 없으면 기본 OG 이미지를 유지한다', async () => {
+    loadGuestPayloadMock.mockResolvedValue({
+      status: 'ok',
+      warnings: [],
+      payload: { ...payload, blocks: [] },
+    });
+
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ id: 'guest-file-123' }),
+    });
+
+    expect(metadata.openGraph?.images).toBe('/opengraph-image.png');
   });
 });

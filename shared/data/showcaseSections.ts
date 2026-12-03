@@ -8,7 +8,12 @@ import type { NoticePresetId } from '@/components/organisms/notice/noticeList';
 import type { CalendarCardType } from '@/shared/data/template/componentTemplate';
 
 export type ShowcaseSection =
-  | { component: 'greeting'; title?: string; subTitle?: string }
+  | {
+      component: 'greeting';
+      title?: string;
+      subTitle?: string;
+      paragraphLayout?: 'letter';
+    }
   | {
       component: 'calendar';
       title: string;
@@ -102,7 +107,7 @@ export type ShowcaseSection =
       component: 'notice';
       title: string;
       heading: string;
-      message: string;
+      message: string | { label: string; body: string }[];
       preset: NoticePresetId;
       image?: string;
     }

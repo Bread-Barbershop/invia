@@ -1,4 +1,5 @@
 import { DEFAULT_DESCRIPTION, SERVICE_NAME } from '@/shared/config/seo';
+import { isShowcaseIndexable } from '@/shared/data/showcaseIndexable';
 import {
   getShowcaseInvitation,
   SHOWCASE_CATEGORY_LABELS,
@@ -13,8 +14,14 @@ import type { Metadata } from 'next';
  */
 export const SHOWCASE_OG_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 
-/** 템플릿 미리보기는 검색 결과에 노출하지 않는다(중복 콘텐츠 방지). */
-export const SHOWCASE_ROBOTS: Metadata['robots'] = { index: false, follow: false };
+/**
+ * 검색 결과에 열지 않은 템플릿의 로봇 지시.
+ * `follow`는 남겨 두어 이 페이지에서 이어지는 링크(상단 헤더·제작 링크)는 따라가게 한다.
+ */
+export const SHOWCASE_ROBOTS: Metadata['robots'] = {
+  index: false,
+  follow: true,
+};
 
 /**
  * 템플릿을 찾지 못한 주소에서는 루트 레이아웃의 기본 제목·OG를 그대로 쓰도록
@@ -68,7 +75,11 @@ export function buildShowcaseMetadata(id: string): Metadata {
   return {
     title,
     description,
-    robots: SHOWCASE_ROBOTS,
+    // 대표 템플릿만 색인을 열고, 나머지는 중복 문서를 만들지 않도록 계속 막는다.
+    ...(isShowcaseIndexable(design.id) ? {} : { robots: SHOWCASE_ROBOTS }),
+    alternates: {
+      canonical: `/showcase/${design.id}`,
+    },
     openGraph: {
       type: 'website',
       siteName: SERVICE_NAME,

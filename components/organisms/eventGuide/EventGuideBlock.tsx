@@ -24,6 +24,7 @@ const TYPE_LABELS: Partial<Record<InvitationType, string>> = {
   seminar: '세미나',
   bridalShower: '브라이덜샤워',
   homeParty: '홈파티',
+  yearEnd: '송년·신년',
   exhibition: '전시·팝업',
   etc: '기본',
 };

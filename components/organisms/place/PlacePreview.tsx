@@ -66,6 +66,9 @@ export const PlacePreview = ({
     })
       ? sketchProps.sketch
       : null;
+  // 네이버 지도 SDK는 실제로 지도를 그릴 때만 필요하다. 좌표가 없거나 약도 모드면
+  // 지도를 그리지 않으므로 326KB짜리 스크립트를 내려받지 않는다.
+  const needsNaverMap = showMap && !currentSketch;
   const defaultTitle = getDefaultPlaceTitle(blockInfo.type);
   const { fontFamily, fontSize } = useBodyFontInfo();
   const telHref =
@@ -92,7 +95,9 @@ export const PlacePreview = ({
       mainTitleDefault={defaultTitle}
       {...rest}
     >
-      <NaverMapScript onReady={() => setIsScriptLoaded(true)} />
+      {needsNaverMap && (
+        <NaverMapScript onReady={() => setIsScriptLoaded(true)} />
+      )}
       <section
         className="flex flex-col justify-center items-center text-text-primary"
         style={detailStyle}
@@ -131,7 +136,7 @@ export const PlacePreview = ({
         </SketchErrorBoundary>
       )}
 
-      {showMap && !currentSketch && isScriptLoaded && (
+      {needsNaverMap && isScriptLoaded && (
         <PlaceMap
           lng={blockInfo.props.lng}
           lat={blockInfo.props.lat}

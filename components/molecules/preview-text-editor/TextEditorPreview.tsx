@@ -235,7 +235,7 @@ export function TextEditorPreview({
           <div className="relative">
             <button
               type="button"
-              aria-label="Font color"
+              aria-label="글자 색"
               aria-pressed={colorPickerOpen}
               onMouseDown={event => event.preventDefault()}
               onClick={handleColorPickerToggle}

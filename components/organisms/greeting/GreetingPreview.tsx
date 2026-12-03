@@ -3,6 +3,8 @@ import { tiptapJsonToHtmlUniversal } from '@/components/molecules/text-editor/ut
 import { MiddlePreviewWrapper } from '@/components/organisms/wrapper/MiddlePreviewWrapper';
 import { EditorBlock } from '@/shared/types/block';
 
+import styles from './greetingBody.module.css';
+
 import type { HTMLAttributes } from 'react';
 
 interface Props extends HTMLAttributes<HTMLDivElement> {
@@ -21,6 +23,7 @@ function GreetingPreview({
     title,
     checkedSubTitle = true,
     subTitle = '',
+    paragraphLayout,
     messageJson,
     messageHtml,
   } = blockInfo.props;
@@ -38,7 +41,10 @@ function GreetingPreview({
       titleClassName={titleClassName}
       {...rest}
     >
-      <PreviewBody html={html} />
+      <PreviewBody
+        html={html}
+        className={paragraphLayout === 'letter' ? styles.letterLayout : undefined}
+      />
     </MiddlePreviewWrapper>
   );
 }

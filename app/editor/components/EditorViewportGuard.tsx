@@ -14,6 +14,8 @@ import homeBackgroundImage from '@/shared/assets/images/home/home-background.png
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import { useEditorCalloutStore } from '@/shared/store/useEditorCalloutStore';
 
+import MobileEditorShareButton from './MobileEditorShareButton';
+
 import type { ReactNode } from 'react';
 
 const HEADER_NAV_LINK_CLASS =
@@ -75,14 +77,14 @@ function EditorDesktopNotice({
             <br />
             desktop.
           </h1>
-          <p className="mt-8 max-w-xl text-base leading-7 text-black/60 sm:text-lg sm:leading-8">
+          <p className="mt-8 max-w-xl break-keep text-base leading-7 text-black/60 sm:text-lg sm:leading-8">
             초대장은 {DESKTOP_CONTENT_MIN_WIDTH}px 이상의 브라우저에서
             만들어주세요.{' '}
             <br />
             섬세한 편집을 위해 {DESKTOP_CONTENT_MIN_WIDTH}px 이상의 브라우저
             너비가 필요합니다.
           </p>
-          <p className="mt-4 max-w-xl text-sm leading-6 text-black/45">
+          <p className="mt-4 max-w-xl break-keep text-sm leading-6 text-black/45">
             지금 이 화면에서도 갤러리와 디자인 미리보기는 둘러볼 수 있어요.
           </p>
         </section>
@@ -138,6 +140,8 @@ function EditorDesktopNotice({
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
+
+          <MobileEditorShareButton />
         </section>
       </main>
 

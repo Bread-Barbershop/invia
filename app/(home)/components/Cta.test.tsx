@@ -39,6 +39,16 @@ describe('홈 히어로 CTA', () => {
     expect(link).toHaveAttribute('href', '/editor');
   });
 
+  it('시각용 문구는 홈의 공용 제목을 반복해서 읽지 않는다', () => {
+    render(<Cta />);
+
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(screen.getByText(/첫 시작은 초대장으로/)).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+  });
+
   it('클릭하면 로그인 게이트를 거쳐 편집기로 이동한다', () => {
     render(<Cta />);
 
@@ -57,5 +67,15 @@ describe('홈 히어로 CTA', () => {
 
     expect(mockRunAfterAuth).not.toHaveBeenCalled();
     expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('히어로 패널과 CTA만 포인터 이벤트를 받아 뒤쪽 카드 클릭을 막지 않는다', () => {
+    render(<Cta />);
+
+    const link = screen.getByRole('link', { name: '무료로 제작하기' });
+    const panel = screen.getByText('Signature Invitation').parentElement;
+
+    expect(link).toHaveClass('pointer-events-auto');
+    expect(panel).toHaveClass('pointer-events-auto');
   });
 });

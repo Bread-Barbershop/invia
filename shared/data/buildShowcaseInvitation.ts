@@ -1,14 +1,19 @@
-import { DEFAULT_SCROLL_ANIMATION } from '@/components/molecules/scroll-fade-in/animationConfig';
-
+import { buildShowcaseMotion } from './buildShowcaseMotion';
 import { buildShowcaseSection } from './buildShowcaseSection';
 
 import type { ShowcaseInvitation } from './showcaseInvitations';
 
 export function buildShowcaseInvitation(design: ShowcaseInvitation) {
   const [backgroundColor, accent, text] = design.palette;
-  const blocks = design.sections.map((section, index) =>
-    buildShowcaseSection(design, section, index)
-  );
+  const motion = buildShowcaseMotion(design);
+  const blocks = design.sections.map((section, index) => {
+    const block = buildShowcaseSection(design, section, index);
+    const entranceEffect = motion.blockEntrances[block.component];
+    // 배경 전체 모션 위에 사진·인터뷰 같은 주요 섹션만 결을 더한다.
+    return entranceEffect
+      ? { ...block, props: { ...block.props, entranceEffect } }
+      : block;
+  });
 
   return {
     blocks,
@@ -30,7 +35,10 @@ export function buildShowcaseInvitation(design: ShowcaseInvitation) {
         isDefault: false,
       },
       isZoom: false,
-      scrollAnimation: DEFAULT_SCROLL_ANIMATION,
+      scrollAnimation: motion.scrollAnimation,
+      ...(motion.invitationEffects && {
+        invitationEffects: motion.invitationEffects,
+      }),
     },
   };
 }

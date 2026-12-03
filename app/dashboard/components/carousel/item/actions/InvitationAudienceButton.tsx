@@ -1,4 +1,4 @@
-import { ChevronRight, X } from 'lucide-react';
+import { ChevronRight, Eye, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -24,11 +24,24 @@ type Props = { invite: InviteListItem } & (
 
 const LOAD_ERROR = '하객 그룹을 불러오지 못했어요. 다시 시도해 주세요.';
 
+// 모바일 목록처럼 좁은 자리에서 쓰는 아이콘 + 라벨 버튼.
+const COMPACT_TRIGGER_CLASS =
+  'flex min-h-13 flex-col items-center justify-center gap-1 rounded-lg border border-[#EAEAEA] bg-white px-1 font-pretendard text-[11px] font-semibold leading-[13px] text-text-plain transition-colors hover:bg-[#F7F7F7] disabled:cursor-not-allowed disabled:opacity-50';
+
+type CompactProps = {
+  /** 좁은 자리(모바일 목록)에서 아이콘 + 라벨 버튼으로 그린다. */
+  compact?: boolean;
+  /** 같은 이름의 버튼이 여러 개일 때 스크린리더가 구분할 수 있게 붙이는 초대장 이름. */
+  contextLabel?: string;
+};
+
 export default function InvitationAudienceButton({
   invite,
   action,
   onSelect,
-}: Props) {
+  compact = false,
+  contextLabel,
+}: Props & CompactProps) {
   const request = useRef<AbortController | null>(null);
   const [loading, setLoading] = useState(false);
   const [audiences, setAudiences] = useState<AudienceGroup[]>([]);
@@ -110,16 +123,43 @@ export default function InvitationAudienceButton({
     },
   };
 
+  const compactAriaLabel = (label: string) =>
+    contextLabel ? `${contextLabel} ${label}` : label;
+
   return (
     <>
       {action === 'edit' ? (
-        <DashboardActionButton
-          icon={EditIcon}
-          variant="outline"
+        compact ? (
+          <button
+            type="button"
+            className={COMPACT_TRIGGER_CLASS}
+            aria-label={compactAriaLabel('재편집')}
+            {...triggerProps}
+          >
+            <EditIcon className="size-4" aria-hidden="true" />
+            {loading ? '확인 중' : '재편집'}
+          </button>
+        ) : (
+          <DashboardActionButton
+            icon={EditIcon}
+            variant="outline"
+            {...triggerProps}
+          >
+            {loading ? '그룹 확인 중…' : '재편집하기'}
+          </DashboardActionButton>
+        )
+      ) : compact ? (
+        <button
+          type="button"
+          className={COMPACT_TRIGGER_CLASS}
+          aria-label={compactAriaLabel(
+            loading ? '미리보기 그룹 확인 중' : '미리보기'
+          )}
           {...triggerProps}
         >
-          {loading ? '그룹 확인 중…' : '재편집하기'}
-        </DashboardActionButton>
+          <Eye className="size-4" aria-hidden="true" />
+          {loading ? '확인 중' : '미리보기'}
+        </button>
       ) : (
         <button
           type="button"

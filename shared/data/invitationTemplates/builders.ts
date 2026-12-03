@@ -52,6 +52,10 @@ export async function createInvitationTemplate(
     sectionStyle: bulkData.sectionStyle,
     titleData: bulkData.titleData,
     bodyData: bulkData.bodyData,
+    scrollAnimation: bulkData.scrollAnimation,
+    ...(bulkData.invitationEffects && {
+      invitationEffects: bulkData.invitationEffects,
+    }),
     posterJson,
   };
 }

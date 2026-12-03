@@ -7,7 +7,18 @@ export const SERVICE_NAME = '인비아(Invia)';
 export const DEFAULT_TITLE = '인비아(Invia) | 무료 모바일 청첩장, 초대장의 새로운 기준';
 
 export const DEFAULT_DESCRIPTION =
-  '무료 모바일 청첩장부터 돌잔치·생일·세미나·브라이덜샤워 초대장까지, 인비아(Invia)에서 예쁜 디자인을 골라 링크로 마음을 전하세요.';
+  '무료 모바일 청첩장부터 돌잔치·생일·세미나·브라이덜샤워·홈파티·전시·팝업 초대장까지, 인비아(Invia)에서 예쁜 디자인을 골라 링크로 마음을 전하세요.';
+
+/**
+ * 사이트맵 `lastmod`에 쓰는 실제 콘텐츠 수정일.
+ * 매번 빌드 시각(`new Date()`)을 넣으면 검색엔진이 "항상 바뀌는 페이지"로 보고
+ * `lastmod` 신호를 무시하게 되므로, 문구·구성·메타를 실제로 고친 날만 적는다.
+ * 페이지 내용을 고쳤으면 이 날짜를 함께 올린다.
+ */
+export const CONTENT_UPDATED_AT = '2026-12-03';
+
+/** 공개 템플릿(초대장 디자인) 내용을 마지막으로 고친 날. */
+export const SHOWCASE_CONTENT_UPDATED_AT = '2026-12-02';
 
 /**
  * 사이트 전역 `WebSite` 구조화 데이터.

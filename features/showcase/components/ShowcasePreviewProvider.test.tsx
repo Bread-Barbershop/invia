@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import ShowcasePreviewProvider, {
   useShowcasePreview,
 } from './ShowcasePreviewProvider';
+import { SHOWCASE_ACTION_CLASS_NAME } from './showcaseActionStyles';
 
 function SampleCard() {
   const openPreview = useShowcasePreview();
@@ -58,6 +59,8 @@ describe('초대장 카드 미리보기', () => {
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('겨울 정원에서', 'showcase-58');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
+    expectCurrentInvitation('별빛반의 첫 무대', 'showcase-64');
+    await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('비단에 담은 첫돌', 'showcase-25');
     await user.click(screen.getByRole('button', { name: '미리보기 닫기' }));
     await user.click(
@@ -86,6 +89,12 @@ describe('초대장 카드 미리보기', () => {
     expectCurrentInvitation('손의 시간, 도자', 'showcase-56');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('한남동 살롱 북토크', 'showcase-57');
+    await user.click(screen.getByRole('button', { name: '다음 초대장' }));
+    expectCurrentInvitation('12월의 마지막 병', 'showcase-60');
+    await user.click(screen.getByRole('button', { name: '다음 초대장' }));
+    expectCurrentInvitation('아듀 2026', 'showcase-61');
+    await user.click(screen.getByRole('button', { name: '다음 초대장' }));
+    expectCurrentInvitation('새해 첫 브런치', 'showcase-62');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('클래식 모먼트', 'showcase-0');
   });
@@ -126,7 +135,9 @@ describe('초대장 카드 미리보기', () => {
       );
       const preview = screen.getByTitle('민준이의 첫 초대 초대장 내용');
 
-      await user.click(screen.getByRole('button', { name: '이거 쓸래요' }));
+      const action = screen.getByRole('button', { name: '이거 쓸래요' });
+      expect(action).toHaveClass(...SHOWCASE_ACTION_CLASS_NAME.split(/\s+/));
+      await user.click(action);
       const notice = screen.getByRole('dialog', {
         name: '민준이의 첫 초대 시작하기',
       });

@@ -2,6 +2,18 @@
   margin-block-start: 8px;
 }
 
+.labeledNoticeBody {
+  word-break: keep-all;
+}
+
+.labeledNoticeBody :global(p) {
+  text-align: left;
+}
+
+.labeledNoticeBody p + p {
+  margin-block-start: 13px;
+}
+
 /* Match the preview's text-sm line height at the selected body font size. */
 .noticeBody :global(.ProseMirror) {
   font-size: inherit;

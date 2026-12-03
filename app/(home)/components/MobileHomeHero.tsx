@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import NoticeConfirmButton from '@/components/atoms/button/NoticeConfirmButton';
 import DashboardNavigation from '@/features/session/components/DashboardNavigation';
@@ -9,6 +9,7 @@ import HomeButton from '@/features/session/components/HomeButton';
 import { useShowcasePreview } from '@/features/showcase/components/ShowcasePreviewProvider';
 import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
+import { getShowcaseCardLabel } from '@/shared/data/showcaseCardLabel';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 
 import MobileHomeQuickLinks from './MobileHomeQuickLinks';
@@ -111,6 +112,15 @@ function MobileHomeHero() {
   const closePcGuide = () => setIsPcGuideOpen(false);
   const backdropDismiss = useBackdropDismiss<HTMLDivElement>(closePcGuide);
   const openPreview = useShowcasePreview();
+  // 카드 이름표는 템플릿 데이터에서 다시 만들어 "세미나 세미나" 같은 중복을 막는다.
+  const showcaseCards = useMemo(
+    () =>
+      showcaseItems.map(item => ({
+        ...item,
+        alt: getShowcaseCardLabel(item.id),
+      })),
+    []
+  );
   useMobileHomeViewport();
 
   return (
@@ -143,19 +153,23 @@ function MobileHomeHero() {
               <p className="select-none text-[13px] font-medium leading-none tracking-[-0.01em]">
                 Signature Invitation
               </p>
-              <h1 className="select-none whitespace-nowrap text-[32px] font-black leading-[1.12] tracking-[-0.01em]">
+              <p
+                aria-hidden="true"
+                className="select-none whitespace-nowrap text-[32px] font-black leading-[1.12] tracking-[-0.01em]"
+              >
                 우리의 이야기
                 <br />
                 첫 시작은 초대장으로
-              </h1>
+              </p>
               <p className="max-w-full select-none break-keep text-[12px] font-medium leading-[1.5] tracking-[-0.01em]">
                 폰트·컬러·레이아웃까지, 우리만의 시그니처로 마무리해요.
               </p>
             </div>
           </section>
 
+          <h2 className="sr-only">대표 초대장 디자인</h2>
           <MobileShowcaseCardStack
-            cards={showcaseItems}
+            cards={showcaseCards}
             onPreview={openPreview}
           />
 
