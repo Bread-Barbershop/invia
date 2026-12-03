@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import ShowcasePreviewProvider, {
   useShowcasePreview,
 } from './ShowcasePreviewProvider';
+import { SHOWCASE_ACTION_CLASS_NAME } from './showcaseActionStyles';
 
 function SampleCard() {
   const openPreview = useShowcasePreview();
@@ -134,7 +135,9 @@ describe('초대장 카드 미리보기', () => {
       );
       const preview = screen.getByTitle('민준이의 첫 초대 초대장 내용');
 
-      await user.click(screen.getByRole('button', { name: '이거 쓸래요' }));
+      const action = screen.getByRole('button', { name: '이거 쓸래요' });
+      expect(action).toHaveClass(...SHOWCASE_ACTION_CLASS_NAME.split(/\s+/));
+      await user.click(action);
       const notice = screen.getByRole('dialog', {
         name: '민준이의 첫 초대 시작하기',
       });

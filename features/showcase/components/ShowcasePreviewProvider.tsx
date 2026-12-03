@@ -19,6 +19,8 @@ import {
 } from '@/shared/data/showcaseInvitations';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 
+import { SHOWCASE_ACTION_CLASS_NAME } from './showcaseActionStyles';
+
 import type { ReactNode, RefObject } from 'react';
 
 const ShowcasePreviewContext = createContext<(id: string) => void>(() => {});
@@ -253,7 +255,7 @@ function ShowcasePreviewModal({
               event.currentTarget.focus({ preventScroll: true });
               pcNoticeRef.current?.showModal();
             }}
-            className="min-h-11 w-[126px] max-w-full cursor-pointer justify-self-center rounded-full bg-bg-plain px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#202020] active:bg-[#0D0D0D] min-[800px]:hidden"
+            className={`${SHOWCASE_ACTION_CLASS_NAME} max-w-full justify-self-center min-[800px]:hidden`}
           >
             이거 쓸래요
           </button>

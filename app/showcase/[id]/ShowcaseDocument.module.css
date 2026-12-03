@@ -1,3 +1,37 @@
+.standalone {
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+
+.actionDock {
+  position: fixed;
+  z-index: 50;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  width: min(100%, 430px);
+  box-sizing: border-box;
+  justify-content: center;
+  margin-inline: auto;
+  padding-top: 12px;
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  border-top: 1px solid
+    color-mix(in srgb, var(--showcase-dock-ink, #252522) 12%, transparent);
+  border-radius: 20px 20px 0 0;
+  background: color-mix(
+    in srgb,
+    var(--showcase-dock-background, #faf9f6) 35%,
+    transparent
+  );
+  box-shadow:
+    inset 4px 4px 18px rgb(0 0 0 / 8%),
+    inset -4px -4px 18px rgb(255 255 255 / 32%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.08);
+  backdrop-filter: blur(16px) saturate(1.08);
+}
+
 @media not all and (min-width: 800px) {
   :global(html:not([data-showcase-desktop-preview])) .poster {
     height: 100vh;
