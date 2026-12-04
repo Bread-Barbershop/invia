@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Copy, X } from 'lucide-react';
 import Link from 'next/link';
 import {
   createContext,
@@ -9,9 +9,10 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 
-import NoticeConfirmButton from '@/components/atoms/button/NoticeConfirmButton';
+import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import {
   SHOWCASE_CATEGORY_LABELS,
   SHOWCASE_INVITATIONS,
@@ -19,15 +20,54 @@ import {
 } from '@/shared/data/showcaseInvitations';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 
-import { SHOWCASE_ACTION_CLASS_NAME } from './showcaseActionStyles';
-
 import type { ReactNode, RefObject } from 'react';
+
+// 이 너비부터 미리보기가 사이드바 + 미리보기 2단으로 펼쳐진다.
+const SHOWCASE_WIDE_LAYOUT_MIN_WIDTH = 800;
 
 const ShowcasePreviewContext = createContext<(id: string) => void>(() => {});
 export const ShowcasePreviewOpenContext = createContext(false);
 
 export function useShowcasePreview() {
   return useContext(ShowcasePreviewContext);
+}
+
+const subscribeViewportResize = (callback: () => void) => {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener('resize', callback);
+  return () => window.removeEventListener('resize', callback);
+};
+
+function useViewportWidth() {
+  return useSyncExternalStore(
+    subscribeViewportResize,
+    () => (typeof window === 'undefined' ? null : window.innerWidth),
+    () => null
+  );
+}
+
+function getTemplateEditorUrl(id: string) {
+  return `${window.location.origin}/editor?template=${encodeURIComponent(id)}`;
+}
+
+async function writeClipboardText(text: string) {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+
+  // 클립보드 API가 없는 브라우저(구형 iOS Safari 등)는 임시 입력으로 복사한다.
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.setAttribute('readonly', '');
+  field.style.position = 'fixed';
+  field.style.top = '-1000px';
+  document.body.appendChild(field);
+  field.select();
+  const copied =
+    typeof document.execCommand === 'function' && document.execCommand('copy');
+  document.body.removeChild(field);
+  if (!copied) throw new Error('clipboard-unavailable');
 }
 
 export default function ShowcasePreviewProvider({
@@ -77,14 +117,14 @@ function ShowcasePreviewModal({
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const pcNoticeRef = useRef<HTMLDialogElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const backdropDismiss = useBackdropDismiss<HTMLDialogElement>(onClose);
-  const closePcNotice = () => pcNoticeRef.current?.close();
-  const pcNoticeBackdropDismiss = useBackdropDismiss<HTMLDialogElement>(
-    closePcNotice,
-    'outside-dialog'
-  );
+  const viewportWidth = useViewportWidth();
+  // 1340px 미만에서는 편집기 대신 링크 복사로 안내한다(데스크톱 편집기 폭 가드와 같은 기준).
+  const fitsEditorViewport =
+    viewportWidth !== null && viewportWidth >= DESKTOP_CONTENT_MIN_WIDTH;
+  const isMobileLayout =
+    viewportWidth !== null && viewportWidth < SHOWCASE_WIDE_LAYOUT_MIN_WIDTH;
   const design = invitations[index];
 
   useEffect(() => {
@@ -202,18 +242,24 @@ function ShowcasePreviewModal({
               </div>
             </div>
             <div className="mt-8">
-              <Link
-                href={`/editor?template=${encodeURIComponent(design.id)}`}
-                className="flex min-h-11 w-full items-center justify-center gap-3 rounded-full bg-bg-plain px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#202020] focus-visible:outline-2 focus-visible:outline-offset-4"
-              >
-                이 템플릿으로 시작하기{' '}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <p className="mt-3 text-[11px] leading-5 text-black/45">
-                로그인 후 이 디자인으로 바로 시작해요.
-                <br />
-                사진과 문구는 자유롭게 바꿀 수 있어요.
-              </p>
+              {fitsEditorViewport ? (
+                <>
+                  <Link
+                    href={`/editor?template=${encodeURIComponent(design.id)}`}
+                    className="flex min-h-11 w-full items-center justify-center gap-3 rounded-full bg-bg-plain px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#202020] focus-visible:outline-2 focus-visible:outline-offset-4"
+                  >
+                    이 템플릿으로 시작하기{' '}
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                  <p className="mt-3 text-[11px] leading-5 text-black/45">
+                    로그인 후 이 디자인으로 바로 시작해요.
+                    <br />
+                    사진과 문구는 자유롭게 바꿀 수 있어요.
+                  </p>
+                </>
+              ) : isMobileLayout ? null : (
+                <DesignStartMobileActions key={design.id} design={design} />
+              )}
             </div>
           </aside>
 
@@ -228,6 +274,12 @@ function ShowcasePreviewModal({
             </div>
           </div>
         </div>
+
+        {isMobileLayout && (
+          <div className="shrink-0 border-t border-black/8 bg-[#F5F4F0] px-4 pt-3 pb-1">
+            <DesignStartMobileActions key={design.id} design={design} bar />
+          </div>
+        )}
 
         <nav
           aria-label="다른 초대장 미리보기"
@@ -251,16 +303,6 @@ function ShowcasePreviewModal({
           </p>
           <button
             type="button"
-            onClick={event => {
-              event.currentTarget.focus({ preventScroll: true });
-              pcNoticeRef.current?.showModal();
-            }}
-            className={`${SHOWCASE_ACTION_CLASS_NAME} max-w-full justify-self-center min-[800px]:hidden`}
-          >
-            이거 쓸래요
-          </button>
-          <button
-            type="button"
             onClick={() => move(1)}
             className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full text-[12px] transition-colors hover:bg-black/5 min-[800px]:min-h-10 min-[800px]:px-3"
             aria-label="다음 초대장"
@@ -270,30 +312,77 @@ function ShowcasePreviewModal({
           </button>
         </nav>
       </section>
-      <dialog
-        ref={pcNoticeRef}
-        {...pcNoticeBackdropDismiss}
-        aria-labelledby="showcase-pc-notice-title"
-        aria-describedby="showcase-pc-notice-description"
-        className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-dvh w-full max-w-none overflow-auto overscroll-contain rounded-t-[22px] border border-black/8 bg-[#F9F8F3] px-6 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] text-text-plain backdrop:bg-black/40"
-      >
-        <h2
-          id="showcase-pc-notice-title"
-          className="break-keep text-[22px] font-bold tracking-[-0.045em]"
-        >
-          {design.name} 시작하기
-        </h2>
-        <p
-          id="showcase-pc-notice-description"
-          className="mt-3 mb-5 break-keep text-sm leading-relaxed text-black/60"
-        >
-          이 템플릿은 PC에서 로그인한 뒤 사용할 수 있어요.
-        </p>
-        <div className="flex justify-center">
-          <NoticeConfirmButton onClick={closePcNotice} />
-        </div>
-      </dialog>
     </dialog>
+  );
+}
+
+function DesignStartMobileActions({
+  design,
+  bar = false,
+}: {
+  design: ShowcaseInvitation;
+  bar?: boolean;
+}) {
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>(
+    'idle'
+  );
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (resetTimer.current) clearTimeout(resetTimer.current);
+    },
+    []
+  );
+
+  async function copyDesignLink() {
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+    try {
+      await writeClipboardText(getTemplateEditorUrl(design.id));
+      setCopyState('copied');
+      resetTimer.current = setTimeout(() => setCopyState('idle'), 4000);
+    } catch {
+      setCopyState('failed');
+    }
+  }
+
+  const copied = copyState === 'copied';
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={copyDesignLink}
+        className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-bg-plain px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#202020] focus-visible:outline-2 focus-visible:outline-offset-4"
+      >
+        {copied ? (
+          <Check size={16} aria-hidden="true" />
+        ) : (
+          <Copy size={16} aria-hidden="true" />
+        )}
+        {copied ? '링크 복사 완료' : '이 디자인 링크 복사'}
+      </button>
+      <p
+        className={`${bar ? 'mt-2' : 'mt-3'} break-keep text-center text-[11px] leading-5 text-black/65`}
+      >
+        PC에서 링크를 열어 제작할 수 있어요
+      </p>
+      <p className="mt-0.5 break-keep text-center text-[11px] leading-5 text-black/55">
+        제작비 0원 · 광고·워터마크 없음
+      </p>
+      {copyState === 'failed' && (
+        <p className="mt-1 break-keep text-center text-[11px] font-semibold leading-5 text-[#B3261E]">
+          링크를 복사하지 못했어요. 다시 눌러 주세요.
+        </p>
+      )}
+      <p role="status" aria-live="polite" className="sr-only">
+        {copyState === 'copied'
+          ? '이 디자인 링크를 복사했어요. PC에서 붙여넣어 열면 이 디자인으로 만들 수 있어요.'
+          : copyState === 'failed'
+            ? '링크를 복사하지 못했어요.'
+            : ''}
+      </p>
+    </div>
   );
 }
 
