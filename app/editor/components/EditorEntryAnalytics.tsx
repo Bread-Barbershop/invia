@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { trackEditorEntry } from '@/shared/utils/analytics';
 
@@ -16,7 +16,11 @@ export default function EditorEntryAnalytics({
 }: {
   hasTemplate: boolean;
 }) {
+  const recorded = useRef(false);
+
   useEffect(() => {
+    if (recorded.current) return;
+    recorded.current = true;
     trackEditorEntry(hasTemplate);
   }, [hasTemplate]);
 

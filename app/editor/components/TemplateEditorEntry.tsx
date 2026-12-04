@@ -24,6 +24,7 @@ import InvitationTemplatePoster from '@/widgets/editor/preview/components/Invita
 import { FabricProvider } from '@/widgets/mainPoster/context/FabricContext';
 
 import { toEditorDraftSavedData } from './draftSavedData';
+import EditorEntryAnalytics from './EditorEntryAnalytics';
 import MainContentsArea from './MainContentsArea';
 
 import type { SavedData } from '../[id]/types/savedata';
@@ -198,6 +199,7 @@ export default function TemplateEditorEntry({
     return (
       <FabricProvider initialData={savedData.mainPoster}>
         <div className="flex h-full w-full flex-col justify-center overflow-x-auto overflow-y-hidden bg-[#E7E9EB]">
+          <EditorEntryAnalytics hasTemplate />
           <MainContentsArea savedData={savedData} draftKey={draftKey} />
         </div>
       </FabricProvider>

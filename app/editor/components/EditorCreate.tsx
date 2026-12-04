@@ -175,18 +175,11 @@ function EditorCreate({
     ? `sample:${sampleId}`
     : BLANK_EDITOR_DRAFT_KEY;
   return templateId ? (
-    <>
-      {/*
-        템플릿 진입은 TemplateEditorEntry의 준비 상태를 부모에서 알 수 없어,
-        뷰포트 가드를 통과해 엔트리가 마운트되는 시점에 기록한다.
-      */}
-      <EditorEntryAnalytics hasTemplate />
-      <TemplateEditorEntry
-        key={templateId}
-        templateId={templateId}
-        initialIsLoggedIn={initialIsLoggedIn}
-      />
-    </>
+    <TemplateEditorEntry
+      key={templateId}
+      templateId={templateId}
+      initialIsLoggedIn={initialIsLoggedIn}
+    />
   ) : (
     <SampleEditorCreate
       key={draftKey}

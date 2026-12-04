@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import { track } from '@vercel/analytics';
+import { StrictMode } from 'react';
 
 import EditorViewportGuard from './EditorViewportGuard';
 import EditorEntryAnalytics from './EditorEntryAnalytics';
@@ -88,6 +89,16 @@ describe('editor_entry 계측', () => {
     expect(mockedTrack).toHaveBeenCalledWith('editor_entry', {
       has_template: true,
     });
+  });
+
+  it('Strict Mode에서 같은 편집기의 효과가 다시 실행돼도 중복 기록하지 않는다', () => {
+    render(
+      <StrictMode>
+        <EditorEntryAnalytics hasTemplate />
+      </StrictMode>
+    );
+
+    expect(mockedTrack).toHaveBeenCalledTimes(1);
   });
 
   it('1340px 미만 제작 제한 화면에서는 절대 기록하지 않는다', () => {
