@@ -2,6 +2,7 @@ import sitemap from '@/app/sitemap';
 import {
   CONTENT_UPDATED_AT,
   SHOWCASE_CONTENT_UPDATED_AT,
+  SHOWCASE_LAST_MODIFIED,
 } from '@/shared/config/seo';
 import { SHOWCASE_INDEXABLE_IDS } from '@/shared/data/showcaseIndexable';
 
@@ -53,6 +54,18 @@ describe('sitemap.xml', () => {
     );
     expect(new Date(showcase!.lastModified!).toISOString()).toBe(
       new Date(SHOWCASE_CONTENT_UPDATED_AT).toISOString()
+    );
+  });
+
+  it('나중에 발행한 대표 템플릿은 그 템플릿의 수정일을 lastmod로 쓴다', () => {
+    const newer = entries.find(
+      entry => entry.url === 'https://invia.co.kr/showcase/showcase-63'
+    );
+
+    expect(newer).toBeDefined();
+    expect(SHOWCASE_LAST_MODIFIED['showcase-63']).toBe('2026-12-02');
+    expect(new Date(newer!.lastModified!).toISOString()).toBe(
+      new Date(SHOWCASE_LAST_MODIFIED['showcase-63']).toISOString()
     );
   });
 

@@ -15,10 +15,23 @@ export const DEFAULT_DESCRIPTION =
  * `lastmod` 신호를 무시하게 되므로, 문구·구성·메타를 실제로 고친 날만 적는다.
  * 페이지 내용을 고쳤으면 이 날짜를 함께 올린다.
  */
-export const CONTENT_UPDATED_AT = '2026-12-03';
+export const CONTENT_UPDATED_AT = '2026-12-04';
 
-/** 공개 템플릿(초대장 디자인) 내용을 마지막으로 고친 날. */
-export const SHOWCASE_CONTENT_UPDATED_AT = '2026-12-02';
+/**
+ * 공개 템플릿(초대장 디자인) 내용을 마지막으로 고친 날.
+ * 새 대표 템플릿을 발행해 이 날짜보다 최신이 되면 함께 올린다.
+ */
+export const SHOWCASE_CONTENT_UPDATED_AT = '2026-12-04';
+
+/**
+ * 대표 템플릿별 실제 수정일. 여기에 없는 템플릿은 `SHOWCASE_CONTENT_UPDATED_AT`을 쓴다.
+ * 새 템플릿을 색인 목록에 넣을 때 그 템플릿이 발행된 날을 여기에 적으면,
+ * 사이트맵의 `lastmod`가 한 상수로 뭉개지지 않는다.
+ */
+export const SHOWCASE_LAST_MODIFIED: Readonly<Record<string, string>> = {
+  'showcase-63': '2026-12-02',
+  'showcase-65': '2026-12-03',
+};
 
 /**
  * 사이트 전역 `WebSite` 구조화 데이터.

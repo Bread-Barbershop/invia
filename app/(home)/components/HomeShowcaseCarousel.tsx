@@ -16,10 +16,51 @@ import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import { getShowcaseCardLabel } from '@/shared/data/showcaseCardLabel';
 
 import type { showcaseItems } from './showcaseItems';
+import type { UseEmblaCarouselType } from 'embla-carousel-react';
+
+type EmblaApi = UseEmblaCarouselType[1];
+
+/** 카드(미리보기를 여는 버튼)만 자동 넘김을 잠시 멈춘다. 화살표·토글은 멈추지 않는다. */
+function isShowcaseCard(target: EventTarget | null) {
+  return target instanceof Element && !!target.closest('[data-carousel-card]');
+}
 
 function isCarouselControl(target: EventTarget | null) {
+  return target instanceof Element && !!target.closest('button, [role="button"]');
+}
+
+/**
+ * 지금 몇 번째 카드가 보이는지 알려 주는 표시.
+ * 카운터 하나 때문에 카드 69장이 다시 그려지지 않도록 따로 구독한다.
+ */
+function ShowcasePositionIndicator({
+  emblaApi,
+  total,
+}: {
+  emblaApi: EmblaApi;
+  total: number;
+}) {
+  const [position, setPosition] = useState(0);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    const sync = () => setPosition(emblaApi.selectedScrollSnap?.() ?? 0);
+    sync();
+    emblaApi.on('select', sync);
+    emblaApi.on('reInit', sync);
+    return () => {
+      emblaApi.off('select', sync);
+      emblaApi.off('reInit', sync);
+    };
+  }, [emblaApi]);
+
   return (
-    target instanceof Element && !!target.closest('button, [role="button"]')
+    <span
+      aria-hidden="true"
+      className="min-w-14 text-center font-pretendard text-sm tabular-nums text-white/70"
+    >
+      {(position % total) + 1} / {total}
+    </span>
   );
 }
 
@@ -31,9 +72,10 @@ export default function HomeShowcaseCarousel({
   const openPreview = useShowcasePreview();
   const isPreviewOpen = useContext(ShowcasePreviewOpenContext);
   const reducedMotion = usePrefersReducedMotion();
-  const [pointerOverCardOrControl, setPointerOverCardOrControl] =
-    useState(false);
-  const [keyboardFocused, setKeyboardFocused] = useState(false);
+  // 사용자가 멈춤 버튼으로 직접 세운 상태. 포인터를 떼도 유지된다.
+  const [userPaused, setUserPaused] = useState(false);
+  const [pointerOverCard, setPointerOverCard] = useState(false);
+  const [cardFocused, setCardFocused] = useState(false);
   const [plugins] = useState(() => [
     AutoScroll({ speed: 0.45, startDelay: 0, playOnInit: false }),
   ]);
@@ -56,8 +98,9 @@ export default function HomeShowcaseCarousel({
   );
   const paused =
     reducedMotion ||
-    pointerOverCardOrControl ||
-    keyboardFocused ||
+    userPaused ||
+    pointerOverCard ||
+    cardFocused ||
     isPreviewOpen;
 
   useEffect(() => {
@@ -80,14 +123,16 @@ export default function HomeShowcaseCarousel({
       aria-labelledby="home-showcase-title"
       className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden"
       style={{ height: dashboardCarouselLayout.stageHeight }}
-      onPointerOver={event =>
-        setPointerOverCardOrControl(isCarouselControl(event.target))
-      }
-      onPointerLeave={() => setPointerOverCardOrControl(false)}
+      onPointerOver={event => setPointerOverCard(isShowcaseCard(event.target))}
+      onPointerLeave={() => setPointerOverCard(false)}
       onFocus={event =>
-        setKeyboardFocused(event.target.matches(':focus-visible'))
+        setCardFocused(
+          isShowcaseCard(event.target) &&
+            event.target instanceof Element &&
+            event.target.matches(':focus-visible')
+        )
       }
-      onBlur={() => setKeyboardFocused(false)}
+      onBlur={() => setCardFocused(false)}
     >
       {/* 디자인은 카드로만 보이므로, 문서 구조를 설명하는 제목을 함께 둔다. (네이버 SEO P0-5) */}
       <h2 id="home-showcase-title" className="sr-only">
@@ -106,11 +151,20 @@ export default function HomeShowcaseCarousel({
         <CarouselController
           previousLabel="이전 초대장 디자인"
           nextLabel="다음 초대장 디자인"
+          // 동작 줄이기 설정에서는 마퀴가 처음부터 서므로 토글을 두지 않는다.
+          autoScroll={
+            reducedMotion
+              ? undefined
+              : { paused: userPaused, onToggle: () => setUserPaused(v => !v) }
+          }
           onMove={direction => {
             if (direction === 'left') emblaApi?.scrollPrev(reducedMotion);
             else emblaApi?.scrollNext(reducedMotion);
           }}
         />
+        <div className="pointer-events-none absolute inset-y-0 right-6 flex items-center">
+          <ShowcasePositionIndicator emblaApi={emblaApi} total={cards.length} />
+        </div>
       </div>
     </section>
   );

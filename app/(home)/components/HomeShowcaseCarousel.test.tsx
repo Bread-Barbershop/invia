@@ -14,6 +14,7 @@ const mockApi = {
   off: jest.fn(),
   plugins: () => ({ autoScroll: mockScroll }),
   scrollSnapList: () => [0, 1],
+  selectedScrollSnap: () => 0,
   scrollPrev: jest.fn(),
   scrollNext: jest.fn(),
 };
@@ -67,15 +68,76 @@ it('쇼케이스는 선택된 카드 없이 흐르고, 카드에서 포인터를
   expect(mockScroll.play).toHaveBeenCalledTimes(2);
 });
 
-it('쇼케이스 탐색 컨트롤에는 이름이 있는 좌우 화살표 두 개만 있다', () => {
+it('쇼케이스 탐색 컨트롤에는 앞뒤 화살표와 자동 넘김 토글이 있다', () => {
   renderShowcase();
   const previous = screen.getByRole('button', { name: '이전 초대장 디자인' });
   const next = screen.getByRole('button', { name: '다음 초대장 디자인' });
+  const toggle = screen.getByRole('button', { name: '자동 넘김' });
   const controls = previous.parentElement!;
-  expect(within(controls).getAllByRole('button')).toEqual([previous, next]);
-  expect(
-    screen.queryByRole('button', { name: /자동 넘김/ })
-  ).not.toBeInTheDocument();
+  expect(within(controls).getAllByRole('button')).toEqual([
+    previous,
+    toggle,
+    next,
+  ]);
+  expect(toggle).toHaveAttribute('aria-pressed', 'false');
+});
+
+it('자동 넘김 토글로 흐름을 멈추고 다시 재생한다', async () => {
+  const user = userEvent.setup();
+  renderShowcase();
+  const toggle = screen.getByRole('button', { name: '자동 넘김' });
+  expect(mockScroll.play).toHaveBeenCalledTimes(1);
+
+  await user.click(toggle);
+  expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  expect(mockScroll.stop).toHaveBeenCalledTimes(1);
+
+  await user.click(toggle);
+  expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  expect(mockScroll.play).toHaveBeenCalledTimes(2);
+});
+
+it('멈춘 뒤에는 카드에서 포인터를 떼도 다시 흐르지 않는다', async () => {
+  const user = userEvent.setup();
+  const card = renderShowcase();
+  const toggle = screen.getByRole('button', { name: '자동 넘김' });
+
+  await user.click(toggle);
+  const playCount = mockScroll.play.mock.calls.length;
+  fireEvent.pointerOver(card);
+  fireEvent.pointerOut(card, { relatedTarget: document.body });
+
+  expect(mockScroll.play).toHaveBeenCalledTimes(playCount);
+  expect(toggle).toHaveAttribute('aria-pressed', 'true');
+});
+
+it('화살표에 포인터를 올려도 자동 넘김은 멈추지 않는다', () => {
+  renderShowcase();
+  fireEvent.pointerOver(
+    screen.getByRole('button', { name: '이전 초대장 디자인' })
+  );
+  expect(mockScroll.stop).not.toHaveBeenCalled();
+});
+
+it('키보드로 토글을 눌러도 멈춤 상태가 유지된다', async () => {
+  const user = userEvent.setup();
+  renderShowcase();
+  await user.tab();
+  await user.tab();
+  await user.tab();
+  await user.tab();
+  const toggle = screen.getByRole('button', { name: '자동 넘김' });
+  expect(toggle).toHaveFocus();
+  await user.keyboard('{Enter}');
+  expect(toggle).toHaveAttribute('aria-pressed', 'true');
+});
+
+it('지금 몇 번째 카드인지 보여 준다', () => {
+  renderShowcase();
+  const indicator = document.querySelector(
+    'section[aria-labelledby="home-showcase-title"] .tabular-nums'
+  );
+  expect(indicator).toHaveTextContent('1 / 2');
 });
 
 it('좌우 화살표를 누르면 해당 방향으로 이동한다', () => {
