@@ -58,9 +58,9 @@ const PETALS = [
 function createPen(color: string) {
   const ink = makeCanvas(850, 238);
   const pen = ink.getContext('2d');
-  if (!pen) return () => undefined;
-
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  if (!pen || typeof path.getTotalLength !== 'function') return null;
+
   const segments: {
     at: number;
     from: DOMPoint;
@@ -170,10 +170,10 @@ export const createHandwritingScene: OpeningSceneFactory = (
   const { fade, grad, keep, rect, texture } = painter;
   const color = options.color || '#fff';
   const customText = options.message?.trim() || options.posterOccasion?.trim();
-  const isFixedTitle = !customText || /^wedding\s+day$/i.test(customText);
+  const isFixedTitle = !customText || customText === 'Wedding Day';
   const writing = isFixedTitle ? createPen(color) : null;
   const inscription = createInscription(context, {
-    text: isFixedTitle ? undefined : customText,
+    text: writing ? undefined : (customText ?? 'Wedding Day'),
     width: 416,
     size: 34,
     weight: 500,

@@ -78,8 +78,7 @@ export const createDreamBlurScene: OpeningSceneFactory = (context, options) => {
   const color = options.color || '#fff7eb';
   const title = options.posterOccasion?.trim();
   const customText =
-    options.message?.trim() ||
-    (title && !/^wedding\s+day$/i.test(title) ? title : undefined);
+    options.message?.trim() || (title !== 'Wedding Day' ? title : undefined);
   const inscription = createInscription(context, {
     text: customText,
     width: 576,
