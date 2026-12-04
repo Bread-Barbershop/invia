@@ -5,6 +5,7 @@ import {
 import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
 import {
   getActivePrivacyFields,
+  hideCustomShareText,
   hideOpeningPosterArtwork,
   redactOpeningCustomization,
 } from '@/features/invitation/privacy/settings';
@@ -42,7 +43,24 @@ export type PreviewSnapshot = {
   previewFolderId: string;
   localAudioSrc: string | null;
   openingDesign?: OpeningPosterDesign;
+  readingDesign?: OpeningPosterDesign;
 };
+
+function publicPreviewDesign(
+  value: unknown,
+  fields: ReturnType<typeof getActivePrivacyFields>
+) {
+  if (fields.has('poster')) return;
+  const design = normalizeOpeningPosterDesign(value);
+  if (!design) return;
+  if (hideCustomShareText(fields)) {
+    return design.posterEventType
+      ? { posterEventType: design.posterEventType }
+      : undefined;
+  }
+  if (hideOpeningPosterArtwork(fields)) delete design.posterPhotoCrop;
+  return normalizeOpeningPosterDesign(design);
+}
 
 export function parsePreviewSnapshot(input: unknown): PreviewSnapshot | null {
   if (!input || typeof input !== 'object') return null;
@@ -54,10 +72,16 @@ export function parsePreviewSnapshot(input: unknown): PreviewSnapshot | null {
     value.localAudioSrc.startsWith('blob:')
       ? value.localAudioSrc
       : null;
-  const openingDesign = normalizeOpeningPosterDesign(value.openingDesign);
+  const fields = getActivePrivacyFields(
+    parsed.payload.bulkData.invitationPrivacy,
+    Date.now()
+  );
+  const openingDesign = publicPreviewDesign(value.openingDesign, fields);
+  const readingDesign = publicPreviewDesign(value.readingDesign, fields);
   return {
     payload: parsed.payload,
     ...(openingDesign && { openingDesign }),
+    ...(readingDesign && { readingDesign }),
     previewFolderId: value.previewFolderId,
     localAudioSrc: audio,
   };
@@ -66,7 +90,7 @@ export function parsePreviewSnapshot(input: unknown): PreviewSnapshot | null {
 /** A disposable browser-only snapshot. Never saves, publishes, or changes editor data. */
 export function createPreviewSnapshot(
   posterDataUrl: string,
-  openingObjects?: readonly unknown[],
+  posterObjects?: readonly unknown[],
   openingTemplateType?: unknown
 ) {
   const editor = useEditorStore.getState();
@@ -141,15 +165,31 @@ export function createPreviewSnapshot(
     if (!parsed.ok) throw new Error('Could not prepare invitation preview');
     const opening = parsed.payload.bulkData.invitationEffects?.opening;
     const openingDesign =
-      isAdvancedOpening(opening) && openingObjects
-        ? projectOpeningPosterDesign(
-            openingObjects,
-            opening,
-            openingTemplateType
+      isAdvancedOpening(opening) && posterObjects
+        ? publicPreviewDesign(
+            projectOpeningPosterDesign(
+              posterObjects,
+              opening,
+              openingTemplateType
+            ),
+            activeFields
           )
         : undefined;
+    const readingDesign = posterObjects
+      ? opening === 'birthdayPost'
+        ? openingDesign
+        : publicPreviewDesign(
+            projectOpeningPosterDesign(
+              posterObjects,
+              'birthdayPost',
+              openingTemplateType
+            ),
+            activeFields
+          )
+      : undefined;
     const snapshot: PreviewSnapshot = {
       ...(openingDesign && { openingDesign }),
+      ...(readingDesign && { readingDesign }),
       payload: parsed.payload,
       previewFolderId: editor.invitationFolderId,
       localAudioSrc: bgm.userFileSrc,

@@ -10,6 +10,7 @@ import { showcaseStampCrop } from '@/shared/data/showcaseOpeningStampCrops';
 import {
   openingPosterMetadata,
   projectOpeningPosterDesign,
+  type OpeningPosterDesign,
 } from '@/shared/utils/invitationOpeningPoster';
 import type { OpeningPosterCrop } from '@/shared/utils/invitationOpenings';
 import { isJsonRecord } from '@/shared/utils/json';
@@ -31,16 +32,19 @@ function visibleText(value: unknown) {
 }
 
 export function guestReadingPoster(
-  payload: NormalizedGuestPayload
+  payload: NormalizedGuestPayload,
+  draftDesign?: OpeningPosterDesign
 ): ReadingPosterDetails | undefined {
   const privacy = new Set(payload.activePrivacyFields);
   if (privacy.has('poster')) return;
 
-  const design = projectOpeningPosterDesign(
-    payload.mainPoster.objects,
-    'birthdayPost',
-    payload.mainPoster.openingTemplateType
-  );
+  const design =
+    draftDesign ??
+    projectOpeningPosterDesign(
+      payload.mainPoster.objects,
+      'birthdayPost',
+      payload.mainPoster.openingTemplateType
+    );
   const metadata = openingPosterMetadata(payload, 'birthdayPost', design);
   const blocks = payload.blocks.filter(
     block => !block.privacyPlaceholder && isBlockEnabled(block.component)
@@ -118,12 +122,14 @@ export function showcaseReadingPoster(
     !hasVenue
   )
     return;
+  const title =
+    sample.posterTitle ||
+    sample.posterNames?.join(' · ') ||
+    (greeting ? (greeting.title ?? design.heading) : undefined);
   return {
-    title:
-      sample.posterTitle ||
-      sample.posterNames?.join(' · ') ||
-      (greeting ? (greeting.title ?? design.heading) : undefined),
-    occasion: sample.posterOccasion,
+    title,
+    occasion:
+      sample.posterOccasion === title ? undefined : sample.posterOccasion,
     date:
       sample.posterDate ??
       (hasDate

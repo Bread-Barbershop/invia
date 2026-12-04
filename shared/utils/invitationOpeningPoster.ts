@@ -99,7 +99,7 @@ export function openingPosterMetadata(
   { blocks, activePrivacyFields }: OpeningPosterData,
   kind: AdvancedOpening,
   design?: OpeningPosterDesign
-) {
+): OpeningPosterDesign {
   const privacy = new Set(activePrivacyFields);
   if (privacy.has('poster')) return {};
 

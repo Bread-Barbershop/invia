@@ -36,3 +36,23 @@
   overflow-wrap: normal;
   white-space: nowrap;
 }
+
+.preview
+  :where(
+    [data-calendar-list-weekday],
+    [data-calendar-list-day],
+    [data-calendar-month]
+  ) {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.preview[data-large-calendar] [data-calendar-list-day] {
+  padding-top: 0;
+}
+
+@media (max-width: 460px) {
+  .preview [data-calendar-month] {
+    font-size: clamp(1.5rem, 9vw, 2.75rem);
+  }
+}

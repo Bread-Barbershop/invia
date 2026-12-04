@@ -46,6 +46,7 @@ type GuestInvitationViewProps = {
   showScreenEffects?: boolean;
   fitPosterToViewport?: boolean;
   openingDesign?: OpeningPosterDesign;
+  readingDesign?: OpeningPosterDesign;
 };
 
 function GuestInvitationView({
@@ -58,6 +59,7 @@ function GuestInvitationView({
   showScreenEffects,
   fitPosterToViewport,
   openingDesign,
+  readingDesign,
 }: GuestInvitationViewProps) {
   const [largeText, setLargeText] = useState(false);
   const bulkData = useMemo(
@@ -81,7 +83,9 @@ function GuestInvitationView({
   )
     ? undefined
     : titleFromSavedInvitation(payload);
-  const readingPoster = largeText ? guestReadingPoster(payload) : undefined;
+  const readingPoster = largeText
+    ? guestReadingPoster(payload, readingDesign)
+    : undefined;
   const readingPhoto = hideOpeningPosterArtwork(
     new Set(payload.activePrivacyFields)
   )

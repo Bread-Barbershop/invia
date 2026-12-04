@@ -3,12 +3,11 @@ import { Fragment } from 'react/jsx-runtime';
 import { cn } from '@/shared/utils/cn';
 
 import { CalendarTemplateProps } from '../types/calendar';
-import { getWeekdayStr } from '../utils/utils';
 
 export function CalendarType5({
   currentYear,
   calendarDays,
-  language,
+  headerDays,
   monthText,
   targetLabel,
   timeLabel,
@@ -23,7 +22,10 @@ export function CalendarType5({
           </span>
         </div>
         <div className="flex-center h-17">
-          <h3 className="text-[44px] font-bold text-[color:var(--calendar-text,#1f2937)] tracking-wider leading-none">
+          <h3
+            data-calendar-month
+            className="text-[44px] font-bold text-[color:var(--calendar-text,#1f2937)] tracking-wider leading-none"
+          >
             {monthText}
           </h3>
         </div>
@@ -43,11 +45,17 @@ export function CalendarType5({
                 style={isTarget ? { color: accentColor } : undefined}
               >
                 <div className="flex items-center gap-3">
-                  <span className={cn('w-8 text-sm font-bold')}>
-                    {getWeekdayStr(dayObj.originalDate, language)}
+                  <span
+                    data-calendar-list-weekday
+                    className="w-10 text-sm font-bold"
+                  >
+                    {headerDays[dayObj.originalDate.getDay()]}
                   </span>
 
-                  <span className="w-12 justify-center text-[44px] font-bold text-center leading-none pt-2.5">
+                  <span
+                    data-calendar-list-day
+                    className="w-14 justify-center text-[44px] font-bold text-center leading-none pt-2.5"
+                  >
                     {dayObj.num}
                   </span>
                 </div>
