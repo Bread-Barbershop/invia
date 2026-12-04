@@ -1,0 +1,2 @@
+export const POSTER_CANVAS_WIDTH = 375;
+export const POSTER_CANVAS_HEIGHT = 812;

@@ -63,6 +63,7 @@ const CANVAS_OBJECT_PROPERTIES = [
   'slotImageOffsetX',
   'slotImageOffsetY',
   'photoSlot',
+  'openingTemplateType',
   'templatePhotoSlot',
   'templatePhotoSlotLabel',
 ];
@@ -247,9 +248,11 @@ export function useInvitationTemplate({
           throw new Error('The poster canvas is no longer available.');
         }
 
-        const canvasSnapshot = cloneCanvasJson(
-          canvas.toObject(CANVAS_OBJECT_PROPERTIES)
-        );
+        const currentPoster = canvas.toObject(CANVAS_OBJECT_PROPERTIES);
+        const canvasSnapshot = cloneCanvasJson({
+          ...currentPoster,
+          openingTemplateType: currentPoster.openingTemplateType ?? null,
+        });
 
         try {
           await runHistoryTransaction(
@@ -291,12 +294,18 @@ export function useInvitationTemplate({
         }
 
         if (options.posterOnly) {
-          useEditorStore.setState({
+          useEditorStore.setState(state => ({
+            ...(state.invitationEffects?.openingStampCrop && {
+              invitationEffects: {
+                ...state.invitationEffects,
+                openingStampCrop: undefined,
+              },
+            }),
             selectedId: 'mainPoster',
             activeTab: null,
             isEdit: false,
             isDirty: true,
-          });
+          }));
           success(`${template.name} 표지를 적용했습니다.`);
           onApplied?.();
           return true;

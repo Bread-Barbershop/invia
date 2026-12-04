@@ -1,5 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 
+import GuestRenderer from '@/app/guest/[id]/components/GuestRenderer';
+import { SHOWCASE_AMBIENT_ATTRIBUTE } from '@/features/showcase/components/showcaseAmbientPreview';
 import { buildShowcaseInvitation } from '@/shared/data/buildShowcaseInvitation';
 import { SHOWCASE_INVITATIONS } from '@/shared/data/showcaseInvitations';
 
@@ -10,7 +12,7 @@ import styles from './ShowcaseDocument.module.css';
 
 jest.mock('@/app/guest/[id]/components/GuestRenderer', () => ({
   __esModule: true,
-  default: () => <p>편집 가능한 초대장 본문</p>,
+  default: jest.fn(() => <p>편집 가능한 초대장 본문</p>),
 }));
 
 let mockEmbedded = false;
@@ -20,6 +22,7 @@ jest.mock('./isEmbeddedShowcasePreview', () => ({
 
 afterEach(() => {
   mockEmbedded = false;
+  document.documentElement.removeAttribute(SHOWCASE_AMBIENT_ATTRIBUTE);
 });
 
 describe('디자인마다 바로 읽을 수 있는 초대장', () => {
@@ -103,6 +106,29 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
     expect(screen.queryByRole('link', { name: '갤러리' })).toBeNull();
     expect(screen.getByText(/디자인 예시/)).toBeVisible();
     expect(container.querySelector('article')).not.toHaveClass(styles.standalone);
+  });
+
+  it('갤러리에서 고른 배경 효과를 바로 반영하고 기본 효과를 다시 적용한다', async () => {
+    mockEmbedded = true;
+    const design = SHOWCASE_INVITATIONS[0];
+    const invitation = buildShowcaseInvitation(design);
+    render(<ShowcaseDocument design={design} {...invitation} />);
+
+    document.documentElement.setAttribute(SHOWCASE_AMBIENT_ATTRIBUTE, 'snow');
+    await waitFor(() => {
+      const { bulkData } = jest.mocked(GuestRenderer).mock.lastCall![0];
+      expect(bulkData.invitationEffects).toMatchObject({
+        ambientScope: 'screen',
+        ambientEffect: 'snow',
+      });
+    });
+
+    document.documentElement.removeAttribute(SHOWCASE_AMBIENT_ATTRIBUTE);
+    await waitFor(() => {
+      expect(jest.mocked(GuestRenderer).mock.lastCall![0].bulkData).toBe(
+        invitation.bulkData
+      );
+    });
   });
 
   it('사진 팝업에서 누른 Escape가 바깥 미리보기까지 닫지 않게 한다', () => {

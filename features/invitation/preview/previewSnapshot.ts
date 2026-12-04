@@ -3,8 +3,18 @@ import {
   type NormalizedGuestPayload,
 } from '@/app/guest/[id]/validation/parseGuestPayload';
 import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
+import {
+  getActivePrivacyFields,
+  hideOpeningPosterArtwork,
+} from '@/features/invitation/privacy/settings';
 import { getSavedAudioFileId } from '@/features/invitation/save/savedAudioFiles';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import {
+  normalizeOpeningPosterDesign,
+  projectOpeningPosterDesign,
+  type OpeningPosterDesign,
+} from '@/shared/utils/invitationOpeningPoster';
+import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
 
 export const INVITATION_PREVIEW_PATH = '/preview/invitation';
 export const PREVIEW_MESSAGE = {
@@ -30,6 +40,7 @@ export type PreviewSnapshot = {
   payload: NormalizedGuestPayload;
   previewFolderId: string;
   localAudioSrc: string | null;
+  openingDesign?: OpeningPosterDesign;
 };
 
 export function parsePreviewSnapshot(input: unknown): PreviewSnapshot | null {
@@ -42,17 +53,30 @@ export function parsePreviewSnapshot(input: unknown): PreviewSnapshot | null {
     value.localAudioSrc.startsWith('blob:')
       ? value.localAudioSrc
       : null;
+  const openingDesign = normalizeOpeningPosterDesign(value.openingDesign);
   return {
     payload: parsed.payload,
+    ...(openingDesign && { openingDesign }),
     previewFolderId: value.previewFolderId,
     localAudioSrc: audio,
   };
 }
 
 /** A disposable browser-only snapshot. Never saves, publishes, or changes editor data. */
-export function createPreviewSnapshot(posterDataUrl: string) {
+export function createPreviewSnapshot(
+  posterDataUrl: string,
+  openingObjects?: readonly unknown[],
+  openingTemplateType?: unknown
+) {
   const editor = useEditorStore.getState();
   const bgm = useBgmStore.getState();
+  const effects = editor.invitationEffects;
+  const hideStampCrop =
+    effects?.opening === 'birthdayPost' &&
+    effects.openingStampCrop &&
+    hideOpeningPosterArtwork(
+      getActivePrivacyFields(editor.invitationPrivacy, Date.now())
+    );
   const objectUrls = new Map<Blob, string>();
   const dispose = () => {
     objectUrls.forEach(url => URL.revokeObjectURL(url));
@@ -85,7 +109,9 @@ export function createPreviewSnapshot(posterDataUrl: string) {
         isZoom: editor.isZoom,
         invitationPrivacy: editor.invitationPrivacy,
         scrollAnimation: editor.scrollAnimation,
-        invitationEffects: editor.invitationEffects,
+        invitationEffects: hideStampCrop
+          ? { ...effects, openingStampCrop: undefined }
+          : effects,
       },
       mainPoster: { version: '1', objects: [], thumbnailFileId: posterDataUrl },
       bgm: {
@@ -98,7 +124,17 @@ export function createPreviewSnapshot(posterDataUrl: string) {
       },
     });
     if (!parsed.ok) throw new Error('Could not prepare invitation preview');
+    const opening = parsed.payload.bulkData.invitationEffects?.opening;
+    const openingDesign =
+      isAdvancedOpening(opening) && openingObjects
+        ? projectOpeningPosterDesign(
+            openingObjects,
+            opening,
+            openingTemplateType
+          )
+        : undefined;
     const snapshot: PreviewSnapshot = {
+      ...(openingDesign && { openingDesign }),
       payload: parsed.payload,
       previewFolderId: editor.invitationFolderId,
       localAudioSrc: bgm.userFileSrc,

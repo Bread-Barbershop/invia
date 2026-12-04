@@ -6,8 +6,11 @@ import { useRef } from 'react';
 import GuestInvitationView from '@/app/guest/[id]/components/GuestInvitationView';
 import type { NormalizedGuestPayload } from '@/app/guest/[id]/validation/parseGuestPayload';
 import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
+import { applyInvitationPrivacy } from '@/features/invitation/privacy/applyInvitationPrivacy';
 import PhoneFrameImage from '@/shared/assets/images/dashboard/invitation-preview-frame.png';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
+import { resolveSavedOpeningPoster } from '@/shared/utils/invitationOpeningPoster';
+import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
 
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -46,6 +49,24 @@ function PhonePreviewFrame({
   payload,
 }: PhonePreviewFrameProps) {
   const screenContentRef = useRef<HTMLDivElement>(null);
+  const openingPayload =
+    payload?.bulkData.invitationEffects?.opening === 'birthdayPost'
+      ? applyInvitationPrivacy(payload)
+      : payload;
+  const effects =
+    openingPayload && isPosterReady
+      ? resolveInvitationEffects(
+          openingPayload.bulkData.invitationEffects,
+          openingPayload.blocks
+        )
+      : null;
+  const openingPoster =
+    openingPayload && isAdvancedOpening(effects?.opening)
+      ? resolveSavedOpeningPoster(openingPayload, effects.opening, {
+          mode: 'dashboard-preview',
+          folderId,
+        })
+      : undefined;
   return (
     <div
       className="relative shrink-0"
@@ -82,15 +103,13 @@ function PhonePreviewFrame({
             <div className="absolute inset-0 bg-white">{children}</div>
           )}
         </div>
-        {payload && isPosterReady && (
+        {payload && effects && (
           <InvitationVisualEffects
-            effects={resolveInvitationEffects(
-              payload.bulkData.invitationEffects,
-              payload.blocks
-            )}
+            effects={effects}
             backgroundColor={payload.bulkData.backgroundColor}
             contentRef={screenContentRef}
             scope="frame"
+            {...openingPoster}
           />
         )}
       </div>

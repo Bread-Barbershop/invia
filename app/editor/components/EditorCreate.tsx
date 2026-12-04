@@ -18,6 +18,7 @@ import {
 import EditorDraftRecoveryDialog from '@/features/editor/draft/EditorDraftRecoveryDialog';
 import { useToastStore } from '@/shared/store/useToastStore';
 import type { BgmData } from '@/shared/types/invitationSave';
+import { normalizeOpeningEventType } from '@/shared/utils/invitationOpenings';
 import { hydrateShareUrlState } from '@/shared/utils/shareUrlDefaults';
 import { FabricProvider } from '@/widgets/mainPoster/context/FabricContext';
 
@@ -42,6 +43,7 @@ type TemplateManifest = {
   templates: Array<{
     id: string;
     jsonUrl: string;
+    category?: string;
   }>;
 };
 
@@ -131,7 +133,9 @@ async function loadPosterTemplateJson(templateId: string) {
     throw new Error(`poster_template_failed:${templateResponse.status}`);
   }
 
-  return templateResponse.json();
+  const poster = await templateResponse.json();
+  const openingTemplateType = normalizeOpeningEventType(template.category);
+  return openingTemplateType ? { ...poster, openingTemplateType } : poster;
 }
 
 async function loadSampleSavedData(sampleId: string): Promise<SavedData> {

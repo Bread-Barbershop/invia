@@ -22,6 +22,55 @@ describe('저장 전 초대장 미리보기 데이터', () => {
     URL.revokeObjectURL = originalRevoke;
   });
 
+  it('본문이 없는 우편 미리보기에 표지 행사 종류와 수동 우표 영역을 전달한다', () => {
+    const state = useEditorStore.getState();
+    const crop = { x: 0.1, y: 0.2, width: 0.3, height: 0.4 };
+    state.updateInvitationEffects({
+      opening: 'birthdayPost',
+      openingStampCrop: crop,
+    });
+    const { snapshot, dispose } = createPreviewSnapshot(
+      'data:image/webp;base64,cover',
+      [],
+      'seminar'
+    );
+
+    const parsed = parsePreviewSnapshot(JSON.parse(JSON.stringify(snapshot)));
+
+    expect(parsed?.openingDesign?.posterEventType).toBe('seminar');
+    expect(
+      parsed?.payload.bulkData.invitationEffects?.openingStampCrop
+    ).toEqual(crop);
+    dispose();
+  });
+
+  it('비공개가 시작된 미리보기에는 저장한 우표 영역을 공유하지 않는다', () => {
+    const state = useEditorStore.getState();
+    const crop = { x: 0.1, y: 0.2, width: 0.3, height: 0.4 };
+    state.updateInvitationEffects({
+      opening: 'birthdayPost',
+      openingStampCrop: crop,
+    });
+    state.setInvitationPrivacy({
+      enabled: true,
+      eventDate: '2020-01-01',
+      fields: ['media'],
+    });
+    const { snapshot, dispose } = createPreviewSnapshot(
+      'data:image/webp;base64,cover',
+      [],
+      'wedding'
+    );
+
+    expect(snapshot.payload.bulkData.invitationEffects).toEqual({
+      opening: 'birthdayPost',
+    });
+    expect(
+      useEditorStore.getState().invitationEffects?.openingStampCrop
+    ).toEqual(crop);
+    dispose();
+  });
+
   it('현재 포스터·본문·미업로드 사진을 복사하고 원본 File과 편집 상태를 보존한다', () => {
     const file = new File(['photo'], 'our-photo.webp', { type: 'image/webp' });
     const state = useEditorStore.getState();
@@ -58,6 +107,76 @@ describe('저장 전 초대장 미리보기 데이터', () => {
     expect(useEditorStore.getState().titleData).toBe(originalTitle);
     state.reset();
     expect(useEditorStore.getState().stylePresetId).toBeUndefined();
+    dispose();
+  });
+
+  it('하객 미리보기에 편집된 오프닝 문구와 사진 영역만 전달한다', () => {
+    useEditorStore.getState().updateInvitationEffects({ opening: 'gift' });
+    const { snapshot, dispose } = createPreviewSnapshot(
+      'data:image/png;base64,cover',
+      [
+        { type: 'Textbox', id: 'firstBirthday_03-8', text: '하연의 첫 생일' },
+        { type: 'Textbox', id: 'firstBirthday_03-9', text: '첫돌 잔치' },
+        { type: 'Textbox', id: 'private-draft-id', text: '숨겨진 문구' },
+        {
+          type: 'Image',
+          src: 'https://example.com/private-photo',
+          slot: { filled: true, aspectMode: 'cover' },
+          slotFrameAngle: 0,
+          slotFrameLeft: 187.5,
+          slotFrameTop: 391,
+          slotFrameWidth: 277,
+          slotFrameHeight: 304,
+        },
+      ]
+    );
+    const parsed = parsePreviewSnapshot(JSON.parse(JSON.stringify(snapshot)));
+
+    expect(parsed?.openingDesign).toMatchObject({
+      posterTitle: '하연의 첫 생일',
+      posterOccasion: '첫돌 잔치',
+      posterPhotoCrop: {
+        x: 49 / 375,
+        y: 239 / 812,
+        width: 277 / 375,
+        height: 304 / 812,
+      },
+    });
+    expect(parsed?.payload.mainPoster.objects).toEqual([]);
+    expect(JSON.stringify(parsed)).not.toMatch(
+      /private-draft-id|private-photo/
+    );
+    dispose();
+  });
+
+  it('손글씨 미리보기에는 공개된 이름 역할만 전달한다', () => {
+    useEditorStore
+      .getState()
+      .updateInvitationEffects({ opening: 'handwriting' });
+    const { snapshot, dispose } = createPreviewSnapshot(
+      'data:image/png;base64,cover',
+      [
+        {
+          type: 'Textbox',
+          name: 'invitation-opening:text-1781771498353',
+          text: '새 신랑',
+        },
+        {
+          type: 'Textbox',
+          name: 'invitation-opening:wedding_02_kor-bride',
+          text: '새 신부',
+        },
+        { type: 'Textbox', id: 'other-1', text: '기타 문구' },
+      ]
+    );
+
+    const parsed = parsePreviewSnapshot(JSON.parse(JSON.stringify(snapshot)));
+
+    expect(parsed?.openingDesign?.posterNames).toEqual(['새 신랑', '새 신부']);
+    expect(parsed?.payload.bulkData.invitationEffects?.opening).toBe(
+      'handwriting'
+    );
+    expect(JSON.stringify(parsed)).not.toContain('기타 문구');
     dispose();
   });
 

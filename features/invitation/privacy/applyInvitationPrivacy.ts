@@ -8,6 +8,7 @@ import { createBirthdateRedactor } from './redactLabeledBirthdates';
 import {
   getActivePrivacyFields,
   hideCustomShareText,
+  hideOpeningPosterArtwork,
   type InvitationPrivacyField,
 } from './settings';
 
@@ -307,8 +308,25 @@ export function applyInvitationPrivacy(
       : {}),
   };
 
+  const effects = payload.bulkData.invitationEffects;
+  const hideOpeningMessage =
+    (hidePoster || hideCustomShareText(fields)) && effects?.openingMessage;
+  const hideStampCrop =
+    hideOpeningPosterArtwork(fields) && effects?.openingStampCrop;
+  const publicEffects =
+    effects && (hideOpeningMessage || hideStampCrop)
+      ? { ...effects }
+      : undefined;
+  if (publicEffects && hideOpeningMessage) delete publicEffects.openingMessage;
+  if (publicEffects && hideStampCrop) delete publicEffects.openingStampCrop;
   return {
     ...payload,
+    ...(publicEffects && {
+      bulkData: {
+        ...payload.bulkData,
+        invitationEffects: publicEffects,
+      },
+    }),
     blocks: payload.blocks.map(block => {
       const redacted = redactBlock(block, fields);
       if (!redactBirthdates) return redacted;

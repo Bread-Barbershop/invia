@@ -20,6 +20,7 @@ import {
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 
 import { SHOWCASE_ACTION_CLASS_NAME } from './showcaseActionStyles';
+import ShowcaseGalleryEffects from './ShowcaseGalleryEffects';
 
 import type { ReactNode, RefObject } from 'react';
 
@@ -33,9 +34,11 @@ export function useShowcasePreview() {
 export default function ShowcasePreviewProvider({
   children,
   invitationIds,
+  galleryEffects = false,
 }: {
   children: ReactNode;
   invitationIds?: readonly string[];
+  galleryEffects?: boolean;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const close = useCallback(() => setSelectedId(null), []);
@@ -57,6 +60,7 @@ export default function ShowcasePreviewProvider({
         <ShowcasePreviewModal
           invitations={invitations}
           index={index}
+          galleryEffects={galleryEffects}
           onSelect={setSelectedId}
           onClose={close}
         />
@@ -68,11 +72,13 @@ export default function ShowcasePreviewProvider({
 function ShowcasePreviewModal({
   invitations,
   index,
+  galleryEffects,
   onSelect,
   onClose,
 }: {
   invitations: readonly ShowcaseInvitation[];
   index: number;
+  galleryEffects: boolean;
   onSelect: (id: string) => void;
   onClose: () => void;
 }) {
@@ -121,6 +127,19 @@ function ShowcasePreviewModal({
       (index + direction + invitations.length) % invitations.length;
     onSelect(invitations[nextIndex].id);
   }
+
+  const frame = (
+    <div
+      className={`relative h-full w-full max-w-[430px] overflow-hidden bg-white ${galleryEffects ? '' : 'shadow-[0_4px_32px_#0000000d] min-[800px]:rounded-t-[18px]'}`}
+    >
+      <PreviewFrame
+        key={design.id}
+        id={design.id}
+        name={design.name}
+        iframeRef={iframeRef}
+      />
+    </div>
+  );
 
   return (
     <dialog
@@ -218,14 +237,17 @@ function ShowcasePreviewModal({
           </aside>
 
           <div className="relative flex min-h-0 flex-1 justify-center bg-[#E8E7E2] min-[800px]:p-6 min-[800px]:pb-0">
-            <div className="relative h-full w-full max-w-[430px] overflow-hidden bg-white shadow-[0_4px_32px_#0000000d] min-[800px]:rounded-t-[18px]">
-              <PreviewFrame
+            {galleryEffects ? (
+              <ShowcaseGalleryEffects
                 key={design.id}
-                id={design.id}
-                name={design.name}
+                design={design}
                 iframeRef={iframeRef}
-              />
-            </div>
+              >
+                {frame}
+              </ShowcaseGalleryEffects>
+            ) : (
+              frame
+            )}
           </div>
         </div>
 

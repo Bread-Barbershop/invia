@@ -10,7 +10,7 @@
 | ----------- | -------------------- | ------ | ------------------- |
 | showcase-0  | wedding_10.webp      | 웨딩   | 클래식 모먼트       |
 | showcase-1  | wedding_01.webp      | 웨딩   | 어반 모노크롬       |
-| showcase-2  | wedding_02_eng.webp  | 웨딩   | 블루 스카이         |
+| showcase-2  | wedding_02_kor.webp  | 웨딩   | 블루 스카이         |
 | showcase-3  | wedding_03.webp      | 웨딩   | 선라이트 가든       |
 | showcase-4  | wedding_04.webp      | 웨딩   | 로맨틱 레터         |
 | showcase-5  | wedding_05.webp      | 웨딩   | 오거스트 에디토리얼 |

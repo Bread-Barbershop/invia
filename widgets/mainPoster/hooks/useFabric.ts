@@ -75,8 +75,8 @@ export const useFabric = () => {
     if (isUpdating.current || isRestoringCanvasState.current || !canvas) return;
 
     // 객체 상태 직렬화 시 filters 등 커스텀 속성 및 잠금 관련 속성 포함
-    const json = JSON.stringify(
-      canvas.toObject([
+    const json = JSON.stringify({
+      ...canvas.toObject([
         'filters',
         'id',
         'name',
@@ -112,8 +112,9 @@ export const useFabric = () => {
         'slotImageBaseScale',
         'slotImageOffsetX',
         'slotImageOffsetY',
-      ])
-    );
+      ]),
+      openingTemplateType: canvas.get('openingTemplateType') ?? null,
+    });
 
     const prevState = undoStack.current[undoStack.current.length - 1];
     if (prevState === json) return;
@@ -712,6 +713,7 @@ export const useFabric = () => {
       'slotImageBaseScale',
       'slotImageOffsetX',
       'slotImageOffsetY',
+      'openingTemplateType',
     ];
     const json = canvas.toObject(propertiesToInclude);
     json.objects = filteredData.map(obj => obj.toObject(propertiesToInclude));

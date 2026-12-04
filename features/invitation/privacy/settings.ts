@@ -99,3 +99,11 @@ export function hideCustomShareText(
     fields.has('location')
   );
 }
+
+export function hideOpeningPosterArtwork(
+  fields: ReadonlySet<InvitationPrivacyField>
+) {
+  return (
+    fields.has('poster') || fields.has('media') || hideCustomShareText(fields)
+  );
+}

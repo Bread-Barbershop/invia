@@ -13,7 +13,10 @@ import InvitationChapter, {
   getBlockSectionStyle,
   getBlockTitleColor,
 } from '@/components/organisms/invitation-chapter/InvitationChapter';
-import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
+import {
+  InvitationVisualEffects,
+  type InvitationOpeningPoster,
+} from '@/components/organisms/visualEffects/VisualEffectsPreview';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
 import { blockRegistry } from '@/shared/data/registry/registry';
 import { getFontFaces } from '@/shared/fonts/fontRegistry';
@@ -64,6 +67,7 @@ function GuestRenderer({
   checklistStorageScope,
   isGuestPage: isGuestPageOverride,
   showVisualEffects = true,
+  openingPoster,
   renderBlock,
 }: {
   blocks: NormalizedGuestPayload['blocks'];
@@ -73,6 +77,7 @@ function GuestRenderer({
   checklistStorageScope?: string;
   isGuestPage?: boolean;
   showVisualEffects?: boolean;
+  openingPoster?: InvitationOpeningPoster;
   renderBlock?: (
     block: GuestRendererBlock,
     view: React.ReactNode
@@ -147,6 +152,7 @@ function GuestRenderer({
           <InvitationVisualEffects
             effects={effects}
             backgroundColor={bulkData.backgroundColor}
+            {...openingPoster}
           />
         )}
         {blocks.map(block => {

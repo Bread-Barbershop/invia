@@ -7,6 +7,11 @@ import type { MealMenuStyle } from '@/components/organisms/mealMenu/mealMenuCont
 import type { NoticePresetId } from '@/components/organisms/notice/noticeList';
 import type { CalendarCardType } from '@/shared/data/template/componentTemplate';
 
+export const DEFAULT_SHOWCASE_COUPLE = {
+  groom: '박민성',
+  bride: '김아현',
+} as const;
+
 export type ShowcaseSection =
   | {
       component: 'greeting';

@@ -17,8 +17,13 @@ import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/shallow';
 
 import LoadingSpinner from '@/shared/assets/icons/loadingSpinner.svg';
+import {
+  POSTER_CANVAS_HEIGHT,
+  POSTER_CANVAS_WIDTH,
+} from '@/shared/constants/posterCanvas';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { cn } from '@/shared/utils/cn';
+import { normalizeOpeningEventType } from '@/shared/utils/invitationOpenings';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 
 import { useImageUploadPreparation } from '../hooks/useImageUploadPreparation';
@@ -236,7 +241,11 @@ export const MainPosterPreview = () => {
           typeof initialData === 'string'
             ? JSON.parse(initialData)
             : initialData;
-        const jsonData = restoreLegacyPosterBackground(savedPoster);
+        const jsonData = restoreLegacyPosterBackground({
+          ...savedPoster,
+          openingTemplateType:
+            normalizeOpeningEventType(savedPoster?.openingTemplateType) ?? null,
+        });
 
         await preloadFonts(jsonData);
         if (signal.aborted) return;
@@ -320,8 +329,8 @@ export const MainPosterPreview = () => {
     if (!canvasRef.current) return;
 
     const fabricCanvas = new Canvas(canvasRef.current, {
-      width: 375,
-      height: 812,
+      width: POSTER_CANVAS_WIDTH,
+      height: POSTER_CANVAS_HEIGHT,
       backgroundColor: '#ffffff',
       fireRightClick: true,
       stopContextMenu: true,

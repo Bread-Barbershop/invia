@@ -17,6 +17,43 @@ import {
 
 const originalFetch = global.fetch;
 
+const expectedOpeningTextNames: Partial<
+  Record<string, Readonly<Record<string, string>>>
+> = {
+  '/templates/json/wedding_01.v1.json': {
+    'text-1781770126074': 'invitation-opening:text-1781770126074',
+    'text-1781770219122': 'invitation-opening:text-1781770219122',
+    'wedding_01-bride': 'invitation-opening:wedding_01-bride',
+    'text-1781770371293': 'invitation-opening:text-1781770371293',
+  },
+  '/templates/json/wedding_02_kor.v1.json': {
+    'text-1781770854585': 'invitation-opening:text-1781770854585',
+    'text-1781771141547': 'invitation-opening:text-1781771141547',
+    'text-1781771498353': 'invitation-opening:text-1781771498353',
+    'wedding_02_kor-bride': 'invitation-opening:wedding_02_kor-bride',
+  },
+  '/templates/json/wedding_03.v1.json': {
+    'text-1781574611981': 'invitation-opening:text-1781574611981',
+    'text-1781574740181': 'invitation-opening:text-1781574740181',
+    'text-1781574795570': 'invitation-opening:text-1781574795570',
+  },
+  '/templates/json/firstBirthday_03.v1.json': {
+    'firstBirthday_03-8': 'invitation-opening:firstBirthday_03-8',
+    'firstBirthday_03-9': 'invitation-opening:firstBirthday_03-9',
+    'firstBirthday_03-17': 'invitation-opening:firstBirthday_03-17',
+  },
+  '/templates/json/firstBirthday_09.v1.json': {
+    'firstBirthday_09-34': 'invitation-opening:firstBirthday_09-34',
+    'firstBirthday_09-98': 'invitation-opening:firstBirthday_09-98',
+    'firstBirthday_09-99': 'invitation-opening:firstBirthday_09-99',
+  },
+  '/templates/json/wedding_15.v1.json': {
+    'wedding_15-1': 'invitation-opening:wedding_15-1',
+    'wedding_15-2': 'invitation-opening:wedding_15-2',
+    'wedding_15-5': 'invitation-opening:wedding_15-5',
+  },
+};
+
 const readOriginal = (url: string) =>
   JSON.parse(
     readFileSync(join(process.cwd(), 'public', url.replace(/^\//, '')), 'utf8')
@@ -251,14 +288,25 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
       expect(withoutFreshIds(editor.blocks)).toEqual(
         withoutFreshIds(preview.blocks)
       );
-      expect(editor.posterJson.objects).toHaveLength(
-        (sourcePoster.objects as unknown[]).length
-      );
+      const originalObjects = sourcePoster.objects as Record<string, unknown>[];
+      const expectedNames = expectedOpeningTextNames[original.jsonUrl];
+      const expectedPoster = expectedNames
+        ? {
+            ...sourcePoster,
+            objects: originalObjects.map(object => {
+              const id = object.id;
+              return typeof id === 'string' && Object.hasOwn(expectedNames, id)
+                ? { ...object, name: expectedNames[id] }
+                : object;
+            }),
+          }
+        : sourcePoster;
+
+      expect(editor.posterJson.objects).toHaveLength(originalObjects.length);
       expect(withoutFreshIds(editor.posterJson)).toEqual(
-        withoutFreshIds(sourcePoster)
+        withoutFreshIds({ ...expectedPoster, openingTemplateType: design.type })
       );
 
-      const originalObjects = sourcePoster.objects as Record<string, unknown>[];
       const objects = editor.posterJson.objects as Record<string, unknown>[];
       expect(objects.map(object => object.type)).toEqual(
         originalObjects.map(object => object.type)

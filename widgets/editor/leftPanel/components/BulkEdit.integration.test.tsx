@@ -95,6 +95,34 @@ describe('일괄 편집 즉시 반영', () => {
     preview.dispose();
   });
 
+  it('리본 오프닝을 꾸미고 같은 설정으로 하객 미리보기를 시작한다', () => {
+    render(<BulkEdit />);
+    fireEvent.click(screen.getByRole('combobox', { name: '오프닝' }));
+    fireEvent.click(screen.getByRole('option', { name: '리본 풀기' }));
+
+    const ribbonColors = within(
+      screen.getByRole('group', { name: '리본 색상' })
+    );
+    fireEvent.click(ribbonColors.getByRole('button', { name: '세이지' }));
+    fireEvent.change(screen.getByRole('textbox', { name: '오프닝 문구' }), {
+      target: { value: '함께 축하해 주세요' },
+    });
+    fireEvent.change(screen.getByRole('slider', { name: '오프닝 속도' }), {
+      target: { value: '1.25' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: '처음부터 보기' }));
+
+    const preview = createPreviewSnapshot('data:image/png;base64,test');
+    expect(preview.snapshot.payload.bulkData.invitationEffects).toEqual({
+      opening: 'ribbon',
+      openingColor: '#526b5e',
+      openingMessage: '함께 축하해 주세요',
+      openingSpeed: 1.25,
+    });
+    expect(useEditorStore.getState().invitationEffectsReplay).toBe(1);
+    preview.dispose();
+  });
+
   it('종이 컨페티 배경 효과와 표시 범위를 미리보기에 전달한다', () => {
     render(<BulkEdit />);
     const effect = screen.getByRole('combobox', { name: '배경 효과' });

@@ -21,12 +21,15 @@ import {
   resolveBlockAmbientEffect,
   type ResolvedInvitationEffects,
 } from '@/shared/utils/invitationEffects';
+import type { OpeningPosterCrop } from '@/shared/utils/invitationOpeningPoster';
+import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
 import {
   boundedMotionNumber,
   MOTION_EASINGS,
   resolveMotionEasing,
 } from '@/shared/utils/motionSettings';
 
+import { CanvasOpeningOverlay } from './CanvasOpeningOverlay';
 import { AmbientParticles, ParticleLayer } from './ParticleLayer';
 
 import type {
@@ -162,6 +165,7 @@ function EnvelopeIntro({
         role="dialog"
         onKeyDown={event => {
           if (event.key === 'Escape') {
+            event.preventDefault();
             event.stopPropagation();
             onOpened();
           }
@@ -178,6 +182,15 @@ function EnvelopeIntro({
           </button>
         )}
         {envelope}
+        {scope === 'frame' && (
+          <button
+            type="button"
+            className="invia-intro-button"
+            onClick={onOpened}
+          >
+            건너뛰기
+          </button>
+        )}
       </div>
     );
   }
@@ -193,15 +206,32 @@ function EnvelopeIntro({
       }}
     >
       {envelope}
+      <button type="button" className="invia-intro-button" onClick={onOpened}>
+        건너뛰기
+      </button>
     </dialog>
   );
 }
 
-type InvitationVisualEffectsProps = {
+export type InvitationOpeningPoster = {
+  posterUrl?: string;
+  posterTitle?: string;
+  posterNames?: readonly string[];
+  posterDate?: string;
+  posterOccasion?: string;
+  posterEventType?: string;
+  photoUrl?: string;
+  posterPhotoCrop?: OpeningPosterCrop;
+  stampCrop?: OpeningPosterCrop;
+  galleryPreview?: boolean;
+};
+
+type InvitationVisualEffectsProps = InvitationOpeningPoster & {
   effects: ResolvedInvitationEffects;
   scope?: EffectsScope;
   contentRef?: RefObject<HTMLElement | null>;
   backgroundColor?: string;
+  onOpeningComplete?: () => void;
 };
 
 function InvitationEffectsLayers({
@@ -209,21 +239,40 @@ function InvitationEffectsLayers({
   scope = 'viewport',
   contentRef,
   backgroundColor,
+  onOpeningComplete,
+  ...poster
 }: InvitationVisualEffectsProps) {
   const [opened, setOpened] = useState(effects.opening === 'direct');
-  const reveal = useCallback(() => setOpened(true), []);
+  const revealed = useRef(false);
+  const reveal = useCallback(() => {
+    if (revealed.current) return;
+    revealed.current = true;
+    setOpened(true);
+    onOpeningComplete?.();
+  }, [onOpeningComplete]);
   const contained = scope !== 'viewport';
+  const { opening, advancedOpening } = effects;
 
   return (
     <>
-      {scope !== 'editor' && (
+      {(isAdvancedOpening(opening) ? opened : scope !== 'editor') && (
         <AmbientParticles
           effects={effects}
           placement="screen"
           contained={contained}
         />
       )}
-      {!opened && (
+      {!opened && isAdvancedOpening(opening) && advancedOpening && (
+        <CanvasOpeningOverlay
+          {...poster}
+          {...advancedOpening}
+          kind={opening}
+          contentRef={contentRef}
+          contained={contained}
+          onComplete={reveal}
+        />
+      )}
+      {!opened && opening === 'envelope' && (
         <EnvelopeIntro
           {...effects.openingMotion}
           scope={scope}
@@ -241,8 +290,7 @@ const subscribeToHydration = () => () => {};
 export function InvitationVisualEffects({
   effects,
   scope = 'viewport',
-  contentRef,
-  backgroundColor,
+  ...props
 }: InvitationVisualEffectsProps) {
   const mounted = useSyncExternalStore(
     subscribeToHydration,
@@ -260,8 +308,7 @@ export function InvitationVisualEffects({
       key={effects.opening}
       effects={effects}
       scope={scope}
-      contentRef={contentRef}
-      backgroundColor={backgroundColor}
+      {...props}
     />
   );
   return scope === 'viewport' ? createPortal(layers, document.body) : layers;

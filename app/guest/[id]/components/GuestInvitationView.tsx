@@ -12,6 +12,11 @@ import { cn } from '@/shared/utils/cn';
 import { effectiveStylePreset } from '@/shared/utils/effectiveStylePreset';
 import { isDarkInvitationBackground } from '@/shared/utils/invitationBackgroundColor';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
+import {
+  resolveSavedOpeningPoster,
+  type OpeningPosterDesign,
+} from '@/shared/utils/invitationOpeningPoster';
+import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
 import { titleFromSavedInvitation } from '@/shared/utils/invitationTitle';
 
 import GuestBgm from './GuestBgm';
@@ -32,6 +37,7 @@ type GuestInvitationViewProps = {
   localAudioSrc?: string | null;
   showScreenEffects?: boolean;
   fitPosterToViewport?: boolean;
+  openingDesign?: OpeningPosterDesign;
 };
 
 function GuestInvitationView({
@@ -43,6 +49,7 @@ function GuestInvitationView({
   localAudioSrc,
   showScreenEffects,
   fitPosterToViewport,
+  openingDesign,
 }: GuestInvitationViewProps) {
   const bulkData = useMemo(
     () =>
@@ -65,6 +72,20 @@ function GuestInvitationView({
   )
     ? undefined
     : titleFromSavedInvitation(payload);
+
+  const effects = resolveInvitationEffects(
+    bulkData.invitationEffects,
+    payload.blocks
+  );
+  const openingPoster =
+    showScreenEffects !== false && isAdvancedOpening(effects.opening)
+      ? resolveSavedOpeningPoster(
+          payload,
+          effects.opening,
+          { mode: imageResolveMode, folderId: previewFolderId },
+          openingDesign
+        )
+      : undefined;
 
   return (
     <DriveImageResolveModeProvider
@@ -98,13 +119,7 @@ function GuestInvitationView({
                 title={invitationTitle}
                 fitToViewport={fitPosterToViewport}
               />
-              <AmbientParticles
-                effects={resolveInvitationEffects(
-                  payload.bulkData.invitationEffects,
-                  payload.blocks
-                )}
-                placement="poster"
-              />
+              <AmbientParticles effects={effects} placement="poster" />
             </div>
           )}
           <div className="mx-auto w-full">
@@ -115,6 +130,7 @@ function GuestInvitationView({
                 renderHints={payload.renderHints}
                 activePrivacyFields={payload.activePrivacyFields}
                 checklistStorageScope={checklistStorageScope}
+                openingPoster={openingPoster}
                 {...(showScreenEffects === false && {
                   showVisualEffects: false,
                 })}
