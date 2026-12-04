@@ -49,6 +49,10 @@
 [data-invia-ambient='aurora'] .invia-atmosphere-wash {
   animation-name: invia-ambient-aurora;
 }
+[data-invia-ambient='clouds'] .invia-atmosphere-wash {
+  animation-name: invia-ambient-cloud-bank;
+  animation-timing-function: linear;
+}
 .invia-atmosphere-rain {
   animation-name: invia-ambient-rain;
   animation-timing-function: linear;
@@ -354,6 +358,27 @@
         0
       )
       scale(0.88) rotate(var(--ambient-turn));
+  }
+}
+@keyframes invia-ambient-cloud-bank {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  29%,
+  72% {
+    opacity: var(--ambient-alpha);
+  }
+  from {
+    transform: translate3d(-55%, -42%, 0) scale(1.04);
+  }
+  to {
+    transform: translate3d(
+        calc(-55% + var(--ambient-dx)),
+        calc(-42% + var(--ambient-dy)),
+        0
+      )
+      scale(1.09) rotate(var(--ambient-turn));
   }
 }
 @keyframes invia-ambient-rain {

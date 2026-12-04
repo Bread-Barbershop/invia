@@ -152,6 +152,7 @@ const loadScenes = {
 } satisfies Record<AdvancedOpening, () => Promise<SceneDefinition>>;
 
 const ARTWORK_WAIT_MS = 1000;
+const SCENE_WAIT_MS = 5000;
 
 type PointerLocation = { pointerId: number; clientX: number; clientY: number };
 type Drag = {
@@ -220,6 +221,7 @@ export function mountOpeningPlayer(
   let pendingArtwork = 0;
   let artworkBudgetExpired = false;
   let artworkTimer: number | undefined;
+  let sceneTimer: number | undefined;
   let cancelPoster: (() => void) | undefined;
   let cancelPhoto: (() => void) | undefined;
   const cancelExtraPhotos: Array<() => void> = [];
@@ -248,17 +250,22 @@ export function mountOpeningPlayer(
 
   function render() {
     if (!sceneScale || !scene) return;
-    scene({
-      time,
-      sidePull,
-      bounds,
-      rasterScale: physicalScale,
-      poster,
-      photo,
-      photos: photos.filter((image): image is HTMLImageElement =>
-        Boolean(image)
-      ),
-    });
+    try {
+      scene({
+        time,
+        sidePull,
+        bounds,
+        rasterScale: physicalScale,
+        poster,
+        photo,
+        photos: photos.filter((image): image is HTMLImageElement =>
+          Boolean(image)
+        ),
+      });
+    } catch {
+      finish();
+      return;
+    }
     const handoff = isKnot ? 0.53 : 0.24;
     const progress =
       customization?.transition === 'cut'
@@ -298,6 +305,7 @@ export function mountOpeningPlayer(
     if (disposed || mode === 'done') return;
     cancelPaint();
     window.clearTimeout(artworkTimer);
+    window.clearTimeout(sceneTimer);
     cancelPoster?.();
     cancelPhoto?.();
     cancelExtraPhotos.forEach(cancel => cancel());
@@ -573,6 +581,7 @@ export function mountOpeningPlayer(
     dragMotion: motion,
   }: SceneDefinition) {
     if (disposed || mode === 'done' || !context) return;
+    window.clearTimeout(sceneTimer);
     duration = sceneDuration;
     if (customization?.duration) {
       multiplier = (sceneDuration / customization.duration) * speedMultiplier;
@@ -623,6 +632,7 @@ export function mountOpeningPlayer(
   media?.addEventListener?.('change', onMotionPreferenceChange);
   loadArtwork();
   if (sceneLoading && (!auto || !media?.matches)) {
+    sceneTimer = window.setTimeout(finish, SCENE_WAIT_MS);
     if (auto) {
       artworkTimer = window.setTimeout(() => {
         artworkBudgetExpired = true;
@@ -652,6 +662,7 @@ export function mountOpeningPlayer(
       disposed = true;
       cancelPaint();
       window.clearTimeout(artworkTimer);
+      window.clearTimeout(sceneTimer);
       drag = null;
       observer?.disconnect();
       window.removeEventListener('resize', measure);

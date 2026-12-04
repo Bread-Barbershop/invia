@@ -78,7 +78,7 @@ export const AMBIENT_PRESETS = {
   },
   cherryBlossoms: {
     glyph: 'cherry',
-    track: 'tumble',
+    track: 'fall',
     count: 13,
     size: 17,
     seconds: 14.5,
@@ -109,6 +109,7 @@ export const AMBIENT_PRESETS = {
     flow: [1.18, 0.23],
     sway: 29,
     turn: 120,
+    alpha: 0.9,
   },
   greenLeaves: {
     glyph: 'leaf',

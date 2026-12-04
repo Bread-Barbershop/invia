@@ -2,6 +2,8 @@ import { waitFor } from '@testing-library/react';
 
 import { mountOpeningPlayer, type OpeningOptions } from './openingPlayer';
 
+const mockPolaroidPaint = jest.fn();
+
 jest.mock('./giftScene', () => ({
   ...jest.requireActual('./giftScene'),
   createGiftScene: () => jest.fn(),
@@ -14,7 +16,13 @@ jest.mock('./ribbonScene', () => ({
 
 jest.mock('./polaroidScene', () => ({
   POLAROID_DURATION: 3.8,
-  createPolaroidScene: () => jest.fn(),
+  createPolaroidScene: () => mockPolaroidPaint,
+}));
+
+// The chunk promise stays pending when a connection drops mid-request.
+jest.mock('./cinemaScenes', () => ({
+  __esModule: true,
+  then: () => {},
 }));
 
 jest.mock('./birthdayPostScene', () => ({
@@ -26,7 +34,11 @@ describe('매듭 오프닝 재생', () => {
   const path = globalThis.Path2D;
   const matchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
 
-  function setup(reducedMotion = false, kind: OpeningOptions['kind'] = 'gift') {
+  function setup(
+    reducedMotion = false,
+    kind: OpeningOptions['kind'] = 'gift',
+    options: Omit<OpeningOptions, 'kind'> = {}
+  ) {
     const stage = document.createElement('button');
     const canvas = document.createElement('canvas');
     const onComplete = jest.fn();
@@ -67,7 +79,7 @@ describe('매듭 오프닝 재생', () => {
     const player = mountOpeningPlayer(
       stage,
       canvas,
-      { kind },
+      { kind, ...options },
       onMode,
       onComplete
     );
@@ -76,6 +88,8 @@ describe('매듭 오프닝 재생', () => {
   }
 
   afterEach(() => {
+    mockPolaroidPaint.mockReset();
+    jest.useRealTimers();
     jest.restoreAllMocks();
     Object.defineProperty(globalThis, 'Path2D', {
       configurable: true,
@@ -135,6 +149,49 @@ describe('매듭 오프닝 재생', () => {
 
     expect(onMode.mock.calls).toEqual([['idle'], ['playing']]);
     expect(frames.size).toBe(1);
+    player.dispose();
+  });
+
+  it('재생 중 장면 그리기가 실패하면 본문을 열고 다음 프레임을 만들지 않는다', async () => {
+    const { player, ready, frames, onComplete } = setup(false, 'polaroid');
+    await ready();
+    mockPolaroidPaint.mockImplementationOnce(() => { throw new Error('Unsupported image'); });
+    const [next] = frames.entries();
+    frames.delete(next[0]);
+    next[1](33);
+
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(frames.size).toBe(0);
+    player.dispose();
+  });
+
+  it('장면 모듈이 제한 시간 안에 도착하지 않으면 본문을 연다', async () => {
+    jest.useFakeTimers();
+    const { player, onComplete } = setup(false, 'memoryCollage');
+    await jest.advanceTimersByTimeAsync(6_000);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    player.dispose();
+  });
+
+  it('이미 로드된 탭 방식 오프닝은 열려고 누를 때까지 기다린다', async () => {
+    jest.useFakeTimers();
+    const { player, ready, onComplete } = setup(false, 'birthdayPost');
+    await ready();
+    jest.advanceTimersByTime(6_000);
+    expect(onComplete).not.toHaveBeenCalled();
+    player.dispose();
+  });
+
+  it('사진 숨김을 선택하면 대표 표지와 선택 사진을 요청하지 않는다', async () => {
+    const createImage = jest.spyOn(window, 'Image');
+    const { player, ready } = setup(false, 'polaroid', {
+      posterUrl: '/cover.webp',
+      photoUrl: '/photo.webp',
+      photoUrls: ['/album.webp'],
+      customization: { photoSource: 'none' },
+    });
+    await ready();
+    expect(createImage).not.toHaveBeenCalled();
     player.dispose();
   });
 

@@ -2,8 +2,13 @@ import {
   normalizeInvitationEffects,
   resolveInvitationEffects,
 } from './invitationEffects';
+import { defaultOpeningMessage } from './openingCustomization';
 
 describe('초대장 오프닝 복원', () => {
+  it('시네마틱은 기본 문구를 덮어쓰지 않아 공개 이름을 영화 제목으로 쓴다', () => {
+    expect(defaultOpeningMessage('cinematic', 'wedding')).toBeUndefined();
+    expect(defaultOpeningMessage('editorial', 'wedding')).toBe('The Beginning of Forever');
+  });
   it('새 타이포 오프닝 설정을 정규화하고 맞지 않는 사진 설정을 제거한다', () => {
     const settings = normalizeInvitationEffects({
       opening: 'typewriter',
