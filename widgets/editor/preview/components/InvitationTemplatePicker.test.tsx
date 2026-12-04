@@ -93,7 +93,7 @@ describe('InvitationTemplatePicker', () => {
         onApply={jest.fn()}
       />
     );
-    fireEvent.click(screen.getByRole('checkbox', { name: '큰 글씨만 보기' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: '큰 글씨 표지만 보기' }));
     expect(
       screen.getByRole('button', { name: '칠순 감사연 템플릿 선택' })
     ).toBeVisible();
