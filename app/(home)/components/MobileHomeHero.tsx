@@ -1,6 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
+import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import NoticeConfirmButton from '@/components/atoms/button/NoticeConfirmButton';
@@ -158,8 +159,7 @@ function MobileHomeHero() {
                 className="select-none whitespace-nowrap text-[32px] font-black leading-[1.12] tracking-[-0.01em]"
               >
                 우리의 이야기
-                <br />
-                첫 시작은 초대장으로
+                <br />첫 시작은 초대장으로
               </p>
               <p className="max-w-full select-none break-keep text-[12px] font-medium leading-[1.5] tracking-[-0.01em]">
                 폰트·컬러·레이아웃까지, 우리만의 시그니처로 마무리해요.
@@ -173,18 +173,40 @@ function MobileHomeHero() {
             onPreview={openPreview}
           />
 
-          <button
-            type="button"
-            onClick={() => setIsPcGuideOpen(true)}
-            className="
-              mt-[27px] inline-flex cursor-pointer items-center justify-center rounded-full
-              bg-[#121212] px-10 py-[13.5px] text-[14px] font-semibold
-              leading-none tracking-[-0.01em] text-white transition-all
-              hover:bg-[#202020] active:bg-[#0D0D0D]
-            "
-          >
-            무료로 제작하기
-          </button>
+          {/*
+           * 모바일 방문자는 PC 제작 화면에 막히므로, 휴대폰에서도 끝까지 볼 수 있는
+           * 갤러리 둘러보기를 첫 화면의 주 행동으로 둔다. 제작 진입은 PC 안내와 함께
+           * 보조 행동으로 남겨, 버튼이 막다른 길이 되지 않게 한다. (P3)
+           */}
+          <div className="mx-auto mt-[27px] grid w-fit max-w-full auto-rows-fr gap-2">
+            <Link
+              href="/gallery"
+              className="
+                inline-flex min-h-12 cursor-pointer items-center justify-center
+                rounded-full bg-[#121212] px-10 py-[13.5px] text-[14px] font-semibold
+                leading-none tracking-[-0.01em] text-white transition-all
+                hover:bg-[#202020] active:bg-[#0D0D0D]
+                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5ca9]
+              "
+            >
+              초대장 디자인 둘러보기
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setIsPcGuideOpen(true)}
+              aria-haspopup="dialog"
+              className="
+                inline-flex min-h-12 cursor-pointer items-center justify-center
+                rounded-full border border-black/15 bg-white px-5 py-3
+                text-[14px] font-semibold leading-none tracking-[-0.01em]
+                text-[#33363a] transition-colors hover:border-black/25
+                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5ca9]
+              "
+            >
+              무료로 제작하기 (PC)
+            </button>
+          </div>
 
           <MobileHomeQuickLinks />
         </div>
@@ -215,18 +237,21 @@ function MobileHomeHero() {
               <div className="min-h-0 w-full flex-1 overflow-y-auto overscroll-contain">
                 <h2
                   id="mobile-pc-guide-title"
-                  className="break-keep text-[20px] font-bold leading-7 tracking-[-0.01em]"
+                  className="break-keep text-[20px] font-bold leading-7 tracking-[-0.01em] text-balance"
                 >
-                  {DESKTOP_CONTENT_MIN_WIDTH}px 이상의 브라우저에서 이용해
-                  주세요!
+                  초대장은 PC에서 만들어 주세요
                 </h2>
                 <p
                   id="mobile-pc-guide-description"
-                  className="mt-6 text-[14px] font-medium leading-[22px]"
+                  className="mt-6 break-keep text-[14px] font-medium leading-[22px] text-balance"
                 >
-                  현재 화면에서는 해당 기능을 이용하기 어려워요.
-                  <br />
-                  브라우저 창을 넓히거나 더 큰 화면에서 이용해 주세요.
+                  <span className="block">
+                    브라우저 창의 너비가 {DESKTOP_CONTENT_MIN_WIDTH}px
+                    이상이어야 해요.
+                  </span>
+                  <span className="block">
+                    PC에서도 이 안내가 보이면 창을 최대화해 주세요.
+                  </span>
                 </p>
               </div>
               <NoticeConfirmButton
