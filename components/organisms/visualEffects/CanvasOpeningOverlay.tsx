@@ -16,10 +16,7 @@ type CanvasOpeningOverlayProps = InvitationOpeningPoster & {
   showPlaybackControls?: boolean;
 };
 
-function OpeningFallback({
-  onComplete,
-  showPlaybackControls = true,
-}: Pick<CanvasOpeningOverlayProps, 'onComplete' | 'showPlaybackControls'>) {
+function OpeningFallback({ onComplete }: { onComplete: () => void }) {
   return (
     <div className="absolute inset-0 flex items-end justify-center bg-[#f7f3ed] p-8">
       <button
@@ -28,7 +25,7 @@ function OpeningFallback({
         data-invia-opening-action
         onClick={onComplete}
       >
-        {showPlaybackControls ? '건너뛰기' : '초대장 보기'}
+        건너뛰기
       </button>
     </div>
   );
@@ -44,7 +41,6 @@ const CanvasOpening = lazy(() =>
 export function CanvasOpeningOverlay({
   contained,
   contentRef,
-  showPlaybackControls = true,
   ...props
 }: CanvasOpeningOverlayProps & {
   contained: boolean;
@@ -82,16 +78,8 @@ export function CanvasOpeningOverlay({
   }, [contained, contentRef]);
 
   const stage = (
-    <Suspense
-      fallback={
-        showPlaybackControls ? (
-          <OpeningFallback onComplete={props.onComplete} />
-        ) : (
-          <div className="absolute inset-0 bg-[#f7f3ed]" aria-hidden="true" />
-        )
-      }
-    >
-      <CanvasOpening {...props} showPlaybackControls={showPlaybackControls} />
+    <Suspense fallback={<OpeningFallback onComplete={props.onComplete} />}>
+      <CanvasOpening {...props} />
     </Suspense>
   );
 

@@ -232,6 +232,7 @@ type InvitationVisualEffectsProps = InvitationOpeningPoster & {
   contentRef?: RefObject<HTMLElement | null>;
   backgroundColor?: string;
   onOpeningComplete?: () => void;
+  showPlaybackControls?: boolean;
 };
 
 function InvitationEffectsLayers({
@@ -240,6 +241,7 @@ function InvitationEffectsLayers({
   contentRef,
   backgroundColor,
   onOpeningComplete,
+  showPlaybackControls = scope !== 'editor',
   ...poster
 }: InvitationVisualEffectsProps) {
   const [opened, setOpened] = useState(effects.opening === 'direct');
@@ -269,7 +271,7 @@ function InvitationEffectsLayers({
           kind={opening}
           contentRef={contentRef}
           contained={contained}
-          showPlaybackControls={scope !== 'editor'}
+          showPlaybackControls={showPlaybackControls}
           onComplete={reveal}
         />
       )}
