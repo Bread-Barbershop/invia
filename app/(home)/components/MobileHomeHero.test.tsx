@@ -66,19 +66,16 @@ describe('모바일 홈 첫 화면 CTA (P3)', () => {
     expect(primary).toHaveAttribute('href', '/gallery');
   });
 
-  it('제작 진입은 PC 안내가 붙은 보조 행동으로 남는다', () => {
+  it('버튼에서 PC 제작을 안내하고 아래에 같은 안내를 반복하지 않는다', () => {
     render(<MobileHomeHero />);
 
     const secondary = screen.getByRole('button', {
       name: '무료로 제작하기 (PC)',
     });
-    expect(secondary).toHaveAttribute(
-      'aria-describedby',
-      'mobile-pc-cta-note'
-    );
+    expect(secondary).toHaveAttribute('aria-haspopup', 'dialog');
     expect(
-      screen.getByText('초대장 제작은 PC에서 이용할 수 있습니다.')
-    ).toHaveAttribute('id', 'mobile-pc-cta-note');
+      screen.queryByText('초대장 제작은 PC에서 이용할 수 있습니다.')
+    ).not.toBeInTheDocument();
   });
 
   it('보조 행동을 누르면 PC 이용 안내가 열린다', () => {
@@ -90,10 +87,13 @@ describe('모바일 홈 첫 화면 CTA (P3)', () => {
       screen.getByRole('button', { name: '무료로 제작하기 (PC)' })
     );
 
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(
-      screen.getByText(/1340px 이상의 브라우저에서 이용해 주세요/)
-    ).toBeInTheDocument();
+    const guide = screen.getByRole('dialog', {
+      name: '초대장은 PC에서 만들어 주세요',
+    });
+    expect(guide).toHaveAccessibleDescription(
+      /브라우저 창의 너비가 1340px 이상/
+    );
+    expect(guide).toHaveTextContent(/창을 최대화해 주세요/);
   });
 
   it('주 행동은 PC 안내 모달을 열지 않는다', () => {

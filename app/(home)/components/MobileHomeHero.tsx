@@ -159,8 +159,7 @@ function MobileHomeHero() {
                 className="select-none whitespace-nowrap text-[32px] font-black leading-[1.12] tracking-[-0.01em]"
               >
                 우리의 이야기
-                <br />
-                첫 시작은 초대장으로
+                <br />첫 시작은 초대장으로
               </p>
               <p className="max-w-full select-none break-keep text-[12px] font-medium leading-[1.5] tracking-[-0.01em]">
                 폰트·컬러·레이아웃까지, 우리만의 시그니처로 마무리해요.
@@ -179,11 +178,11 @@ function MobileHomeHero() {
            * 갤러리 둘러보기를 첫 화면의 주 행동으로 둔다. 제작 진입은 PC 안내와 함께
            * 보조 행동으로 남겨, 버튼이 막다른 길이 되지 않게 한다. (P3)
            */}
-          <div className="mt-[27px] flex w-full flex-col items-center gap-2">
+          <div className="mx-auto mt-[27px] grid w-fit max-w-full auto-rows-fr gap-2">
             <Link
               href="/gallery"
               className="
-                inline-flex min-h-12 w-fit cursor-pointer items-center justify-center
+                inline-flex min-h-12 cursor-pointer items-center justify-center
                 rounded-full bg-[#121212] px-10 py-[13.5px] text-[14px] font-semibold
                 leading-none tracking-[-0.01em] text-white transition-all
                 hover:bg-[#202020] active:bg-[#0D0D0D]
@@ -196,25 +195,17 @@ function MobileHomeHero() {
             <button
               type="button"
               onClick={() => setIsPcGuideOpen(true)}
-              aria-describedby="mobile-pc-cta-note"
+              aria-haspopup="dialog"
               className="
-                inline-flex min-h-9 cursor-pointer items-center justify-center
-                rounded-full border border-black/15 bg-white/55 px-5 py-2
-                text-[12px] font-semibold leading-none tracking-[-0.01em]
-                text-[#33363a] backdrop-blur-xs transition-colors
-                hover:border-black/25 hover:bg-white/80
+                inline-flex min-h-12 cursor-pointer items-center justify-center
+                rounded-full border border-black/15 bg-white px-5 py-3
+                text-[14px] font-semibold leading-none tracking-[-0.01em]
+                text-[#33363a] transition-colors hover:border-black/25
                 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5ca9]
               "
             >
               무료로 제작하기 (PC)
             </button>
-
-            <p
-              id="mobile-pc-cta-note"
-              className="break-keep text-[11px] font-medium leading-[1.45] tracking-[-0.01em] text-[#4d4d4d]"
-            >
-              초대장 제작은 PC에서 이용할 수 있습니다.
-            </p>
           </div>
 
           <MobileHomeQuickLinks />
@@ -246,18 +237,21 @@ function MobileHomeHero() {
               <div className="min-h-0 w-full flex-1 overflow-y-auto overscroll-contain">
                 <h2
                   id="mobile-pc-guide-title"
-                  className="break-keep text-[20px] font-bold leading-7 tracking-[-0.01em]"
+                  className="break-keep text-[20px] font-bold leading-7 tracking-[-0.01em] text-balance"
                 >
-                  {DESKTOP_CONTENT_MIN_WIDTH}px 이상의 브라우저에서 이용해
-                  주세요!
+                  초대장은 PC에서 만들어 주세요
                 </h2>
                 <p
                   id="mobile-pc-guide-description"
-                  className="mt-6 text-[14px] font-medium leading-[22px]"
+                  className="mt-6 break-keep text-[14px] font-medium leading-[22px] text-balance"
                 >
-                  현재 화면에서는 해당 기능을 이용하기 어려워요.
-                  <br />
-                  브라우저 창을 넓히거나 더 큰 화면에서 이용해 주세요.
+                  <span className="block">
+                    브라우저 창의 너비가 {DESKTOP_CONTENT_MIN_WIDTH}px
+                    이상이어야 해요.
+                  </span>
+                  <span className="block">
+                    PC에서도 이 안내가 보이면 창을 최대화해 주세요.
+                  </span>
                 </p>
               </div>
               <NoticeConfirmButton
