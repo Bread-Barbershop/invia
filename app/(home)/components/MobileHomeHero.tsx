@@ -126,7 +126,8 @@ function MobileHomeHero() {
 
   return (
     <>
-      <section className="fixed inset-0 isolate flex h-[var(--mobile-home-viewport-height,100vh)] w-full items-center justify-center overflow-hidden px-5 py-6 text-[#171717]">
+      {/* 위아래 여백을 균등하게 나누되 위쪽에는 헤더와 간격을 먼저 확보한다. */}
+      <section className="fixed inset-0 isolate grid h-[var(--mobile-home-viewport-height,100dvh)] w-full grid-cols-1 grid-rows-[minmax(max-content,1fr)_minmax(0,max-content)_minmax(1.5rem,1fr)] justify-items-center overflow-x-hidden overflow-y-auto text-[#171717]">
         <div
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-cover bg-center bg-no-repeat"
@@ -134,15 +135,16 @@ function MobileHomeHero() {
         />
 
         {/* 다른 화면과 같은 헤더를 두어 모바일 홈에서도 메뉴로 이동할 수 있게 한다. */}
-        <header className="absolute inset-x-0 top-0 z-20 flex h-14 items-center justify-between pl-4 pr-4">
+        <header className="relative z-20 mb-2 flex h-14 w-full items-center justify-between self-start px-4">
           <HomeButton className="px-0" />
           <DashboardNavigation responsive />
         </header>
 
-        <div className="flex h-full w-full max-w-[335px] flex-col items-center justify-center overflow-visible">
+        <div className="flex min-h-0 w-full max-w-[375px] flex-col items-center px-5">
           <section
             className="
-              flex w-fit max-w-full items-center justify-center px-8 py-4
+              flex w-fit max-w-full shrink-0 items-center justify-center px-8 py-4
+              max-[375px]:px-5 [@media(max-height:740px)]:py-3
               rounded-[32px] border-x border-white/30 bg-white/6
               shadow-2xl backdrop-blur-xs supports-backdrop-filter:bg-white/6
             "
@@ -150,18 +152,18 @@ function MobileHomeHero() {
               boxShadow: 'inset 8px 8px 16px rgba(0, 0, 0, 0.06)',
             }}
           >
-            <div className="flex flex-col items-start gap-2 text-left text-text-plain">
-              <p className="select-none text-[13px] font-medium leading-none tracking-[-0.01em]">
+            <div className="flex min-w-0 flex-col items-start gap-2 text-left text-text-plain [@media(max-height:740px)]:gap-1.5">
+              <p className="select-none text-[13px] font-medium leading-none tracking-[-0.01em] [@media(max-height:740px)]:text-[12px]">
                 Signature Invitation
               </p>
               <p
                 aria-hidden="true"
-                className="select-none whitespace-nowrap text-[32px] font-black leading-[1.12] tracking-[-0.01em]"
+                className="select-none break-keep text-[length:clamp(24px,min(8.3vw,4dvh),32px)] font-black leading-[1.12] tracking-[-0.01em]"
               >
                 우리의 이야기
                 <br />첫 시작은 초대장으로
               </p>
-              <p className="max-w-full select-none break-keep text-[12px] font-medium leading-[1.5] tracking-[-0.01em]">
+              <p className="max-w-full select-none text-balance break-keep text-[12px] font-medium leading-[1.5] tracking-[-0.01em]">
                 폰트·컬러·레이아웃까지, 우리만의 시그니처로 마무리해요.
               </p>
             </div>
@@ -178,7 +180,7 @@ function MobileHomeHero() {
            * 갤러리 둘러보기를 첫 화면의 주 행동으로 둔다. 제작 진입은 PC 안내와 함께
            * 보조 행동으로 남겨, 버튼이 막다른 길이 되지 않게 한다. (P3)
            */}
-          <div className="mx-auto mt-[27px] grid w-fit max-w-full auto-rows-fr gap-2">
+          <div className="mx-auto mt-[27px] grid w-fit max-w-full shrink-0 auto-rows-fr gap-2 [@media(max-height:740px)]:mt-4">
             <Link
               href="/gallery"
               className="
