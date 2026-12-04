@@ -131,7 +131,9 @@ function GuestInvitationView({
                 activePrivacyFields={payload.activePrivacyFields}
                 checklistStorageScope={checklistStorageScope}
                 openingPoster={openingPoster}
-                showOpeningPlaybackControls={mode === 'guest'}
+                {...(mode === 'dashboard-preview' && {
+                  showOpeningPlaybackControls: false,
+                })}
                 {...(showScreenEffects === false && {
                   showVisualEffects: false,
                 })}
