@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import MobileHomeHero from './MobileHomeHero';
 
@@ -53,5 +53,56 @@ describe('모바일 홈 문서 구조', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: '인비아 둘러보기' })
     ).toBeInTheDocument();
+  });
+});
+
+describe('모바일 홈 첫 화면 CTA (P3)', () => {
+  it('주 행동은 갤러리 둘러보기 링크다', () => {
+    render(<MobileHomeHero />);
+
+    const primary = screen.getByRole('link', {
+      name: '초대장 디자인 둘러보기',
+    });
+    expect(primary).toHaveAttribute('href', '/gallery');
+  });
+
+  it('버튼에서 PC 제작을 안내하고 아래에 같은 안내를 반복하지 않는다', () => {
+    render(<MobileHomeHero />);
+
+    const secondary = screen.getByRole('button', {
+      name: '무료로 제작하기 (PC)',
+    });
+    expect(secondary).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(
+      screen.queryByText('초대장 제작은 PC에서 이용할 수 있습니다.')
+    ).not.toBeInTheDocument();
+  });
+
+  it('보조 행동을 누르면 PC 이용 안내가 열린다', () => {
+    render(<MobileHomeHero />);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: '무료로 제작하기 (PC)' })
+    );
+
+    const guide = screen.getByRole('dialog', {
+      name: '초대장은 PC에서 만들어 주세요',
+    });
+    expect(guide).toHaveAccessibleDescription(
+      /브라우저 창의 너비가 1340px 이상/
+    );
+    expect(guide).toHaveTextContent(/창을 최대화해 주세요/);
+  });
+
+  it('주 행동은 PC 안내 모달을 열지 않는다', () => {
+    render(<MobileHomeHero />);
+
+    fireEvent.click(
+      screen.getByRole('link', { name: '초대장 디자인 둘러보기' })
+    );
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
