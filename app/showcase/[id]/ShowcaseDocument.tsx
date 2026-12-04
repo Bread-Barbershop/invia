@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import GuestRenderer from '@/app/guest/[id]/components/GuestRenderer';
 import { GuestSurfaceProvider } from '@/components/organisms/wrapper/GuestSurfaceContext';
 import { SHOWCASE_ACTION_CLASS_NAME } from '@/features/showcase/components/showcaseActionStyles';
+import { useShowcaseAmbientOverride } from '@/features/showcase/components/showcaseAmbientPreview';
 import type { buildShowcaseInvitation } from '@/shared/data/buildShowcaseInvitation';
 import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog';
 import type { ShowcaseInvitation } from '@/shared/data/showcaseInvitations';
@@ -25,6 +26,18 @@ export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
   // 갤러리·홈 미리보기 모달(iframe)에는 바깥에 이미 제작 링크가 있으므로
   // 안쪽 초대장에는 제작 CTA를 두지 않는다.
   const embedded = useEmbeddedShowcasePreview();
+  const ambientOverride = useShowcaseAmbientOverride(embedded);
+  const previewBulkData =
+    ambientOverride
+      ? {
+          ...bulkData,
+          invitationEffects: {
+            ...bulkData.invitationEffects,
+            ambientEffect: ambientOverride,
+            ambientScope: 'screen' as const,
+          },
+        }
+      : bulkData;
   const dockStyle = {
     '--showcase-dock-background': design.palette[0],
     '--showcase-dock-ink': design.palette[2],
@@ -59,7 +72,7 @@ export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
         <InvitationTemplatePoster template={template} />
       </header>
       <GuestSurfaceProvider>
-        <GuestRenderer blocks={blocks} bulkData={bulkData} isGuestPage />
+        <GuestRenderer blocks={blocks} bulkData={previewBulkData} isGuestPage />
       </GuestSurfaceProvider>
       <footer className="flex flex-col items-center gap-4 px-6 pt-2 pb-12 text-center">
         <p
