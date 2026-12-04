@@ -134,7 +134,7 @@ export default function ShowcaseGalleryEffects({
     [couple?.groom, couple?.bride, child?.name].filter((name): name is string =>
       Boolean(name)
     );
-  const posterTitle = sample?.posterTitle ?? (names.join(' · ') || undefined);
+  const posterTitle = sample?.posterTitle ?? (names.join(' · ') || design.name);
   const posterOccasion =
     sample?.posterOccasion ??
     (design.type === 'wedding' && opening === 'ribbon'
