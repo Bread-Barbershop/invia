@@ -285,7 +285,7 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
   ]),
   'showcase-61': original('yearEnd_02', ['Clash Grotesk', 'SUIT', 'Hahmlet']),
   'showcase-62': original('yearEnd_03', ['Prata', '나눔 스퀘어 네오']),
-  'showcase-68': original('birthday_14', ['고운 바탕', '나눔 스퀘어 네오']),
+  'showcase-68': original('birthday_14', ['나눔 스퀘어 네오', '고운 바탕']),
 };
 
 export function getShowcaseOriginalTemplate(id: string) {
