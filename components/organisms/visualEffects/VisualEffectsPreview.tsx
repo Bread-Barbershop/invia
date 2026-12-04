@@ -52,6 +52,7 @@ function EnvelopeIntro({
   scope,
   contentRef,
   backgroundColor = '#F8F5EE',
+  showSkip,
   onOpened,
 }: {
   speed: number;
@@ -59,6 +60,7 @@ function EnvelopeIntro({
   scope: EffectsScope;
   contentRef?: RefObject<HTMLElement | null>;
   backgroundColor?: string;
+  showSkip: boolean;
   onOpened: () => void;
 }) {
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -182,7 +184,7 @@ function EnvelopeIntro({
           </button>
         )}
         {envelope}
-        {scope === 'frame' && (
+        {scope === 'frame' && showSkip && (
           <button
             type="button"
             className="invia-intro-button"
@@ -206,9 +208,11 @@ function EnvelopeIntro({
       }}
     >
       {envelope}
-      <button type="button" className="invia-intro-button" onClick={onOpened}>
-        건너뛰기
-      </button>
+      {showSkip && (
+        <button type="button" className="invia-intro-button" onClick={onOpened}>
+          건너뛰기
+        </button>
+      )}
     </dialog>
   );
 }
@@ -232,6 +236,7 @@ type InvitationVisualEffectsProps = InvitationOpeningPoster & {
   contentRef?: RefObject<HTMLElement | null>;
   backgroundColor?: string;
   onOpeningComplete?: () => void;
+  showPlaybackControls?: boolean;
 };
 
 function InvitationEffectsLayers({
@@ -240,6 +245,7 @@ function InvitationEffectsLayers({
   contentRef,
   backgroundColor,
   onOpeningComplete,
+  showPlaybackControls = scope !== 'editor',
   ...poster
 }: InvitationVisualEffectsProps) {
   const [opened, setOpened] = useState(effects.opening === 'direct');
@@ -269,6 +275,7 @@ function InvitationEffectsLayers({
           kind={opening}
           contentRef={contentRef}
           contained={contained}
+          showPlaybackControls={showPlaybackControls}
           onComplete={reveal}
         />
       )}
@@ -278,6 +285,7 @@ function InvitationEffectsLayers({
           scope={scope}
           contentRef={contentRef}
           backgroundColor={backgroundColor}
+          showSkip={showPlaybackControls}
           onOpened={reveal}
         />
       )}

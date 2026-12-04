@@ -1,8 +1,18 @@
 'use client';
 
-import { lazy, Suspense, useLayoutEffect, useRef } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import type { AdvancedOpening } from '@/shared/utils/invitationOpenings';
+
+import { OpeningLoading } from './OpeningLoading';
 
 import type { InvitationOpeningPoster } from './VisualEffectsPreview';
 import type { RefObject } from 'react';
@@ -13,27 +23,20 @@ type CanvasOpeningOverlayProps = InvitationOpeningPoster & {
   message?: string;
   speed: number;
   onComplete: () => void;
+  showPlaybackControls?: boolean;
 };
 
-function OpeningFallback({ onComplete }: { onComplete: () => void }) {
-  return (
-    <div className="absolute inset-0 flex items-end justify-center bg-[#f7f3ed] p-8">
-      <button
-        type="button"
-        className="min-h-11 rounded-full border border-black/15 bg-white px-6 text-sm text-neutral-800"
-        data-invia-opening-action
-        onClick={onComplete}
-      >
-        건너뛰기
-      </button>
-    </div>
-  );
+function OpeningUnavailable({ onComplete }: { onComplete: () => void }) {
+  useEffect(() => {
+    onComplete();
+  }, [onComplete]);
+  return null;
 }
 
 const CanvasOpening = lazy(() =>
   import('./openings/CanvasOpening').then(
     module => ({ default: module.CanvasOpening }),
-    () => ({ default: OpeningFallback })
+    () => ({ default: OpeningUnavailable })
   )
 );
 
@@ -47,6 +50,9 @@ export function CanvasOpeningOverlay({
 }) {
   const overlayRef = useRef<HTMLDialogElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const [sceneReady, setSceneReady] = useState(false);
+  const markSceneReady = useCallback(() => setSceneReady(true), []);
+  const waitsForScene = props.showPlaybackControls === false;
 
   useLayoutEffect(() => {
     if (contained) {
@@ -54,9 +60,11 @@ export function CanvasOpeningOverlay({
       const content = contentRef?.current;
       const wasInert = content?.hasAttribute('inert') ?? false;
       content?.setAttribute('inert', '');
-      frameRef.current
-        ?.querySelector<HTMLElement>('[data-invia-opening-action]')
-        ?.focus({ preventScroll: true });
+      const frame = frameRef.current;
+      const action = frame?.querySelector<HTMLElement>(
+        '[data-invia-opening-action]'
+      );
+      (action ?? frame)?.focus({ preventScroll: true });
       return () => {
         content?.toggleAttribute('inert', wasInert);
         if (previousFocus instanceof HTMLElement) {
@@ -77,8 +85,12 @@ export function CanvasOpeningOverlay({
   }, [contained, contentRef]);
 
   const stage = (
-    <Suspense fallback={<OpeningFallback onComplete={props.onComplete} />}>
-      <CanvasOpening {...props} />
+    <Suspense fallback={<OpeningLoading />}>
+      <CanvasOpening
+        {...props}
+        onReady={waitsForScene ? markSceneReady : undefined}
+      />
+      {waitsForScene && !sceneReady && <OpeningLoading />}
     </Suspense>
   );
 
@@ -88,6 +100,7 @@ export function CanvasOpeningOverlay({
         ref={frameRef}
         role="dialog"
         aria-label="초대장 오프닝"
+        tabIndex={-1}
         className="absolute inset-0 z-[61] overflow-hidden"
         onKeyDown={event => {
           if (event.key !== 'Escape') return;

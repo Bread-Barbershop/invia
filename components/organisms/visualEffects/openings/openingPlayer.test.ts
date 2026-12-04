@@ -31,6 +31,7 @@ describe('매듭 오프닝 재생', () => {
     const canvas = document.createElement('canvas');
     const onComplete = jest.fn();
     const onMode = jest.fn();
+    const onReady = jest.fn();
     const setTransform = jest.fn();
     Object.defineProperties(stage, {
       clientWidth: { value: 375 },
@@ -67,12 +68,12 @@ describe('매듭 오프닝 재생', () => {
     const player = mountOpeningPlayer(
       stage,
       canvas,
-      { kind },
+      { kind, onReady },
       onMode,
       onComplete
     );
     const ready = () => waitFor(() => expect(setTransform).toHaveBeenCalled());
-    return { player, frames, onMode, onComplete, ready };
+    return { player, frames, onMode, onComplete, onReady, ready };
   }
 
   afterEach(() => {
@@ -83,6 +84,19 @@ describe('매듭 오프닝 재생', () => {
     });
     if (matchMedia) Object.defineProperty(window, 'matchMedia', matchMedia);
     else Reflect.deleteProperty(window, 'matchMedia');
+  });
+
+  it('첫 오프닝 그림을 캔버스에 그린 뒤에만 준비 완료를 알린다', async () => {
+    const { player, frames, onReady, ready } = setup(false, 'polaroid');
+    await ready();
+
+    expect(onReady).not.toHaveBeenCalled();
+    for (const [id, tick] of [...frames]) {
+      frames.delete(id);
+      tick(16);
+    }
+    expect(onReady).toHaveBeenCalledTimes(1);
+    player.dispose();
   });
 
   it('축소된 화면에서 술을 끌어 놓으면 재생하고 같은 입력의 클릭은 무시한다', async () => {

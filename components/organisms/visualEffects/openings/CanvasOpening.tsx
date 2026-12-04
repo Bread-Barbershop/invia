@@ -9,7 +9,10 @@ import {
   type OpeningOptions,
 } from './openingPlayer';
 
-type CanvasOpeningProps = OpeningOptions & { onComplete: () => void };
+type CanvasOpeningProps = OpeningOptions & {
+  onComplete: () => void;
+  showPlaybackControls?: boolean;
+};
 
 function openingCrop(x?: number, y?: number, width?: number, height?: number) {
   if (
@@ -23,6 +26,7 @@ function openingCrop(x?: number, y?: number, width?: number, height?: number) {
 }
 
 export function CanvasOpening({
+  onReady,
   kind,
   color,
   message,
@@ -38,6 +42,7 @@ export function CanvasOpening({
   stampCrop,
   galleryPreview,
   onComplete,
+  showPlaybackControls = true,
 }: CanvasOpeningProps) {
   const stage = useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -65,8 +70,9 @@ export function CanvasOpening({
   }, [onComplete]);
 
   useEffect(() => {
-    primary.current?.focus({ preventScroll: true });
-  }, []);
+    const openingAction = showPlaybackControls ? primary.current : stage.current;
+    openingAction?.focus({ preventScroll: true });
+  }, [showPlaybackControls]);
 
   useEffect(() => {
     if (!stage.current || !canvas.current) return;
@@ -74,6 +80,7 @@ export function CanvasOpening({
       stage.current,
       canvas.current,
       {
+        onReady,
         kind,
         color,
         message,
@@ -100,6 +107,7 @@ export function CanvasOpening({
       player.current = null;
     };
   }, [
+    onReady,
     kind,
     color,
     message,
@@ -135,6 +143,7 @@ export function CanvasOpening({
             : kind === 'birthdayPost'
               ? '봉투 열기'
               : '연출 보기';
+  const stageCanPlay = showPlaybackControls || mode === 'idle';
 
   return (
     <div
@@ -147,9 +156,15 @@ export function CanvasOpening({
         ref={stage}
         type="button"
         className={styles.stage}
-        tabIndex={-1}
-        aria-label={action}
-        onClick={event => player.current?.stageClick(event.detail === 0)}
+        tabIndex={showPlaybackControls ? -1 : undefined}
+        data-invia-opening-action={showPlaybackControls ? undefined : ''}
+        aria-label={stageCanPlay ? action : '초대장 오프닝 재생 중'}
+        aria-disabled={stageCanPlay ? undefined : true}
+        onClick={
+          stageCanPlay
+            ? event => player.current?.stageClick(event.detail === 0)
+            : undefined
+        }
         onPointerDownCapture={event => {
           if (event.isPrimary) player.current?.resetStageClick();
         }}
@@ -180,19 +195,21 @@ export function CanvasOpening({
           />
         )}
       </button>
-      <div className={styles.controls}>
-        <button
-          ref={primary}
-          type="button"
-          data-invia-opening-action=""
-          onClick={() => player.current?.toggle()}
-        >
-          {action}
-        </button>
-        <button type="button" onClick={() => player.current?.finish()}>
-          건너뛰기
-        </button>
-      </div>
+      {showPlaybackControls && (
+        <div className={styles.controls}>
+          <button
+            ref={primary}
+            type="button"
+            data-invia-opening-action=""
+            onClick={() => player.current?.toggle()}
+          >
+            {action}
+          </button>
+          <button type="button" onClick={() => player.current?.finish()}>
+            건너뛰기
+          </button>
+        </div>
+      )}
     </div>
   );
 }

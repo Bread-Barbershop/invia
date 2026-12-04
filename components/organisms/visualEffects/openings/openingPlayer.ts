@@ -20,6 +20,7 @@ export type OpeningOptions = SceneOptions & {
   speed?: number;
   posterUrl?: string;
   photoUrl?: string;
+  onReady?: () => void;
 };
 
 type DragMotion = {
@@ -106,7 +107,7 @@ type Drag = {
 export function mountOpeningPlayer(
   stage: HTMLButtonElement,
   canvas: HTMLCanvasElement,
-  { kind, speed, posterUrl, photoUrl, ...options }: OpeningOptions,
+  { kind, speed, posterUrl, photoUrl, onReady, ...options }: OpeningOptions,
   onModeChange: (mode: OpeningMode) => void,
   onComplete: () => void
 ) {
@@ -126,6 +127,7 @@ export function mountOpeningPlayer(
   let duration = 0;
   let dragMotion: DragMotion | undefined;
   let disposed = false;
+  let ready = false;
   let sceneLoading = supported;
   let playRequested = false;
   let frame: number | null = null;
@@ -167,6 +169,12 @@ export function mountOpeningPlayer(
     frame = null;
   }
 
+  function markReady() {
+    if (ready) return;
+    ready = true;
+    onReady?.();
+  }
+
   function render() {
     if (!sceneScale || !scene) return;
     scene({
@@ -181,6 +189,7 @@ export function mountOpeningPlayer(
     canvas.style.opacity = String(
       1 - smooth(time, duration - handoff, duration)
     );
+    if (!auto || mode === 'playing') markReady();
   }
 
   function updateTime(now: number) {
@@ -471,6 +480,7 @@ export function mountOpeningPlayer(
   media?.addEventListener?.('change', onMotionPreferenceChange);
   loadArtwork();
   if (sceneLoading && (!auto || !media?.matches)) {
+    if (media?.matches) markReady();
     if (auto) {
       artworkTimer = window.setTimeout(() => {
         artworkBudgetExpired = true;
@@ -484,6 +494,8 @@ export function mountOpeningPlayer(
       });
   } else if (auto) {
     artworkTimer = window.setTimeout(finish, 0);
+  } else {
+    markReady();
   }
 
   return {

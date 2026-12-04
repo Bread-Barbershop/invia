@@ -29,12 +29,17 @@ jest.mock('./GuestRenderer', () => {
     __esModule: true,
     default: function GuestRendererMock({
       checklistStorageScope,
+      showOpeningPlaybackControls,
     }: {
       checklistStorageScope?: string;
+      showOpeningPlaybackControls?: boolean;
     }) {
       const isGuestSurface = useIsGuestSurface();
       return (
-        <p data-checklist-scope={checklistStorageScope}>
+        <p
+          data-checklist-scope={checklistStorageScope}
+          data-opening-controls={showOpeningPlaybackControls}
+        >
           {isGuestSurface ? '하객 표면 본문' : '편집 표면 본문'}
         </p>
       );
@@ -53,6 +58,20 @@ function payloadWith(shareUrl: NormalizedGuestPayload['shareUrl']) {
 }
 
 describe('GuestInvitationView - 하객 표면', () => {
+  it('미리보기에서는 오프닝 재생 버튼을 표시하지 않는다', () => {
+    render(
+      <GuestInvitationView
+        mode="dashboard-preview"
+        payload={payloadWith(undefined)}
+      />
+    );
+
+    expect(screen.getByText('하객 표면 본문')).toHaveAttribute(
+      'data-opening-controls',
+      'false'
+    );
+  });
+
   it('공유 제목을 대표 이미지 alt에 쓸 이름으로 넘긴다', () => {
     render(
       <GuestInvitationView

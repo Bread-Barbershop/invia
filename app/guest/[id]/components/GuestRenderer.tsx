@@ -67,6 +67,7 @@ function GuestRenderer({
   checklistStorageScope,
   isGuestPage: isGuestPageOverride,
   showVisualEffects = true,
+  showOpeningPlaybackControls,
   openingPoster,
   renderBlock,
 }: {
@@ -77,6 +78,7 @@ function GuestRenderer({
   checklistStorageScope?: string;
   isGuestPage?: boolean;
   showVisualEffects?: boolean;
+  showOpeningPlaybackControls?: boolean;
   openingPoster?: InvitationOpeningPoster;
   renderBlock?: (
     block: GuestRendererBlock,
@@ -152,6 +154,7 @@ function GuestRenderer({
           <InvitationVisualEffects
             effects={effects}
             backgroundColor={bulkData.backgroundColor}
+            showPlaybackControls={showOpeningPlaybackControls}
             {...openingPoster}
           />
         )}
