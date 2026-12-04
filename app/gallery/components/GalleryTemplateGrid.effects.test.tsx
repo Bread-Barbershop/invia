@@ -225,7 +225,7 @@ describe('갤러리 초대장 효과 체험', () => {
       })
     );
 
-    await user.click(preview.getByRole('button', { name: '건너뛰기' }));
+    await waitFor(() => expect(opening).toBeEnabled());
     await user.selectOptions(opening, 'birthdayPost');
     await user.click(preview.getByRole('button', { name: '오프닝 체험' }));
 
