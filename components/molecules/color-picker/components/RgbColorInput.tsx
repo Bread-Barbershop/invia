@@ -12,6 +12,11 @@ import type { PickerHsva } from './colorPicker.types';
  * 실제 색상 반영은 현재 HSVA 값을 RGBA로 변환한 뒤 수정된 채널만 교체해서 처리합니다.
  * 이렇게 하면 다른 채널 값이 예상치 않게 덮어써지지 않습니다.
  */
+const CHANNEL_LABELS = {
+  r: '빨강(R) 값',
+  g: '초록(G) 값',
+  b: '파랑(B) 값',
+} as const;
 export function RgbColorInput({
   hsva,
   onChange,
@@ -73,7 +78,7 @@ export function RgbColorInput({
             }}
             className="h-full w-full border-0 bg-transparent px-2 text-center text-[14px] leading-5 text-text-primary outline-none"
             inputMode="numeric"
-            aria-label={`${channel.toUpperCase()} color value`}
+            aria-label={CHANNEL_LABELS[channel]}
           />
           {index < 2 && <div className="h-full w-0.5 bg-white" />}
         </div>
