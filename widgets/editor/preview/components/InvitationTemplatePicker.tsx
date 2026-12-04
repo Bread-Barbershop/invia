@@ -1,7 +1,8 @@
 import { ArrowLeft, Check } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { UtilityButton } from '@/components/atoms/button';
+import { CategoryRail } from '@/components/molecules/category-rail/CategoryRail';
 import { LargePrintFilter } from '@/features/showcase/components/LargePrintFilter';
 import { componentCls } from '@/shared/data/componentsInfo/componentInfo';
 import {
@@ -113,17 +114,25 @@ function InvitationTemplatePicker({
   onApply,
 }: Props) {
   const [largePrintOnly, setLargePrintOnly] = useState(false);
+  const activeCategoryRef = useRef<HTMLButtonElement>(null);
   const templates = getInvitationTemplates(type, largePrintOnly);
   const selectedTemplate = templates.find(
     template => template.id === selectedId
   );
+
+  useEffect(() => {
+    activeCategoryRef.current?.scrollIntoView?.({
+      block: 'nearest',
+      inline: 'nearest',
+    });
+  }, [type]);
 
   return (
     <div
       className="flex min-h-0 flex-1 flex-col"
       aria-label="초대장 템플릿 선택"
     >
-      <header className="flex shrink-0 items-start justify-between px-7 pb-4 pt-6">
+      <header className="flex shrink-0 items-start justify-between px-7 pb-2 pt-6">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.22em] text-neutral-400">
             INVITATION COLLECTION
@@ -159,36 +168,42 @@ function InvitationTemplatePicker({
         </div>
       </header>
 
-      <nav
-        aria-label="초대장 종류"
-        className="mx-7 grid shrink-0 grid-cols-3 gap-1 rounded-2xl bg-neutral-100 p-1"
-      >
-        {TEMPLATE_TYPES.map(templateType => {
-          const isActive = type === templateType;
+      <div className="mx-7 flex shrink-0 items-center gap-6 border-b border-neutral-200">
+        <nav aria-label="초대장 종류" className="min-w-0 flex-1">
+          <CategoryRail>
+            <div className="flex gap-8">
+              {TEMPLATE_TYPES.map(templateType => {
+                const isActive = type === templateType;
 
-          return (
-            <button
-              key={templateType}
-              type="button"
-              aria-pressed={isActive}
-              onClick={() => onTypeChange(templateType)}
-              disabled={isApplying}
-              className={`h-10 rounded-full px-3 text-sm font-medium transition-colors disabled:opacity-50 ${isActive ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}
-            >
-              {getCategoryName(templateType)}
-            </button>
-          );
-        })}
-      </nav>
-      <div className="mx-7 mt-1">
+                return (
+                  <button
+                    key={templateType}
+                    ref={isActive ? activeCategoryRef : undefined}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => onTypeChange(templateType)}
+                    disabled={isApplying}
+                    className="min-h-12 min-w-11 cursor-pointer whitespace-nowrap border-b-2 border-transparent text-base font-medium text-neutral-500 transition-colors hover:text-neutral-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-50 aria-pressed:border-neutral-900 aria-pressed:font-semibold aria-pressed:text-neutral-900"
+                  >
+                    {getCategoryName(templateType)}
+                  </button>
+                );
+              })}
+            </div>
+          </CategoryRail>
+        </nav>
         <LargePrintFilter
+          variant="switch"
           checked={largePrintOnly}
           onChange={setLargePrintOnly}
           disabled={isApplying}
         />
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-3 gap-4 overflow-y-auto px-7 py-4">
+      <div
+        key={type}
+        className="grid min-h-0 flex-1 grid-cols-3 gap-4 overflow-y-auto px-7 py-4"
+      >
         {templates.length === 0 && (
           <p className="col-span-full text-base text-neutral-700">
             이 종류에는 아직 큰 글씨 디자인이 없어요. 위의 필터를 해제하면 전체
