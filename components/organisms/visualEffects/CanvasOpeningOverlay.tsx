@@ -14,8 +14,9 @@ import type { AdvancedOpening } from '@/shared/utils/invitationOpenings';
 
 import { OpeningLoading } from './OpeningLoading';
 
+import type { CanvasOpening as CanvasOpeningView } from './openings/CanvasOpening';
 import type { InvitationOpeningPoster } from './VisualEffectsPreview';
-import type { RefObject } from 'react';
+import type { ComponentProps, ComponentType, RefObject } from 'react';
 
 type CanvasOpeningOverlayProps = InvitationOpeningPoster & {
   kind: AdvancedOpening;
@@ -33,7 +34,9 @@ function OpeningUnavailable({ onComplete }: { onComplete: () => void }) {
   return null;
 }
 
-const CanvasOpening = lazy(() =>
+const CanvasOpening = lazy<
+  ComponentType<ComponentProps<typeof CanvasOpeningView>>
+>(() =>
   import('./openings/CanvasOpening').then(
     module => ({ default: module.CanvasOpening }),
     () => ({ default: OpeningUnavailable })

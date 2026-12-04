@@ -73,7 +73,7 @@ describe('하객용 오프닝 오버레이', () => {
     expect(document.querySelector('.invia-effect-confetti')).toBeNull();
     expect(
       screen.getByRole('progressbar', { name: '오프닝을 불러오는 중' })
-    ).not.toHaveAttribute('value');
+    ).not.toHaveAttribute('aria-valuenow');
     expect(screen.queryByRole('button', { name: '건너뛰기' })).toBeNull();
     expect(await screen.findByText('/cover.webp')).toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).toBeNull();
