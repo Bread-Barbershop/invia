@@ -269,6 +269,7 @@ function InvitationEffectsLayers({
           kind={opening}
           contentRef={contentRef}
           contained={contained}
+          showPlaybackControls={scope !== 'editor'}
           onComplete={reveal}
         />
       )}

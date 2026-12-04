@@ -75,7 +75,7 @@ describe('일괄 편집 즉시 반영', () => {
     expect(effectsHeading.closest('details')).toContainElement(opening);
     expect(effectsHeading.closest('details')).toContainElement(ambient);
     expect(effectsHeading.closest('details')).toContainElement(scroll);
-    expect(opening).toHaveTextContent('바로 시작');
+    expect(opening).toHaveTextContent(/^없음$/);
     expect(screen.queryByText('축하 효과')).not.toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: '처음부터 보기' })

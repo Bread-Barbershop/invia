@@ -32,7 +32,7 @@ describe('일괄 스크롤 애니메이션 편집', () => {
     render(<ScrollAnimationControls />);
     fireEvent.click(screen.getByRole('button', { name: '스크롤 애니메이션' }));
     const effect = screen.getByRole('combobox', { name: '효과' });
-    expect(effect).toHaveTextContent('효과 없음');
+    expect(effect).toHaveTextContent(/^없음$/);
     fireEvent.click(effect);
     fireEvent.click(screen.getByRole('option', { name: '왼쪽에서 등장' }));
     const trigger = screen.getByRole('combobox', { name: /스크롤 재생 조건/ });
@@ -187,7 +187,7 @@ describe('일괄 스크롤 애니메이션 편집', () => {
     selectedBlock('photos');
     render(<Edit />);
     const effect = screen.getByRole('combobox', { name: '블록 등장 효과' });
-    expect(effect).toHaveTextContent('전체 설정 따르기 (효과 없음)');
+    expect(effect).toHaveTextContent('전체 설정 따르기 (없음)');
     fireEvent.click(effect);
     fireEvent.click(screen.getByRole('option', { name: '양옆에서 모이기' }));
     expect(useEditorStore.getState().block.map(b => b.props.entranceEffect)).toEqual(['paired', undefined]);

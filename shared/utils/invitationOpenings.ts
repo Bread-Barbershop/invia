@@ -63,7 +63,7 @@ const ribbonIvory = { value: '#efe0c9', label: '아이보리' };
 const burgundy = { value: '#831c3c', label: '버건디' };
 
 export const INVITATION_OPENINGS = {
-  direct: { label: '바로 시작' },
+  direct: { label: '없음' },
   envelope: { label: '편지봉투 열기' },
   ribbon: {
     label: '리본 풀기',
