@@ -2,6 +2,11 @@ import { SHOWCASE_PHOTOS } from './showcaseImages';
 
 import type { ShowcaseInvitation } from './showcaseInvitations';
 
+// 카운트다운은 개막 다음 날부터 afterMessage를 보여 준다. 사흘간의 마켓은
+// 첫날부터 종료 후까지 모두 정확한 날짜와 운영 시간을 표시한다.
+const postcardMarketSchedule =
+  '2026년 12월 18일(금)부터 20일(일)까지\n매일 낮 12시부터 저녁 7시까지';
+
 // 2026-12-03 야간 신규 템플릿 2종 — 감성 스몰 웨딩과 겨울 그림엽서 마켓.
 //
 // 카테고리 컬렉션 파일에 넣지 않고 여기에 모아 둔 이유: 쇼케이스 미리보기의
@@ -170,7 +175,7 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
           '홍대입구역 7번 출구에서 와우산로29길을 따라 여덟 분쯤 걸어오시면 됩니다. 골목이 좁아 큰 차보다 걸어오시는 편을 권합니다.',
         busRoutes: '마포 08 · 7016 (서교동주민센터 하차, 도보 3분)',
         parkingHours:
-          '서교공영주차장을 이용해 주세요. 걷어서 다섯 분 거리이고, 예식 시간 세 시간은 저희가 확인해 드립니다.',
+          '서교공영주차장을 이용해 주세요. 걸어서 5분 거리이고, 예식 시간 세 시간은 저희가 확인해 드립니다.',
         alternativeParking:
           '골목길에 세우시면 견인될 수 있습니다. 주차장에 세우시고 연락 주시면 마중 나가겠습니다.',
       },
@@ -182,11 +187,11 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
         groups: [
           {
             name: '신랑 측',
-            accounts: [{ name: '도현', bank: '신한은행', account: '110-462-847213' }],
+            accounts: [{ name: '도현', bank: '신한은행', account: '' }],
           },
           {
             name: '신부 측',
-            accounts: [{ name: '예린', bank: '국민은행', account: '012-27-0451-889' }],
+            accounts: [{ name: '예린', bank: '국민은행', account: '' }],
           },
         ],
       },
@@ -254,10 +259,10 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'countdown',
-        title: '마켓까지',
+        title: '마켓 일정',
         eventDateTime: '2026-12-18T12:00',
-        onDayMessage: '오늘 문을 엽니다. 계단 끝 초록 문을 두드려 주세요.',
-        afterMessage: '사흘 동안 함께해 주셔서 고마웠습니다. 남은 엽서는 봄에 다시 가져오겠습니다.',
+        onDayMessage: postcardMarketSchedule,
+        afterMessage: postcardMarketSchedule,
       },
       {
         component: 'eventGuide',

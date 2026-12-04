@@ -60,6 +60,28 @@ afterAll(() => {
 });
 
 describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
+  it('그림엽서 마켓은 개막일과 그 이후에 사흘간의 운영 일정을 표시한다', async () => {
+    const editor = await createInvitationTemplate('showcase-67');
+    const schedule =
+      '2026년 12월 18일(금)부터 20일(일)까지\n매일 낮 12시부터 저녁 7시까지';
+
+    expect(
+      editor.blocks.find(block => block.component === 'countdown')?.props
+    ).toMatchObject({
+      eventDateTime: '2026-12-18T12:00',
+      onDayMessage: schedule,
+      afterMessage: schedule,
+    });
+  });
+
+  it('책방 웨딩을 편집할 때 양쪽 계좌번호를 빈 값으로 시작한다', async () => {
+    const editor = await createInvitationTemplate('showcase-66');
+
+    expect(
+      editor.blocks.find(block => block.component === 'account')?.props
+    ).toMatchObject({ accountList: [[{ account: '' }], [{ account: '' }]] });
+  });
+
   it('홈의 모든 디자인을 실제 제작 가능한 카테고리별 템플릿으로 제공한다', () => {
     expect(showcaseItems.map(item => item.id)).toEqual(
       INVITATION_TEMPLATES.map(item => item.id)
