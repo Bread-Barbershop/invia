@@ -45,11 +45,15 @@ describe('모바일 홈 문서 구조', () => {
     );
   });
 
-  it('대표 디자인 묶음과 둘러보기 묶음에 h2 제목이 있다', () => {
+  it('대표 디자인 묶음은 h2를 반복하지 않고 묶음 이름으로 읽히며, 둘러보기 묶음에 h2 제목이 있다', () => {
     render(<MobileHomeHero />);
 
+    // 데스크톱 분기의 쇼케이스 h2와 겹치지 않도록 모바일 분기에는 h2를 두지 않는다. (NEW-45)
     expect(
-      screen.getByRole('heading', { level: 2, name: '대표 초대장 디자인' })
+      screen.queryByRole('heading', { level: 2, name: '대표 초대장 디자인' })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: '대표 초대장 디자인' })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { level: 2, name: '인비아 둘러보기' })
