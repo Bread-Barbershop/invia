@@ -7,6 +7,7 @@ import { familyCelebrationCollection } from './showcaseFamilyCelebrationCollecti
 import { firstBirthdayCollection } from './showcaseFirstBirthdayCollection';
 import { homePartyCollection } from './showcaseHomePartyCollection';
 import { SHOWCASE_PHOTOS } from './showcaseImages';
+import { newTemplateCollection } from './showcaseNewTemplateCollection';
 import { seminarCollection } from './showcaseSeminarCollection';
 import { studioCollection } from './showcaseStudioCollection';
 import { yearEndCollection } from './showcaseYearEndCollection';
@@ -3005,6 +3006,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   ...firstBirthdayCollection,
   ...birthdayCollection,
   ...seminarCollection,
+  ...newTemplateCollection,
   ...familyCelebrationCollection,
   ...bridalShowerCollection,
   ...studioCollection,

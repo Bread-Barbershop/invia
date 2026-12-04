@@ -14,6 +14,7 @@ import brunchShowerCover from '@/public/templates/thumbnails/bridalShower_04.web
 import popupOpeningCover from '@/public/templates/thumbnails/exhibition_01.webp';
 import bukchonCeramicCover from '@/public/templates/thumbnails/exhibition_02.webp';
 import hannamSalonCover from '@/public/templates/thumbnails/exhibition_03.webp';
+import postcardMarketCover from '@/public/templates/thumbnails/exhibition_04.webp';
 import hanbokCover from '@/public/templates/thumbnails/firstBirthday_03.webp';
 import orchardCover from '@/public/templates/thumbnails/firstBirthday_04.webp';
 import seaCover from '@/public/templates/thumbnails/firstBirthday_05.webp';
@@ -36,6 +37,7 @@ import kindergartenCover from '@/public/templates/thumbnails/seminar_12.webp';
 import letterCover from '@/public/templates/thumbnails/seminar_13.webp';
 import weddingLetterCover from '@/public/templates/thumbnails/wedding_15.webp';
 import winterGardenCover from '@/public/templates/thumbnails/wedding_16.webp';
+import bookshopWeddingCover from '@/public/templates/thumbnails/wedding_17.webp';
 import lastBottleCover from '@/public/templates/thumbnails/yearEnd_01.webp';
 import bye2026Cover from '@/public/templates/thumbnails/yearEnd_02.webp';
 import firstBrunchCover from '@/public/templates/thumbnails/yearEnd_03.webp';
@@ -118,6 +120,8 @@ export const showcaseItems = [
   { id: 'showcase-40', image: coffeeCover },
   { id: 'showcase-59', image: alumniCover },
   { id: 'showcase-65', image: letterCover },
+  { id: 'showcase-66', image: bookshopWeddingCover },
+  { id: 'showcase-67', image: postcardMarketCover },
   { id: 'showcase-41', image: birthdayLetterCover },
   { id: 'showcase-42', image: seventiethCover },
   { id: 'showcase-43', image: eightiethCover },
