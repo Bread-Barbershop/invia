@@ -58,7 +58,12 @@ export default function InvitationPreviewButton() {
         try {
           const poster = exportCanvasPreview();
           if (!poster) throw new Error('Poster is not ready');
-          const posterDesign = exportIntersectedJSON();
+          let posterDesign: ReturnType<typeof exportIntersectedJSON>;
+          try {
+            posterDesign = exportIntersectedJSON();
+          } catch {
+            // Cover zoom and the invitation body work from the flattened export.
+          }
           const resource = createPreviewSnapshot(
             poster.dataUrl,
             posterDesign?.objects,

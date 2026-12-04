@@ -159,10 +159,12 @@ function GuestInvitationView({
                 blocks={payload.blocks}
                 bulkData={bulkData}
                 renderHints={payload.renderHints}
-                activePrivacyFields={payload.activePrivacyFields}
                 checklistStorageScope={checklistStorageScope}
-                openingPoster={openingPoster}
-                largeText={largeText}
+                {...(payload.activePrivacyFields && {
+                  activePrivacyFields: payload.activePrivacyFields,
+                })}
+                {...(openingPoster && { openingPoster })}
+                {...(largeText && { largeText })}
                 {...(showScreenEffects === false && {
                   showVisualEffects: false,
                 })}
