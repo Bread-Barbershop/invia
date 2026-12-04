@@ -41,7 +41,7 @@ export const petBirthdayCollection: ShowcaseInvitation[] = [
       {
         component: 'countdown',
         title: '콩이의 생일까지',
-        eventDateTime: '2026-12-20T17:00:00+09:00',
+        eventDateTime: '2026-12-20T17:00',
         onDayMessage: '오늘이에요. 콩이가 문 앞에서 기다리고 있습니다.',
         afterMessage: '함께해 주셔서 고마워요. 내년에도 부를게요.',
       },
