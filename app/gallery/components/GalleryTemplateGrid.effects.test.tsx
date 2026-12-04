@@ -145,8 +145,20 @@ describe('갤러리 초대장 효과 체험', () => {
   });
 
   it.each([
-    ['seminar', '커피 감각 연구소', 'ribbon', '커피 감각 연구소', '세미나'],
-    ['seminar', '커피 감각 연구소', 'gift', '커피 감각 연구소', '세미나'],
+    [
+      'seminar',
+      '커피 감각 연구소',
+      'ribbon',
+      '한 잔을 읽는 세 가지 감각',
+      '세미나',
+    ],
+    [
+      'seminar',
+      '커피 감각 연구소',
+      'gift',
+      '한 잔을 읽는 세 가지 감각',
+      '세미나',
+    ],
     ['wedding', '정갈한 혼례 초대', 'gift', '민서와 지훈', '결혼식'],
     ['firstBirthday', '비단에 담은 첫돌', 'ribbon', '민준', '첫돌 잔치'],
   ])(
@@ -182,7 +194,7 @@ describe('갤러리 초대장 효과 체험', () => {
     const root = mockPreviewScroll(frame, 200);
     fireEvent.load(frame);
 
-    await user.click(preview.getByText('배경', { exact: true }));
+    await user.click(preview.getByText('배경·조합', { exact: true }));
     const ambient = preview.getByRole('combobox', { name: '배경 효과' });
     await user.selectOptions(ambient, 'snow');
     expect(root).toHaveAttribute(SHOWCASE_AMBIENT_ATTRIBUTE, 'snow');
@@ -192,5 +204,30 @@ describe('갤러리 초대장 효과 체험', () => {
     await user.selectOptions(ambient, '');
     expect(root).not.toHaveAttribute(SHOWCASE_AMBIENT_ATTRIBUTE);
     expect(frame).toHaveAttribute('src', '/showcase/showcase-40');
+  });
+
+  it('시그니처 조합은 선택한 뒤에만 적용되며 배경을 직접 선택하면 조합 표시를 지운다', async () => {
+    const user = userEvent.setup();
+    const preview = within(
+      await openPreview(user, 'seminar', '커피 감각 연구소')
+    );
+    const frame = preview.getByTitle(/초대장 내용/);
+    const root = mockPreviewScroll(frame, 0);
+    fireEvent.load(frame);
+    await user.click(preview.getByText('배경·조합', { exact: true }));
+    const preset = preview.getByRole('combobox', { name: '시그니처 조합' });
+
+    expect(preset).toHaveValue('');
+    await user.selectOptions(preset, 'softFocus');
+    expect(preview.getByRole('combobox', { name: '오프닝 효과' })).toHaveValue(
+      'dreamBlur'
+    );
+    expect(root).toHaveAttribute(SHOWCASE_AMBIENT_ATTRIBUTE, 'bokeh');
+    await user.selectOptions(
+      preview.getByRole('combobox', { name: '배경 효과' }),
+      'aurora'
+    );
+    expect(preset).toHaveValue('');
+    expect(root).toHaveAttribute(SHOWCASE_AMBIENT_ATTRIBUTE, 'aurora');
   });
 });
