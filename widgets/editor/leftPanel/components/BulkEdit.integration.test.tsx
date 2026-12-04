@@ -63,23 +63,31 @@ describe('일괄 편집 즉시 반영', () => {
     render(<BulkEdit />);
 
     const backgroundHeading = screen.getByText('배경 편집');
-    const effectsHeading = screen.getByText('초대장 연출');
+    const effectsToggle = screen.getByRole('button', { name: '초대장 연출' });
+    const effectsPanel = document.getElementById(
+      effectsToggle.getAttribute('aria-controls') ?? ''
+    );
     const opening = screen.getByRole('combobox', { name: '오프닝' });
     const ambient = screen.getByRole('combobox', { name: '배경 효과' });
     const scroll = screen.getByRole('combobox', { name: '스크롤 애니메이션' });
 
     expect(
-      backgroundHeading.compareDocumentPosition(effectsHeading) &
+      backgroundHeading.compareDocumentPosition(effectsToggle) &
         Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
-    expect(effectsHeading.closest('details')).toContainElement(opening);
-    expect(effectsHeading.closest('details')).toContainElement(ambient);
-    expect(effectsHeading.closest('details')).toContainElement(scroll);
+    expect(effectsToggle).toHaveAttribute('aria-expanded', 'true');
+    expect(effectsPanel).toContainElement(opening);
+    expect(effectsPanel).toContainElement(ambient);
+    expect(effectsPanel).toContainElement(scroll);
     expect(opening).toHaveTextContent('바로 시작');
     expect(screen.queryByText('축하 효과')).not.toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: '처음부터 보기' })
     ).toBeDisabled();
+
+    fireEvent.click(effectsToggle);
+    expect(effectsToggle).toHaveAttribute('aria-expanded', 'false');
+    expect(effectsPanel).toHaveAttribute('inert');
   });
 
   it('별도 블록을 추가하지 않고 오프닝을 하객 미리보기에 전달한다', () => {
