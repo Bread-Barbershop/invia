@@ -138,6 +138,18 @@ export const SHOWCASE_PHOTOS = {
   alumniGlasses: '/images/showcase/alumni-glasses.webp',
   alumniHall: '/images/showcase/alumni-hall.webp',
   alumniPrints: '/images/showcase/alumni-prints.webp',
+  // 웨딩 · 책방 마당의 작은 결혼식 (showcase-66)
+  bookshopCover: '/images/showcase/bookshop-cover.webp',
+  bookshopCeremony: '/images/showcase/bookshop-ceremony.webp',
+  bookshopDetail: '/images/showcase/bookshop-detail.webp',
+  bookshopTable: '/images/showcase/bookshop-table.webp',
+  bookshopGuests: '/images/showcase/bookshop-guests.webp',
+  // 전시·팝업 · 겨울 그림엽서 마켓 (showcase-67)
+  postcardCover: '/images/showcase/postcard-cover.webp',
+  postcardWall: '/images/showcase/postcard-wall.webp',
+  postcardPrint: '/images/showcase/postcard-print.webp',
+  postcardVisitors: '/images/showcase/postcard-visitors.webp',
+  postcardStairs: '/images/showcase/postcard-stairs.webp',
   // 홈파티 (2027 새 카테고리) 본문 사진
   h1BrunchFriends:
     'https://lh3.googleusercontent.com/d/1lrrBXdhXg4PrjcoXJ3TMSr3XQPFixI4E',

@@ -479,7 +479,7 @@ export function MobileShowcaseCardStack({
 
   return (
     <div
-      className="relative mt-[23px] h-[var(--mobile-card-height)] w-screen touch-none overflow-visible"
+      className="relative mt-[23px] h-[var(--mobile-card-height)] min-h-44 w-screen touch-none overflow-visible [@media(max-height:740px)]:mt-3"
       style={CARD_STACK_STYLE}
       aria-label="초대장 쇼케이스 카드"
     >
