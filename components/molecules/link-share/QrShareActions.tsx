@@ -1,6 +1,7 @@
 import { Copy, Download, MessageCircle, Share2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { CollapsiblePanel } from '@/components/atoms/collapsible-panel/CollapsiblePanel';
 import {
   loadShareData,
   shareInvitationWithKakao,
@@ -39,7 +40,11 @@ export function QrShareActions({
   useEffect(() => () => pending.current?.abort(), []);
 
   const saveLabel = (
-    <ShareActionLabel icon={Download} title="QR 이미지 저장" detail="PNG 파일" />
+    <ShareActionLabel
+      icon={Download}
+      title="QR 이미지 저장"
+      detail="PNG 파일"
+    />
   );
 
   async function sendKakao() {
@@ -94,73 +99,71 @@ export function QrShareActions({
       >
         <Share2 size={16} aria-hidden="true" /> 공유하기
       </button>
-      <div
-        id={id}
-        hidden={!expanded}
-        className="mt-2 rounded-lg border border-gray-200 p-1"
-      >
-        {shareFolderId && canShareKakao && (
+      <CollapsiblePanel id={id} open={expanded}>
+        <div className="mt-2 rounded-lg border border-gray-200 p-1">
+          {shareFolderId && canShareKakao && (
+            <button
+              type="button"
+              className={shareRow}
+              aria-label="카카오톡으로 보내기"
+              disabled={busy || !allowSending}
+              onClick={() => void sendKakao()}
+            >
+              <ShareActionLabel
+                icon={MessageCircle}
+                title="카카오톡으로 보내기"
+                detail="초대장 링크 카드"
+                tone="bg-[#fee500] text-[#332122]"
+              />
+            </button>
+          )}
+          {expanded && shareFolderId && (
+            <SmsShareAction
+              key={`${shareFolderId}-${allowSending}`}
+              folderId={shareFolderId}
+              url={url}
+              allowSending={allowSending}
+              busy={busy}
+            />
+          )}
+          {shareFolderId && <hr className="my-1 border-neutral-200" />}
           <button
             type="button"
             className={shareRow}
-            aria-label="카카오톡으로 보내기"
-            disabled={busy || !allowSending}
-            onClick={() => void sendKakao()}
+            aria-label="QR 이미지 복사"
+            disabled={copyDisabled}
+            onClick={onCopyQr}
           >
             <ShareActionLabel
-              icon={MessageCircle}
-              title="카카오톡으로 보내기"
-              detail="초대장 링크 카드"
-              tone="bg-[#fee500] text-[#332122]"
+              icon={Copy}
+              title="QR 이미지 복사"
+              detail="채팅창에 붙여넣기"
             />
           </button>
-        )}
-        {expanded && shareFolderId && (
-          <SmsShareAction
-            key={`${shareFolderId}-${allowSending}`}
-            folderId={shareFolderId}
-            url={url}
-            allowSending={allowSending}
-            busy={busy}
-          />
-        )}
-        {shareFolderId && <hr className="my-1 border-neutral-200" />}
-        <button
-          type="button"
-          className={shareRow}
-          aria-label="QR 이미지 복사"
-          disabled={copyDisabled}
-          onClick={onCopyQr}
-        >
-          <ShareActionLabel
-            icon={Copy}
-            title="QR 이미지 복사"
-            detail="채팅창에 붙여넣기"
-          />
-        </button>
-        {dataUrl ? (
-          <a
-            href={dataUrl}
-            download={filename}
-            className={shareRow}
-            aria-label="QR 이미지 저장"
-          >
-            {saveLabel}
-          </a>
-        ) : (
-          <button
-            type="button"
-            className={shareRow}
-            aria-label="QR 이미지 저장"
-            disabled
-          >
-            {saveLabel}
-          </button>
-        )}
-        <p role="status" className="px-3 text-sm text-gray-600 empty:hidden">
-          {feedback}
-        </p>
-      </div>
+          {dataUrl ? (
+            <a
+              href={dataUrl}
+              download={filename}
+              className={shareRow}
+              aria-label="QR 이미지 저장"
+            >
+              {saveLabel}
+            </a>
+          ) : (
+            <button
+              type="button"
+              className={shareRow}
+              aria-label="QR 이미지 저장"
+              disabled
+            >
+              {saveLabel}
+            </button>
+          )}
+          <p role="status" className="px-3 text-sm text-gray-600 empty:hidden">
+            {feedback}
+          </p>
+        </div>
+      </CollapsiblePanel>
     </div>
   );
 }

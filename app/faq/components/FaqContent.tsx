@@ -3,6 +3,7 @@
 import { Minus, Plus, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
+import { CollapsiblePanel } from '@/components/atoms/collapsible-panel/CollapsiblePanel';
 import ContactEmailActions from '@/features/contact/components/ContactEmailActions';
 
 import { FAQ_CATEGORIES, FAQ_ITEMS, type FaqCategoryId } from '../data';
@@ -133,22 +134,11 @@ function FaqContent() {
                         </span>
                       </button>
 
-                      <div
-                        id={answerId}
-                        aria-hidden={!isOpened}
-                        inert={!isOpened ? true : undefined}
-                        className={`grid transition-[grid-template-rows,opacity] duration-300 ${
-                          isOpened
-                            ? 'grid-rows-[1fr] opacity-100'
-                            : 'grid-rows-[0fr] opacity-0'
-                        }`}
-                      >
-                        <div className="overflow-hidden">
-                          <p className="pb-6 pl-8 pr-11 text-sm leading-7 text-black/60 sm:pb-7 sm:pl-14 sm:pr-16 sm:text-base sm:leading-7">
-                            {item.answer}
-                          </p>
-                        </div>
-                      </div>
+                      <CollapsiblePanel id={answerId} open={isOpened}>
+                        <p className="pb-6 pl-8 pr-11 text-sm leading-7 text-black/60 sm:pb-7 sm:pl-14 sm:pr-16 sm:text-base sm:leading-7">
+                          {item.answer}
+                        </p>
+                      </CollapsiblePanel>
                     </article>
                   );
                 })}

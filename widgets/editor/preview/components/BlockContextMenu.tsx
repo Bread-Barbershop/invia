@@ -133,7 +133,7 @@ export function BlockContextMenu({
       style={{ position: 'absolute', top: y, left: x }}
       onKeyDown={handleKeyDown}
       onContextMenu={event => event.preventDefault()}
-      className="z-20 min-w-35 rounded-md border border-border-neutral bg-bg-base py-1 shadow-edit"
+      className="dropdown-enter z-20 min-w-35 rounded-md border border-border-neutral bg-bg-base py-1 shadow-edit"
     >
       {items.map(item => (
         <li key={item.action} role="none">

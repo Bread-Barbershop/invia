@@ -15,7 +15,7 @@ export function FaqBlock({ blockInfo, id }: { blockInfo: EditorBlock<'faq'>; id:
   return (
     <LeftEditorWrapper ariaLabel="자주 묻는 질문" className="gap-3">
       <NavigationBar>자주 묻는 질문 편집</NavigationBar>
-      <div className="flex flex-col gap-4 py-2">
+      <div className="flex w-full min-w-0 flex-col gap-4 py-2">
         <label className="flex flex-col gap-1 text-sm">제목
           <input className="h-10 rounded-md border border-border-divider px-3" maxLength={50}
             value={title} onChange={e => updateBlock(id, { title: e.target.value })} />
@@ -45,7 +45,7 @@ export function FaqBlock({ blockInfo, id }: { blockInfo: EditorBlock<'faq'>; id:
                 onChange={e => change(index, 'question', e.target.value)} />
             </label>
             <label className="flex flex-col gap-1 text-xs">답변
-              <textarea className="min-h-20 rounded-md border border-border-divider p-3 text-sm"
+              <textarea className="min-h-20 w-full min-w-0 resize-y rounded-md border border-border-divider p-3 text-sm"
                 value={item.answer} maxLength={1000}
                 onChange={e => change(index, 'answer', e.target.value)} />
             </label>
