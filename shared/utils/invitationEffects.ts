@@ -1,4 +1,17 @@
 import {
+  AMBIENT_EFFECT_OPTIONS,
+  isAmbientEffect,
+  normalizeAmbientMotion,
+  normalizeAmbientPhase,
+  type AmbientEffect,
+  type AmbientMotion,
+  type AmbientPhase,
+} from './invitationAmbient';
+import {
+  normalizeInvitationMotionPreset,
+  type InvitationMotionPresetId,
+} from './invitationMotionPresets';
+import {
   DEFAULT_OPENING_SPEED,
   INVITATION_OPENINGS,
   isInvitationOpening,
@@ -15,27 +28,29 @@ import {
   MOTION_EASINGS,
   resolveMotionEasing,
 } from './motionSettings';
+import {
+  normalizeOpeningCustomization,
+  type OpeningCustomization,
+} from './openingCustomization';
 
-export const AMBIENT_EFFECT_OPTIONS = [
-  { value: 'none', label: '없음' },
-  { value: 'petals', label: '벚꽃 날림' },
-  { value: 'snow', label: '눈 내림' },
-  { value: 'confetti', label: '종이 컨페티' },
-  { value: 'bokeh', label: '빛망울' },
-] as const;
-
-export type AmbientEffect = (typeof AMBIENT_EFFECT_OPTIONS)[number]['value'];
+export { AMBIENT_EFFECT_OPTIONS } from './invitationAmbient';
+export type { AmbientEffect } from './invitationAmbient';
 export type AmbientScope = 'poster' | 'screen';
 
 export type InvitationEffectsSettings = {
+  motionPreset?: InvitationMotionPresetId;
   opening?: InvitationOpening;
   openingColor?: string;
   openingMessage?: string;
   openingSpeed?: number;
   openingStampCrop?: OpeningPosterCrop;
+  openingCustomization?: OpeningCustomization;
   confetti?: boolean;
   ambientEffect?: AmbientEffect | 'blocks';
   ambientScope?: AmbientScope;
+  ambientPhase?: AmbientPhase;
+  ambientMotion?: AmbientMotion;
+  ambientEnabled?: boolean;
 };
 
 type EffectMotion = {
@@ -65,9 +80,14 @@ export function normalizeInvitationEffects(
     openingMessage,
     openingSpeed,
     openingStampCrop,
+    openingCustomization,
     confetti,
     ambientEffect,
     ambientScope,
+    ambientPhase,
+    ambientMotion,
+    ambientEnabled,
+    motionPreset,
   } = value as Record<string, unknown>;
   const validOpening = isInvitationOpening(opening);
   const advanced = isAdvancedOpening(opening);
@@ -79,15 +99,31 @@ export function normalizeInvitationEffects(
     opening === 'birthdayPost'
       ? normalizeOpeningPosterCrop(openingStampCrop)
       : undefined;
+  const customization = advanced
+    ? normalizeOpeningCustomization(openingCustomization, opening)
+    : undefined;
   const validConfetti = typeof confetti === 'boolean';
-  const preset = AMBIENT_EFFECT_OPTIONS.find(
-    item => item.value === ambientEffect
-  );
   const validScope = ambientScope === 'poster' || ambientScope === 'screen';
-  const selection = ambientEffect === 'blocks' ? 'blocks' : preset?.value;
-  if (!validOpening && !validConfetti && !selection && !validScope)
+  const selection =
+    ambientEffect === 'blocks' || isAmbientEffect(ambientEffect)
+      ? ambientEffect
+      : undefined;
+  const phase = normalizeAmbientPhase(ambientPhase);
+  const motion = normalizeAmbientMotion(ambientMotion);
+  const validEnabled = typeof ambientEnabled === 'boolean';
+  const signature = normalizeInvitationMotionPreset(motionPreset);
+  if (
+    !validOpening &&
+    !validConfetti &&
+    !selection &&
+    !validScope &&
+    !phase &&
+    !motion &&
+    !validEnabled
+  )
     return undefined;
   return {
+    ...(signature && { motionPreset: signature }),
     ...(validOpening && { opening }),
     ...(advanced &&
       typeof openingColor === 'string' &&
@@ -96,6 +132,7 @@ export function normalizeInvitationEffects(
       }),
     ...(message && { openingMessage: message }),
     ...(stampCrop && { openingStampCrop: stampCrop }),
+    ...(customization && { openingCustomization: customization }),
     ...(advanced &&
       typeof openingSpeed === 'number' &&
       Number.isFinite(openingSpeed) && {
@@ -109,6 +146,9 @@ export function normalizeInvitationEffects(
     ...(validConfetti && { confetti }),
     ...(selection && { ambientEffect: selection }),
     ...(validScope && { ambientScope }),
+    ...(phase && { ambientPhase: phase }),
+    ...(motion && { ambientMotion: motion }),
+    ...(validEnabled && { ambientEnabled }),
   };
 }
 
@@ -116,6 +156,7 @@ export function resolveBlockAmbientEffect(
   settings: InvitationEffectsSettings | undefined,
   effect: string
 ) {
+  if (settings?.ambientEnabled === false) return 'none';
   if (settings?.ambientEffect === 'blocks') return effect;
   if (settings?.ambientEffect !== undefined) return settings.ambientEffect;
   // A saved celebration switch overrides a legacy confetti block.
@@ -145,21 +186,31 @@ export function resolveInvitationEffects(
   );
   const savedOpening = normalizeInvitationEffects(settings);
   const opening =
-    savedOpening?.opening ?? (legacyOpening ? 'envelope' : 'direct');
-  const preset = settings?.ambientEffect;
+    savedOpening?.openingCustomization?.enabled === false
+      ? 'direct'
+      : (savedOpening?.opening ?? (legacyOpening ? 'envelope' : 'direct'));
+  const preset = savedOpening?.ambientEffect;
   const useBlocks = preset === undefined || preset === 'blocks';
   const ambient = AMBIENT_EFFECT_OPTIONS.flatMap(({ value: effect }) => {
-    if (effect === 'none') return [];
+    if (effect === 'none' || savedOpening?.ambientEnabled === false) return [];
     const source = legacyBlocks.find(block => block.effect === effect);
     const enabled = useBlocks
       ? source && resolveBlockAmbientEffect(settings, effect) === effect
       : preset === effect;
     return enabled
-      ? [{ effect, ...resolveEffectMotion(source ?? legacyBlocks[0]) }]
+      ? [
+          {
+            effect,
+            ...resolveEffectMotion(source ?? legacyBlocks[0]),
+            ...(savedOpening?.ambientMotion && {
+              tuning: savedOpening.ambientMotion,
+            }),
+          },
+        ]
       : [];
   });
   const ambientScope: AmbientScope =
-    settings?.ambientScope ??
+    savedOpening?.ambientScope ??
     (useBlocks && ambient.length ? 'screen' : 'poster');
   return {
     opening,
@@ -172,9 +223,11 @@ export function resolveInvitationEffects(
             INVITATION_OPENINGS[opening].colors[0].value,
           message: savedOpening?.openingMessage,
           speed: savedOpening?.openingSpeed ?? DEFAULT_OPENING_SPEED,
+          customization: savedOpening?.openingCustomization,
         }
       : undefined,
     ambientScope,
+    ambientPhase: savedOpening?.ambientPhase ?? 'body',
     ambient,
   };
 }

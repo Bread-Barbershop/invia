@@ -6,6 +6,7 @@ import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
 import {
   getActivePrivacyFields,
   hideOpeningPosterArtwork,
+  redactOpeningCustomization,
 } from '@/features/invitation/privacy/settings';
 import { getSavedAudioFileId } from '@/features/invitation/save/savedAudioFiles';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
@@ -71,12 +72,18 @@ export function createPreviewSnapshot(
   const editor = useEditorStore.getState();
   const bgm = useBgmStore.getState();
   const effects = editor.invitationEffects;
+  const activeFields = getActivePrivacyFields(
+    editor.invitationPrivacy,
+    Date.now()
+  );
   const hideStampCrop =
     effects?.opening === 'birthdayPost' &&
     effects.openingStampCrop &&
-    hideOpeningPosterArtwork(
-      getActivePrivacyFields(editor.invitationPrivacy, Date.now())
-    );
+    hideOpeningPosterArtwork(activeFields);
+  const openingCustomization = redactOpeningCustomization(
+    effects?.openingCustomization,
+    activeFields
+  );
   const objectUrls = new Map<Blob, string>();
   const dispose = () => {
     objectUrls.forEach(url => URL.revokeObjectURL(url));
@@ -109,9 +116,17 @@ export function createPreviewSnapshot(
         isZoom: editor.isZoom,
         invitationPrivacy: editor.invitationPrivacy,
         scrollAnimation: editor.scrollAnimation,
-        invitationEffects: hideStampCrop
-          ? { ...effects, openingStampCrop: undefined }
-          : effects,
+        invitationEffects:
+          hideStampCrop ||
+          openingCustomization !== effects?.openingCustomization
+            ? {
+                ...effects,
+                openingStampCrop: hideStampCrop
+                  ? undefined
+                  : effects?.openingStampCrop,
+                openingCustomization,
+              }
+            : effects,
       },
       mainPoster: { version: '1', objects: [], thumbnailFileId: posterDataUrl },
       bgm: {

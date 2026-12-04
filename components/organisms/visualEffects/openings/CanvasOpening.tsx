@@ -2,6 +2,18 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import type { ResolvedInvitationEffects } from '@/shared/utils/invitationEffects';
+import {
+  INTERACTIVE_OPENING_ACTIONS,
+  normalizeOpeningEventType,
+} from '@/shared/utils/invitationOpenings';
+import {
+  defaultOpeningMessage,
+  type OpeningCustomization,
+} from '@/shared/utils/openingCustomization';
+
+import { AmbientParticles } from '../ParticleLayer';
+
 import styles from './CanvasOpening.module.css';
 import {
   mountOpeningPlayer,
@@ -9,7 +21,10 @@ import {
   type OpeningOptions,
 } from './openingPlayer';
 
-type CanvasOpeningProps = OpeningOptions & { onComplete: () => void };
+type CanvasOpeningProps = OpeningOptions & {
+  onComplete: () => void;
+  openingAtmosphere?: ResolvedInvitationEffects;
+};
 
 function openingCrop(x?: number, y?: number, width?: number, height?: number) {
   if (
@@ -29,6 +44,8 @@ export function CanvasOpening({
   speed,
   posterUrl,
   photoUrl,
+  photoUrls,
+  customization,
   posterNames,
   posterTitle,
   posterDate,
@@ -38,6 +55,7 @@ export function CanvasOpening({
   stampCrop,
   galleryPreview,
   onComplete,
+  openingAtmosphere,
 }: CanvasOpeningProps) {
   const stage = useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -46,6 +64,8 @@ export function CanvasOpening({
   const complete = useRef(onComplete);
   const [mode, setMode] = useState<OpeningMode>('idle');
   const [firstName, secondName] = posterNames ?? [];
+  const photoList = JSON.stringify(photoUrls ?? []);
+  const customizationData = JSON.stringify(customization ?? {});
   const isKnot = kind === 'gift' || kind === 'ribbon';
   const {
     x: cropX,
@@ -70,21 +90,30 @@ export function CanvasOpening({
 
   useEffect(() => {
     if (!stage.current || !canvas.current) return;
+    const configuration = JSON.parse(customizationData) as OpeningCustomization;
+    const showNames = configuration.showNames !== false;
     const mounted = mountOpeningPlayer(
       stage.current,
       canvas.current,
       {
         kind,
         color,
-        message,
+        message:
+          message ??
+          defaultOpeningMessage(
+            kind,
+            normalizeOpeningEventType(posterEventType)
+          ),
         speed,
         posterUrl,
         photoUrl,
-        posterNames: [firstName, secondName].filter(
+        photoUrls: JSON.parse(photoList) as string[],
+        customization: configuration,
+        posterNames: (showNames ? [firstName, secondName] : []).filter(
           (name): name is string => !!name
         ),
-        posterTitle,
-        posterDate,
+        posterTitle: showNames ? posterTitle : undefined,
+        posterDate: configuration.showDate === false ? undefined : posterDate,
         posterOccasion,
         posterEventType,
         galleryPreview,
@@ -106,6 +135,8 @@ export function CanvasOpening({
     speed,
     posterUrl,
     photoUrl,
+    photoList,
+    customizationData,
     firstName,
     secondName,
     posterTitle,
@@ -128,13 +159,7 @@ export function CanvasOpening({
       ? '일시 정지'
       : mode === 'paused'
         ? '이어서 보기'
-        : kind === 'gift'
-          ? '매듭 풀기'
-          : kind === 'ribbon'
-            ? '리본 풀기'
-            : kind === 'birthdayPost'
-              ? '봉투 열기'
-              : '연출 보기';
+        : (INTERACTIVE_OPENING_ACTIONS[kind] ?? '연출 보기');
 
   return (
     <div
@@ -180,6 +205,14 @@ export function CanvasOpening({
           />
         )}
       </button>
+      {openingAtmosphere && (
+        <AmbientParticles
+          effects={openingAtmosphere}
+          placement={openingAtmosphere.ambientScope}
+          phase="opening"
+          paused={mode === 'paused'}
+        />
+      )}
       <div className={styles.controls}>
         <button
           ref={primary}

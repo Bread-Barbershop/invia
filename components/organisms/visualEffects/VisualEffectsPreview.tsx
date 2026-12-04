@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom';
 import { usePrefersReducedMotion } from '@/components/organisms/gallery/hooks/usePrefersReducedMotion';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { EditorBlock } from '@/shared/types/block';
+import { normalizeAmbientMotion } from '@/shared/utils/invitationAmbient';
 import {
   isDarkInvitationBackground,
   parseInvitationBackgroundColor,
@@ -52,6 +53,7 @@ function EnvelopeIntro({
   scope,
   contentRef,
   backgroundColor = '#F8F5EE',
+  openingAtmosphere,
   onOpened,
 }: {
   speed: number;
@@ -59,6 +61,7 @@ function EnvelopeIntro({
   scope: EffectsScope;
   contentRef?: RefObject<HTMLElement | null>;
   backgroundColor?: string;
+  openingAtmosphere?: ResolvedInvitationEffects;
   onOpened: () => void;
 }) {
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -138,6 +141,13 @@ function EnvelopeIntro({
 
   const envelope = (
     <>
+      {openingAtmosphere && (
+        <AmbientParticles
+          effects={openingAtmosphere}
+          placement={openingAtmosphere.ambientScope}
+          phase="opening"
+        />
+      )}
       <p className="invia-intro-greeting" lang="en">
         You’re invited
       </p>
@@ -221,6 +231,7 @@ export type InvitationOpeningPoster = {
   posterOccasion?: string;
   posterEventType?: string;
   photoUrl?: string;
+  photoUrls?: readonly string[];
   posterPhotoCrop?: OpeningPosterCrop;
   stampCrop?: OpeningPosterCrop;
   galleryPreview?: boolean;
@@ -232,7 +243,17 @@ type InvitationVisualEffectsProps = InvitationOpeningPoster & {
   contentRef?: RefObject<HTMLElement | null>;
   backgroundColor?: string;
   onOpeningComplete?: () => void;
+  openingVisitKey?: string;
 };
+
+function sawOpening(key: string | undefined) {
+  if (!key) return false;
+  try {
+    return window.localStorage.getItem(key) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function InvitationEffectsLayers({
   effects,
@@ -240,18 +261,34 @@ function InvitationEffectsLayers({
   contentRef,
   backgroundColor,
   onOpeningComplete,
+  openingVisitKey,
   ...poster
 }: InvitationVisualEffectsProps) {
-  const [opened, setOpened] = useState(effects.opening === 'direct');
+  const { opening, advancedOpening } = effects;
+  const visitKey =
+    scope === 'viewport' &&
+    openingVisitKey &&
+    advancedOpening?.customization?.skipOnRevisit
+      ? `invia:opening:${openingVisitKey}:${opening}`
+      : undefined;
+  const [opened, setOpened] = useState(
+    () => opening === 'direct' || sawOpening(visitKey)
+  );
   const revealed = useRef(false);
   const reveal = useCallback(() => {
     if (revealed.current) return;
     revealed.current = true;
     setOpened(true);
+    if (visitKey) {
+      try {
+        window.localStorage.setItem(visitKey, '1');
+      } catch {
+        // Browser privacy settings can disable local storage.
+      }
+    }
     onOpeningComplete?.();
-  }, [onOpeningComplete]);
+  }, [onOpeningComplete, visitKey]);
   const contained = scope !== 'viewport';
-  const { opening, advancedOpening } = effects;
 
   return (
     <>
@@ -269,6 +306,7 @@ function InvitationEffectsLayers({
           kind={opening}
           contentRef={contentRef}
           contained={contained}
+          openingAtmosphere={effects}
           onComplete={reveal}
         />
       )}
@@ -278,8 +316,21 @@ function InvitationEffectsLayers({
           scope={scope}
           contentRef={contentRef}
           backgroundColor={backgroundColor}
+          openingAtmosphere={effects}
           onOpened={reveal}
         />
+      )}
+      {opened && visitKey && (
+        <button
+          type="button"
+          className="fixed bottom-4 left-4 z-40 min-h-11 rounded-full border border-black/15 bg-white/95 px-4 text-xs font-medium text-neutral-800 shadow-sm"
+          onClick={() => {
+            revealed.current = false;
+            setOpened(false);
+          }}
+        >
+          오프닝 다시 보기
+        </button>
       )}
     </>
   );
@@ -334,6 +385,7 @@ export function VisualEffectsPreview({
           effect={previewEffect}
           speed={speed}
           easing={easing}
+          tuning={normalizeAmbientMotion(settings?.ambientMotion)}
           inline
         />
         <p className="relative z-10 rounded-lg bg-white/80 px-4 py-2 text-xs text-text-secondary">

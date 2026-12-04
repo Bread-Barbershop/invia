@@ -4,6 +4,63 @@ import {
 } from './invitationEffects';
 
 describe('초대장 오프닝 복원', () => {
+  it('새 타이포 오프닝 설정을 정규화하고 맞지 않는 사진 설정을 제거한다', () => {
+    const settings = normalizeInvitationEffects({
+      opening: 'typewriter',
+      openingCustomization: {
+        enabled: false,
+        subtitle: '  편지를 띄웁니다.  ',
+        photoSource: 'gallery',
+        duration: 99,
+        trigger: 'tap',
+        transition: 'zoom',
+        skipOnRevisit: true,
+        textStyle: {
+          fontFamily: '나눔 스퀘어',
+          fontSize: 111,
+          characterInterval: 2,
+          color: '#ABCDEF',
+        },
+      },
+    });
+
+    expect(settings?.openingCustomization).toEqual({
+      enabled: false,
+      subtitle: '편지를 띄웁니다.',
+      duration: 5,
+      trigger: 'tap',
+      transition: 'zoom',
+      skipOnRevisit: true,
+      textStyle: {
+        fontFamily: '나눔 스퀘어',
+        fontSize: 96,
+        characterInterval: 18,
+        color: '#abcdef',
+      },
+    });
+    expect(resolveInvitationEffects(settings, []).opening).toBe('direct');
+    expect(settings?.opening).toBe('typewriter');
+  });
+
+  it('직접 고른 공개 사진 식별자와 크롭만 저장한다', () => {
+    const settings = normalizeInvitationEffects({
+      opening: 'memoryCollage',
+      openingCustomization: {
+        photoSource: 'gallery',
+        photoSelection: {
+          blockId: 'public-gallery',
+          index: 2,
+          privateUrl: '/secret.jpg',
+        },
+        photoCrop: { x: 0.1, y: 0.1, width: 0.7, height: 0.8 },
+      },
+    });
+    expect(settings?.openingCustomization).toEqual({
+      photoSource: 'gallery',
+      photoSelection: { blockId: 'public-gallery', index: 2 },
+      photoCrop: { x: 0.1, y: 0.1, width: 0.7, height: 0.8 },
+    });
+  });
   it('우편 오프닝의 유효한 수동 우표 영역만 보존한다', () => {
     const crop = { x: 0.25, y: 0.3, width: 0.5, height: 0.2 };
     const saved = normalizeInvitationEffects({

@@ -104,4 +104,34 @@ describe('하객용 오프닝 오버레이', () => {
     expect(outerKeyDown).not.toHaveBeenCalled();
     expect(complete).toHaveBeenCalledTimes(1);
   });
+
+  it('재방문에선 오프닝을 건너뛰고 하객이 원할 때 다시 재생한다', async () => {
+    const settings = resolveInvitationEffects(
+      {
+        opening: 'gift',
+        openingCustomization: { skipOnRevisit: true },
+      },
+      []
+    );
+    window.localStorage.setItem('invia:opening:shared-invitation:gift', '1');
+    render(
+      <InvitationVisualEffects
+        effects={settings}
+        openingVisitKey="shared-invitation"
+      />
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '오프닝 다시 보기' }));
+    expect(
+      await screen.findByRole('button', { name: '장식 풀기' })
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: '애니메이션 건너뛰기' })
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(
+      window.localStorage.getItem('invia:opening:shared-invitation:gift')
+    ).toBe('1');
+    window.localStorage.removeItem('invia:opening:shared-invitation:gift');
+  });
 });

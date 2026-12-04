@@ -1,4 +1,8 @@
-import type { AdvancedOpening } from '@/shared/utils/invitationOpenings';
+import {
+  INTERACTIVE_OPENING_ACTIONS,
+  type AdvancedOpening,
+} from '@/shared/utils/invitationOpenings';
+import type { OpeningCustomization } from '@/shared/utils/openingCustomization';
 
 import {
   CENTER_X,
@@ -20,6 +24,8 @@ export type OpeningOptions = SceneOptions & {
   speed?: number;
   posterUrl?: string;
   photoUrl?: string;
+  photoUrls?: readonly string[];
+  customization?: OpeningCustomization;
 };
 
 type DragMotion = {
@@ -89,6 +95,60 @@ const loadScenes = {
         duration: BIRTHDAY_POST_DURATION,
       })
     ),
+  typewriter: () =>
+    import('./typographyScenes').then(
+      module => module.typographyScenes.typewriter
+    ),
+  editorial: () =>
+    import('./typographyScenes').then(
+      module => module.typographyScenes.editorial
+    ),
+  goldenLettering: () =>
+    import('./typographyScenes').then(
+      module => module.typographyScenes.goldenLettering
+    ),
+  verticalLetter: () =>
+    import('./typographyScenes').then(
+      module => module.typographyScenes.verticalLetter
+    ),
+  waxSeal: () =>
+    import('./invitationScenes').then(
+      module => module.invitationScenes.waxSeal
+    ),
+  curtain: () =>
+    import('./invitationScenes').then(
+      module => module.invitationScenes.curtain
+    ),
+  weddingDoor: () =>
+    import('./invitationScenes').then(
+      module => module.invitationScenes.weddingDoor
+    ),
+  storybook: () =>
+    import('./invitationScenes').then(
+      module => module.invitationScenes.storybook
+    ),
+  filmProjector: () =>
+    import('./cinemaScenes').then(module => module.cinemaScenes.filmProjector),
+  cinematic: () =>
+    import('./cinemaScenes').then(module => module.cinemaScenes.cinematic),
+  memoryCollage: () =>
+    import('./cinemaScenes').then(module => module.cinemaScenes.memoryCollage),
+  floatingBalloons: () =>
+    import('./celebrationScenes').then(
+      module => module.celebrationScenes.floatingBalloons
+    ),
+  crayonDiary: () =>
+    import('./celebrationScenes').then(
+      module => module.celebrationScenes.crayonDiary
+    ),
+  birthdayCandle: () =>
+    import('./celebrationScenes').then(
+      module => module.celebrationScenes.birthdayCandle
+    ),
+  starryStory: () =>
+    import('./celebrationScenes').then(
+      module => module.celebrationScenes.starryStory
+    ),
 } satisfies Record<AdvancedOpening, () => Promise<SceneDefinition>>;
 
 const ARTWORK_WAIT_MS = 1000;
@@ -106,14 +166,24 @@ type Drag = {
 export function mountOpeningPlayer(
   stage: HTMLButtonElement,
   canvas: HTMLCanvasElement,
-  { kind, speed, posterUrl, photoUrl, ...options }: OpeningOptions,
+  {
+    kind,
+    speed,
+    posterUrl,
+    photoUrl,
+    photoUrls,
+    customization,
+    ...options
+  }: OpeningOptions,
   onModeChange: (mode: OpeningMode) => void,
   onComplete: () => void
 ) {
   const isGift = kind === 'gift';
   const isKnot = kind === 'ribbon' || isGift;
-  const auto = !isKnot && kind !== 'birthdayPost';
-  const multiplier =
+  const auto = customization?.trigger
+    ? customization.trigger === 'auto'
+    : !INTERACTIVE_OPENING_ACTIONS[kind];
+  const speedMultiplier =
     typeof speed === 'number' && Number.isFinite(speed)
       ? clamp(speed, 0.5, 2)
       : 1;
@@ -124,6 +194,7 @@ export function mountOpeningPlayer(
   let mode: OpeningMode = 'idle';
   let scene: OpeningScene | null = null;
   let duration = 0;
+  let multiplier = speedMultiplier;
   let dragMotion: DragMotion | undefined;
   let disposed = false;
   let sceneLoading = supported;
@@ -144,12 +215,15 @@ export function mountOpeningPlayer(
   let suppressStageClick = false;
   let poster: HTMLImageElement | null = null;
   let photo: HTMLImageElement | null = null;
+  const photos: Array<HTMLImageElement | undefined> = [];
   let artworkRequested = false;
   let pendingArtwork = 0;
   let artworkBudgetExpired = false;
   let artworkTimer: number | undefined;
   let cancelPoster: (() => void) | undefined;
   let cancelPhoto: (() => void) | undefined;
+  const cancelExtraPhotos: Array<() => void> = [];
+  let suspendedByVisibility = false;
 
   function setMode(next: OpeningMode) {
     if (mode === next) return;
@@ -158,7 +232,12 @@ export function mountOpeningPlayer(
   }
 
   function requestPaint() {
-    if (frame === null && !disposed && mode !== 'done')
+    if (
+      frame === null &&
+      !disposed &&
+      mode !== 'done' &&
+      !suspendedByVisibility
+    )
       frame = requestAnimationFrame(tick);
   }
 
@@ -176,11 +255,18 @@ export function mountOpeningPlayer(
       rasterScale: physicalScale,
       poster,
       photo,
+      photos: photos.filter((image): image is HTMLImageElement =>
+        Boolean(image)
+      ),
     });
     const handoff = isKnot ? 0.53 : 0.24;
-    canvas.style.opacity = String(
-      1 - smooth(time, duration - handoff, duration)
-    );
+    const progress =
+      customization?.transition === 'cut'
+        ? 0
+        : smooth(time, duration - handoff, duration);
+    canvas.style.opacity = String(1 - progress);
+    if (customization?.transition === 'zoom')
+      canvas.style.scale = String(1 + progress * 0.04);
   }
 
   function updateTime(now: number) {
@@ -190,7 +276,7 @@ export function mountOpeningPlayer(
 
   function tick(now: number) {
     frame = null;
-    if (disposed || mode === 'done') return;
+    if (disposed || mode === 'done' || suspendedByVisibility) return;
     if (mode === 'playing') {
       updateTime(now);
       if (time >= duration || media?.matches) {
@@ -214,6 +300,7 @@ export function mountOpeningPlayer(
     window.clearTimeout(artworkTimer);
     cancelPoster?.();
     cancelPhoto?.();
+    cancelExtraPhotos.forEach(cancel => cancel());
     drag = null;
     canvas.style.opacity = '0';
     setMode('done');
@@ -237,6 +324,11 @@ export function mountOpeningPlayer(
     startPull = sidePull;
     lastPaint = -Infinity;
     setMode('playing');
+    if (document.hidden) {
+      suspendedByVisibility = true;
+      cancelPaint();
+      return;
+    }
     requestPaint();
   }
 
@@ -253,6 +345,23 @@ export function mountOpeningPlayer(
       return;
     }
     play();
+  }
+
+  function onVisibilityChange() {
+    const now = performance.now();
+    if (document.hidden && mode === 'playing' && !suspendedByVisibility) {
+      updateTime(now);
+      suspendedByVisibility = true;
+      cancelPaint();
+    } else if (!document.hidden && suspendedByVisibility) {
+      suspendedByVisibility = false;
+      if (mode === 'playing') {
+        startedAt = now;
+        startTime = time;
+        startPull = sidePull;
+        requestPaint();
+      }
+    }
   }
 
   function measure() {
@@ -428,10 +537,18 @@ export function mountOpeningPlayer(
     if (!supported || media?.matches || mode === 'done' || artworkRequested)
       return;
     artworkRequested = true;
-    const usePhotoUrl = photoUrl && (isGift || !isKnot) ? photoUrl : undefined;
-    pendingArtwork += Number(!!posterUrl) + Number(!!usePhotoUrl);
-    if (posterUrl) {
-      cancelPoster = loadImage(posterUrl, image => {
+    const usePhotos = customization?.photoSource !== 'none';
+    const usePosterUrl = usePhotos ? posterUrl : undefined;
+    const usePhotoUrl =
+      usePhotos && photoUrl && (isGift || !isKnot) ? photoUrl : undefined;
+    const extraUrls =
+      usePhotos && kind === 'memoryCollage'
+        ? (photoUrls ?? []).slice(0, 3)
+        : [];
+    pendingArtwork +=
+      Number(!!usePosterUrl) + Number(!!usePhotoUrl) + extraUrls.length;
+    if (usePosterUrl) {
+      cancelPoster = loadImage(usePosterUrl, image => {
         poster = image;
       });
     }
@@ -440,6 +557,13 @@ export function mountOpeningPlayer(
         photo = image;
       });
     }
+    extraUrls.forEach((url, index) => {
+      cancelExtraPhotos.push(
+        loadImage(url, image => {
+          photos[index] = image;
+        })
+      );
+    });
   }
 
   function initializeScene({
@@ -450,11 +574,38 @@ export function mountOpeningPlayer(
   }: SceneDefinition) {
     if (disposed || mode === 'done' || !context) return;
     duration = sceneDuration;
+    if (customization?.duration) {
+      multiplier = (sceneDuration / customization.duration) * speedMultiplier;
+    }
     dragMotion = motion;
-    scene = createScene(context, options);
+    const create = () =>
+      createScene(context, {
+        ...options,
+        subtitle: customization?.subtitle,
+        textStyle: customization?.textStyle,
+        backgroundColor: customization?.backgroundColor,
+        texture: customization?.texture,
+        sealText: customization?.sealText,
+        filmCountdown: customization?.filmCountdown,
+        photoCrop:
+          customization?.photoSource === 'gallery'
+            ? customization.photoCrop
+            : undefined,
+      });
+    scene = create();
     if (prepare) {
       pendingArtwork += 1;
       void prepare().then(artworkSettled, artworkSettled);
+    }
+    const fontFamily = customization?.textStyle?.fontFamily;
+    if (fontFamily && !media?.matches) {
+      pendingArtwork += 1;
+      void import('@/shared/fonts/fontLoader')
+        .then(({ loadCustomFont }) => loadCustomFont(fontFamily, '400'))
+        .then(() => {
+          if (!disposed && mode === 'idle') scene = create();
+        })
+        .then(artworkSettled, artworkSettled);
     }
     sceneLoading = false;
     measure();
@@ -468,6 +619,7 @@ export function mountOpeningPlayer(
     typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
   observer?.observe(stage);
   window.addEventListener('resize', measure);
+  document.addEventListener('visibilitychange', onVisibilityChange);
   media?.addEventListener?.('change', onMotionPreferenceChange);
   loadArtwork();
   if (sceneLoading && (!auto || !media?.matches)) {
@@ -503,9 +655,11 @@ export function mountOpeningPlayer(
       drag = null;
       observer?.disconnect();
       window.removeEventListener('resize', measure);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       media?.removeEventListener?.('change', onMotionPreferenceChange);
       cancelPoster?.();
       cancelPhoto?.();
+      cancelExtraPhotos.forEach(cancel => cancel());
     },
   };
 }

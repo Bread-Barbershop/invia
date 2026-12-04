@@ -1,0 +1,553 @@
+.invia-atmosphere-particle {
+  position: absolute;
+  left: var(--ambient-x);
+  top: var(--ambient-y);
+  width: var(--ambient-size);
+  height: var(--ambient-size);
+  animation: invia-ambient-drift var(--ambient-time)
+    var(--motion-easing, ease-in-out) var(--ambient-delay) infinite;
+}
+.invia-atmosphere-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: center / contain no-repeat;
+  transform: rotate(var(--ambient-tilt));
+}
+.invia-atmosphere-fall {
+  animation-name: invia-ambient-fall;
+  animation-timing-function: linear;
+}
+.invia-atmosphere-tumble {
+  animation-name: invia-ambient-fall;
+  animation-timing-function: linear;
+}
+.invia-atmosphere-tumble .invia-atmosphere-art {
+  animation: invia-ambient-tumble var(--ambient-detail-time) linear
+    var(--ambient-delay) infinite;
+}
+.invia-atmosphere-glide {
+  animation-name: invia-ambient-glide;
+  animation-timing-function: linear;
+}
+.invia-atmosphere-meander {
+  animation-name: invia-ambient-meander;
+  animation-timing-function: linear;
+}
+.invia-atmosphere-breathe {
+  animation-name: invia-ambient-breathe;
+}
+.invia-atmosphere-flicker {
+  animation-name: invia-ambient-flicker;
+}
+.invia-atmosphere-spark {
+  animation-name: invia-ambient-spark;
+}
+.invia-atmosphere-wash {
+  animation-name: invia-ambient-wash;
+}
+[data-invia-ambient='aurora'] .invia-atmosphere-wash {
+  animation-name: invia-ambient-aurora;
+}
+.invia-atmosphere-rain {
+  animation-name: invia-ambient-rain;
+  animation-timing-function: linear;
+}
+.invia-atmosphere-rise {
+  animation-name: invia-ambient-rise;
+}
+.invia-atmosphere-ribbon {
+  animation-name: invia-ambient-ribbon;
+  animation-timing-function: linear;
+}
+.invia-atmosphere-ribbon .invia-atmosphere-art {
+  animation: invia-ambient-ribbon-fold var(--ambient-detail-time) ease-in-out
+    var(--ambient-delay) infinite;
+}
+.invia-atmosphere-burst {
+  animation-name: invia-ambient-burst;
+}
+.invia-atmosphere-flutter {
+  animation-name: invia-ambient-flutter;
+  animation-timing-function: linear;
+}
+.invia-atmosphere-flutter .invia-atmosphere-art {
+  animation: invia-ambient-wing 1.1s ease-in-out infinite alternate;
+}
+.invia-atmosphere-hover {
+  animation-name: invia-ambient-hover;
+}
+.invia-atmosphere-art-firefly {
+  animation: invia-ambient-glow var(--ambient-detail-time) ease-in-out
+    var(--ambient-delay) infinite;
+}
+.invia-atmosphere-art-bubble {
+  animation: invia-ambient-bubble var(--ambient-detail-time) ease-in-out
+    var(--ambient-delay) infinite alternate;
+}
+.invia-atmosphere-art-cloud,
+.invia-atmosphere-art-cotton,
+.invia-atmosphere-art-aurora {
+  transform: rotate(var(--ambient-tilt)) scaleX(1.42);
+}
+
+@keyframes invia-ambient-drift {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  14%,
+  82% {
+    opacity: var(--ambient-alpha);
+  }
+  100% {
+    transform: translate3d(var(--ambient-dx), var(--ambient-dy), 0)
+      rotate(var(--ambient-turn));
+  }
+}
+@keyframes invia-ambient-fall {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  14%,
+  88% {
+    opacity: var(--ambient-alpha);
+  }
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  31% {
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.31 + var(--ambient-sway)),
+        calc(var(--ambient-dy) * 0.31),
+        0
+      )
+      rotate(calc(var(--ambient-turn) * 0.18)) scaleX(0.86);
+  }
+  66% {
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.66 - var(--ambient-sway) * 0.74),
+        calc(var(--ambient-dy) * 0.66),
+        0
+      )
+      rotate(calc(var(--ambient-turn) * 0.61)) scaleX(1);
+  }
+  100% {
+    transform: translate3d(var(--ambient-dx), var(--ambient-dy), 0)
+      rotate(var(--ambient-turn)) scaleX(0.76);
+  }
+}
+@keyframes invia-ambient-tumble {
+  0% {
+    transform: rotate(var(--ambient-tilt)) scaleX(1);
+  }
+  30% {
+    transform: rotate(calc(var(--ambient-tilt) + var(--ambient-turn) * 0.12))
+      scaleX(0.35);
+  }
+  57% {
+    transform: rotate(calc(var(--ambient-tilt) + var(--ambient-turn) * 0.07))
+      scaleX(-0.82);
+  }
+  78% {
+    transform: rotate(calc(var(--ambient-tilt) - var(--ambient-turn) * 0.12))
+      scaleX(-0.35);
+  }
+  100% {
+    transform: rotate(var(--ambient-tilt)) scaleX(1);
+  }
+}
+@keyframes invia-ambient-glide {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  17%,
+  76% {
+    opacity: var(--ambient-alpha);
+  }
+  29% {
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.25 + var(--ambient-sway)),
+        calc(var(--ambient-dy) * 0.27 - var(--ambient-sway) * 0.5),
+        0
+      )
+      rotate(calc(var(--ambient-turn) * 0.35));
+  }
+  68% {
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.72 - var(--ambient-sway) * 0.55),
+        calc(var(--ambient-dy) * 0.74 + var(--ambient-sway) * 0.45),
+        0
+      )
+      rotate(calc(var(--ambient-turn) * 0.58));
+  }
+  100% {
+    transform: translate3d(var(--ambient-dx), var(--ambient-dy), 0)
+      rotate(var(--ambient-turn));
+  }
+}
+@keyframes invia-ambient-meander {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  21%,
+  81% {
+    opacity: var(--ambient-alpha);
+  }
+  22% {
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.19 + var(--ambient-sway) * 0.6),
+        calc(var(--ambient-dy) * 0.25 - var(--ambient-sway) * 0.3),
+        0
+      )
+      rotate(calc(var(--ambient-turn) * 0.12));
+  }
+  45% {
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.41 - var(--ambient-sway) * 0.57),
+        calc(var(--ambient-dy) * 0.37 + var(--ambient-sway) * 0.5),
+        0
+      )
+      rotate(calc(var(--ambient-turn) * 0.5));
+  }
+  73% {
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.72 + var(--ambient-sway) * 0.3),
+        calc(var(--ambient-dy) * 0.76 - var(--ambient-sway) * 0.32),
+        0
+      )
+      rotate(calc(var(--ambient-turn) * 0.92));
+  }
+  100% {
+    transform: translate3d(var(--ambient-dx), var(--ambient-dy), 0)
+      rotate(var(--ambient-turn));
+  }
+}
+@keyframes invia-ambient-glow {
+  0%,
+  100% {
+    opacity: 0.33;
+  }
+  39%,
+  68% {
+    opacity: 1;
+  }
+}
+@keyframes invia-ambient-breathe {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.62);
+  }
+  40% {
+    opacity: var(--ambient-alpha);
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.4),
+        calc(var(--ambient-dy) * 0.4),
+        0
+      )
+      scale(1.14);
+  }
+  77% {
+    opacity: calc(var(--ambient-alpha) * 0.65);
+    transform: translate3d(var(--ambient-dx), var(--ambient-dy), 0) scale(1.3);
+  }
+}
+@keyframes invia-ambient-flicker {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18% {
+    opacity: calc(var(--ambient-alpha) * 0.5);
+  }
+  52% {
+    opacity: var(--ambient-alpha);
+  }
+  76% {
+    opacity: calc(var(--ambient-alpha) * 0.6);
+  }
+  100% {
+    transform: translate3d(var(--ambient-dx), var(--ambient-dy), 0)
+      rotate(var(--ambient-turn)) scale(0.83);
+  }
+}
+@keyframes invia-ambient-spark {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25% {
+    opacity: calc(var(--ambient-alpha) * 0.23);
+    transform: scale(0.62);
+  }
+  47% {
+    opacity: var(--ambient-alpha);
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.5),
+        calc(var(--ambient-dy) * 0.5),
+        0
+      )
+      scale(1.09);
+  }
+  70% {
+    opacity: calc(var(--ambient-alpha) * 0.34);
+    transform: translate3d(var(--ambient-dx), var(--ambient-dy), 0) scale(0.86);
+  }
+}
+@keyframes invia-ambient-wash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  38%,
+  65% {
+    opacity: var(--ambient-alpha);
+  }
+  0% {
+    transform: translate3d(-45%, -40%, 0) scale(0.83);
+  }
+  51% {
+    transform: translate3d(
+        calc(-30% + var(--ambient-dx) * 0.5),
+        calc(-34% + var(--ambient-dy) * 0.44),
+        0
+      )
+      scale(1.2) rotate(calc(var(--ambient-turn) * 0.55));
+  }
+  100% {
+    transform: translate3d(
+        calc(-21% + var(--ambient-dx)),
+        calc(-30% + var(--ambient-dy)),
+        0
+      )
+      scale(1.08) rotate(var(--ambient-turn));
+  }
+}
+@keyframes invia-ambient-aurora {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  27%,
+  72% {
+    opacity: var(--ambient-alpha);
+  }
+  0% {
+    transform: translate3d(-53%, -47%, 0) scale(0.79);
+  }
+  49% {
+    transform: translate3d(
+        calc(-50% + var(--ambient-dx) * 0.32),
+        calc(-48% + var(--ambient-dy) * 0.51),
+        0
+      )
+      scale(1.06) rotate(calc(var(--ambient-turn) * 0.5));
+  }
+  100% {
+    transform: translate3d(
+        calc(-50% + var(--ambient-dx)),
+        calc(-48% + var(--ambient-dy)),
+        0
+      )
+      scale(0.88) rotate(var(--ambient-turn));
+  }
+}
+@keyframes invia-ambient-rain {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  83% {
+    opacity: var(--ambient-alpha);
+  }
+  100% {
+    transform: translate3d(var(--ambient-dx), var(--ambient-dy), 0);
+  }
+}
+@keyframes invia-ambient-rise {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  14%,
+  81% {
+    opacity: var(--ambient-alpha);
+  }
+  28% {
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.24 - var(--ambient-sway)),
+        calc(var(--ambient-dy) * 0.29),
+        0
+      )
+      rotate(calc(var(--ambient-turn) * -0.5));
+  }
+  62% {
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.61 + var(--ambient-sway)),
+        calc(var(--ambient-dy) * 0.7),
+        0
+      )
+      rotate(calc(var(--ambient-turn) * 0.64));
+  }
+  100% {
+    transform: translate3d(var(--ambient-dx), var(--ambient-dy), 0)
+      rotate(var(--ambient-turn));
+  }
+}
+@keyframes invia-ambient-bubble {
+  from {
+    transform: scale(0.87, 1.06);
+  }
+  to {
+    transform: scale(1.03, 0.93);
+  }
+}
+@keyframes invia-ambient-ribbon {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  81% {
+    opacity: var(--ambient-alpha);
+  }
+  33% {
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.33 - var(--ambient-sway)),
+        calc(var(--ambient-dy) * 0.33),
+        0
+      )
+      rotate(calc(var(--ambient-turn) * 0.25));
+  }
+  64% {
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.64 + var(--ambient-sway)),
+        calc(var(--ambient-dy) * 0.64),
+        0
+      )
+      rotate(calc(var(--ambient-turn) * 0.64));
+  }
+  100% {
+    transform: translate3d(var(--ambient-dx), var(--ambient-dy), 0)
+      rotate(var(--ambient-turn));
+  }
+}
+@keyframes invia-ambient-ribbon-fold {
+  0%,
+  100% {
+    transform: skewY(-9deg) scaleX(0.65);
+  }
+  50% {
+    transform: skewY(11deg) scaleX(1.05);
+  }
+}
+@keyframes invia-ambient-burst {
+  0%,
+  16%,
+  100% {
+    opacity: 0;
+  }
+  16% {
+    transform: translate3d(-50%, -50%, 0) scale(0.09);
+  }
+  29% {
+    opacity: calc(var(--ambient-alpha) * 0.55);
+  }
+  45% {
+    opacity: var(--ambient-alpha);
+    transform: translate3d(
+        calc(-50% + var(--ambient-dx) * 0.5),
+        calc(-50% + var(--ambient-dy) * 0.5),
+        0
+      )
+      rotate(calc(var(--ambient-turn) * 0.65)) scale(0.79);
+  }
+  85% {
+    opacity: 0;
+    transform: translate3d(
+        calc(-50% + var(--ambient-dx)),
+        calc(-50% + var(--ambient-dy)),
+        0
+      )
+      rotate(var(--ambient-turn)) scale(1.26);
+  }
+}
+@keyframes invia-ambient-flutter {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  81% {
+    opacity: var(--ambient-alpha);
+  }
+  19% {
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.22),
+        calc(var(--ambient-dy) * 0.19 + var(--ambient-sway)),
+        0
+      )
+      rotate(calc(var(--ambient-turn) * -0.4));
+  }
+  42% {
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.39 - var(--ambient-sway)),
+        calc(var(--ambient-dy) * 0.42 - var(--ambient-sway)),
+        0
+      )
+      rotate(calc(var(--ambient-turn) * 0.71));
+  }
+  73% {
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.74 + var(--ambient-sway)),
+        calc(var(--ambient-dy) * 0.73 + var(--ambient-sway) * 0.65),
+        0
+      )
+      rotate(calc(var(--ambient-turn) * 0.21));
+  }
+  100% {
+    transform: translate3d(var(--ambient-dx), var(--ambient-dy), 0)
+      rotate(var(--ambient-turn));
+  }
+}
+@keyframes invia-ambient-wing {
+  from {
+    transform: rotate(var(--ambient-tilt)) scaleX(0.34);
+  }
+  to {
+    transform: rotate(var(--ambient-tilt)) scaleX(1);
+  }
+}
+@keyframes invia-ambient-hover {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  22%,
+  73% {
+    opacity: var(--ambient-alpha);
+  }
+  43% {
+    transform: translate3d(
+        calc(var(--ambient-dx) * 0.47 + var(--ambient-sway)),
+        calc(var(--ambient-dy) * 0.43 - var(--ambient-sway) * 0.65),
+        0
+      )
+      rotate(calc(var(--ambient-turn) * 0.45));
+  }
+  100% {
+    transform: translate3d(var(--ambient-dx), var(--ambient-dy), 0)
+      rotate(var(--ambient-turn));
+  }
+}
+
+@media (max-width: 480px), (update: slow) {
+  .invia-atmosphere-particle:nth-child(n + 24) {
+    display: none;
+  }
+}

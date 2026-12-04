@@ -2,7 +2,9 @@
 
 import { lazy, Suspense, useLayoutEffect, useRef } from 'react';
 
+import type { ResolvedInvitationEffects } from '@/shared/utils/invitationEffects';
 import type { AdvancedOpening } from '@/shared/utils/invitationOpenings';
+import type { OpeningCustomization } from '@/shared/utils/openingCustomization';
 
 import type { InvitationOpeningPoster } from './VisualEffectsPreview';
 import type { RefObject } from 'react';
@@ -12,7 +14,9 @@ type CanvasOpeningOverlayProps = InvitationOpeningPoster & {
   color: string;
   message?: string;
   speed: number;
+  customization?: OpeningCustomization;
   onComplete: () => void;
+  openingAtmosphere?: ResolvedInvitationEffects;
 };
 
 function OpeningFallback({ onComplete }: { onComplete: () => void }) {
@@ -106,6 +110,7 @@ export function CanvasOpeningOverlay({
       ref={overlayRef}
       aria-label="초대장 오프닝"
       aria-modal="true"
+      data-invia-opening-dialog=""
       className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-transparent"
       onCancel={event => {
         event.preventDefault();
