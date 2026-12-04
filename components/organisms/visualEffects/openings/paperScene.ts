@@ -90,6 +90,8 @@ export function paperDate(date?: string) {
       : [];
   if (
     !year ||
+    !month ||
+    !day ||
     !isValidDateParts({
       year: Number(year),
       month: Number(month),

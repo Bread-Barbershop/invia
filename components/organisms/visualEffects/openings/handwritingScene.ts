@@ -302,7 +302,8 @@ export const createHandwritingScene: OpeningSceneFactory = (
             region.width,
             region.height
           );
-          if (backdrop) fade(0.48, () => drawRegion(backdrop));
+          const blurredPhoto = backdrop;
+          if (blurredPhoto) fade(0.48, () => drawRegion(blurredPhoto));
           fade(0.2, () =>
             texture(region.x, region.y, region.width, region.height)
           );
