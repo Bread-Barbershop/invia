@@ -8,9 +8,11 @@ import type {
   InviteListItem,
 } from '@/app/dashboard/types';
 import type { CardActionFailureMessage } from '@/app/dashboard/utils/cardActionMessage';
-import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 
-import { dashboardCarouselLayout } from './carouselLayout';
+import {
+  dashboardCarouselLayout,
+  dashboardCarouselStageStyle,
+} from './carouselLayout';
 import CarouselTrack from './CarouselTrack';
 import {
   CarouselCardItem,
@@ -158,7 +160,7 @@ function CarouselBase({
   return (
     <section
       className="relative left-1/2 w-screen -translate-x-1/2"
-      style={{ height: stageHeight, minWidth: DESKTOP_CONTENT_MIN_WIDTH }}
+      style={{ ...dashboardCarouselStageStyle, height: stageHeight }}
     >
       <CarouselTrack
         emblaRef={emblaRef}
