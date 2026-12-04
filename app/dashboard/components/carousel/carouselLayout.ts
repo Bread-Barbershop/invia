@@ -4,13 +4,7 @@ const carouselCardHeight = '520px';
 
 export const dashboardCarouselLayout = {
   // 대시보드 셸 내부에서 캐러셀이 차지하는 전체 높이
-  // 홈 마퀴는 화면 높이에 비해 카드가 너무 깊게 묻혀 카드 하단의 날짜·장소가 잘렸다.
-  // (BUG-04) 비율만 키우면 화면이 클수록 카드와 하단 컨트롤 바 사이가 벌어지므로,
-  // 카드(520) + 컨트롤러 여백(safeBottom 3rem + controllerClearance 2.5rem) + 묻힌 여백(21rem)
-  // 까지만 자라게 상한(944px)을 둔다.
-  stageHeightRatioPercent: 90,
-  stageHeightCapPx: 944,
-  stageHeight: 'min(90%, 944px)',
+  stageHeight: '75%',
   // 선택 카드(520px) + 헤더(44px)가 위아래 여백(3rem)과 하단 컨트롤 바 여유(2.5rem)를
   // 포함해도 잘리지 않는 최소 높이(724px)를 보장한다. 예전 680px에서는 1440×900 같은
   // 작은 데스크톱에서 카드 아래쪽이 컨트롤 바와 겹치고 페이지를 스크롤할 수 없었다.
