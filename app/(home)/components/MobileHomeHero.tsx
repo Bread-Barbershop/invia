@@ -12,6 +12,7 @@ import homeBackgroundImage from '@/shared/assets/images/home/home-background.png
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import { getShowcaseCardLabel } from '@/shared/data/showcaseCardLabel';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
+import { trackHomeGalleryClick } from '@/shared/utils/analytics';
 
 import MobileHomeQuickLinks from './MobileHomeQuickLinks';
 import { MobileShowcaseCardStack } from './MobileShowcaseCardStack';
@@ -183,6 +184,7 @@ function MobileHomeHero() {
           <div className="mx-auto mt-[27px] grid w-fit max-w-full shrink-0 auto-rows-fr gap-2 [@media(max-height:740px)]:mt-4">
             <Link
               href="/gallery"
+              onClick={() => trackHomeGalleryClick('hero_cta')}
               className="
                 inline-flex min-h-12 cursor-pointer items-center justify-center
                 rounded-full bg-[#121212] px-10 py-[13.5px] text-[14px] font-semibold

@@ -6,6 +6,7 @@ import { Fragment } from 'react/jsx-runtime';
 
 import { useConfirm } from '@/shared/hooks/useConfirm';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { trackHomeGalleryClick } from '@/shared/utils/analytics';
 
 import { DASHBOARD_SHELL_NAV_MENU } from '../config/dashboardShell.config';
 
@@ -19,6 +20,11 @@ function NavMenu({ onNavigate }: { onNavigate?: () => void }) {
   const isDirty = useEditorStore(state => state.isDirty);
 
   const handleNavMenuClick = async (e: React.MouseEvent, href: string) => {
+    // 홈에서 머리글 메뉴로 갤러리에 들어간 경우만 홈→갤러리 이동으로 센다.
+    if (pathname === '/' && href === '/gallery') {
+      trackHomeGalleryClick('header_nav');
+    }
+
     if (
       href === '/editor' &&
       (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)

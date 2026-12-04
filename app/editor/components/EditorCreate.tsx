@@ -22,6 +22,7 @@ import { hydrateShareUrlState } from '@/shared/utils/shareUrlDefaults';
 import { FabricProvider } from '@/widgets/mainPoster/context/FabricContext';
 
 import { toEditorDraftSavedData } from './draftSavedData';
+import EditorEntryAnalytics from './EditorEntryAnalytics';
 import MainContentsArea from './MainContentsArea';
 import TemplateEditorEntry from './TemplateEditorEntry';
 
@@ -307,6 +308,8 @@ function SampleEditorCreate({
   return (
     <FabricProvider initialData={savedData?.mainPoster}>
       <div className="w-full h-full bg-[#E7E9EB] flex flex-col gap-13 justify-center overflow-x-auto overflow-y-hidden">
+        {/* 초안 복원을 기다리거나 불러오기에 실패한 화면은 편집기가 열린 것이 아니다. */}
+        <EditorEntryAnalytics hasTemplate={false} />
         <MainContentsArea savedData={savedData} draftKey={draftKey} />
       </div>
     </FabricProvider>

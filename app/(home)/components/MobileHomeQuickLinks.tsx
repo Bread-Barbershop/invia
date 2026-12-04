@@ -1,4 +1,8 @@
+'use client';
+
 import Link from 'next/link';
+
+import { trackHomeGalleryClick } from '@/shared/utils/analytics';
 
 const LINK_CLASS =
   'inline-flex min-h-11 cursor-pointer items-center rounded-full px-2 text-[13px] font-semibold text-[#4d4d4d] underline-offset-4 transition-colors hover:text-black hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5ca9]';
@@ -15,7 +19,11 @@ export default function MobileHomeQuickLinks() {
     >
       {/* 모바일 홈에는 푸터가 없어, 둘러보기 묶음에 문서 구조상 제목을 준다. */}
       <h2 className="sr-only">인비아 둘러보기</h2>
-      <Link href="/gallery" className={LINK_CLASS}>
+      <Link
+        href="/gallery"
+        className={LINK_CLASS}
+        onClick={() => trackHomeGalleryClick('quick_link')}
+      >
         갤러리 둘러보기
       </Link>
       <span aria-hidden="true" className="h-3 w-px bg-black/15" />

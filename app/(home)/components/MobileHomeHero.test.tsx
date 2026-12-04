@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { track } from '@vercel/analytics';
 
 import MobileHomeHero from './MobileHomeHero';
 
@@ -57,6 +58,20 @@ describe('모바일 홈 문서 구조', () => {
 });
 
 describe('모바일 홈 첫 화면 CTA (P3)', () => {
+  it('주 버튼 클릭을 홈의 갤러리 이동으로 한 번 기록한다', () => {
+    jest.mocked(track).mockClear();
+    render(<MobileHomeHero />);
+
+    fireEvent.click(
+      screen.getByRole('link', { name: '초대장 디자인 둘러보기' })
+    );
+
+    expect(track).toHaveBeenCalledTimes(1);
+    expect(track).toHaveBeenCalledWith('home_gallery_click', {
+      source: 'hero_cta',
+    });
+  });
+
   it('주 행동은 갤러리 둘러보기 링크다', () => {
     render(<MobileHomeHero />);
 
