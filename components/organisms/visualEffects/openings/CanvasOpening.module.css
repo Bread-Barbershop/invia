@@ -32,6 +32,22 @@
   background: linear-gradient(145deg, #f5f0e9, #d2c4b6);
 }
 
+.root[data-opening='polaroid'] .canvas {
+  background: #eeebe7;
+}
+
+.root[data-opening='handwriting'] .canvas {
+  background: #56646b;
+}
+
+.root[data-opening='dreamBlur'] .canvas {
+  background: #45483e;
+}
+
+.root[data-opening='birthdayPost'] .canvas {
+  background: #f0e6d7;
+}
+
 .tail {
   position: absolute;
   left: var(--tail-left, 52%);
@@ -56,6 +72,12 @@
   box-sizing: border-box;
   padding: 6px 10px max(10px, env(safe-area-inset-bottom));
   pointer-events: none;
+}
+
+.root[data-opening='handwriting'] .controls {
+  top: 0;
+  bottom: auto;
+  padding: max(10px, env(safe-area-inset-top)) 10px 6px;
 }
 
 .controls button {

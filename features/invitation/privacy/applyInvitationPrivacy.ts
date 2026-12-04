@@ -309,7 +309,7 @@ export function applyInvitationPrivacy(
 
   const effects = payload.bulkData.invitationEffects;
   const hideOpeningMessage =
-    hideCustomShareText(fields) && effects?.openingMessage;
+    (hidePoster || hideCustomShareText(fields)) && effects?.openingMessage;
   return {
     ...payload,
     ...(hideOpeningMessage && {

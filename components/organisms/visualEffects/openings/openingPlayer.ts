@@ -1,35 +1,97 @@
-import {
-  GIFT_BOX_SCALE,
-  GIFT_DRAG_DURATION,
-  GIFT_DURATION,
-  createGiftScene,
-  giftDisplacement,
-} from './giftScene';
-import {
-  RIBBON_DRAG_DURATION,
-  RIBBON_DURATION,
-  createRibbonScene,
-  ribbonDisplacement,
-} from './ribbonScene';
+import type { AdvancedOpening } from '@/shared/utils/invitationOpenings';
+
 import {
   CENTER_X,
   CENTER_Y,
+  HEIGHT,
   WIDTH,
   clamp,
   inverseEase,
   smooth,
+  type OpeningScene,
+  type OpeningSceneFactory,
   type SceneBounds,
   type SceneOptions,
 } from './scene';
 
-export type KnotKind = 'ribbon' | 'gift';
 export type OpeningMode = 'idle' | 'playing' | 'paused' | 'done';
 export type OpeningOptions = SceneOptions & {
-  kind: KnotKind;
+  kind: AdvancedOpening;
   speed?: number;
   posterUrl?: string;
   photoUrl?: string;
 };
+
+type DragMotion = {
+  duration: number;
+  displacement: (time: number) => number;
+  scale: number;
+};
+
+type SceneDefinition = {
+  createScene: OpeningSceneFactory;
+  duration: number;
+  prepare?: () => Promise<void>;
+  dragMotion?: DragMotion;
+};
+
+const loadScenes = {
+  ribbon: async () => {
+    const scene = await import('./ribbonScene');
+    return {
+      createScene: scene.createRibbonScene,
+      duration: scene.RIBBON_DURATION,
+      dragMotion: {
+        duration: scene.RIBBON_DRAG_DURATION,
+        displacement: scene.ribbonDisplacement,
+        scale: 1,
+      },
+    };
+  },
+  gift: async () => {
+    const scene = await import('./giftScene');
+    return {
+      createScene: scene.createGiftScene,
+      duration: scene.GIFT_DURATION,
+      dragMotion: {
+        duration: scene.GIFT_DRAG_DURATION,
+        displacement: scene.giftDisplacement,
+        scale: scene.GIFT_BOX_SCALE,
+      },
+    };
+  },
+  polaroid: () =>
+    import('./polaroidScene').then(
+      ({ createPolaroidScene, POLAROID_DURATION }) => ({
+        createScene: createPolaroidScene,
+        duration: POLAROID_DURATION,
+      })
+    ),
+  handwriting: () =>
+    import('./handwritingScene').then(
+      ({ createHandwritingScene, HANDWRITING_DURATION }) => ({
+        createScene: createHandwritingScene,
+        duration: HANDWRITING_DURATION,
+      })
+    ),
+  dreamBlur: () =>
+    import('./dreamBlurScene').then(
+      ({ createDreamBlurScene, DREAM_BLUR_DURATION, loadDreamBlurFont }) => ({
+        createScene: createDreamBlurScene,
+        duration: DREAM_BLUR_DURATION,
+        prepare: loadDreamBlurFont,
+      })
+    ),
+  birthdayPost: () =>
+    import('./birthdayPostScene').then(
+      ({ createBirthdayPostScene, BIRTHDAY_POST_DURATION }) => ({
+        createScene: createBirthdayPostScene,
+        duration: BIRTHDAY_POST_DURATION,
+      })
+    ),
+} satisfies Record<AdvancedOpening, () => Promise<SceneDefinition>>;
+
+const ARTWORK_WAIT_MS = 1000;
 
 type PointerLocation = { pointerId: number; clientX: number; clientY: number };
 type Drag = {
@@ -49,22 +111,23 @@ export function mountOpeningPlayer(
   onComplete: () => void
 ) {
   const isGift = kind === 'gift';
-  const duration = isGift ? GIFT_DURATION : RIBBON_DURATION;
-  const dragDuration = isGift ? GIFT_DRAG_DURATION : RIBBON_DRAG_DURATION;
-  const displacement = isGift ? giftDisplacement : ribbonDisplacement;
+  const isKnot = kind === 'ribbon' || isGift;
+  const auto = !isKnot && kind !== 'birthdayPost';
   const multiplier =
     typeof speed === 'number' && Number.isFinite(speed)
       ? clamp(speed, 0.5, 2)
       : 1;
   const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const context = canvas.getContext('2d');
-  const scene =
-    context && typeof Path2D !== 'undefined'
-      ? (isGift ? createGiftScene : createRibbonScene)(context, options)
-      : null;
+  const supported = !!context && typeof Path2D !== 'undefined';
 
   let mode: OpeningMode = 'idle';
+  let scene: OpeningScene | null = null;
+  let duration = 0;
+  let dragMotion: DragMotion | undefined;
   let disposed = false;
+  let sceneLoading = supported;
+  let playRequested = false;
   let frame: number | null = null;
   let time = 0;
   let sidePull = 0;
@@ -82,6 +145,9 @@ export function mountOpeningPlayer(
   let poster: HTMLImageElement | null = null;
   let photo: HTMLImageElement | null = null;
   let artworkRequested = false;
+  let pendingArtwork = 0;
+  let artworkBudgetExpired = false;
+  let artworkTimer: number | undefined;
   let cancelPoster: (() => void) | undefined;
   let cancelPhoto: (() => void) | undefined;
 
@@ -111,7 +177,10 @@ export function mountOpeningPlayer(
       poster,
       photo,
     });
-    canvas.style.opacity = String(1 - smooth(time, duration - 0.53, duration));
+    const handoff = isKnot ? 0.53 : 0.24;
+    canvas.style.opacity = String(
+      1 - smooth(time, duration - handoff, duration)
+    );
   }
 
   function updateTime(now: number) {
@@ -142,6 +211,9 @@ export function mountOpeningPlayer(
   function finish() {
     if (disposed || mode === 'done') return;
     cancelPaint();
+    window.clearTimeout(artworkTimer);
+    cancelPoster?.();
+    cancelPhoto?.();
     drag = null;
     canvas.style.opacity = '0';
     setMode('done');
@@ -150,10 +222,15 @@ export function mountOpeningPlayer(
 
   function play() {
     if (disposed || mode === 'done') return;
+    if (sceneLoading && !media?.matches) {
+      playRequested = true;
+      return;
+    }
     if (media?.matches || !scene) {
       finish();
       return;
     }
+    window.clearTimeout(artworkTimer);
     drag = null;
     startedAt = performance.now();
     startTime = time;
@@ -171,6 +248,7 @@ export function mountOpeningPlayer(
         return;
       }
       setMode('paused');
+      cancelPaint();
       render();
       return;
     }
@@ -182,7 +260,7 @@ export function mountOpeningPlayer(
     const width = stage.clientWidth;
     const height = stage.clientHeight;
     const visible = stage.getBoundingClientRect();
-    sceneScale = Math.min(width / WIDTH, height / 1360);
+    sceneScale = Math.min(width / WIDTH, height / (isKnot ? 1360 : HEIGHT));
     if (!sceneScale || !visible.width || !visible.height) return;
 
     // Allocate for the transformed size on screen, with a pixel cap for high-DPR phones.
@@ -226,32 +304,34 @@ export function mountOpeningPlayer(
       height: designHeight,
     };
 
-    const tailX = isGift ? 397 : 390;
-    const tailY = isGift ? 779 : 747;
-    stage.style.setProperty(
-      '--tail-left',
-      `${width / 2 + (tailX - CENTER_X) * sceneScale}px`
-    );
-    stage.style.setProperty(
-      '--tail-top',
-      `${height / 2 + (tailY - CENTER_Y) * sceneScale}px`
-    );
-    stage.style.setProperty(
-      '--tail-width',
-      `${(isGift ? 210 : 285) * sceneScale}px`
-    );
-    stage.style.setProperty(
-      '--tail-height',
-      `${(isGift ? 390 : 405) * sceneScale}px`
-    );
+    if (isKnot) {
+      const tailX = isGift ? 397 : 390;
+      const tailY = isGift ? 779 : 747;
+      stage.style.setProperty(
+        '--tail-left',
+        `${width / 2 + (tailX - CENTER_X) * sceneScale}px`
+      );
+      stage.style.setProperty(
+        '--tail-top',
+        `${height / 2 + (tailY - CENTER_Y) * sceneScale}px`
+      );
+      stage.style.setProperty(
+        '--tail-width',
+        `${(isGift ? 210 : 285) * sceneScale}px`
+      );
+      stage.style.setProperty(
+        '--tail-height',
+        `${(isGift ? 390 : 405) * sceneScale}px`
+      );
+    }
     render();
   }
 
   function beginDrag({ pointerId, clientX, clientY }: PointerLocation) {
-    if (!scene || !sceneScale || media?.matches || mode !== 'idle' || drag)
+    if (!dragMotion || !sceneScale || media?.matches || mode !== 'idle' || drag)
       return false;
     const visible = stage.getBoundingClientRect();
-    const boxScale = isGift ? GIFT_BOX_SCALE : 1;
+    const boxScale = dragMotion.scale;
     const scaleX = (sceneScale * boxScale * visible.width) / stage.clientWidth;
     const scaleY =
       (sceneScale * boxScale * visible.height) / stage.clientHeight;
@@ -269,26 +349,26 @@ export function mountOpeningPlayer(
   }
 
   function moveDrag({ pointerId, clientX, clientY }: PointerLocation) {
-    if (mode !== 'idle' || drag?.id !== pointerId) return;
+    if (!dragMotion || mode !== 'idle' || drag?.id !== pointerId) return;
     const dx = (clientX - drag.x) / drag.scaleX;
     const dy = (clientY - drag.y) / drag.scaleY;
     const pull = isGift ? dy : dy + 0.33 * dx;
     if (!drag.moved && pull < 6) return;
     drag.moved = true;
     if (isGift) sidePull = clamp(dx, -88, 88) * smooth(pull, 0, 40);
-    time = inverseEase(pull, dragDuration, displacement);
+    time = inverseEase(pull, dragMotion.duration, dragMotion.displacement);
     requestPaint();
   }
 
   function endDrag(pointerId: number, canceled = false) {
-    if (drag?.id !== pointerId) return;
+    if (!dragMotion || drag?.id !== pointerId) return;
     const moved = drag.moved;
     drag = null;
     suppressStageClick = moved;
     if (
       !canceled &&
       moved &&
-      (isGift ? displacement(time) >= 8 : time > 0.21)
+      (isGift ? dragMotion.displacement(time) >= 8 : time > 0.21)
     ) {
       play();
     } else {
@@ -307,48 +387,104 @@ export function mountOpeningPlayer(
       loadArtwork();
       return;
     }
-    if (mode !== 'idle') finish();
+    if (auto || mode !== 'idle') finish();
     else if (drag) endDrag(drag.id, true);
   }
 
-  function loadImage(
-    url: string | undefined,
-    receive: (image: HTMLImageElement) => void
-  ) {
-    if (!url || !scene) return undefined;
+  function maybeAutoplay() {
+    if (
+      auto &&
+      !sceneLoading &&
+      mode === 'idle' &&
+      (!pendingArtwork || artworkBudgetExpired || media?.matches || !scene)
+    ) {
+      play();
+    }
+  }
+
+  function artworkSettled() {
+    if (disposed || mode === 'done') return;
+    pendingArtwork -= 1;
+    requestPaint();
+    maybeAutoplay();
+  }
+
+  function loadImage(url: string, receive: (image: HTMLImageElement) => void) {
     const image = new Image();
+    image.decoding = 'async';
     image.onload = () => {
-      if (disposed || mode === 'done') return;
       receive(image);
-      requestPaint();
+      artworkSettled();
     };
+    image.onerror = artworkSettled;
     image.src = url;
     return () => {
       image.onload = null;
+      image.onerror = null;
     };
   }
 
   function loadArtwork() {
-    if (media?.matches || mode === 'done' || artworkRequested) return;
+    if (!supported || media?.matches || mode === 'done' || artworkRequested)
+      return;
     artworkRequested = true;
-    cancelPoster = loadImage(posterUrl, image => {
-      poster = image;
-    });
-    if (isGift)
-      cancelPhoto = loadImage(photoUrl, image => {
+    const usePhotoUrl = photoUrl && (isGift || !isKnot) ? photoUrl : undefined;
+    pendingArtwork += Number(!!posterUrl) + Number(!!usePhotoUrl);
+    if (posterUrl) {
+      cancelPoster = loadImage(posterUrl, image => {
+        poster = image;
+      });
+    }
+    if (usePhotoUrl) {
+      cancelPhoto = loadImage(usePhotoUrl, image => {
         photo = image;
       });
+    }
+  }
+
+  function initializeScene({
+    createScene,
+    duration: sceneDuration,
+    prepare,
+    dragMotion: motion,
+  }: SceneDefinition) {
+    if (disposed || mode === 'done' || !context) return;
+    duration = sceneDuration;
+    dragMotion = motion;
+    scene = createScene(context, options);
+    if (prepare) {
+      pendingArtwork += 1;
+      void prepare().then(artworkSettled, artworkSettled);
+    }
+    sceneLoading = false;
+    measure();
+    if (playRequested) play();
+    else maybeAutoplay();
   }
 
   canvas.style.opacity = '1';
   onModeChange(mode);
-  measure();
   const observer =
     typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
   observer?.observe(stage);
   window.addEventListener('resize', measure);
   media?.addEventListener?.('change', onMotionPreferenceChange);
   loadArtwork();
+  if (sceneLoading && (!auto || !media?.matches)) {
+    if (auto) {
+      artworkTimer = window.setTimeout(() => {
+        artworkBudgetExpired = true;
+        maybeAutoplay();
+      }, ARTWORK_WAIT_MS);
+    }
+    void loadScenes[kind]()
+      .then(initializeScene)
+      .catch(() => {
+        if (!disposed) finish();
+      });
+  } else if (auto) {
+    artworkTimer = window.setTimeout(finish, 0);
+  }
 
   return {
     toggle,
@@ -363,6 +499,7 @@ export function mountOpeningPlayer(
     dispose() {
       disposed = true;
       cancelPaint();
+      window.clearTimeout(artworkTimer);
       drag = null;
       observer?.disconnect();
       window.removeEventListener('resize', measure);

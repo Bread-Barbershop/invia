@@ -149,6 +149,25 @@ describe('행사일 이후 공개 초대장', () => {
     expect(after.bulkData.invitationEffects?.openingColor).toBe('#9a4655');
   });
 
+  it('표지만 비공개로 지정해도 공개 오프닝에 자유 문구가 남지 않는다', () => {
+    const original = makeInvitation();
+    original.bulkData.invitationPrivacy = {
+      enabled: true,
+      eventDate: '2026-11-21',
+      fields: ['poster'],
+    };
+    original.bulkData.invitationEffects = {
+      opening: 'handwriting',
+      openingMessage: '표지에 있던 비공개 문구',
+    };
+
+    const after = applyInvitationPrivacy(original, cutoff);
+
+    expect(after.bulkData.invitationEffects?.opening).toBe('handwriting');
+    expect(after.bulkData.invitationEffects?.openingMessage).toBeUndefined();
+    expect(after.mainPoster.thumbnailFileId).toBeUndefined();
+  });
+
   it('휴대전화와 계좌는 형식을 유지하고 생년월일과 여러 곳의 성함을 가린다', () => {
     const projected = applyInvitationPrivacy(makeInvitation(), cutoff);
     const props = (component: string) =>

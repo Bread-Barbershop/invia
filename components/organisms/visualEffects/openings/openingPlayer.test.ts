@@ -1,4 +1,6 @@
-import { mountOpeningPlayer } from './openingPlayer';
+import { waitFor } from '@testing-library/react';
+
+import { mountOpeningPlayer, type OpeningOptions } from './openingPlayer';
 
 jest.mock('./giftScene', () => ({
   ...jest.requireActual('./giftScene'),
@@ -10,15 +12,26 @@ jest.mock('./ribbonScene', () => ({
   createRibbonScene: () => jest.fn(),
 }));
 
+jest.mock('./polaroidScene', () => ({
+  POLAROID_DURATION: 3.8,
+  createPolaroidScene: () => jest.fn(),
+}));
+
+jest.mock('./birthdayPostScene', () => ({
+  BIRTHDAY_POST_DURATION: 4.45,
+  createBirthdayPostScene: () => jest.fn(),
+}));
+
 describe('매듭 오프닝 재생', () => {
   const path = globalThis.Path2D;
   const matchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
 
-  function setup(reducedMotion = false) {
+  function setup(reducedMotion = false, kind: OpeningOptions['kind'] = 'gift') {
     const stage = document.createElement('button');
     const canvas = document.createElement('canvas');
     const onComplete = jest.fn();
     const onMode = jest.fn();
+    const setTransform = jest.fn();
     Object.defineProperties(stage, {
       clientWidth: { value: 375 },
       clientHeight: { value: 812 },
@@ -28,7 +41,7 @@ describe('매듭 오프닝 재생', () => {
       height: 406,
     } as DOMRect);
     jest.spyOn(canvas, 'getContext').mockReturnValue({
-      setTransform: jest.fn(),
+      setTransform,
     } as unknown as CanvasRenderingContext2D);
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
@@ -54,11 +67,12 @@ describe('매듭 오프닝 재생', () => {
     const player = mountOpeningPlayer(
       stage,
       canvas,
-      { kind: 'gift' },
+      { kind },
       onMode,
       onComplete
     );
-    return { player, frames, onMode, onComplete };
+    const ready = () => waitFor(() => expect(setTransform).toHaveBeenCalled());
+    return { player, frames, onMode, onComplete, ready };
   }
 
   afterEach(() => {
@@ -71,8 +85,9 @@ describe('매듭 오프닝 재생', () => {
     else Reflect.deleteProperty(window, 'matchMedia');
   });
 
-  it('축소된 화면에서 술을 끌어 놓으면 재생하고 같은 입력의 클릭은 무시한다', () => {
-    const { player, frames, onMode, onComplete } = setup();
+  it('축소된 화면에서 술을 끌어 놓으면 재생하고 같은 입력의 클릭은 무시한다', async () => {
+    const { player, frames, onMode, onComplete, ready } = setup();
+    await ready();
 
     const pointer = { pointerId: 1, clientX: 130, clientY: 250 };
     expect(player.beginDrag(pointer)).toBe(true);
@@ -101,8 +116,9 @@ describe('매듭 오프닝 재생', () => {
     player.dispose();
   });
 
-  it('재생 중 오프닝이 제거되면 예약된 프레임을 취소한다', () => {
-    const { player, frames, onComplete } = setup();
+  it('재생 중 오프닝이 제거되면 예약된 프레임을 취소한다', async () => {
+    const { player, frames, onComplete, ready } = setup();
+    await ready();
 
     player.toggle();
     const [pending] = frames.values();
@@ -111,5 +127,39 @@ describe('매듭 오프닝 재생', () => {
 
     expect(frames.size).toBe(0);
     expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it('폴라로이드는 준비된 뒤 자동으로 재생한다', async () => {
+    const { player, ready, frames, onMode } = setup(false, 'polaroid');
+    await ready();
+
+    expect(onMode.mock.calls).toEqual([['idle'], ['playing']]);
+    expect(frames.size).toBe(1);
+    player.dispose();
+  });
+
+  it('첫돌 우체국은 모듈을 기다리는 동안 누른 열기 동작을 이어서 재생한다', async () => {
+    const { player, ready, onMode } = setup(false, 'birthdayPost');
+    expect(onMode.mock.calls).toEqual([['idle']]);
+    player.stageClick(true);
+    await ready();
+
+    expect(onMode.mock.calls).toEqual([['idle'], ['playing']]);
+    player.dispose();
+  });
+
+  it('동작 줄이기에서 봉투는 준비 후에도 열기 입력을 기다린다', async () => {
+    const { player, ready, frames, onMode, onComplete } = setup(
+      true,
+      'birthdayPost'
+    );
+    await ready();
+
+    expect(onMode.mock.calls).toEqual([['idle']]);
+    expect(frames.size).toBe(0);
+    player.stageClick(true);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(frames.size).toBe(0);
+    player.dispose();
   });
 });

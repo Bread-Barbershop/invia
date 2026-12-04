@@ -2,7 +2,7 @@ import {
   DEFAULT_OPENING_SPEED,
   INVITATION_OPENINGS,
   isInvitationOpening,
-  isKnotOpening,
+  isAdvancedOpening,
   OPENING_MESSAGE_MAX_LENGTH,
   OPENING_SPEED_MAX,
   OPENING_SPEED_MIN,
@@ -66,9 +66,9 @@ export function normalizeInvitationEffects(
     ambientScope,
   } = value as Record<string, unknown>;
   const validOpening = isInvitationOpening(opening);
-  const knot = isKnotOpening(opening);
+  const advanced = isAdvancedOpening(opening);
   const message =
-    knot && typeof openingMessage === 'string'
+    advanced && typeof openingMessage === 'string'
       ? openingMessage.trim().slice(0, OPENING_MESSAGE_MAX_LENGTH)
       : '';
   const validConfetti = typeof confetti === 'boolean';
@@ -81,13 +81,13 @@ export function normalizeInvitationEffects(
     return undefined;
   return {
     ...(validOpening && { opening }),
-    ...(knot &&
+    ...(advanced &&
       typeof openingColor === 'string' &&
       /^#[0-9a-f]{6}$/i.test(openingColor) && {
         openingColor: openingColor.toLowerCase(),
       }),
     ...(message && { openingMessage: message }),
-    ...(knot &&
+    ...(advanced &&
       typeof openingSpeed === 'number' &&
       Number.isFinite(openingSpeed) && {
         openingSpeed: boundedMotionNumber(
@@ -155,7 +155,7 @@ export function resolveInvitationEffects(
   return {
     opening,
     openingMotion: resolveEffectMotion(legacyOpening ?? legacyBlocks[0]),
-    knotOpening: isKnotOpening(opening)
+    advancedOpening: isAdvancedOpening(opening)
       ? {
           color:
             savedOpening?.openingColor ??

@@ -1,4 +1,16 @@
-export const OPENING_TEMPLATE_TEXT_IDS = {
+import type { AdvancedOpening } from '@/shared/utils/invitationOpenings';
+
+type OpeningTextRoles = {
+  posterTitle?: string;
+  posterOccasion?: string;
+  posterDate?: string;
+  posterNames?: readonly string[];
+};
+
+export const OPENING_TEMPLATE_TEXT_IDS: Record<
+  AdvancedOpening,
+  OpeningTextRoles
+> = {
   gift: {
     posterTitle: 'firstBirthday_03-8',
     posterOccasion: 'firstBirthday_03-9',
@@ -9,10 +21,32 @@ export const OPENING_TEMPLATE_TEXT_IDS = {
     posterOccasion: 'wedding_15-1',
     posterDate: 'wedding_15-5',
   },
-} as const;
+  handwriting: {
+    posterOccasion: 'text-1781770854585',
+    posterDate: 'text-1781771141547',
+    posterNames: ['text-1781771498353', 'wedding_02_kor-bride'],
+  },
+  polaroid: {
+    posterOccasion: 'text-1781770126074',
+    posterDate: 'text-1781770371293',
+    posterNames: ['text-1781770219122', 'wedding_01-bride'],
+  },
+  dreamBlur: {
+    posterTitle: 'text-1781574740181',
+    posterOccasion: 'text-1781574611981',
+    posterDate: 'text-1781574795570',
+  },
+  birthdayPost: {
+    posterTitle: 'firstBirthday_09-98',
+    posterOccasion: 'firstBirthday_09-34',
+    posterDate: 'firstBirthday_09-99',
+  },
+};
 
 const OPENING_TEXT_OBJECT_IDS = new Set<string>(
-  Object.values(OPENING_TEMPLATE_TEXT_IDS).flatMap(ids => Object.values(ids))
+  Object.values(OPENING_TEMPLATE_TEXT_IDS).flatMap(roles =>
+    Object.values(roles).flat()
+  )
 );
 const OPENING_TEXT_NAME_PREFIX = 'invitation-opening:';
 

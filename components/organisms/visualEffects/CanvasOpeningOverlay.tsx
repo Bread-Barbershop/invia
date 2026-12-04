@@ -2,11 +2,13 @@
 
 import { lazy, Suspense, useLayoutEffect, useRef } from 'react';
 
+import type { AdvancedOpening } from '@/shared/utils/invitationOpenings';
+
 import type { InvitationOpeningPoster } from './VisualEffectsPreview';
 import type { RefObject } from 'react';
 
-type KnotOpeningOverlayProps = InvitationOpeningPoster & {
-  kind: 'ribbon' | 'gift';
+type CanvasOpeningOverlayProps = InvitationOpeningPoster & {
+  kind: AdvancedOpening;
   color: string;
   message?: string;
   speed: number;
@@ -28,18 +30,18 @@ function OpeningFallback({ onComplete }: { onComplete: () => void }) {
   );
 }
 
-const KnotOpening = lazy(() =>
-  import('./openings/KnotOpening').then(
-    module => ({ default: module.KnotOpening }),
+const CanvasOpening = lazy(() =>
+  import('./openings/CanvasOpening').then(
+    module => ({ default: module.CanvasOpening }),
     () => ({ default: OpeningFallback })
   )
 );
 
-export function KnotOpeningOverlay({
+export function CanvasOpeningOverlay({
   contained,
   contentRef,
   ...props
-}: KnotOpeningOverlayProps & {
+}: CanvasOpeningOverlayProps & {
   contained: boolean;
   contentRef?: RefObject<HTMLElement | null>;
 }) {
@@ -76,7 +78,7 @@ export function KnotOpeningOverlay({
 
   const stage = (
     <Suspense fallback={<OpeningFallback onComplete={props.onComplete} />}>
-      <KnotOpening {...props} />
+      <CanvasOpening {...props} />
     </Suspense>
   );
 

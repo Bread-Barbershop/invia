@@ -2,34 +2,38 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import styles from './KnotOpening.module.css';
+import styles from './CanvasOpening.module.css';
 import {
   mountOpeningPlayer,
   type OpeningMode,
   type OpeningOptions,
 } from './openingPlayer';
 
-type KnotOpeningProps = OpeningOptions & { onComplete: () => void };
+type CanvasOpeningProps = OpeningOptions & { onComplete: () => void };
 
-export function KnotOpening({
+export function CanvasOpening({
   kind,
   color,
   message,
   speed,
   posterUrl,
   photoUrl,
+  posterNames,
   posterTitle,
   posterDate,
   posterOccasion,
   posterPhotoCrop,
+  galleryPreview,
   onComplete,
-}: KnotOpeningProps) {
+}: CanvasOpeningProps) {
   const stage = useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const primary = useRef<HTMLButtonElement>(null);
   const player = useRef<ReturnType<typeof mountOpeningPlayer> | null>(null);
   const complete = useRef(onComplete);
   const [mode, setMode] = useState<OpeningMode>('idle');
+  const [firstName, secondName] = posterNames ?? [];
+  const isKnot = kind === 'gift' || kind === 'ribbon';
   const {
     x: cropX,
     y: cropY,
@@ -57,9 +61,13 @@ export function KnotOpening({
         speed,
         posterUrl,
         photoUrl,
+        posterNames: [firstName, secondName].filter(
+          (name): name is string => !!name
+        ),
         posterTitle,
         posterDate,
         posterOccasion,
+        galleryPreview,
         posterPhotoCrop:
           cropX !== undefined &&
           cropY !== undefined &&
@@ -83,9 +91,12 @@ export function KnotOpening({
     speed,
     posterUrl,
     photoUrl,
+    firstName,
+    secondName,
     posterTitle,
     posterDate,
     posterOccasion,
+    galleryPreview,
     cropX,
     cropY,
     cropWidth,
@@ -99,10 +110,19 @@ export function KnotOpening({
         ? '이어서 보기'
         : kind === 'gift'
           ? '매듭 풀기'
-          : '리본 풀기';
+          : kind === 'ribbon'
+            ? '리본 풀기'
+            : kind === 'birthdayPost'
+              ? '봉투 열기'
+              : '연출 보기';
 
   return (
-    <div className={styles.root} hidden={mode === 'done'} lang="ko">
+    <div
+      className={styles.root}
+      data-opening={kind}
+      hidden={mode === 'done'}
+      lang="ko"
+    >
       <button
         ref={stage}
         type="button"
@@ -115,28 +135,30 @@ export function KnotOpening({
         }}
       >
         <canvas ref={canvas} className={styles.canvas} aria-hidden />
-        <span
-          className={styles.tail}
-          hidden={mode !== 'idle'}
-          aria-hidden
-          onPointerDown={event => {
-            if (
-              event.button === 0 &&
-              event.isPrimary &&
-              player.current?.beginDrag(event)
-            ) {
-              event.currentTarget.setPointerCapture?.(event.pointerId);
+        {isKnot && (
+          <span
+            className={styles.tail}
+            hidden={mode !== 'idle'}
+            aria-hidden
+            onPointerDown={event => {
+              if (
+                event.button === 0 &&
+                event.isPrimary &&
+                player.current?.beginDrag(event)
+              ) {
+                event.currentTarget.setPointerCapture?.(event.pointerId);
+              }
+            }}
+            onPointerMove={event => player.current?.moveDrag(event)}
+            onPointerUp={event => player.current?.endDrag(event.pointerId)}
+            onPointerCancel={event =>
+              player.current?.endDrag(event.pointerId, true)
             }
-          }}
-          onPointerMove={event => player.current?.moveDrag(event)}
-          onPointerUp={event => player.current?.endDrag(event.pointerId)}
-          onPointerCancel={event =>
-            player.current?.endDrag(event.pointerId, true)
-          }
-          onLostPointerCapture={event =>
-            player.current?.endDrag(event.pointerId, true)
-          }
-        />
+            onLostPointerCapture={event =>
+              player.current?.endDrag(event.pointerId, true)
+            }
+          />
+        )}
       </button>
       <div className={styles.controls}>
         <button

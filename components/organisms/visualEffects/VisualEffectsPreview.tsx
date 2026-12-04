@@ -22,14 +22,14 @@ import {
   type ResolvedInvitationEffects,
 } from '@/shared/utils/invitationEffects';
 import type { OpeningPosterCrop } from '@/shared/utils/invitationOpeningPoster';
-import { isKnotOpening } from '@/shared/utils/invitationOpenings';
+import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
 import {
   boundedMotionNumber,
   MOTION_EASINGS,
   resolveMotionEasing,
 } from '@/shared/utils/motionSettings';
 
-import { KnotOpeningOverlay } from './KnotOpeningOverlay';
+import { CanvasOpeningOverlay } from './CanvasOpeningOverlay';
 import { AmbientParticles, ParticleLayer } from './ParticleLayer';
 
 import type {
@@ -216,10 +216,12 @@ function EnvelopeIntro({
 export type InvitationOpeningPoster = {
   posterUrl?: string;
   posterTitle?: string;
+  posterNames?: readonly string[];
   posterDate?: string;
   posterOccasion?: string;
   photoUrl?: string;
   posterPhotoCrop?: OpeningPosterCrop;
+  galleryPreview?: boolean;
 };
 
 type InvitationVisualEffectsProps = InvitationOpeningPoster & {
@@ -247,21 +249,21 @@ function InvitationEffectsLayers({
     onOpeningComplete?.();
   }, [onOpeningComplete]);
   const contained = scope !== 'viewport';
-  const { opening, knotOpening } = effects;
+  const { opening, advancedOpening } = effects;
 
   return (
     <>
-      {(isKnotOpening(opening) ? opened : scope !== 'editor') && (
+      {(isAdvancedOpening(opening) ? opened : scope !== 'editor') && (
         <AmbientParticles
           effects={effects}
           placement="screen"
           contained={contained}
         />
       )}
-      {!opened && isKnotOpening(opening) && knotOpening && (
-        <KnotOpeningOverlay
+      {!opened && isAdvancedOpening(opening) && advancedOpening && (
+        <CanvasOpeningOverlay
           {...poster}
-          {...knotOpening}
+          {...advancedOpening}
           kind={opening}
           contentRef={contentRef}
           contained={contained}

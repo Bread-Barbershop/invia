@@ -24,10 +24,10 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
     'Old Standard TT',
   ]),
   'showcase-1': original('wedding_01', ['Pretendard', 'SUIT']),
-  'showcase-2': original('wedding_02_eng', [
+  'showcase-2': original('wedding_02_kor', [
     'Pretendard',
     'Allura',
-    'Cormorant Garamond',
+    'Hahmlet',
     'Oswald',
   ]),
   'showcase-3': original('wedding_03', [

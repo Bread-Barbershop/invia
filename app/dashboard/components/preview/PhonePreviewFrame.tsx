@@ -9,7 +9,7 @@ import { InvitationVisualEffects } from '@/components/organisms/visualEffects/Vi
 import PhoneFrameImage from '@/shared/assets/images/dashboard/invitation-preview-frame.png';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
 import { resolveSavedOpeningPoster } from '@/shared/utils/invitationOpeningPoster';
-import { isKnotOpening } from '@/shared/utils/invitationOpenings';
+import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
 
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -56,7 +56,7 @@ function PhonePreviewFrame({
         )
       : null;
   const openingPoster =
-    payload && isKnotOpening(effects?.opening)
+    payload && isAdvancedOpening(effects?.opening)
       ? resolveSavedOpeningPoster(payload, effects.opening, {
           mode: 'dashboard-preview',
           folderId,

@@ -5,8 +5,8 @@ import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
 
 import { InvitationVisualEffects } from './VisualEffectsPreview';
 
-jest.mock('./openings/KnotOpening', () => ({
-  KnotOpening: ({
+jest.mock('./openings/CanvasOpening', () => ({
+  CanvasOpening: ({
     onComplete,
     posterUrl,
     message,

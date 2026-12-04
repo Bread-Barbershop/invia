@@ -30,6 +30,37 @@ describe('초대장 카드 미리보기', () => {
     };
   });
 
+  it.each([
+    ['showcase-1', 'polaroid', '폴라로이드 인화'],
+    ['showcase-2', 'handwriting', '시그니처 손글씨'],
+    ['showcase-3', 'dreamBlur', '드림 블러'],
+    ['showcase-31', 'birthdayPost', '첫돌 우체국'],
+  ])(
+    '갤러리 %s에서 해당 초대장 오프닝을 추천한다',
+    async (id, opening, label) => {
+      const user = userEvent.setup();
+      function OpenSample() {
+        const openPreview = useShowcasePreview();
+        return <button onClick={() => openPreview(id)}>초대장 미리보기</button>;
+      }
+      render(
+        <ShowcasePreviewProvider galleryEffects>
+          <OpenSample />
+        </ShowcasePreviewProvider>
+      );
+
+      await user.click(screen.getByRole('button', { name: '초대장 미리보기' }));
+
+      expect(screen.getByRole('combobox', { name: '오프닝 효과' })).toHaveValue(
+        opening
+      );
+      expect(
+        screen.getByRole('option', { name: `${label} · 추천` })
+      ).toHaveProperty('selected', true);
+      expect(screen.getByRole('button', { name: '오프닝 체험' })).toBeEnabled();
+    }
+  );
+
   it('기존 카드에서 새 컬렉션으로 이동하고 첫 카드로 순환한다', async () => {
     const user = userEvent.setup();
     render(

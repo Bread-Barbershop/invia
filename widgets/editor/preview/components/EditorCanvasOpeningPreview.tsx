@@ -12,19 +12,19 @@ import {
   projectOpeningPosterDesign,
   type OpeningPosterDesign,
 } from '@/shared/utils/invitationOpeningPoster';
-import type { KnotOpening } from '@/shared/utils/invitationOpenings';
+import type { AdvancedOpening } from '@/shared/utils/invitationOpenings';
 import { useFabricActionsContext } from '@/widgets/mainPoster/context/FabricContext';
 
 import type { RefObject } from 'react';
 
-export function EditorKnotOpeningPreview({
+export function EditorCanvasOpeningPreview({
   effects,
   kind,
   blocks,
   contentRef,
 }: {
   effects: ResolvedInvitationEffects;
-  kind: KnotOpening;
+  kind: AdvancedOpening;
   blocks: EditorState['block'];
   contentRef: RefObject<HTMLDivElement | null>;
 }) {

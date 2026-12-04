@@ -9,7 +9,7 @@ import {
   type PreviewSnapshot,
 } from '@/features/invitation/preview/previewSnapshot';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
-import { isKnotOpening } from '@/shared/utils/invitationOpenings';
+import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
 import {
   useFabricActionsContext,
   useFabricViewContext,
@@ -61,7 +61,7 @@ export default function InvitationPreviewButton() {
           const poster = exportCanvasPreview();
           if (!poster) throw new Error('Poster is not ready');
           const opening = useEditorStore.getState().invitationEffects?.opening;
-          const openingObjects = isKnotOpening(opening)
+          const openingObjects = isAdvancedOpening(opening)
             ? exportIntersectedJSON()?.objects
             : undefined;
           const resource = createPreviewSnapshot(

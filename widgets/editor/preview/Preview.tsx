@@ -39,10 +39,10 @@ import { useEditorCalloutStore } from '@/shared/store/useEditorCalloutStore';
 import { effectiveStylePreset } from '@/shared/utils/effectiveStylePreset';
 import { usesDarkInvitationCards } from '@/shared/utils/invitationBackgroundColor';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
-import { isKnotOpening } from '@/shared/utils/invitationOpenings';
+import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
 import { MainPosterPreview } from '@/widgets/mainPoster/components/MainPosterPreview';
 
-import { EditorKnotOpeningPreview } from './components/EditorKnotOpeningPreview';
+import { EditorCanvasOpeningPreview } from './components/EditorCanvasOpeningPreview';
 import EmptyCanvasGuide from './components/EmptyCanvasGuide';
 import { SortablePreviewBlock } from './components/SortablePreviewBlock';
 import styles from './Preview.module.css';
@@ -138,8 +138,8 @@ function Preview({
     });
   }, [stylePresetId]);
   const effects = resolveInvitationEffects(invitationEffects, block);
-  const playingKnotOpening =
-    invitationEffectsReplay > 0 && isKnotOpening(effects.opening)
+  const playingAdvancedOpening =
+    invitationEffectsReplay > 0 && isAdvancedOpening(effects.opening)
       ? effects.opening
       : null;
   const isPreviewCalloutOpen = useEditorCalloutStore(
@@ -196,7 +196,7 @@ function Preview({
       className={`w-93.75 h-[812px] flex flex-col relative shrink-0`}
     >
       <EditorBgmOverlay />
-      {!playingKnotOpening && (
+      {!playingAdvancedOpening && (
         <AmbientParticles
           key={`ambient-${invitationEffectsReplay}`}
           effects={effects}
@@ -204,16 +204,16 @@ function Preview({
           contained
         />
       )}
-      {playingKnotOpening && (
-        <EditorKnotOpeningPreview
+      {playingAdvancedOpening && (
+        <EditorCanvasOpeningPreview
           key={invitationEffectsReplay}
           effects={effects}
-          kind={playingKnotOpening}
+          kind={playingAdvancedOpening}
           contentRef={previewScrollContainerRef}
           blocks={block}
         />
       )}
-      {invitationEffectsReplay > 0 && !playingKnotOpening && (
+      {invitationEffectsReplay > 0 && !playingAdvancedOpening && (
         <InvitationVisualEffects
           key={invitationEffectsReplay}
           effects={effects}

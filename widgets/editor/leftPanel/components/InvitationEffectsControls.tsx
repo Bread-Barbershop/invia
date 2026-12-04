@@ -18,7 +18,7 @@ import {
 import {
   INVITATION_OPENING_OPTIONS,
   INVITATION_OPENINGS,
-  isKnotOpening,
+  isAdvancedOpening,
   OPENING_MESSAGE_MAX_LENGTH,
   OPENING_SPEED_MAX,
   OPENING_SPEED_MIN,
@@ -41,7 +41,7 @@ export function InvitationEffectsControls() {
         replayInvitationEffects: state.replayInvitationEffects,
       }))
     );
-  const { opening, knotOpening, ambient, ambientScope } =
+  const { opening, advancedOpening, ambient, ambientScope } =
     resolveInvitationEffects(settings, blocks);
   const ambientValue =
     ambient.length > 1 ? 'blocks' : (ambient[0]?.effect ?? 'none');
@@ -77,11 +77,11 @@ export function InvitationEffectsControls() {
             });
           }}
         />
-        {isKnotOpening(opening) && knotOpening && (
+        {isAdvancedOpening(opening) && advancedOpening && (
           <div className="flex flex-col gap-3">
             <fieldset className="min-w-0">
               <legend className="mb-1.5 text-xs font-medium text-text-secondary">
-                {opening === 'ribbon' ? '리본 색상' : '포장 끈 색상'}
+                {INVITATION_OPENINGS[opening].colorLabel}
               </legend>
               <div className="flex flex-wrap gap-2">
                 {INVITATION_OPENINGS[opening].colors.map(({ label, value }) => (
@@ -89,7 +89,7 @@ export function InvitationEffectsControls() {
                     key={value}
                     type="button"
                     aria-label={label}
-                    aria-pressed={value === knotOpening.color}
+                    aria-pressed={value === advancedOpening.color}
                     title={label}
                     className="size-8 rounded-full border border-black/15 aria-pressed:ring-1 aria-pressed:ring-neutral-900 aria-pressed:ring-offset-2"
                     style={{ backgroundColor: value }}
@@ -117,15 +117,15 @@ export function InvitationEffectsControls() {
             <label className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary">
               <span className="flex justify-between">
                 오프닝 속도
-                <span aria-hidden="true">{knotOpening.speed}×</span>
+                <span aria-hidden="true">{advancedOpening.speed}×</span>
               </span>
               <input
                 type="range"
                 min={OPENING_SPEED_MIN}
                 max={OPENING_SPEED_MAX}
                 step={0.05}
-                value={knotOpening.speed}
-                aria-valuetext={`${knotOpening.speed}배속`}
+                value={advancedOpening.speed}
+                aria-valuetext={`${advancedOpening.speed}배속`}
                 onChange={event =>
                   updateInvitationEffects({
                     openingSpeed: Number(event.target.value),

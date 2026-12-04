@@ -10,7 +10,7 @@ import {
   projectOpeningPosterDesign,
   type OpeningPosterDesign,
 } from '@/shared/utils/invitationOpeningPoster';
-import { isKnotOpening } from '@/shared/utils/invitationOpenings';
+import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
 
 export const INVITATION_PREVIEW_PATH = '/preview/invitation';
 export const PREVIEW_MESSAGE = {
@@ -112,7 +112,7 @@ export function createPreviewSnapshot(
     if (!parsed.ok) throw new Error('Could not prepare invitation preview');
     const opening = parsed.payload.bulkData.invitationEffects?.opening;
     const openingDesign =
-      isKnotOpening(opening) && openingObjects
+      isAdvancedOpening(opening) && openingObjects
         ? projectOpeningPosterDesign(openingObjects, opening)
         : undefined;
     const snapshot: PreviewSnapshot = {

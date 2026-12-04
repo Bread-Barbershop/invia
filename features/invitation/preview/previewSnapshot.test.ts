@@ -100,6 +100,37 @@ describe('저장 전 초대장 미리보기 데이터', () => {
     dispose();
   });
 
+  it('손글씨 미리보기에는 공개된 이름 역할만 전달한다', () => {
+    useEditorStore
+      .getState()
+      .updateInvitationEffects({ opening: 'handwriting' });
+    const { snapshot, dispose } = createPreviewSnapshot(
+      'data:image/png;base64,cover',
+      [
+        {
+          type: 'Textbox',
+          name: 'invitation-opening:text-1781771498353',
+          text: '새 신랑',
+        },
+        {
+          type: 'Textbox',
+          name: 'invitation-opening:wedding_02_kor-bride',
+          text: '새 신부',
+        },
+        { type: 'Textbox', id: 'other-1', text: '기타 문구' },
+      ]
+    );
+
+    const parsed = parsePreviewSnapshot(JSON.parse(JSON.stringify(snapshot)));
+
+    expect(parsed?.openingDesign?.posterNames).toEqual(['새 신랑', '새 신부']);
+    expect(parsed?.payload.bulkData.invitationEffects?.opening).toBe(
+      'handwriting'
+    );
+    expect(JSON.stringify(parsed)).not.toContain('기타 문구');
+    dispose();
+  });
+
   it('다시 열 때 최신 편집값을 읽고 잘못된 전달 데이터는 거부한다', () => {
     const state = useEditorStore.getState();
     state.addBlock('wedding', 'afterParty', 'party');

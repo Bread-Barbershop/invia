@@ -19,8 +19,8 @@ import {
 } from '@/shared/utils/invitationEffects';
 import {
   INVITATION_OPENING_OPTIONS,
+  type AdvancedOpening,
   type InvitationOpening,
-  type KnotOpening,
 } from '@/shared/utils/invitationOpenings';
 
 import { SHOWCASE_AMBIENT_ATTRIBUTE } from './showcaseAmbientPreview';
@@ -30,12 +30,40 @@ import type { MouseEvent, ReactNode, RefObject } from 'react';
 const OPENING_SAMPLES: Partial<
   Record<
     string,
-    { opening: KnotOpening } & Pick<
-      InvitationOpeningPoster,
-      'posterTitle' | 'posterPhotoCrop'
-    >
+    InvitationOpeningPoster & { opening: AdvancedOpening; color?: string }
   >
 > = {
+  'showcase-1': {
+    opening: 'polaroid',
+    posterNames: ['MIN SUNG', 'AH HYUN'],
+    posterDate: '17.03.2026',
+    posterPhotoCrop: {
+      x: 32 / 375,
+      y: 185 / 812,
+      width: 311 / 375,
+      height: 311 / 812,
+    },
+  },
+  'showcase-2': {
+    opening: 'handwriting',
+    color: '#ffffff',
+    posterNames: ['박민성', '김아현'],
+    posterOccasion: 'Wedding Day',
+    posterDate: '2026.03.03',
+    posterPhotoCrop: {
+      x: 20 / 375,
+      y: 104 / 812,
+      width: 335 / 375,
+      height: 595 / 812,
+    },
+  },
+  'showcase-3': {
+    opening: 'dreamBlur',
+    posterTitle: 'MINSUNG PARK & AHHYUN KIM',
+    posterOccasion: 'Wedding Day',
+    posterDate: 'August 11, 2026',
+    photoUrl: '/templates/artwork/wedding_03-photo.webp',
+  },
   'showcase-25': {
     opening: 'gift',
     // firstBirthday_03.webp의 750 × 1624 표지 안에 있는 사진 영역입니다.
@@ -44,6 +72,18 @@ const OPENING_SAMPLES: Partial<
       y: 480 / 1624,
       width: 552 / 750,
       height: 605 / 1624,
+    },
+  },
+  'showcase-31': {
+    opening: 'birthdayPost',
+    posterNames: ['민준'],
+    posterOccasion: '첫돌 우체국',
+    posterDate: '2027.05.15',
+    posterPhotoCrop: {
+      x: 59 / 375,
+      y: 233 / 812,
+      width: 257 / 375,
+      height: 250 / 812,
     },
   },
   'showcase-44': { opening: 'ribbon', posterTitle: '민서와 지훈' },
@@ -86,19 +126,21 @@ export default function ShowcaseGalleryEffects({
   const couple = design.sections.find(
     section => section.component === 'coupleIntroduction'
   );
-  const coupleNames =
-    couple?.groom && couple.bride
-      ? `${couple.groom} · ${couple.bride}`
-      : undefined;
   const child = design.sections.find(
     section => section.component === 'myChild'
   );
-  const posterTitle =
-    sample?.posterTitle ?? coupleNames ?? child?.name ?? design.name;
+  const names =
+    sample?.posterNames ??
+    [couple?.groom, couple?.bride, child?.name].filter((name): name is string =>
+      Boolean(name)
+    );
+  const posterTitle = sample?.posterTitle ?? (names.join(' · ') || undefined);
   const posterOccasion =
-    design.type === 'wedding' && opening === 'ribbon'
+    sample?.posterOccasion ??
+    (design.type === 'wedding' && opening === 'ribbon'
       ? '결혼식에 초대합니다'
-      : (OPENING_OCCASIONS[design.type] ?? '초대합니다');
+      : (OPENING_OCCASIONS[design.type] ?? '초대합니다'));
+  const isOfficialSample = opening === recommendedOpening;
 
   useEffect(() => {
     const frame = iframeRef.current;
@@ -194,15 +236,24 @@ export default function ShowcaseGalleryEffects({
         </div>
         {previewing && (
           <InvitationVisualEffects
-            effects={resolveInvitationEffects({ opening }, [])}
+            effects={resolveInvitationEffects(
+              {
+                opening,
+                openingColor: isOfficialSample ? sample?.color : undefined,
+              },
+              []
+            )}
             scope="frame"
             contentRef={contentRef}
             backgroundColor={design.palette[0]}
             posterUrl={getShowcaseOriginalTemplate(design.id)?.thumbnailUrl}
             posterTitle={posterTitle}
+            posterNames={names.length ? names : undefined}
             posterOccasion={posterOccasion}
-            posterDate={design.date}
+            posterDate={sample?.posterDate ?? design.date}
             posterPhotoCrop={sample?.posterPhotoCrop}
+            photoUrl={sample?.photoUrl}
+            galleryPreview={isOfficialSample}
             onOpeningComplete={completeOpening}
           />
         )}

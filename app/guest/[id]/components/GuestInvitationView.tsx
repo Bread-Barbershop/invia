@@ -16,7 +16,7 @@ import {
   resolveSavedOpeningPoster,
   type OpeningPosterDesign,
 } from '@/shared/utils/invitationOpeningPoster';
-import { isKnotOpening } from '@/shared/utils/invitationOpenings';
+import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
 import { titleFromSavedInvitation } from '@/shared/utils/invitationTitle';
 
 import GuestBgm from './GuestBgm';
@@ -78,7 +78,7 @@ function GuestInvitationView({
     payload.blocks
   );
   const openingPoster =
-    showScreenEffects !== false && isKnotOpening(effects.opening)
+    showScreenEffects !== false && isAdvancedOpening(effects.opening)
       ? resolveSavedOpeningPoster(
           payload,
           effects.opening,

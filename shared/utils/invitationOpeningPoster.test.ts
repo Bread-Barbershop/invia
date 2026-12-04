@@ -129,6 +129,71 @@ describe('오프닝 포스터 데이터', () => {
     });
   });
 
+  it.each(['polaroid', 'dreamBlur', 'birthdayPost'] as const)(
+    '%s에는 공개 표지와 슬롯 영역을 사용한다',
+    kind => {
+      const poster = resolveSavedOpeningPoster(
+        {
+          blocks: [child],
+          mainPoster: {
+            thumbnailFileId: '/poster.webp',
+            objects: [{ ...coverSlot, src: '/original-image.webp' }],
+          },
+        },
+        kind
+      );
+
+      expect(poster.posterUrl).toBe('/poster.webp');
+      expect(poster.posterPhotoCrop).toEqual(
+        openingPosterPhotoCrop([coverSlot])
+      );
+      expect(poster.photoUrl).toBeUndefined();
+    }
+  );
+
+  it('첫돌 우체국은 사진 슬롯이 없으면 아이 소개 사진을 사용하지 않는다', () => {
+    const poster = resolveSavedOpeningPoster(
+      {
+        blocks: [child],
+        mainPoster: { thumbnailFileId: '/poster.webp' },
+      },
+      'birthdayPost'
+    );
+
+    expect(poster.posterTitle).toBe('민준');
+    expect(poster.posterPhotoCrop).toBeUndefined();
+    expect(poster.photoUrl).toBeUndefined();
+  });
+
+  it('손글씨는 익명 처리된 이름과 초안의 표지 사진을 사용하지 않는다', () => {
+    const poster = resolveSavedOpeningPoster(
+      {
+        activePrivacyFields: ['name', 'media'],
+        blocks: [
+          {
+            component: 'coupleIntroduction',
+            type: 'wedding',
+            props: { groom: '박○○', bride: '김○○' },
+          },
+        ],
+        mainPoster: { thumbnailFileId: '/poster.webp' },
+      },
+      'handwriting',
+      undefined,
+      {
+        posterNames: ['박민성', '김아현'],
+        posterPhotoCrop: openingPosterPhotoCrop([coverSlot]),
+      }
+    );
+
+    expect(poster).toMatchObject({
+      posterTitle: '결혼식에 초대합니다',
+      posterUrl: undefined,
+      posterPhotoCrop: undefined,
+    });
+    expect(poster.posterNames).toBeUndefined();
+  });
+
   it.each([
     [
       'gift',

@@ -16,7 +16,7 @@ import { parseStrictDate } from './dateValidation';
 import { isJsonRecord } from './json';
 import { resolveDriveImageSource } from './media/driveImageUtils';
 
-import type { KnotOpening } from './invitationOpenings';
+import type { AdvancedOpening } from './invitationOpenings';
 
 type OpeningBlock = {
   component: string;
@@ -28,6 +28,7 @@ type OpeningBlock = {
 
 export type OpeningPosterDesign = {
   posterTitle?: string;
+  posterNames?: readonly string[];
   posterOccasion?: string;
   posterDate?: string;
   posterPhotoCrop?: OpeningPosterCrop;
@@ -48,9 +49,13 @@ function text(value: unknown) {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+function isChildOpening(kind: AdvancedOpening) {
+  return kind === 'gift' || kind === 'birthdayPost';
+}
+
 export function openingPosterMetadata(
   { blocks, activePrivacyFields }: OpeningPosterData,
-  kind: KnotOpening,
+  kind: AdvancedOpening,
   design?: OpeningPosterDesign
 ) {
   const privacy = new Set(activePrivacyFields);
@@ -58,20 +63,22 @@ export function openingPosterMetadata(
 
   const visible = visibleBlocks(blocks);
   const hideNames = hideCustomShareText(privacy);
-  let name = '';
+  const childOpening = isChildOpening(kind);
+  let names: string[] = [];
   let date = '';
   for (const { component, props } of visible) {
     if (!isJsonRecord(props)) continue;
-    if (!name && !hideNames) {
-      if (kind === 'ribbon' && component === 'coupleIntroduction') {
-        const names =
+    if (!names.length && !hideNames) {
+      if (!childOpening && component === 'coupleIntroduction') {
+        const couple =
           props.brideFirst === true
             ? [props.bride, props.groom]
             : [props.groom, props.bride];
-        name = names.map(text).filter(Boolean).join(' · ');
+        names = couple.map(openingText).filter(Boolean);
       }
-      if (kind === 'gift' && component === 'myChild') {
-        name = text(props.name);
+      if (childOpening && component === 'myChild') {
+        const child = openingText(props.name);
+        if (child) names = [child];
       }
     }
 
@@ -89,27 +96,27 @@ export function openingPosterMetadata(
     block => block.type && block.type !== 'common'
   )?.type;
   let defaultTitle = '초대합니다';
-  if (kind === 'gift' && type === 'firstBirthday') defaultTitle = '첫돌 잔치';
-  if (kind === 'gift' && type === 'birthday') defaultTitle = '생일 파티';
-  if (kind === 'ribbon' && type === 'wedding')
-    defaultTitle = '결혼식에 초대합니다';
+  if (kind === 'birthdayPost' || (childOpening && type === 'firstBirthday'))
+    defaultTitle = '첫돌 잔치';
+  if (childOpening && type === 'birthday') defaultTitle = '생일 파티';
+  if (!childOpening && type === 'wedding') defaultTitle = '결혼식에 초대합니다';
   const authored = !hideNames ? design : undefined;
+  const posterNames = names.length ? names : authored?.posterNames;
   return {
     posterTitle:
-      name.slice(0, 64) ||
+      posterNames?.join(' · ').slice(0, 64) ||
       authored?.posterTitle ||
-      (kind === 'ribbon' && !authored?.posterOccasion
-        ? defaultTitle
-        : undefined),
+      (!childOpening && !authored?.posterOccasion ? defaultTitle : undefined),
+    ...(posterNames && { posterNames }),
     posterOccasion:
-      authored?.posterOccasion || (kind === 'gift' ? defaultTitle : undefined),
+      authored?.posterOccasion || (childOpening ? defaultTitle : undefined),
     posterDate: date || authored?.posterDate,
   };
 }
 
 export function openingPhotoSource(
   { blocks, activePrivacyFields }: OpeningPosterData,
-  kind: KnotOpening
+  kind: AdvancedOpening
 ): string | File | undefined {
   if (
     kind !== 'gift' ||
@@ -200,9 +207,8 @@ function openingText(value: unknown) {
 
 export function projectOpeningPosterDesign(
   objects: readonly unknown[],
-  kind: KnotOpening
+  kind: AdvancedOpening
 ): OpeningPosterDesign {
-  const ids = OPENING_TEMPLATE_TEXT_IDS[kind];
   const visibleText = new Map<string, string>();
   for (const object of objects) {
     if (
@@ -216,12 +222,30 @@ export function projectOpeningPosterDesign(
     const copy = openingText(object.text);
     if (id && copy) visibleText.set(id, copy);
   }
+  const relatedKinds: readonly AdvancedOpening[] = isChildOpening(kind)
+    ? ['birthdayPost', 'gift']
+    : ['handwriting', 'polaroid', 'dreamBlur', 'ribbon'];
+  const read = (id: string | undefined) =>
+    id ? visibleText.get(id) : undefined;
+  const candidates = [kind, ...relatedKinds.filter(option => option !== kind)];
+  const textDesign = candidates
+    .map(option => {
+      const ids = OPENING_TEMPLATE_TEXT_IDS[option];
+      const names = ids.posterNames
+        ?.map(id => read(id))
+        .filter(name => name !== undefined);
+      return {
+        posterTitle: read(ids.posterTitle),
+        posterOccasion: read(ids.posterOccasion),
+        posterDate: read(ids.posterDate),
+        posterNames: names?.length ? names : undefined,
+      };
+    })
+    .find(candidate => Object.values(candidate).some(Boolean));
   return {
-    posterTitle: visibleText.get(ids.posterTitle),
-    posterOccasion: visibleText.get(ids.posterOccasion),
-    posterDate: visibleText.get(ids.posterDate),
+    ...textDesign,
     posterPhotoCrop:
-      kind === 'gift' ? openingPosterPhotoCrop(objects) : undefined,
+      kind === 'ribbon' ? undefined : openingPosterPhotoCrop(objects),
   };
 }
 
@@ -230,6 +254,9 @@ export function normalizeOpeningPosterDesign(
 ): OpeningPosterDesign | undefined {
   if (!isJsonRecord(value)) return;
   const posterTitle = openingText(value.posterTitle) || undefined;
+  const posterNames = Array.isArray(value.posterNames)
+    ? value.posterNames.slice(0, 2).map(openingText).filter(Boolean)
+    : [];
   const posterOccasion = openingText(value.posterOccasion) || undefined;
   const posterDate = openingText(value.posterDate) || undefined;
   let posterPhotoCrop: OpeningPosterCrop | undefined;
@@ -251,15 +278,27 @@ export function normalizeOpeningPosterDesign(
       posterPhotoCrop = { x, y, width, height };
     }
   }
-  if (posterTitle || posterOccasion || posterDate || posterPhotoCrop)
-    return { posterTitle, posterOccasion, posterDate, posterPhotoCrop };
+  if (
+    posterTitle ||
+    posterNames.length ||
+    posterOccasion ||
+    posterDate ||
+    posterPhotoCrop
+  )
+    return {
+      posterTitle,
+      ...(posterNames.length && { posterNames }),
+      posterOccasion,
+      posterDate,
+      posterPhotoCrop,
+    };
 }
 
 export function resolveSavedOpeningPoster(
   payload: OpeningPosterData & {
     mainPoster: { thumbnailFileId?: string; objects?: readonly unknown[] };
   },
-  kind: KnotOpening,
+  kind: AdvancedOpening,
   resolveOptions?: Parameters<typeof resolveDriveImageSource>[1],
   draftDesign?: OpeningPosterDesign
 ) {
@@ -273,8 +312,7 @@ export function resolveSavedOpeningPoster(
   const design =
     draftDesign ??
     projectOpeningPosterDesign(payload.mainPoster.objects ?? [], kind);
-  const posterPhotoCrop =
-    kind === 'gift' && thumbnail ? design.posterPhotoCrop : undefined;
+  const posterPhotoCrop = thumbnail ? design.posterPhotoCrop : undefined;
   const photo = posterPhotoCrop ? undefined : openingPhotoSource(payload, kind);
   return {
     ...openingPosterMetadata(payload, kind, design),

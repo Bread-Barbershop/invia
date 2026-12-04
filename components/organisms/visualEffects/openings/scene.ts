@@ -21,12 +21,20 @@ export type SceneFrame = {
 export type SceneOptions = {
   color?: string;
   message?: string;
+  posterNames?: readonly string[];
   posterTitle?: string;
   posterDate?: string;
   posterOccasion?: string;
   posterPhotoCrop?: SceneBounds;
+  galleryPreview?: boolean;
 };
 export type OpeningScene = (frame: SceneFrame) => void;
+export type OpeningSceneFactory = (
+  context: CanvasRenderingContext2D,
+  options: SceneOptions
+) => OpeningScene;
+
+type PublicPhoto = SceneBounds & { image: HTMLImageElement };
 
 export function mix(start: number, end: number, progress: number) {
   return start + (end - start) * progress;
@@ -129,7 +137,7 @@ export function dyeShade(
   return [channel(0), channel(1), channel(2)];
 }
 
-function fitImage(
+export function fitImage(
   imageWidth: number,
   imageHeight: number,
   bounds: SceneBounds
@@ -146,6 +154,68 @@ function fitImage(
     width,
     height,
   };
+}
+
+export function getPublicPhoto(
+  poster: HTMLImageElement | null,
+  photo: HTMLImageElement | null,
+  crop?: SceneBounds
+): PublicPhoto | null {
+  // Gallery samples can supply a standalone published photo. Guest openings get
+  // only a validated photograph region of the flattened, public cover.
+  if (photo?.naturalWidth && photo.naturalHeight) {
+    return {
+      image: photo,
+      x: 0,
+      y: 0,
+      width: photo.naturalWidth,
+      height: photo.naturalHeight,
+    };
+  }
+  if (!poster?.naturalWidth || !poster.naturalHeight || !crop) return null;
+  const { x, y, width, height } = crop;
+  if (
+    ![x, y, width, height].every(Number.isFinite) ||
+    x < 0 ||
+    y < 0 ||
+    width <= 0 ||
+    height <= 0 ||
+    x + width > 1 ||
+    y + height > 1
+  ) {
+    return null;
+  }
+  return {
+    image: poster,
+    x: x * poster.naturalWidth,
+    y: y * poster.naturalHeight,
+    width: width * poster.naturalWidth,
+    height: height * poster.naturalHeight,
+  };
+}
+
+export function drawPublicPhoto(
+  context: CanvasRenderingContext2D,
+  artwork: PublicPhoto,
+  x: number,
+  y: number,
+  width: number,
+  height: number
+) {
+  const scale = Math.max(width / artwork.width, height / artwork.height);
+  const sourceWidth = Math.min(artwork.width, width / scale);
+  const sourceHeight = Math.min(artwork.height, height / scale);
+  context.drawImage(
+    artwork.image,
+    artwork.x + (artwork.width - sourceWidth) / 2,
+    artwork.y + (artwork.height - sourceHeight) / 2,
+    sourceWidth,
+    sourceHeight,
+    x,
+    y,
+    width,
+    height
+  );
 }
 
 export function drawPoster(
@@ -278,7 +348,21 @@ export function createCanvasPainter(
     texture(x, y, width, height);
   }
 
-  return { keep, fade, rect, grad, border, shadow, texture, table };
+  function setRasterScale(scale: number) {
+    shadowScale = scale;
+  }
+
+  return {
+    keep,
+    fade,
+    rect,
+    grad,
+    border,
+    shadow,
+    texture,
+    table,
+    setRasterScale,
+  };
 }
 
 export function createInscription(
@@ -291,6 +375,7 @@ export function createInscription(
     weight = 600,
     preferredLines = 1,
     maxHeight = Infinity,
+    wrapWords = false,
   }: {
     text?: string;
     width: number;
@@ -299,10 +384,13 @@ export function createInscription(
     weight?: number;
     preferredLines?: number;
     maxHeight?: number;
+    wrapWords?: boolean;
   }
 ) {
-  const characters = Array.from(text?.trim().replace(/\s+/g, ' ') ?? '');
+  const copy = text?.trim().replace(/\s+/g, ' ') ?? '';
+  const characters = Array.from(copy);
   if (!characters.length) return { height: 0, draw: () => undefined };
+  const words = wrapWords ? copy.split(' ') : [];
 
   const font = (fontSize: number) =>
     `${weight} ${fontSize}px 'Noto Serif KR', 'Batang', Georgia, serif`;
@@ -311,13 +399,27 @@ export function createInscription(
     context.font = font(fontSize);
     const lines: string[] = [];
     let line = '';
-    for (const character of characters) {
-      if (line && context.measureText(line + character).width > width) {
-        lines.push(line.trimEnd());
-        line = character.trimStart();
-      } else {
-        line += character;
+    function appendCharacters(segment: string | string[]) {
+      for (const character of segment) {
+        if (line && context.measureText(line + character).width > width) {
+          lines.push(line.trimEnd());
+          line = character.trimStart();
+        } else {
+          line += character;
+        }
       }
+    }
+    if (!wrapWords) appendCharacters(characters);
+    for (const word of words) {
+      const joined = line ? `${line} ${word}` : word;
+      if (context.measureText(joined).width <= width) {
+        line = joined;
+        continue;
+      }
+      if (line) lines.push(line);
+      line = '';
+      // A long word with no spaces still needs to fit a mobile invitation.
+      appendCharacters(word);
     }
     if (line) lines.push(line);
     return lines;
@@ -338,20 +440,32 @@ export function createInscription(
 
   return {
     height: height(),
-    draw(x: number, y: number) {
+    draw(x: number, y: number, progress = 1) {
       context.fillStyle = color;
       context.textAlign = 'center';
       context.textBaseline = 'middle';
       context.font = font(fontSize);
       const lineHeight = fontSize * 1.25;
-      lines.forEach((line, index) =>
-        context.fillText(
-          line,
-          x,
-          y + (index - (lines.length - 1) / 2) * lineHeight,
-          width
-        )
-      );
+      lines.forEach((line, index) => {
+        const visible = clamp(progress * lines.length - index);
+        if (!visible) return;
+        const center = y + (index - (lines.length - 1) / 2) * lineHeight;
+        if (visible < 1) {
+          const lineWidth =
+            Math.min(width, context.measureText(line).width) + 6;
+          context.save();
+          context.beginPath();
+          context.rect(
+            x - lineWidth / 2,
+            center - lineHeight / 2,
+            lineWidth * visible,
+            lineHeight
+          );
+          context.clip();
+        }
+        context.fillText(line, x, center, width);
+        if (visible < 1) context.restore();
+      });
     },
   };
 }
