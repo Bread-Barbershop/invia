@@ -23,6 +23,7 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'calendar',
@@ -151,6 +152,7 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'gallery',
@@ -270,6 +272,7 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'picture',
@@ -385,7 +388,11 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
       '화려한 것보다 조용한 쪽이 잘 어울리는 사람이라, 크게 부르지 않고 아는 얼굴들만 모셨습니다.',
     ],
     sections: [
-      { component: 'greeting', subTitle: 'INVITATION' },
+      {
+        component: 'greeting',
+        subTitle: 'INVITATION',
+        paragraphLayout: 'letter',
+      },
       {
         component: 'countdown',
         title: '수아의 아침까지',
