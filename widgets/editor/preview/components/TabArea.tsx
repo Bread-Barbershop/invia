@@ -31,7 +31,7 @@ function TabArea({
 
   return (
     <div className="flex min-w-0 items-center gap-2 px-3">
-      <CategoryRail>
+      <CategoryRail revealOnClick>
         <ul aria-label="블록 분류" className="flex items-center gap-x-1">
           <li className="shrink-0">
             <button
