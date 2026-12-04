@@ -7,6 +7,7 @@ import birthdayLetterCover from '@/public/templates/thumbnails/birthday_10.webp'
 import seventiethCover from '@/public/templates/thumbnails/birthday_11.webp';
 import eightiethCover from '@/public/templates/thumbnails/birthday_12.webp';
 import yearEndTableCover from '@/public/templates/thumbnails/birthday_13.webp';
+import dogBirthdayCover from '@/public/templates/thumbnails/birthday_14.webp';
 import gardenBrunchCover from '@/public/templates/thumbnails/bridalShower_01.webp';
 import hotelPajamaCover from '@/public/templates/thumbnails/bridalShower_02.webp';
 import whiteRibbonCover from '@/public/templates/thumbnails/bridalShower_03.webp';
@@ -140,6 +141,7 @@ export const showcaseItems = [
   { id: 'showcase-60', image: lastBottleCover },
   { id: 'showcase-61', image: bye2026Cover },
   { id: 'showcase-62', image: firstBrunchCover },
+  { id: 'showcase-68', image: dogBirthdayCover },
 ].map(item => {
   const invitation = getShowcaseInvitation(item.id)!;
   return {

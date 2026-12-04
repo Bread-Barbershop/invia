@@ -245,4 +245,12 @@ export const SHOWCASE_PHOTOS = {
     'https://lh3.googleusercontent.com/d/1cQw44WyffUeENB-ALhU9C1JK96n0m68O',
   y3BrunchWindow:
     'https://lh3.googleusercontent.com/d/1hMpbgEiYGXA2Wkl-nbrpz6e-bRGSyhp9',
+  // 반려견 첫 생일 본문 사진
+  petCover: '/images/showcase/dog-cover.webp',
+  petWindow: '/images/showcase/dog-window.webp',
+  petHug: '/images/showcase/dog-hug.webp',
+  petFlowers: '/images/showcase/dog-flowers.webp',
+  petBrush: '/images/showcase/dog-brush.webp',
+  petClose: '/images/showcase/dog-close.webp',
+  petNotice: '/images/showcase/dog-close.webp',
 } as const;
