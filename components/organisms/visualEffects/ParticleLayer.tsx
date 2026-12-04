@@ -13,11 +13,15 @@ import type {
   ResolvedInvitationEffects,
 } from '@/shared/utils/invitationEffects';
 
-import type { CSSProperties } from 'react';
+import type { ComponentProps, ComponentType, CSSProperties } from 'react';
 
 import './visualEffects.css';
 
-const AtmosphereParticles = lazy(() =>
+type AtmosphereProps = ComponentProps<
+  typeof import('./AtmosphereParticles').AtmosphereParticles
+>;
+
+const AtmosphereParticles = lazy<ComponentType<AtmosphereProps>>(() =>
   import('./AtmosphereParticles').then(
     module => ({ default: module.AtmosphereParticles }),
     () => ({ default: () => null })
@@ -61,7 +65,9 @@ export function ParticleLayer({
 }) {
   const reducedMotion = usePrefersReducedMotion();
   const layer = useRef<HTMLDivElement>(null);
-  const active = !reducedMotion && effect !== 'none' && isAmbientEffect(effect);
+  const particle =
+    isAmbientEffect(effect) && effect !== 'none' ? effect : undefined;
+  const active = !reducedMotion && particle !== undefined;
   useEffect(() => {
     if (!active || !layer.current) return;
     const element = layer.current;
@@ -88,7 +94,7 @@ export function ParticleLayer({
     };
   }, [active]);
 
-  if (!active) return null;
+  if (!active || !particle) return null;
   const preset =
     !tuning && isParticleEffect(effect) ? PRESETS[effect] : undefined;
   return (
@@ -111,7 +117,11 @@ export function ParticleLayer({
     >
       {!preset ? (
         <Suspense fallback={null}>
-          <AtmosphereParticles effect={effect} speed={speed} tuning={tuning} />
+          <AtmosphereParticles
+            effect={particle}
+            speed={speed}
+            tuning={tuning}
+          />
         </Suspense>
       ) : (
         PARTICLES.slice(0, preset.count).map(i => {
