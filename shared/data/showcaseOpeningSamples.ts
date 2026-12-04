@@ -3,6 +3,7 @@ import type {
   OpeningPosterCrop,
 } from '@/shared/utils/invitationOpenings';
 
+import { SHOWCASE_PHOTOS } from './showcaseImages';
 import { getShowcaseOriginalTemplate } from './showcaseOriginalTemplates';
 
 type OpeningSample = {
@@ -167,6 +168,12 @@ const samples: Partial<Record<string, OpeningSample>> = {
     posterOccasion: '책방 마당의 작은 결혼식',
     posterDate: '2027.05.15 · 오후 4시',
     photoUrl: '/images/showcase/bookshop-cover.webp',
+  },
+  'showcase-68': {
+    opening: 'birthdayCandle',
+    posterOccasion: '콩이의 첫 생일',
+    posterDate: '2026.12.20 · 17:00',
+    photoUrl: SHOWCASE_PHOTOS.petCover,
   },
 };
 

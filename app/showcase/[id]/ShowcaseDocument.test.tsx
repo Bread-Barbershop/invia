@@ -53,6 +53,26 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
     expect(screen.queryByText('박민성 · 김아현')).toBeNull();
   });
 
+  it('반려견 생일의 큰 글씨 표지는 제목과 날짜를 한 번씩 그리고 공개 사진만 자른다', () => {
+    const design = SHOWCASE_INVITATIONS.find(
+      item => item.id === 'showcase-68'
+    )!;
+    render(
+      <ShowcaseDocument design={design} {...buildShowcaseInvitation(design)} />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '큰 글씨' }));
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: '콩이의 첫 생일' })
+    ).toBeVisible();
+    expect(screen.getAllByText('콩이의 첫 생일')).toHaveLength(1);
+    expect(screen.getAllByText('2026.12.20 · 17:00')).toHaveLength(1);
+    expect(
+      screen.getByRole('img', { name: '초대장 표지 사진' })
+    ).toHaveAttribute('src', '/templates/thumbnails/birthday_14.webp');
+  });
+
   it.each([0, 1, 4, 12, 18, 20, 22])(
     '디자인 %i는 공통 봉투 모션 없이 고유 표지와 본문을 바로 보여준다',
     index => {

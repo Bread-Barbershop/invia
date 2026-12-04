@@ -88,9 +88,9 @@ export function ReadableInvitationPoster({
               <p className={styles.occasion}>{reflow.occasion}</p>
             )}
             {(reflow.title || reflow.occasion) && (
-              <p className={styles.title}>
+              <h1 className={styles.title}>
                 {reflow.title || reflow.occasion}
-              </p>
+              </h1>
             )}
             {reflow.date && <p className={styles.date}>{reflow.date}</p>}
             {reflow.venue && <p>{reflow.venue}</p>}

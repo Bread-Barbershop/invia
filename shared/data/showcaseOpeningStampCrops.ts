@@ -86,6 +86,7 @@ const SHOWCASE_STAMP_OVERRIDES: Partial<
   'showcase-10': [189, 358, 214],
   'showcase-21': [190, 420, 180],
   'showcase-22': [187, 355, 222],
+  'showcase-68': [187.5, 312, 318],
 };
 
 const SHOWCASE_LOGO_STAMP_IDS = new Set([

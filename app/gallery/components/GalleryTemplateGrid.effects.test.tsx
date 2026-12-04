@@ -206,6 +206,40 @@ describe('갤러리 초대장 효과 체험', () => {
     expect(frame).toHaveAttribute('src', '/showcase/showcase-40');
   });
 
+  it('콩이의 생일 촛불과 우편 초대장은 반려견 표지의 공개 사진과 시간을 쓴다', async () => {
+    const user = userEvent.setup();
+    const preview = within(
+      await openPreview(user, 'birthday', '콩이의 첫 생일')
+    );
+    const opening = preview.getByRole('combobox', { name: '오프닝 효과' });
+    expect(opening).toHaveValue('birthdayCandle');
+    await user.click(preview.getByRole('button', { name: '오프닝 체험' }));
+
+    await waitFor(() =>
+      expect(jest.mocked(mountOpeningPlayer).mock.lastCall?.[2]).toMatchObject({
+        kind: 'birthdayCandle',
+        posterOccasion: '콩이의 첫 생일',
+        posterDate: '2026.12.20 · 17:00',
+        posterNames: [],
+        photoUrl: '/images/showcase/dog-cover.webp',
+      })
+    );
+
+    await user.click(preview.getByRole('button', { name: '건너뛰기' }));
+    await user.selectOptions(opening, 'birthdayPost');
+    await user.click(preview.getByRole('button', { name: '오프닝 체험' }));
+
+    await waitFor(() =>
+      expect(jest.mocked(mountOpeningPlayer).mock.lastCall?.[2]).toMatchObject({
+        kind: 'birthdayPost',
+        posterTitle: '콩이의 첫 생일',
+        posterNames: [],
+        posterUrl: '/templates/thumbnails/birthday_14.webp',
+        stampCrop: { x: 28.5 / 375, width: 318 / 375 },
+      })
+    );
+  });
+
   it('시그니처 조합은 선택한 뒤에만 적용되며 배경을 직접 선택하면 조합 표시를 지운다', async () => {
     const user = userEvent.setup();
     const preview = within(

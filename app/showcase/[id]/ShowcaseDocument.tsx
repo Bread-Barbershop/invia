@@ -32,6 +32,7 @@ type Props = ReturnType<typeof buildShowcaseInvitation> & {
 
 export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
   const [largeText, setLargeText] = useState(false);
+  const readingDetails = largeText ? showcaseReadingPoster(design) : undefined;
   const template = INVITATION_TEMPLATES.find(item => item.id === design.id)!;
   // 갤러리·홈 미리보기 모달(iframe)에는 바깥에 이미 제작 링크가 있으므로
   // 안쪽 초대장에는 제작 CTA를 두지 않는다.
@@ -56,6 +57,7 @@ export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
+      if (document.querySelector('dialog[open]')) return;
       if (document.querySelector('[role="dialog"][aria-modal="true"]')) {
         event.preventDefault();
         return;
@@ -87,11 +89,13 @@ export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
         </ReadingModeToolbar>
       </div>
       <header className={largeText ? undefined : styles.poster}>
-        <h1 className="sr-only">{design.name}</h1>
+        {!readingDetails?.title && !readingDetails?.occasion && (
+          <h1 className="sr-only">{design.name}</h1>
+        )}
         <ReadableInvitationPoster
           large={largeText}
           source={template.posterImage}
-          details={largeText ? showcaseReadingPoster(design) : undefined}
+          details={readingDetails}
         >
           <InvitationTemplatePoster template={template} />
         </ReadableInvitationPoster>
