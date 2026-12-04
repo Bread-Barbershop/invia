@@ -128,7 +128,7 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     );
     expect(getInvitationTemplates('wedding')).toHaveLength(17);
     expect(getInvitationTemplates('seminar')).toHaveLength(13);
-    expect(getInvitationTemplates('birthday')).toHaveLength(13);
+    expect(getInvitationTemplates('birthday')).toHaveLength(14);
     expect(getInvitationTemplates('firstBirthday')).toHaveLength(11);
     expect(getInvitationTemplates('bridalShower')).toHaveLength(4);
     expect(getInvitationTemplates('homeParty')).toHaveLength(3);
