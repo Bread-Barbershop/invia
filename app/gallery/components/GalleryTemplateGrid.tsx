@@ -12,9 +12,13 @@ import { getInvitationTemplates } from '@/shared/data/invitationTemplates/catalo
 import { filterInvitationTemplates } from '@/shared/data/invitationTemplates/search';
 import type { InvitationTemplate } from '@/shared/data/invitationTemplates/types';
 import { trackTemplatePreviewOpen } from '@/shared/utils/analytics';
-import { withParticle } from '@/shared/utils/koreanParticle';
 import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
 
+import {
+  galleryNoSearchResultMessage,
+  galleryResultCountLabel,
+  type GalleryFilterSummary,
+} from './galleryResultLabel';
 import {
   GALLERY_LARGE_PRINT_PARAM,
   GALLERY_QUERY_PARAM,
@@ -54,11 +58,8 @@ export default function GalleryTemplateGrid() {
     ? `${pathname}?${withoutLargePrintQuery}`
     : pathname;
 
-  const countLabel = query
-    ? `‘${query}’ 검색 결과 ${templates.length}개 템플릿`
-    : largePrintOnly
-      ? `큰 글씨 템플릿 ${templates.length}개`
-      : `총 ${templates.length}개 템플릿`;
+  const filters = { category, query, largePrintOnly };
+  const countLabel = galleryResultCountLabel(filters, templates.length);
 
   return (
     <div className="mt-2 flex flex-col gap-3 md:mt-10 md:gap-5">
@@ -76,8 +77,7 @@ export default function GalleryTemplateGrid() {
       >
         <GalleryTemplateCards
           templates={templates}
-          query={query}
-          largePrintOnly={largePrintOnly}
+          filters={filters}
           resetHref={resetHref}
           withoutLargePrintHref={withoutLargePrintHref}
         />
@@ -88,17 +88,16 @@ export default function GalleryTemplateGrid() {
 
 function GalleryTemplateCards({
   templates,
-  query,
-  largePrintOnly,
+  filters,
   resetHref,
   withoutLargePrintHref,
 }: {
   templates: InvitationTemplate[];
-  query: string;
-  largePrintOnly: boolean;
+  filters: GalleryFilterSummary;
   resetHref: string;
   withoutLargePrintHref: string;
 }) {
+  const { query, largePrintOnly } = filters;
   const openPreview = useShowcasePreview();
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -194,8 +193,7 @@ function GalleryTemplateCards({
           {query ? (
             <>
               <p className="text-lg font-semibold text-text-primary">
-                {withParticle(`‘${query}’`, '과', '와', '와')} 맞는 템플릿이
-                없어요.
+                {galleryNoSearchResultMessage(filters)}
               </p>
               <p className="mt-1 text-sm text-text-secondary">
                 다른 검색어로 찾아보거나 검색어를 지워보세요.

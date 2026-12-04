@@ -119,9 +119,28 @@ describe('PicturePopViewer (오버레이 이미지 뷰어 캐러셀 및 스와�
     );
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByLabelText('팝업 이미지 1')).toBeInTheDocument();
-    expect(screen.getByLabelText('팝업 이미지 2')).toBeInTheDocument();
-    expect(screen.getByLabelText('팝업 이미지 3')).toBeInTheDocument();
+    expect(screen.getByLabelText('갤러리 사진 1 / 3')).toBeInTheDocument();
+    expect(screen.getByLabelText('갤러리 사진 2 / 3')).toBeInTheDocument();
+    expect(screen.getByLabelText('갤러리 사진 3 / 3')).toBeInTheDocument();
+  });
+
+  it('사진을 넘기면 현재 위치를 화면 읽기 프로그램에도 알린다', () => {
+    render(
+      <PicturePopViewer
+        isOpen={true}
+        images={mockImages}
+        startIndex={0}
+        ratio="1:1"
+        onClose={mockOnClose}
+      />
+    );
+
+    const status = screen.getByRole('status');
+    expect(status).toHaveAttribute('aria-live', 'polite');
+    expect(status).toHaveTextContent('총 3장 중 1번째 사진');
+
+    fireEvent.click(screen.getByRole('button', { name: '다음 사진' }));
+    expect(screen.getByRole('status')).toHaveTextContent('총 3장 중 2번째 사진');
   });
 
   it('이미지가 2장 이상일 때 이전/다음 (< >) 버튼과 페이지 번호가 노출된다', () => {
