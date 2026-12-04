@@ -39,8 +39,10 @@ import { useEditorCalloutStore } from '@/shared/store/useEditorCalloutStore';
 import { effectiveStylePreset } from '@/shared/utils/effectiveStylePreset';
 import { usesDarkInvitationCards } from '@/shared/utils/invitationBackgroundColor';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
+import { isKnotOpening } from '@/shared/utils/invitationOpenings';
 import { MainPosterPreview } from '@/widgets/mainPoster/components/MainPosterPreview';
 
+import { EditorKnotOpeningPreview } from './components/EditorKnotOpeningPreview';
 import EmptyCanvasGuide from './components/EmptyCanvasGuide';
 import { SortablePreviewBlock } from './components/SortablePreviewBlock';
 import styles from './Preview.module.css';
@@ -136,6 +138,10 @@ function Preview({
     });
   }, [stylePresetId]);
   const effects = resolveInvitationEffects(invitationEffects, block);
+  const playingKnotOpening =
+    invitationEffectsReplay > 0 && isKnotOpening(effects.opening)
+      ? effects.opening
+      : null;
   const isPreviewCalloutOpen = useEditorCalloutStore(
     state => state.callouts['preview-panel']
   );
@@ -190,13 +196,24 @@ function Preview({
       className={`w-93.75 h-[812px] flex flex-col relative shrink-0`}
     >
       <EditorBgmOverlay />
-      <AmbientParticles
-        key={`ambient-${invitationEffectsReplay}`}
-        effects={effects}
-        placement="screen"
-        contained
-      />
-      {invitationEffectsReplay > 0 && (
+      {!playingKnotOpening && (
+        <AmbientParticles
+          key={`ambient-${invitationEffectsReplay}`}
+          effects={effects}
+          placement="screen"
+          contained
+        />
+      )}
+      {playingKnotOpening && (
+        <EditorKnotOpeningPreview
+          key={invitationEffectsReplay}
+          effects={effects}
+          kind={playingKnotOpening}
+          contentRef={previewScrollContainerRef}
+          blocks={block}
+        />
+      )}
+      {invitationEffectsReplay > 0 && !playingKnotOpening && (
         <InvitationVisualEffects
           key={invitationEffectsReplay}
           effects={effects}

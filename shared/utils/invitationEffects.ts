@@ -1,10 +1,18 @@
 import {
+  DEFAULT_OPENING_SPEED,
+  INVITATION_OPENINGS,
+  isInvitationOpening,
+  isKnotOpening,
+  OPENING_MESSAGE_MAX_LENGTH,
+  OPENING_SPEED_MAX,
+  OPENING_SPEED_MIN,
+  type InvitationOpening,
+} from './invitationOpenings';
+import {
   boundedMotionNumber,
   MOTION_EASINGS,
   resolveMotionEasing,
 } from './motionSettings';
-
-type InvitationOpening = 'direct' | 'envelope';
 
 export const AMBIENT_EFFECT_OPTIONS = [
   { value: 'none', label: '없음' },
@@ -19,6 +27,9 @@ export type AmbientScope = 'poster' | 'screen';
 
 export type InvitationEffectsSettings = {
   opening?: InvitationOpening;
+  openingColor?: string;
+  openingMessage?: string;
+  openingSpeed?: number;
   confetti?: boolean;
   ambientEffect?: AmbientEffect | 'blocks';
   ambientScope?: AmbientScope;
@@ -45,11 +56,21 @@ export function normalizeInvitationEffects(
   value: unknown
 ): InvitationEffectsSettings | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { opening, confetti, ambientEffect, ambientScope } = value as Record<
-    string,
-    unknown
-  >;
-  const validOpening = opening === 'direct' || opening === 'envelope';
+  const {
+    opening,
+    openingColor,
+    openingMessage,
+    openingSpeed,
+    confetti,
+    ambientEffect,
+    ambientScope,
+  } = value as Record<string, unknown>;
+  const validOpening = isInvitationOpening(opening);
+  const knot = isKnotOpening(opening);
+  const message =
+    knot && typeof openingMessage === 'string'
+      ? openingMessage.trim().slice(0, OPENING_MESSAGE_MAX_LENGTH)
+      : '';
   const validConfetti = typeof confetti === 'boolean';
   const preset = AMBIENT_EFFECT_OPTIONS.find(
     item => item.value === ambientEffect
@@ -60,6 +81,22 @@ export function normalizeInvitationEffects(
     return undefined;
   return {
     ...(validOpening && { opening }),
+    ...(knot &&
+      typeof openingColor === 'string' &&
+      /^#[0-9a-f]{6}$/i.test(openingColor) && {
+        openingColor: openingColor.toLowerCase(),
+      }),
+    ...(message && { openingMessage: message }),
+    ...(knot &&
+      typeof openingSpeed === 'number' &&
+      Number.isFinite(openingSpeed) && {
+        openingSpeed: boundedMotionNumber(
+          openingSpeed,
+          OPENING_SPEED_MIN,
+          OPENING_SPEED_MAX,
+          DEFAULT_OPENING_SPEED
+        ),
+      }),
     ...(validConfetti && { confetti }),
     ...(selection && { ambientEffect: selection }),
     ...(validScope && { ambientScope }),
@@ -97,7 +134,9 @@ export function resolveInvitationEffects(
   const legacyOpening = legacyBlocks.find(
     block => block.showEnvelopeIntro === true
   );
-  const opening = settings?.opening ?? (legacyOpening ? 'envelope' : 'direct');
+  const savedOpening = normalizeInvitationEffects(settings);
+  const opening =
+    savedOpening?.opening ?? (legacyOpening ? 'envelope' : 'direct');
   const preset = settings?.ambientEffect;
   const useBlocks = preset === undefined || preset === 'blocks';
   const ambient = AMBIENT_EFFECT_OPTIONS.flatMap(({ value: effect }) => {
@@ -116,6 +155,15 @@ export function resolveInvitationEffects(
   return {
     opening,
     openingMotion: resolveEffectMotion(legacyOpening ?? legacyBlocks[0]),
+    knotOpening: isKnotOpening(opening)
+      ? {
+          color:
+            savedOpening?.openingColor ??
+            INVITATION_OPENINGS[opening].colors[0].value,
+          message: savedOpening?.openingMessage,
+          speed: savedOpening?.openingSpeed ?? DEFAULT_OPENING_SPEED,
+        }
+      : undefined,
     ambientScope,
     ambient,
   };

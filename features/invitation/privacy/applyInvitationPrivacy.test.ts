@@ -131,6 +131,24 @@ describe('행사일 이후 공개 초대장', () => {
     ).toHaveLength(7);
   });
 
+  it('개인정보 비공개가 시작되면 자유 형식 오프닝 문구를 공개 데이터에서 제거한다', () => {
+    const original = makeInvitation();
+    original.bulkData.invitationEffects = {
+      opening: 'ribbon',
+      openingColor: '#9a4655',
+      openingMessage: '박민준의 초대장 · 01012345678',
+    };
+
+    const before = applyInvitationPrivacy(original, cutoff - 1);
+    const after = applyInvitationPrivacy(original, cutoff);
+
+    expect(before.bulkData.invitationEffects?.openingMessage).toBe(
+      '박민준의 초대장 · 01012345678'
+    );
+    expect(after.bulkData.invitationEffects?.openingMessage).toBeUndefined();
+    expect(after.bulkData.invitationEffects?.openingColor).toBe('#9a4655');
+  });
+
   it('휴대전화와 계좌는 형식을 유지하고 생년월일과 여러 곳의 성함을 가린다', () => {
     const projected = applyInvitationPrivacy(makeInvitation(), cutoff);
     const props = (component: string) =>
@@ -226,7 +244,8 @@ describe('행사일 이후 공개 초대장', () => {
           { question: '아이의 생년월일은 언제인가요?', answer: '2025. 08. 11' },
           {
             question: '생년월일은 언제인가요?',
-            answer: '초대장을 2026년 11월 1일에 보냈어요. 아이는 2025년 8월 11일에 태어났어요.',
+            answer:
+              '초대장을 2026년 11월 1일에 보냈어요. 아이는 2025년 8월 11일에 태어났어요.',
           },
           { question: '일정은 언제인가요?', answer: '2026. 11. 21' },
         ],
@@ -259,7 +278,8 @@ describe('행사일 이후 공개 초대장', () => {
       items: [
         { answer: '****. **. **' },
         {
-          answer: '초대장을 2026년 11월 1일에 보냈어요. 아이는 ****년 *월 **일에 태어났어요.',
+          answer:
+            '초대장을 2026년 11월 1일에 보냈어요. 아이는 ****년 *월 **일에 태어났어요.',
         },
         { answer: '2026. 11. 21' },
       ],

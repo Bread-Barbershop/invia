@@ -307,8 +307,17 @@ export function applyInvitationPrivacy(
       : {}),
   };
 
+  const effects = payload.bulkData.invitationEffects;
+  const hideOpeningMessage =
+    hideCustomShareText(fields) && effects?.openingMessage;
   return {
     ...payload,
+    ...(hideOpeningMessage && {
+      bulkData: {
+        ...payload.bulkData,
+        invitationEffects: { ...effects, openingMessage: undefined },
+      },
+    }),
     blocks: payload.blocks.map(block => {
       const redacted = redactBlock(block, fields);
       if (!redactBirthdates) return redacted;

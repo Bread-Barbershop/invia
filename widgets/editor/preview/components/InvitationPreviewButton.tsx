@@ -8,6 +8,8 @@ import {
   createPreviewSnapshot,
   type PreviewSnapshot,
 } from '@/features/invitation/preview/previewSnapshot';
+import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { isKnotOpening } from '@/shared/utils/invitationOpenings';
 import {
   useFabricActionsContext,
   useFabricViewContext,
@@ -21,7 +23,8 @@ import {
 
 export default function InvitationPreviewButton() {
   const { canvas } = useFabricViewContext();
-  const { exportCanvasPreview } = useFabricActionsContext();
+  const { exportCanvasPreview, exportIntersectedJSON } =
+    useFabricActionsContext();
   const bgmPlayer = useEditorBgmPlayer();
   // 미리보기 iframe이 받을 라우트 스크립트를 미리 데워 둔다(콜드 로드 40초 지연 방지).
   const warmUpPreviewRoute = usePreviewRouteWarmup();
@@ -57,7 +60,14 @@ export default function InvitationPreviewButton() {
         try {
           const poster = exportCanvasPreview();
           if (!poster) throw new Error('Poster is not ready');
-          const resource = createPreviewSnapshot(poster.dataUrl);
+          const opening = useEditorStore.getState().invitationEffects?.opening;
+          const openingObjects = isKnotOpening(opening)
+            ? exportIntersectedJSON()?.objects
+            : undefined;
+          const resource = createPreviewSnapshot(
+            poster.dataUrl,
+            openingObjects
+          );
           resourceRef.current = resource;
           if (bgmPlayer.isPlaying) bgmPlayer.togglePlay();
           setPreview(resource.snapshot);
@@ -67,7 +77,13 @@ export default function InvitationPreviewButton() {
         }
       });
     });
-  }, [bgmPlayer, exportCanvasPreview, release, warmUpPreviewRoute]);
+  }, [
+    bgmPlayer,
+    exportCanvasPreview,
+    exportIntersectedJSON,
+    release,
+    warmUpPreviewRoute,
+  ]);
 
   usePreviewShortcut({
     onOpen: open,

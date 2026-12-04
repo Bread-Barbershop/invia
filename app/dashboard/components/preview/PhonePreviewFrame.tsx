@@ -8,6 +8,8 @@ import type { NormalizedGuestPayload } from '@/app/guest/[id]/validation/parseGu
 import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
 import PhoneFrameImage from '@/shared/assets/images/dashboard/invitation-preview-frame.png';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
+import { resolveSavedOpeningPoster } from '@/shared/utils/invitationOpeningPoster';
+import { isKnotOpening } from '@/shared/utils/invitationOpenings';
 
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -46,6 +48,20 @@ function PhonePreviewFrame({
   payload,
 }: PhonePreviewFrameProps) {
   const screenContentRef = useRef<HTMLDivElement>(null);
+  const effects =
+    payload && isPosterReady
+      ? resolveInvitationEffects(
+          payload.bulkData.invitationEffects,
+          payload.blocks
+        )
+      : null;
+  const openingPoster =
+    payload && isKnotOpening(effects?.opening)
+      ? resolveSavedOpeningPoster(payload, effects.opening, {
+          mode: 'dashboard-preview',
+          folderId,
+        })
+      : undefined;
   return (
     <div
       className="relative shrink-0"
@@ -82,15 +98,13 @@ function PhonePreviewFrame({
             <div className="absolute inset-0 bg-white">{children}</div>
           )}
         </div>
-        {payload && isPosterReady && (
+        {payload && effects && (
           <InvitationVisualEffects
-            effects={resolveInvitationEffects(
-              payload.bulkData.invitationEffects,
-              payload.blocks
-            )}
+            effects={effects}
             backgroundColor={payload.bulkData.backgroundColor}
             contentRef={screenContentRef}
             scope="frame"
+            {...openingPoster}
           />
         )}
       </div>

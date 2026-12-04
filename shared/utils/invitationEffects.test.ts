@@ -3,6 +3,64 @@ import {
   resolveInvitationEffects,
 } from './invitationEffects';
 
+describe('초대장 오프닝 복원', () => {
+  it.each(['ribbon', 'gift'] as const)(
+    '저장된 %s 오프닝의 색과 문구, 속도를 복원한다',
+    opening => {
+      const saved = normalizeInvitationEffects(
+        JSON.parse(
+          JSON.stringify({
+            opening,
+            openingColor: '#ABCDEF',
+            openingMessage: '  함께해 주세요  ',
+            openingSpeed: 1.25,
+            ambientEffect: 'confetti',
+          })
+        )
+      );
+      const effects = resolveInvitationEffects(saved, []);
+      expect(effects).toMatchObject({
+        opening,
+        knotOpening: {
+          color: '#abcdef',
+          message: '함께해 주세요',
+          speed: 1.25,
+        },
+        ambient: [{ effect: 'confetti' }],
+      });
+    }
+  );
+
+  it('깨진 색과 문구를 없애고 속도를 지원 범위에 맞춘다', () => {
+    expect(
+      normalizeInvitationEffects({
+        opening: 'gift',
+        openingColor: 'transparent',
+        openingMessage: 42,
+        openingSpeed: 30,
+      })
+    ).toEqual({ opening: 'gift', openingSpeed: 2 });
+  });
+
+  it('등록되지 않은 새 오프닝은 기존 편지봉투 설정으로 되돌린다', () => {
+    const saved = normalizeInvitationEffects({
+      opening: 'toString',
+      openingColor: '#abcdef',
+    });
+    const effects = resolveInvitationEffects(saved, [
+      {
+        component: 'visualEffects',
+        props: { showEnvelopeIntro: true, effectSpeed: 0.75 },
+      },
+    ]);
+    expect(effects).toMatchObject({
+      opening: 'envelope',
+      openingMotion: { speed: 0.75 },
+      knotOpening: undefined,
+    });
+  });
+});
+
 describe('초대장 배경 효과 복원', () => {
   const blocks = ['petals', 'confetti', 'petals'].map(effect => ({
     component: 'visualEffects',

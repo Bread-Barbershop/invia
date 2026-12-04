@@ -15,13 +15,17 @@ import {
   AMBIENT_EFFECT_OPTIONS,
   resolveInvitationEffects,
 } from '@/shared/utils/invitationEffects';
+import {
+  INVITATION_OPENING_OPTIONS,
+  INVITATION_OPENINGS,
+  isKnotOpening,
+  OPENING_MESSAGE_MAX_LENGTH,
+  OPENING_SPEED_MAX,
+  OPENING_SPEED_MIN,
+} from '@/shared/utils/invitationOpenings';
 
 import { ScrollAnimationControls } from './ScrollAnimationControls';
 
-const OPENING_OPTIONS = [
-  { value: 'direct', label: '바로 시작' },
-  { value: 'envelope', label: '편지봉투 열기' },
-] as const;
 const LEGACY_AMBIENT_OPTIONS = [
   { value: 'blocks', label: '기존 효과 조합', disabled: true },
   ...AMBIENT_EFFECT_OPTIONS,
@@ -37,10 +41,8 @@ export function InvitationEffectsControls() {
         replayInvitationEffects: state.replayInvitationEffects,
       }))
     );
-  const { opening, ambient, ambientScope } = resolveInvitationEffects(
-    settings,
-    blocks
-  );
+  const { opening, knotOpening, ambient, ambientScope } =
+    resolveInvitationEffects(settings, blocks);
   const ambientValue =
     ambient.length > 1 ? 'blocks' : (ambient[0]?.effect ?? 'none');
 
@@ -63,10 +65,76 @@ export function InvitationEffectsControls() {
         <FormSelector
           label="오프닝"
           className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary"
-          options={OPENING_OPTIONS}
+          options={INVITATION_OPENING_OPTIONS}
           value={opening}
-          onChange={opening => updateInvitationEffects({ opening })}
+          onChange={nextOpening => {
+            if (nextOpening === opening) return;
+            updateInvitationEffects({
+              opening: nextOpening,
+              ...(settings?.openingColor !== undefined && {
+                openingColor: undefined,
+              }),
+            });
+          }}
         />
+        {isKnotOpening(opening) && knotOpening && (
+          <div className="flex flex-col gap-3">
+            <fieldset className="min-w-0">
+              <legend className="mb-1.5 text-xs font-medium text-text-secondary">
+                {opening === 'ribbon' ? '리본 색상' : '포장 끈 색상'}
+              </legend>
+              <div className="flex flex-wrap gap-2">
+                {INVITATION_OPENINGS[opening].colors.map(({ label, value }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-label={label}
+                    aria-pressed={value === knotOpening.color}
+                    title={label}
+                    className="size-8 rounded-full border border-black/15 aria-pressed:ring-1 aria-pressed:ring-neutral-900 aria-pressed:ring-offset-2"
+                    style={{ backgroundColor: value }}
+                    onClick={() =>
+                      updateInvitationEffects({ openingColor: value })
+                    }
+                  />
+                ))}
+              </div>
+            </fieldset>
+            <label className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary">
+              오프닝 문구
+              <input
+                type="text"
+                maxLength={OPENING_MESSAGE_MAX_LENGTH}
+                value={settings?.openingMessage ?? ''}
+                onChange={event =>
+                  updateInvitationEffects({
+                    openingMessage: event.target.value,
+                  })
+                }
+                className="h-9 min-w-0 rounded-lg border border-border-divider bg-white px-3 text-sm text-text-primary"
+              />
+            </label>
+            <label className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary">
+              <span className="flex justify-between">
+                오프닝 속도
+                <span aria-hidden="true">{knotOpening.speed}×</span>
+              </span>
+              <input
+                type="range"
+                min={OPENING_SPEED_MIN}
+                max={OPENING_SPEED_MAX}
+                step={0.05}
+                value={knotOpening.speed}
+                aria-valuetext={`${knotOpening.speed}배속`}
+                onChange={event =>
+                  updateInvitationEffects({
+                    openingSpeed: Number(event.target.value),
+                  })
+                }
+              />
+            </label>
+          </div>
+        )}
         <FormSelector
           label="배경 효과"
           className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary"

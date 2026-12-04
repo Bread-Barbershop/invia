@@ -78,6 +78,50 @@ describe('템플릿 사진을 남겨 편집한 갤러리 저장', () => {
     );
   });
 
+  it('선물 상자 설정을 드라이브 저장에 정규화해 전달한다', async () => {
+    useEditorStore.getState().updateInvitationEffects({
+      opening: 'gift',
+      openingColor: '#8E2524',
+      openingMessage: '  생일을 함께 축하해 주세요  ',
+      openingSpeed: 1.5,
+      ambientEffect: 'confetti',
+    });
+    const { result } = renderHook(() => useInvitationUpload());
+    await act(async () => {
+      await result.current.handleUpload();
+    });
+
+    expect(mockSave.mock.calls[0][0].bulkData.invitationEffects).toEqual({
+      opening: 'gift',
+      openingColor: '#8e2524',
+      openingMessage: '생일을 함께 축하해 주세요',
+      openingSpeed: 1.5,
+      ambientEffect: 'confetti',
+    });
+  });
+
+  it('선물 상자 설정을 정규화하여 Drive 저장에 전달한다', async () => {
+    useEditorStore.getState().updateInvitationEffects({
+      opening: 'gift',
+      openingColor: '#8E2524',
+      openingMessage: '  생일을 함께 축하해 주세요  ',
+      openingSpeed: 1.5,
+      ambientEffect: 'confetti',
+    });
+    const { result } = renderHook(() => useInvitationUpload());
+    await act(async () => {
+      await result.current.handleUpload();
+    });
+
+    expect(mockSave.mock.calls[0][0].bulkData.invitationEffects).toEqual({
+      opening: 'gift',
+      openingColor: '#8e2524',
+      openingMessage: '생일을 함께 축하해 주세요',
+      openingSpeed: 1.5,
+      ambientEffect: 'confetti',
+    });
+  });
+
   it('편집기에서 저장한 초대장의 제목과 현재 하객 이름으로 QR 파일명을 준비한다', async () => {
     useEditorStore.getState().updateShareUrl({ urlTitle: '민서·지훈 결혼식' });
     const { result } = renderHook(() => useInvitationUpload('가족용'));

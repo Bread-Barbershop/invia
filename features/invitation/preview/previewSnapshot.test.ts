@@ -61,6 +61,45 @@ describe('저장 전 초대장 미리보기 데이터', () => {
     dispose();
   });
 
+  it('하객 미리보기에 편집된 오프닝 문구와 사진 영역만 전달한다', () => {
+    useEditorStore.getState().updateInvitationEffects({ opening: 'gift' });
+    const { snapshot, dispose } = createPreviewSnapshot(
+      'data:image/png;base64,cover',
+      [
+        { type: 'Textbox', id: 'firstBirthday_03-8', text: '하연의 첫 생일' },
+        { type: 'Textbox', id: 'firstBirthday_03-9', text: '첫돌 잔치' },
+        { type: 'Textbox', id: 'private-draft-id', text: '숨겨진 문구' },
+        {
+          type: 'Image',
+          src: 'https://example.com/private-photo',
+          slot: { filled: true, aspectMode: 'cover' },
+          slotFrameAngle: 0,
+          slotFrameLeft: 187.5,
+          slotFrameTop: 391,
+          slotFrameWidth: 277,
+          slotFrameHeight: 304,
+        },
+      ]
+    );
+    const parsed = parsePreviewSnapshot(JSON.parse(JSON.stringify(snapshot)));
+
+    expect(parsed?.openingDesign).toMatchObject({
+      posterTitle: '하연의 첫 생일',
+      posterOccasion: '첫돌 잔치',
+      posterPhotoCrop: {
+        x: 49 / 375,
+        y: 239 / 812,
+        width: 277 / 375,
+        height: 304 / 812,
+      },
+    });
+    expect(parsed?.payload.mainPoster.objects).toEqual([]);
+    expect(JSON.stringify(parsed)).not.toMatch(
+      /private-draft-id|private-photo/
+    );
+    dispose();
+  });
+
   it('다시 열 때 최신 편집값을 읽고 잘못된 전달 데이터는 거부한다', () => {
     const state = useEditorStore.getState();
     state.addBlock('wedding', 'afterParty', 'party');
