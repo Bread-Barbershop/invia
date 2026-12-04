@@ -232,6 +232,8 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
   'showcase-65': original('seminar_13', ['고운 바탕']),
   'showcase-66': original('wedding_17', ['Cormorant Garamond', '고운 바탕']),
   'showcase-67': original('exhibition_04', ['Cormorant Garamond', '고운 바탕']),
+  'showcase-69': original('homeParty_04', ['Cormorant Garamond', 'Noto Serif KR']),
+  'showcase-70': original('bridalShower_05', ['Cormorant Garamond', '고운 바탕']),
   'showcase-41': original('birthday_10', ['고운 바탕', 'SUIT']),
   'showcase-42': original('birthday_11', ['고운 바탕', 'SUIT']),
   'showcase-43': original('birthday_12', ['SUIT']),

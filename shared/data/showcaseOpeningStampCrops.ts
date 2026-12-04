@@ -72,6 +72,8 @@ export const SHOWCASE_FILLED_PHOTO_FRAMES: Partial<Record<string, PhotoFrame>> =
     'showcase-64': [187.5, 180, 375, 360],
     'showcase-66': [187.5, 260, 375, 520],
     'showcase-67': [187.5, 359, 319, 442],
+    'showcase-69': [187.5, 257, 287, 366],
+    'showcase-70': [187.5, 235, 375, 470],
   };
 
 // These gallery thumbnails include composed artwork that can differ from the
