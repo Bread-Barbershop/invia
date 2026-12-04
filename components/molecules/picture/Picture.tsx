@@ -108,6 +108,27 @@ export const Picture = ({
     updateFiles?.(files);
   };
 
+  /** 삭제 후 다시 추가하지 않고 같은 자리의 사진만 새 파일로 바꾼다. */
+  const handleReplace = async (id: string, file: File) => {
+    if (!updateFiles) return;
+    const before = previewRef.current;
+    if (!before.some(item => item.id === id)) return;
+    const src = URL.createObjectURL(file);
+    const next = before.map(item =>
+      item.id === id ? { ...item, file, src } : item
+    );
+    previewRef.current = next;
+    setPreview(next);
+    try {
+      await updateFiles(next.map(item => item.file));
+    } catch {
+      // 저장에 실패하면 원래 사진을 그대로 둔다.
+      URL.revokeObjectURL(src);
+      previewRef.current = before;
+      setPreview(before);
+    }
+  };
+
   const handleRemove = (id: string) => {
     if (!value || !onDelete) return;
     const updatedFiles = preview
@@ -153,6 +174,11 @@ export const Picture = ({
               src={item.src}
               className={previewClassName}
               onDelete={() => handleRemove(item.id)}
+              onReplace={
+                loadingCount === 0 && updateFiles
+                  ? (file: File) => void handleReplace(item.id, file)
+                  : undefined
+              }
               onCrop={
                 loadingCount === 0 && updateFiles
                   ? () => setCropId(item.id)
