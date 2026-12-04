@@ -34,7 +34,7 @@ describe('초대장 카드 미리보기', () => {
     ['showcase-1', 'polaroid', '폴라로이드 인화'],
     ['showcase-2', 'handwriting', '시그니처 손글씨'],
     ['showcase-3', 'dreamBlur', '드림 블러'],
-    ['showcase-31', 'birthdayPost', '첫돌 우체국'],
+    ['showcase-31', 'birthdayPost', '우편 초대장'],
   ])(
     '갤러리 %s에서 해당 초대장 오프닝을 추천한다',
     async (id, opening, label) => {

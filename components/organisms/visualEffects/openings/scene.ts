@@ -25,7 +25,9 @@ export type SceneOptions = {
   posterTitle?: string;
   posterDate?: string;
   posterOccasion?: string;
+  posterEventType?: string;
   posterPhotoCrop?: SceneBounds;
+  stampCrop?: SceneBounds;
   galleryPreview?: boolean;
 };
 export type OpeningScene = (frame: SceneFrame) => void;

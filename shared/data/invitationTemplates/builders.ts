@@ -56,6 +56,6 @@ export async function createInvitationTemplate(
     ...(bulkData.invitationEffects && {
       invitationEffects: bulkData.invitationEffects,
     }),
-    posterJson,
+    posterJson: { ...posterJson, openingTemplateType: template.type },
   };
 }

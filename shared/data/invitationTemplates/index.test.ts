@@ -304,7 +304,7 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
 
       expect(editor.posterJson.objects).toHaveLength(originalObjects.length);
       expect(withoutFreshIds(editor.posterJson)).toEqual(
-        withoutFreshIds(expectedPoster)
+        withoutFreshIds({ ...expectedPoster, openingTemplateType: design.type })
       );
 
       const objects = editor.posterJson.objects as Record<string, unknown>[];

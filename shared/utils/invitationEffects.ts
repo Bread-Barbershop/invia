@@ -3,10 +3,12 @@ import {
   INVITATION_OPENINGS,
   isInvitationOpening,
   isAdvancedOpening,
+  normalizeOpeningPosterCrop,
   OPENING_MESSAGE_MAX_LENGTH,
   OPENING_SPEED_MAX,
   OPENING_SPEED_MIN,
   type InvitationOpening,
+  type OpeningPosterCrop,
 } from './invitationOpenings';
 import {
   boundedMotionNumber,
@@ -30,6 +32,7 @@ export type InvitationEffectsSettings = {
   openingColor?: string;
   openingMessage?: string;
   openingSpeed?: number;
+  openingStampCrop?: OpeningPosterCrop;
   confetti?: boolean;
   ambientEffect?: AmbientEffect | 'blocks';
   ambientScope?: AmbientScope;
@@ -61,6 +64,7 @@ export function normalizeInvitationEffects(
     openingColor,
     openingMessage,
     openingSpeed,
+    openingStampCrop,
     confetti,
     ambientEffect,
     ambientScope,
@@ -71,6 +75,10 @@ export function normalizeInvitationEffects(
     advanced && typeof openingMessage === 'string'
       ? openingMessage.trim().slice(0, OPENING_MESSAGE_MAX_LENGTH)
       : '';
+  const stampCrop =
+    opening === 'birthdayPost'
+      ? normalizeOpeningPosterCrop(openingStampCrop)
+      : undefined;
   const validConfetti = typeof confetti === 'boolean';
   const preset = AMBIENT_EFFECT_OPTIONS.find(
     item => item.value === ambientEffect
@@ -87,6 +95,7 @@ export function normalizeInvitationEffects(
         openingColor: openingColor.toLowerCase(),
       }),
     ...(message && { openingMessage: message }),
+    ...(stampCrop && { openingStampCrop: stampCrop }),
     ...(advanced &&
       typeof openingSpeed === 'number' &&
       Number.isFinite(openingSpeed) && {
@@ -155,6 +164,7 @@ export function resolveInvitationEffects(
   return {
     opening,
     openingMotion: resolveEffectMotion(legacyOpening ?? legacyBlocks[0]),
+    openingStampCrop: savedOpening?.openingStampCrop,
     advancedOpening: isAdvancedOpening(opening)
       ? {
           color:

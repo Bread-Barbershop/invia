@@ -61,12 +61,13 @@ export default function InvitationPreviewButton() {
           const poster = exportCanvasPreview();
           if (!poster) throw new Error('Poster is not ready');
           const opening = useEditorStore.getState().invitationEffects?.opening;
-          const openingObjects = isAdvancedOpening(opening)
-            ? exportIntersectedJSON()?.objects
+          const openingPoster = isAdvancedOpening(opening)
+            ? exportIntersectedJSON()
             : undefined;
           const resource = createPreviewSnapshot(
             poster.dataUrl,
-            openingObjects
+            openingPoster?.objects,
+            openingPoster?.openingTemplateType
           );
           resourceRef.current = resource;
           if (bgmPlayer.isPlaying) bgmPlayer.togglePlay();

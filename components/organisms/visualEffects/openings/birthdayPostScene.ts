@@ -1,4 +1,9 @@
 import {
+  INVITATION_STAMP_PHOTO_HEIGHT,
+  INVITATION_STAMP_PHOTO_WIDTH,
+} from '@/shared/utils/invitationOpenings';
+
+import {
   PAPER_BOUNDS,
   PAPER_CENTER,
   PAPER_HEIGHT,
@@ -11,6 +16,7 @@ import {
 import {
   HEIGHT,
   WIDTH,
+  clamp,
   createInscription,
   drawPoster,
   drawPublicPhoto,
@@ -28,7 +34,20 @@ const ENVELOPE_WIDTH = 462;
 const ENVELOPE_HEIGHT = 332;
 const GALLERY_POSTER = '/templates/thumbnails/firstBirthday_09.webp';
 const POSTER_DESIGN = { x: 0, y: 0, width: WIDTH, height: HEIGHT };
+const STAMP_PHOTO = {
+  x: 5,
+  y: 5,
+  width: INVITATION_STAMP_PHOTO_WIDTH,
+  height: INVITATION_STAMP_PHOTO_HEIGHT,
+};
 const serif = '"Noto Serif KR", "Batang", Georgia, serif';
+const MAIL_HEADINGS = new Map([
+  ['firstBirthday', 'FIRST BIRTHDAY'],
+  ['wedding', 'WEDDING POST'],
+  ['birthday', 'BIRTHDAY POST'],
+  ['bridalShower', 'BRIDAL SHOWER'],
+  ['yearEnd', 'SEASON’S GREETINGS'],
+]);
 
 export const createBirthdayPostScene: OpeningSceneFactory = (
   context,
@@ -59,32 +78,76 @@ export const createBirthdayPostScene: OpeningSceneFactory = (
   }
   const postmark =
     parseHex(options.color) && options.color ? options.color : '#a84736';
+  const firstBirthday = options.posterEventType === 'firstBirthday';
+  const heading =
+    MAIL_HEADINGS.get(options.posterEventType ?? '') ?? 'AIR MAIL';
+  const stampOrnament = new Path2D(
+    'M54 31 C57 46 64 53 79 57 C64 61 57 68 54 83 C51 68 44 61 29 57 C44 53 51 46 54 31 Z'
+  );
   const date = paperDate(options.posterDate);
+  const names = options.posterNames?.map(name => name.trim()).filter(Boolean);
+  const posterTitle = options.posterTitle?.trim();
+  const hasAddressee = Boolean(names?.length || posterTitle);
+  const occasion =
+    options.posterOccasion?.trim().replace(/\s+/g, ' ') ||
+    (firstBirthday ? '첫돌에 초대합니다' : '초대합니다');
+  const message = options.message?.trim().replace(/\s+/g, ' ');
   const address = createInscription(context, {
-    text: options.message || options.posterOccasion || '첫돌에 초대합니다',
+    text: hasAddressee
+      ? message || occasion
+      : message === occasion
+        ? undefined
+        : message,
     width: 332,
     size: 24,
     weight: 500,
     color: '#53372e',
     preferredLines: 4,
-    maxHeight: 92,
+    maxHeight: 76,
     wrapWords: true,
   });
-  const addressee = createInscription(context, {
-    text: options.posterNames?.[0] || options.posterTitle,
-    width: 222,
-    size: 29,
-    color: '#563830',
-    preferredLines: 2,
-    maxHeight: 64,
-  });
+  const combineNames =
+    names?.length === 2 && names.every(name => /^[가-힣]{1,4}$/.test(name));
+  const nameCopy = combineNames
+    ? [names.join(' · ')]
+    : names?.length
+      ? names
+      : [posterTitle || occasion];
+  const addressees = nameCopy.map(text =>
+    createInscription(context, {
+      text,
+      width: 260,
+      size: hasAddressee ? 32 : 42,
+      color: '#563830',
+      preferredLines: combineNames ? 1 : 2,
+      maxHeight: hasAddressee ? 62 : 78,
+      wrapWords: true,
+    })
+  );
+  const nameGap = 8;
+  const namesHeight =
+    addressees.reduce((height, name) => height + name.height, 0) +
+    (addressees.length - 1) * nameGap;
+  const footerDate = date
+    ? options.posterDate?.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1. $2. $3.')
+    : options.posterDate;
   const dateLabel = createInscription(context, {
-    text: options.posterDate,
+    text: footerDate,
     width: 172,
     size: 17,
     weight: 500,
     color: '#563830',
+    maxHeight: 48,
+    wrapWords: true,
   });
+
+  function drawAddressees(x: number, y: number) {
+    let top = y - namesHeight / 2;
+    for (const name of addressees) {
+      name.draw(x, top + name.height / 2);
+      top += name.height + nameGap;
+    }
+  }
 
   function texturedFill(path: Path2D, color: string | CanvasGradient) {
     fill(path, color);
@@ -108,9 +171,9 @@ export const createBirthdayPostScene: OpeningSceneFactory = (
     });
   }
 
-  function drawPostmark() {
+  function drawPostmark(sample: boolean) {
     keep(() => {
-      context.translate(281, 129);
+      context.translate(sample ? 281 : 345, sample ? 129 : 148);
       context.rotate(-0.27);
       context.strokeStyle = postmark;
       context.fillStyle = postmark;
@@ -123,14 +186,14 @@ export const createBirthdayPostScene: OpeningSceneFactory = (
       }
       context.textAlign = 'center';
       context.font = '13px Georgia, serif';
-      context.fillText(options.galleryPreview ? 'SEOUL' : 'INVIA', 0, -13);
+      context.fillText(sample ? 'SEOUL' : 'INVIA', 0, -13);
       if (date) {
         context.font = '17px Georgia, serif';
         context.fillText(date.month + '.' + date.day, 0, 5);
         context.font = '13px Georgia, serif';
         context.fillText(date.year, 0, 23);
       } else {
-        context.fillText('1ST', 0, 11);
+        context.fillText(firstBirthday ? '1ST' : 'POST', 0, 11);
       }
       for (let y = -18; y < 22; y += 10) {
         context.beginPath();
@@ -176,7 +239,7 @@ export const createBirthdayPostScene: OpeningSceneFactory = (
 
   function drawFront(
     poster: HTMLImageElement | null,
-    photo: ReturnType<typeof getPublicPhoto>
+    stamp: ReturnType<typeof getPublicPhoto>
   ) {
     const sample =
       options.galleryPreview &&
@@ -223,8 +286,8 @@ export const createBirthdayPostScene: OpeningSceneFactory = (
       context.textAlign = 'left';
       context.textBaseline = 'middle';
       context.font = '500 14px ' + serif;
-      context.fillText('FIRST BIRTHDAY', 26, 45);
-      addressee.draw(132, 92);
+      context.fillText(heading, 26, 41);
+      drawAddressees(156, 119);
       address.draw(231, 224);
       dateLabel.draw(345, 294);
     }
@@ -235,25 +298,36 @@ export const createBirthdayPostScene: OpeningSceneFactory = (
       context.fillStyle = '#fffaf0';
       shadow(3, 1, 2, 0.33, () => context.fill(stampCut, 'evenodd'));
       context.clip(stampCut, 'evenodd');
-      if (photo) {
-        drawPublicPhoto(context, photo, 5, 5, 98, 102);
+      const { x, y, width, height } = STAMP_PHOTO;
+      if (stamp) {
+        drawPublicPhoto(context, stamp, x, y, width, height);
       } else {
-        rect('#dfc6a8', 5, 5, 98, 102);
+        rect('#dfc6a8', x, y, width, height);
         context.strokeRect(9, 9, 90, 94);
-        context.textAlign = 'center';
-        context.textBaseline = 'middle';
-        context.font = '29px Georgia, serif';
-        context.fillStyle = postmark;
-        context.fillText('1', 54, 57);
+        if (firstBirthday) {
+          context.textAlign = 'center';
+          context.textBaseline = 'middle';
+          context.font = '29px Georgia, serif';
+          context.fillStyle = postmark;
+          context.fillText('1', 54, 57);
+        } else {
+          context.strokeStyle = postmark;
+          context.lineWidth = 1.1;
+          context.beginPath();
+          context.arc(54, 57, 33, 0, 2 * Math.PI);
+          context.stroke();
+          context.stroke(stampOrnament);
+        }
       }
     });
-    drawPostmark();
+    drawPostmark(Boolean(sample));
     texture(0, 0, ENVELOPE_WIDTH, ENVELOPE_HEIGHT);
   }
 
   return current => {
     const { time, poster, photo } = current;
     const artwork = getPublicPhoto(poster, photo, options.posterPhotoCrop);
+    const stamp = getPublicPhoto(poster, null, options.stampCrop) ?? artwork;
     const turn = smooth(time, 0.1, 1.08);
     const flap = smooth(time, 0.96, 1.86);
     const slide = smooth(time, 1.51, 2.73);
@@ -262,11 +336,12 @@ export const createBirthdayPostScene: OpeningSceneFactory = (
     const turnArc = Math.sin(Math.PI * turn);
     const angle = mix(-0.056, 0, turn) + 0.044 * slide;
     const top = 428 + 1030 * smooth(time, 1.99, 3.18) - 31 * turnArc;
+    const envelopeCenter = top + ENVELOPE_HEIGHT / 2;
     const envelopeVisible = time < 3.2;
 
     function envelope(draw: () => void) {
       keep(() => {
-        context.translate(PAPER_CENTER, top + ENVELOPE_HEIGHT / 2);
+        context.translate(PAPER_CENTER, envelopeCenter);
         context.rotate(angle);
         context.transform(
           Math.max(0.006, Math.abs(Math.cos(Math.PI * turn))),
@@ -299,8 +374,8 @@ export const createBirthdayPostScene: OpeningSceneFactory = (
           drawPoster(context, poster, { ...PAPER_BOUNDS, width, height });
         } else {
           context.scale(width / PAPER_WIDTH, width / PAPER_WIDTH);
-          address.draw(PAPER_CENTER, 160);
-          addressee.draw(PAPER_CENTER, 240);
+          address.draw(PAPER_CENTER, hasAddressee ? 160 : 283);
+          drawAddressees(PAPER_CENTER, hasAddressee ? 283 : 160);
           if (artwork) drawPublicPhoto(context, artwork, 85, 355, 393, 410);
           dateLabel.draw(PAPER_CENTER, 900);
         }
@@ -327,6 +402,13 @@ export const createBirthdayPostScene: OpeningSceneFactory = (
         height
       );
       texture(x, y, width, height);
+      const envelopeScale = clamp((0.8 * width) / ENVELOPE_WIDTH, 1, 1.55);
+      const scale = mix(envelopeScale, 1, smooth(time, 1.5, 3));
+      if (scale > 1) {
+        context.translate(PAPER_CENTER, envelopeCenter);
+        context.scale(scale, scale);
+        context.translate(-PAPER_CENTER, -envelopeCenter);
+      }
       if (envelopeVisible) {
         envelope(() => {
           shadow(31 + 22 * turnArc, 9, 20, 0.2, () =>
@@ -336,7 +418,7 @@ export const createBirthdayPostScene: OpeningSceneFactory = (
             rect('#fff2e2', 0, 0, ENVELOPE_WIDTH, ENVELOPE_HEIGHT)
           );
           if (turn < 0.5) {
-            drawFront(poster, artwork);
+            drawFront(poster, stamp);
           } else {
             rect(
               grad(0, 0, 0, 292, '#d6c0a3', '#ad9170'),

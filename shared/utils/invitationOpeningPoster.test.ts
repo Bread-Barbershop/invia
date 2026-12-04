@@ -165,6 +165,110 @@ describe('오프닝 포스터 데이터', () => {
     expect(poster.photoUrl).toBeUndefined();
   });
 
+  it('웨딩 우편에는 공개된 신랑·신부 두 이름을 표시 순서대로 전달한다', () => {
+    expect(
+      openingPosterMetadata(
+        {
+          blocks: [
+            { ...calendar, type: 'wedding' },
+            {
+              type: 'wedding',
+              component: 'coupleIntroduction',
+              props: { groom: '차민재', bride: '이지우', brideFirst: true },
+            },
+          ],
+        },
+        'birthdayPost',
+        {
+          posterEventType: 'firstBirthday',
+          posterTitle: '민준이네 가족',
+          posterOccasion: '첫돌 우체국',
+        }
+      )
+    ).toMatchObject({
+      posterNames: ['이지우', '차민재'],
+      posterTitle: '이지우 · 차민재',
+      posterEventType: 'wedding',
+      posterOccasion: '저희 결혼식에 초대합니다',
+      posterDate: '2027. 02. 20',
+    });
+  });
+
+  it('본문 없이 저장된 경우 공식 표지에 기록한 행사 종류를 복원한다', () => {
+    const poster = resolveSavedOpeningPoster(
+      {
+        blocks: [],
+        mainPoster: {
+          thumbnailFileId: '/poster.webp',
+          openingTemplateType: 'exhibition',
+        },
+      },
+      'birthdayPost'
+    );
+
+    expect(poster).toMatchObject({
+      posterEventType: 'exhibition',
+      posterOccasion: '전시에 초대합니다',
+    });
+  });
+
+  it('오래된 웨딩 표지의 역할 표시로 본문 없는 우편의 결혼식을 판별한다', () => {
+    const poster = resolveSavedOpeningPoster(
+      {
+        blocks: [],
+        mainPoster: {
+          objects: [
+            {
+              type: 'Textbox',
+              name: 'invitation-opening:text-1781771498353',
+              text: '민성',
+            },
+            {
+              type: 'Textbox',
+              name: 'invitation-opening:wedding_02_kor-bride',
+              text: '아현',
+            },
+          ],
+        },
+      },
+      'birthdayPost'
+    );
+
+    expect(poster).toMatchObject({
+      posterEventType: 'wedding',
+      posterNames: ['민성', '아현'],
+    });
+  });
+
+  it('우표 영역은 사진이 공개된 표지와 함께만 전달한다', () => {
+    const crop = { x: 0.25, y: 0.25, width: 0.25, height: 0.1 };
+    const data = {
+      blocks: [child],
+      bulkData: { invitationEffects: { openingStampCrop: crop } },
+      mainPoster: { thumbnailFileId: '/poster.webp', objects: [coverSlot] },
+    };
+    expect(resolveSavedOpeningPoster(data, 'birthdayPost').stampCrop).toEqual(
+      crop
+    );
+    expect(
+      resolveSavedOpeningPoster(
+        { ...data, activePrivacyFields: ['name'] },
+        'birthdayPost'
+      ).stampCrop
+    ).toBeUndefined();
+    expect(
+      resolveSavedOpeningPoster(
+        { ...data, activePrivacyFields: ['media'] },
+        'birthdayPost'
+      ).stampCrop
+    ).toBeUndefined();
+    expect(
+      resolveSavedOpeningPoster({ ...data, mainPoster: {} }, 'birthdayPost')
+        .stampCrop
+    ).toBeUndefined();
+    expect(resolveSavedOpeningPoster(data, 'gift').stampCrop).toBeUndefined();
+  });
+
   it('손글씨는 익명 처리된 이름과 초안의 표지 사진을 사용하지 않는다', () => {
     const poster = resolveSavedOpeningPoster(
       {

@@ -219,8 +219,10 @@ export type InvitationOpeningPoster = {
   posterNames?: readonly string[];
   posterDate?: string;
   posterOccasion?: string;
+  posterEventType?: string;
   photoUrl?: string;
   posterPhotoCrop?: OpeningPosterCrop;
+  stampCrop?: OpeningPosterCrop;
   galleryPreview?: boolean;
 };
 

@@ -11,7 +11,9 @@ import {
   SHOWCASE_CATEGORY_LABELS,
   type ShowcaseInvitation,
 } from '@/shared/data/showcaseInvitations';
+import { showcaseStampCrop } from '@/shared/data/showcaseOpeningStampCrops';
 import { getShowcaseOriginalTemplate } from '@/shared/data/showcaseOriginalTemplates';
+import { DEFAULT_SHOWCASE_COUPLE } from '@/shared/data/showcaseSections';
 import {
   AMBIENT_EFFECT_OPTIONS,
   resolveInvitationEffects,
@@ -19,6 +21,7 @@ import {
 } from '@/shared/utils/invitationEffects';
 import {
   INVITATION_OPENING_OPTIONS,
+  POSTAL_OPENING_OCCASIONS,
   type AdvancedOpening,
   type InvitationOpening,
 } from '@/shared/utils/invitationOpenings';
@@ -129,17 +132,33 @@ export default function ShowcaseGalleryEffects({
   const child = design.sections.find(
     section => section.component === 'myChild'
   );
+  const organizer = design.sections.find(
+    section => section.component === 'organizerInformation'
+  );
+  const postal = opening === 'birthdayPost';
+  const coupleNames =
+    postal && couple
+      ? [
+          couple.groom ?? DEFAULT_SHOWCASE_COUPLE.groom,
+          couple.bride ?? DEFAULT_SHOWCASE_COUPLE.bride,
+        ]
+      : [couple?.groom, couple?.bride];
   const names =
     sample?.posterNames ??
-    [couple?.groom, couple?.bride, child?.name].filter((name): name is string =>
+    [...coupleNames, child?.name].filter((name): name is string =>
       Boolean(name)
     );
-  const posterTitle = sample?.posterTitle ?? (names.join(' · ') || design.name);
+  const posterTitle =
+    sample?.posterTitle ??
+    (names.join(' · ') ||
+      (postal ? organizer?.organizer || design.heading : design.name));
   const posterOccasion =
-    sample?.posterOccasion ??
-    (design.type === 'wedding' && opening === 'ribbon'
-      ? '결혼식에 초대합니다'
-      : (OPENING_OCCASIONS[design.type] ?? '초대합니다'));
+    postal && sample?.opening !== 'birthdayPost'
+      ? POSTAL_OPENING_OCCASIONS[design.type]
+      : (sample?.posterOccasion ??
+        (design.type === 'wedding' && opening === 'ribbon'
+          ? '결혼식에 초대합니다'
+          : (OPENING_OCCASIONS[design.type] ?? '초대합니다')));
   const isOfficialSample = opening === recommendedOpening;
 
   useEffect(() => {
@@ -251,8 +270,10 @@ export default function ShowcaseGalleryEffects({
             posterNames={names.length ? names : undefined}
             posterOccasion={posterOccasion}
             posterDate={sample?.posterDate ?? design.date}
+            posterEventType={postal ? design.type : undefined}
             posterPhotoCrop={sample?.posterPhotoCrop}
-            photoUrl={sample?.photoUrl}
+            stampCrop={postal ? showcaseStampCrop(design.id) : undefined}
+            photoUrl={postal ? undefined : sample?.photoUrl}
             galleryPreview={isOfficialSample}
             onOpeningComplete={completeOpening}
           />

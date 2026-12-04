@@ -3,7 +3,14 @@
 import { useEffect, useState } from 'react';
 
 import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
+import {
+  getActivePrivacyFields,
+  hideCustomShareText,
+  hideOpeningPosterArtwork,
+  type InvitationPrivacyField,
+} from '@/features/invitation/privacy/settings';
 import { useResolvedImageSource } from '@/shared/hooks/useResolvedImageSource';
+import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { EditorState } from '@/shared/types/block';
 import type { ResolvedInvitationEffects } from '@/shared/utils/invitationEffects';
 import {
@@ -30,37 +37,72 @@ export function EditorCanvasOpeningPreview({
 }) {
   const { exportCanvasPreview, exportIntersectedJSON } =
     useFabricActionsContext();
+  const privacy = useEditorStore(state => state.invitationPrivacy);
   const photoSource = openingPhotoSource({ blocks }, kind);
   const photoUrl = useResolvedImageSource(photoSource);
   const [poster, setPoster] = useState<{
     url?: string;
     design: OpeningPosterDesign;
+    activePrivacyFields: ReadonlySet<InvitationPrivacyField>;
   }>();
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      const url = exportCanvasPreview()?.dataUrl;
-      const objects = exportIntersectedJSON()?.objects ?? [];
-      setPoster({ url, design: projectOpeningPosterDesign(objects, kind) });
+      const activePrivacyFields = getActivePrivacyFields(
+        kind === 'birthdayPost' ? privacy : undefined,
+        Date.now()
+      );
+      const url = hideOpeningPosterArtwork(activePrivacyFields)
+        ? undefined
+        : exportCanvasPreview()?.dataUrl;
+      const poster = exportIntersectedJSON();
+      setPoster({
+        url,
+        activePrivacyFields,
+        design: projectOpeningPosterDesign(
+          poster?.objects ?? [],
+          kind,
+          poster?.openingTemplateType
+        ),
+      });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [exportCanvasPreview, exportIntersectedJSON, kind]);
+  }, [exportCanvasPreview, exportIntersectedJSON, kind, privacy]);
 
   if (!poster) return null;
+  const hideMessage =
+    poster.activePrivacyFields.has('poster') ||
+    hideCustomShareText(poster.activePrivacyFields);
+  const previewEffects =
+    hideMessage && effects.advancedOpening
+      ? {
+          ...effects,
+          advancedOpening: { ...effects.advancedOpening, message: undefined },
+        }
+      : effects;
 
   return (
     <InvitationVisualEffects
       scope="editor"
-      effects={effects}
+      effects={previewEffects}
       contentRef={contentRef}
       posterUrl={poster.url}
       posterPhotoCrop={poster.url ? poster.design.posterPhotoCrop : undefined}
+      stampCrop={
+        kind === 'birthdayPost' && poster.url
+          ? effects.openingStampCrop
+          : undefined
+      }
       photoUrl={
         poster.url && poster.design.posterPhotoCrop
           ? undefined
           : (photoUrl ?? undefined)
       }
-      {...openingPosterMetadata({ blocks }, kind, poster.design)}
+      {...openingPosterMetadata(
+        { blocks, activePrivacyFields: [...poster.activePrivacyFields] },
+        kind,
+        poster.design
+      )}
     />
   );
 }

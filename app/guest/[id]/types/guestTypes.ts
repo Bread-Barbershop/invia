@@ -3,7 +3,7 @@ import type { InvitationPrivacy, InvitationPrivacyField } from '@/features/invit
 import type { BackgroundTextureSettings } from '@/shared/data/backgroundTextures';
 import type { SectionStyle } from '@/shared/data/sectionStyles';
 import type { StylePresetId } from '@/shared/data/stylePresets';
-import { BulkData } from '@/shared/types/block';
+import type { BulkData, InvitationType } from '@/shared/types/block';
 import type { GuestRenderHints } from '@/shared/types/renderHints';
 import type { InvitationEffectsSettings } from '@/shared/utils/invitationEffects';
 
@@ -72,6 +72,7 @@ export type BulkJson = {
 
 export type GuestMainPosterData = {
   version: string;
+  openingTemplateType?: InvitationType;
   objects: (
     | SerializedTextboxProps
     | SerializedImageProps

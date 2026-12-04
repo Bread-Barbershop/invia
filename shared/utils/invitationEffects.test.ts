@@ -4,6 +4,35 @@ import {
 } from './invitationEffects';
 
 describe('초대장 오프닝 복원', () => {
+  it('우편 오프닝의 유효한 수동 우표 영역만 보존한다', () => {
+    const crop = { x: 0.25, y: 0.3, width: 0.5, height: 0.2 };
+    const saved = normalizeInvitationEffects({
+      opening: 'birthdayPost',
+      openingStampCrop: crop,
+    });
+
+    expect(saved?.openingStampCrop).toEqual(crop);
+    expect(resolveInvitationEffects(saved, []).openingStampCrop).toEqual(crop);
+    expect(
+      normalizeInvitationEffects({
+        opening: 'envelope',
+        openingStampCrop: crop,
+      })
+    ).toEqual({ opening: 'envelope' });
+  });
+
+  it.each([
+    { x: -0.1, y: 0, width: 0.5, height: 0.5 },
+    { x: 0.7, y: 0, width: 0.5, height: 0.5 },
+    { x: 0, y: 0, width: Infinity, height: 0.5 },
+    { x: 0, y: 0, width: 0.5, height: 0 },
+    { x: 0, y: 0, width: 0.5, height: '0.5' },
+  ])('잘못된 수동 우표 영역을 자동으로 되돌린다', openingStampCrop => {
+    expect(
+      normalizeInvitationEffects({ opening: 'birthdayPost', openingStampCrop })
+    ).toEqual({ opening: 'birthdayPost' });
+  });
+
   it.each([
     'ribbon',
     'gift',

@@ -6,6 +6,7 @@ import { useRef } from 'react';
 import GuestInvitationView from '@/app/guest/[id]/components/GuestInvitationView';
 import type { NormalizedGuestPayload } from '@/app/guest/[id]/validation/parseGuestPayload';
 import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
+import { applyInvitationPrivacy } from '@/features/invitation/privacy/applyInvitationPrivacy';
 import PhoneFrameImage from '@/shared/assets/images/dashboard/invitation-preview-frame.png';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
 import { resolveSavedOpeningPoster } from '@/shared/utils/invitationOpeningPoster';
@@ -48,16 +49,20 @@ function PhonePreviewFrame({
   payload,
 }: PhonePreviewFrameProps) {
   const screenContentRef = useRef<HTMLDivElement>(null);
+  const openingPayload =
+    payload?.bulkData.invitationEffects?.opening === 'birthdayPost'
+      ? applyInvitationPrivacy(payload)
+      : payload;
   const effects =
-    payload && isPosterReady
+    openingPayload && isPosterReady
       ? resolveInvitationEffects(
-          payload.bulkData.invitationEffects,
-          payload.blocks
+          openingPayload.bulkData.invitationEffects,
+          openingPayload.blocks
         )
       : null;
   const openingPoster =
-    payload && isAdvancedOpening(effects?.opening)
-      ? resolveSavedOpeningPoster(payload, effects.opening, {
+    openingPayload && isAdvancedOpening(effects?.opening)
+      ? resolveSavedOpeningPoster(openingPayload, effects.opening, {
           mode: 'dashboard-preview',
           folderId,
         })

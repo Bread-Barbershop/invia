@@ -179,12 +179,20 @@ describe('저장된 포스터 배경 호환 처리', () => {
       );
       expect(canvas.backgroundImage).toBeInstanceOf(Rect);
 
-      canvas.set({ backgroundImage: undefined, backgroundColor: '#ffffff' });
+      canvas.set({
+        backgroundImage: undefined,
+        backgroundColor: '#ffffff',
+        openingTemplateType: 'wedding',
+      });
       act(() => result.current.saveHistory());
       await act(async () => {
         await result.current.runHistoryTransaction(
           async () => {
-            await canvas.loadFromJSON({ background: '#314952', objects: [] });
+            await canvas.loadFromJSON({
+              background: '#314952',
+              openingTemplateType: 'firstBirthday',
+              objects: [],
+            });
           },
           { save: true }
         );
@@ -198,6 +206,8 @@ describe('저장된 포스터 배경 호환 처리', () => {
 
       expect(canvas.backgroundColor).toBe('#ffffff');
       expect(canvas.backgroundImage).toBeUndefined();
+      expect(saved.openingTemplateType).toBe('wedding');
+      expect(canvas.get('openingTemplateType')).toBe('wedding');
       expect(canvas.getObjects()).toHaveLength(1);
     } finally {
       await canvas.dispose();

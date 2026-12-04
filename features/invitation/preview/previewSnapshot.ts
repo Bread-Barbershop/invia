@@ -3,6 +3,10 @@ import {
   type NormalizedGuestPayload,
 } from '@/app/guest/[id]/validation/parseGuestPayload';
 import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
+import {
+  getActivePrivacyFields,
+  hideOpeningPosterArtwork,
+} from '@/features/invitation/privacy/settings';
 import { getSavedAudioFileId } from '@/features/invitation/save/savedAudioFiles';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import {
@@ -61,10 +65,18 @@ export function parsePreviewSnapshot(input: unknown): PreviewSnapshot | null {
 /** A disposable browser-only snapshot. Never saves, publishes, or changes editor data. */
 export function createPreviewSnapshot(
   posterDataUrl: string,
-  openingObjects?: readonly unknown[]
+  openingObjects?: readonly unknown[],
+  openingTemplateType?: unknown
 ) {
   const editor = useEditorStore.getState();
   const bgm = useBgmStore.getState();
+  const effects = editor.invitationEffects;
+  const hideStampCrop =
+    effects?.opening === 'birthdayPost' &&
+    effects.openingStampCrop &&
+    hideOpeningPosterArtwork(
+      getActivePrivacyFields(editor.invitationPrivacy, Date.now())
+    );
   const objectUrls = new Map<Blob, string>();
   const dispose = () => {
     objectUrls.forEach(url => URL.revokeObjectURL(url));
@@ -97,7 +109,9 @@ export function createPreviewSnapshot(
         isZoom: editor.isZoom,
         invitationPrivacy: editor.invitationPrivacy,
         scrollAnimation: editor.scrollAnimation,
-        invitationEffects: editor.invitationEffects,
+        invitationEffects: hideStampCrop
+          ? { ...effects, openingStampCrop: undefined }
+          : effects,
       },
       mainPoster: { version: '1', objects: [], thumbnailFileId: posterDataUrl },
       bgm: {
@@ -113,7 +127,11 @@ export function createPreviewSnapshot(
     const opening = parsed.payload.bulkData.invitationEffects?.opening;
     const openingDesign =
       isAdvancedOpening(opening) && openingObjects
-        ? projectOpeningPosterDesign(openingObjects, opening)
+        ? projectOpeningPosterDesign(
+            openingObjects,
+            opening,
+            openingTemplateType
+          )
         : undefined;
     const snapshot: PreviewSnapshot = {
       ...(openingDesign && { openingDesign }),

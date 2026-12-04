@@ -22,6 +22,55 @@ describe('저장 전 초대장 미리보기 데이터', () => {
     URL.revokeObjectURL = originalRevoke;
   });
 
+  it('본문이 없는 우편 미리보기에 표지 행사 종류와 수동 우표 영역을 전달한다', () => {
+    const state = useEditorStore.getState();
+    const crop = { x: 0.1, y: 0.2, width: 0.3, height: 0.4 };
+    state.updateInvitationEffects({
+      opening: 'birthdayPost',
+      openingStampCrop: crop,
+    });
+    const { snapshot, dispose } = createPreviewSnapshot(
+      'data:image/webp;base64,cover',
+      [],
+      'seminar'
+    );
+
+    const parsed = parsePreviewSnapshot(JSON.parse(JSON.stringify(snapshot)));
+
+    expect(parsed?.openingDesign?.posterEventType).toBe('seminar');
+    expect(
+      parsed?.payload.bulkData.invitationEffects?.openingStampCrop
+    ).toEqual(crop);
+    dispose();
+  });
+
+  it('비공개가 시작된 미리보기에는 저장한 우표 영역을 공유하지 않는다', () => {
+    const state = useEditorStore.getState();
+    const crop = { x: 0.1, y: 0.2, width: 0.3, height: 0.4 };
+    state.updateInvitationEffects({
+      opening: 'birthdayPost',
+      openingStampCrop: crop,
+    });
+    state.setInvitationPrivacy({
+      enabled: true,
+      eventDate: '2020-01-01',
+      fields: ['media'],
+    });
+    const { snapshot, dispose } = createPreviewSnapshot(
+      'data:image/webp;base64,cover',
+      [],
+      'wedding'
+    );
+
+    expect(snapshot.payload.bulkData.invitationEffects).toEqual({
+      opening: 'birthdayPost',
+    });
+    expect(
+      useEditorStore.getState().invitationEffects?.openingStampCrop
+    ).toEqual(crop);
+    dispose();
+  });
+
   it('현재 포스터·본문·미업로드 사진을 복사하고 원본 File과 편집 상태를 보존한다', () => {
     const file = new File(['photo'], 'our-photo.webp', { type: 'image/webp' });
     const state = useEditorStore.getState();

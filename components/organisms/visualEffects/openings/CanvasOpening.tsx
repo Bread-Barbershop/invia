@@ -11,6 +11,17 @@ import {
 
 type CanvasOpeningProps = OpeningOptions & { onComplete: () => void };
 
+function openingCrop(x?: number, y?: number, width?: number, height?: number) {
+  if (
+    x !== undefined &&
+    y !== undefined &&
+    width !== undefined &&
+    height !== undefined
+  ) {
+    return { x, y, width, height };
+  }
+}
+
 export function CanvasOpening({
   kind,
   color,
@@ -22,7 +33,9 @@ export function CanvasOpening({
   posterTitle,
   posterDate,
   posterOccasion,
+  posterEventType,
   posterPhotoCrop,
+  stampCrop,
   galleryPreview,
   onComplete,
 }: CanvasOpeningProps) {
@@ -40,6 +53,12 @@ export function CanvasOpening({
     width: cropWidth,
     height: cropHeight,
   } = posterPhotoCrop ?? {};
+  const {
+    x: stampX,
+    y: stampY,
+    width: stampWidth,
+    height: stampHeight,
+  } = stampCrop ?? {};
 
   useEffect(() => {
     complete.current = onComplete;
@@ -67,14 +86,10 @@ export function CanvasOpening({
         posterTitle,
         posterDate,
         posterOccasion,
+        posterEventType,
         galleryPreview,
-        posterPhotoCrop:
-          cropX !== undefined &&
-          cropY !== undefined &&
-          cropWidth !== undefined &&
-          cropHeight !== undefined
-            ? { x: cropX, y: cropY, width: cropWidth, height: cropHeight }
-            : undefined,
+        posterPhotoCrop: openingCrop(cropX, cropY, cropWidth, cropHeight),
+        stampCrop: openingCrop(stampX, stampY, stampWidth, stampHeight),
       },
       setMode,
       () => complete.current()
@@ -96,11 +111,16 @@ export function CanvasOpening({
     posterTitle,
     posterDate,
     posterOccasion,
+    posterEventType,
     galleryPreview,
     cropX,
     cropY,
     cropWidth,
     cropHeight,
+    stampX,
+    stampY,
+    stampWidth,
+    stampHeight,
   ]);
 
   const action =

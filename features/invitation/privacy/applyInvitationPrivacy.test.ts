@@ -168,6 +168,32 @@ describe('행사일 이후 공개 초대장', () => {
     expect(after.mainPoster.thumbnailFileId).toBeUndefined();
   });
 
+  it.each(['poster', 'media', 'name'] as const)(
+    '%s 비공개가 시작되면 공개 응답에서 우표 영역을 제거한다',
+    field => {
+      const original = makeInvitation();
+      const crop = { x: 0.1, y: 0.2, width: 0.3, height: 0.4 };
+      original.bulkData.invitationPrivacy = {
+        enabled: true,
+        eventDate: '2026-11-21',
+        fields: [field],
+      };
+      original.bulkData.invitationEffects = {
+        opening: 'birthdayPost',
+        openingStampCrop: crop,
+      };
+
+      const after = applyInvitationPrivacy(original, cutoff);
+
+      expect(after.bulkData.invitationEffects).toEqual({
+        opening: 'birthdayPost',
+      });
+      expect(original.bulkData.invitationEffects.openingStampCrop).toEqual(
+        crop
+      );
+    }
+  );
+
   it('휴대전화와 계좌는 형식을 유지하고 생년월일과 여러 곳의 성함을 가린다', () => {
     const projected = applyInvitationPrivacy(makeInvitation(), cutoff);
     const props = (component: string) =>
