@@ -191,3 +191,36 @@ it('오프닝 카테고리로 유형을 찾고 문구와 글꼴, 재방문 동�
     },
   });
 });
+
+it('시그니처 조합을 적용한 뒤 연출을 접었다 펼쳐도 배경 효과의 표시 시점과 속도를 조정할 수 있다', () => {
+  useEditorStore.getState().reset();
+  render(<InvitationEffectsControls />);
+  fireEvent.click(screen.getByRole('combobox', { name: '시그니처 조합' }));
+  fireEvent.click(screen.getByRole('option', { name: '몽글몽글' }));
+
+  expect(screen.getByRole('combobox', { name: '오프닝' })).toHaveTextContent(
+    '드림 블러'
+  );
+  expect(screen.getByRole('combobox', { name: '배경 효과' })).toHaveTextContent(
+    '빛망울'
+  );
+
+  const toggle = screen.getByRole('button', { name: '초대장 연출' });
+  fireEvent.click(toggle);
+  expect(screen.queryByRole('combobox', { name: '표시 시점' })).toBeNull();
+  fireEvent.click(toggle);
+
+  fireEvent.click(screen.getByRole('combobox', { name: '표시 시점' }));
+  fireEvent.click(screen.getByRole('option', { name: '본문에서만' }));
+  fireEvent.change(screen.getByRole('slider', { name: '속도' }), {
+    target: { value: '1.25' },
+  });
+
+  expect(useEditorStore.getState().invitationEffects).toMatchObject({
+    motionPreset: 'softFocus',
+    opening: 'dreamBlur',
+    ambientEffect: 'bokeh',
+    ambientPhase: 'body',
+    ambientMotion: { density: 0.65, speed: 1.25 },
+  });
+});

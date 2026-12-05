@@ -1,7 +1,7 @@
 'use client';
 
 import { Play, RotateCcw, Sparkles } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
 import {
@@ -88,6 +88,8 @@ export default function ShowcaseGalleryEffects({
   const [playedOpening, setPlayedOpening] = useState<InvitationOpening>();
   const [previewing, setPreviewing] = useState(false);
   const [ambient, setAmbient] = useState<AmbientEffect | ''>('');
+  const effectOptionsId = useId();
+  const [effectOptionsOpen, setEffectOptionsOpen] = useState(false);
   const [signature, setSignature] = useState<InvitationMotionPresetId | ''>('');
   const signatureSettings =
     signature && applyInvitationMotionPreset(signature, undefined, design.type);
@@ -97,7 +99,6 @@ export default function ShowcaseGalleryEffects({
       : undefined;
   const contentRef = useRef<HTMLDivElement>(null);
   const playButtonRef = useRef<HTMLButtonElement>(null);
-  const effectOptionsRef = useRef<HTMLDetailsElement>(null);
   const completeOpening = useCallback(() => {
     setPreviewing(false);
     playButtonRef.current?.focus({ preventScroll: true });
@@ -187,7 +188,7 @@ export default function ShowcaseGalleryEffects({
 
   function playOpening(event: MouseEvent<HTMLButtonElement>) {
     if (opening === 'direct' || previewing) return;
-    if (effectOptionsRef.current) effectOptionsRef.current.open = false;
+    setEffectOptionsOpen(false);
     event.currentTarget.focus({ preventScroll: true });
     iframeRef.current?.contentDocument?.scrollingElement?.scrollTo({
       top: 0,
@@ -206,7 +207,7 @@ export default function ShowcaseGalleryEffects({
       >
         <select
           aria-label="오프닝 효과"
-          className="min-h-11 min-w-0 flex-1 cursor-pointer rounded-lg border border-black/12 bg-white px-2 text-[12px] font-semibold text-text-plain focus-visible:outline-2 disabled:cursor-default min-[800px]:min-h-9"
+          className="animated-select min-h-11 min-w-0 flex-1 cursor-pointer rounded-lg border border-black/12 bg-white px-2 text-[12px] font-semibold text-text-plain focus-visible:outline-2 disabled:cursor-default min-[800px]:min-h-9"
           value={opening}
           disabled={previewing}
           onChange={event => {
@@ -247,20 +248,32 @@ export default function ShowcaseGalleryEffects({
           />
           {replay ? '다시 보기' : '오프닝 체험'}
         </button>
-        <details ref={effectOptionsRef} className="relative shrink-0">
-          <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center gap-1 rounded-lg px-2 text-[12px] font-semibold whitespace-nowrap text-black/70 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 min-[800px]:min-h-9 [&::-webkit-details-marker]:hidden">
+        <div className="relative shrink-0">
+          <button
+            type="button"
+            aria-controls={effectOptionsId}
+            aria-expanded={effectOptionsOpen}
+            onClick={() => setEffectOptionsOpen(open => !open)}
+            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-lg px-2 text-[12px] font-semibold whitespace-nowrap text-black/70 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 min-[800px]:min-h-9"
+          >
             <Sparkles
               size={14}
               aria-hidden="true"
               className="max-[359px]:hidden"
             />
             배경·조합
-          </summary>
-          <div className="absolute right-0 top-full mt-1 grid w-48 gap-3 rounded-xl border border-black/10 bg-[#F5F4F0] p-3 text-[12px] font-semibold shadow-lg">
+          </button>
+          <div
+            id={effectOptionsId}
+            data-open={effectOptionsOpen}
+            aria-hidden={!effectOptionsOpen}
+            inert={!effectOptionsOpen}
+            className="dropdown-panel absolute right-0 top-full mt-1 grid w-48 gap-3 rounded-xl border border-black/10 bg-[#F5F4F0] p-3 text-[12px] font-semibold shadow-lg"
+          >
             <label className="grid gap-1.5">
               시그니처 조합
               <select
-                className="min-h-11 w-full cursor-pointer rounded-lg border border-black/12 bg-white px-2 focus-visible:outline-2 min-[800px]:min-h-9"
+                className="animated-select min-h-11 w-full cursor-pointer rounded-lg border border-black/12 bg-white px-2 focus-visible:outline-2 min-[800px]:min-h-9"
                 value={signature}
                 disabled={previewing}
                 onChange={event => changeSignature(event.currentTarget.value)}
@@ -276,7 +289,7 @@ export default function ShowcaseGalleryEffects({
             <label className="grid gap-1.5">
               배경 효과
               <select
-                className="min-h-11 w-full cursor-pointer rounded-lg border border-black/12 bg-white px-2 focus-visible:outline-2 min-[800px]:min-h-9"
+                className="animated-select min-h-11 w-full cursor-pointer rounded-lg border border-black/12 bg-white px-2 focus-visible:outline-2 min-[800px]:min-h-9"
                 value={ambient}
                 disabled={previewing}
                 onChange={event => {
@@ -300,7 +313,7 @@ export default function ShowcaseGalleryEffects({
               </select>
             </label>
           </div>
-        </details>
+        </div>
       </div>
       <div className="relative isolate min-h-0 flex-1 overflow-hidden">
         <div ref={contentRef} className="h-full">

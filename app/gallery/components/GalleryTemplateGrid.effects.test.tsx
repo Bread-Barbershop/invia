@@ -10,7 +10,10 @@ import userEvent from '@testing-library/user-event';
 import { useSearchParams, type ReadonlyURLSearchParams } from 'next/navigation';
 
 import { mountOpeningPlayer } from '@/components/organisms/visualEffects/openings/openingPlayer';
-import { SHOWCASE_AMBIENT_ATTRIBUTE } from '@/features/showcase/components/showcaseAmbientPreview';
+import {
+  SHOWCASE_AMBIENT_ATTRIBUTE,
+  SHOWCASE_AMBIENT_MOTION_ATTRIBUTE,
+} from '@/features/showcase/components/showcaseAmbientPreview';
 
 import GalleryTemplateGrid from './GalleryTemplateGrid';
 
@@ -200,7 +203,7 @@ describe('갤러리 초대장 효과 체험', () => {
     const root = mockPreviewScroll(frame, 200);
     fireEvent.load(frame);
 
-    await user.click(preview.getByText('배경·조합', { exact: true }));
+    await user.click(preview.getByRole('button', { name: '배경·조합' }));
     const ambient = preview.getByRole('combobox', { name: '배경 효과' });
     await user.selectOptions(ambient, 'snow');
     expect(root).toHaveAttribute(SHOWCASE_AMBIENT_ATTRIBUTE, 'snow');
@@ -219,6 +222,51 @@ describe('갤러리 초대장 효과 체험', () => {
     );
     expect(root).not.toHaveAttribute(SHOWCASE_AMBIENT_ATTRIBUTE);
     expect(frame).toHaveAttribute('src', '/showcase/showcase-40');
+  });
+
+  it('배경·조합 패널을 키보드로 열고 닫으며 오프닝 재생을 시작하면 패널을 닫는다', async () => {
+    const user = userEvent.setup();
+    const preview = within(
+      await openPreview(user, 'wedding', '정갈한 혼례 초대')
+    );
+    const toggle = preview.getByRole('button', { name: '배경·조합' });
+    const panel = document.getElementById(
+      toggle.getAttribute('aria-controls')!
+    );
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(panel).toHaveAttribute('inert');
+    expect(
+      preview.queryByRole('combobox', { name: '시그니처 조합' })
+    ).toBeNull();
+
+    toggle.focus();
+    await user.keyboard('{Enter}');
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(panel).not.toHaveAttribute('inert');
+    const preset = preview.getByRole('combobox', { name: '시그니처 조합' });
+    const background = preview.getByRole('combobox', { name: '배경 효과' });
+    const opening = preview.getByRole('combobox', { name: '오프닝 효과' });
+    for (const select of [opening, preset, background]) {
+      expect(select).toHaveClass('animated-select');
+    }
+    await user.tab();
+    expect(preset).toHaveFocus();
+    await user.tab({ shift: true });
+
+    await user.keyboard(' ');
+    expect(toggle).toHaveFocus();
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(panel).toHaveAttribute('inert');
+    expect(preview.queryByRole('combobox', { name: '배경 효과' })).toBeNull();
+
+    await user.keyboard('{Enter}');
+    await user.click(preview.getByRole('button', { name: '오프닝 체험' }));
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(panel).toHaveAttribute('inert');
+    await waitFor(() => expect(mountOpeningPlayer).toHaveBeenCalledTimes(1));
+    finishCanvasPreview();
+    expect(preview.getByRole('button', { name: '다시 보기' })).toHaveFocus();
   });
 
   it('콩이의 생일 촛불과 우편 초대장은 반려견 표지의 공개 사진과 시간을 쓴다', async () => {
@@ -264,7 +312,7 @@ describe('갤러리 초대장 효과 체험', () => {
     const frame = preview.getByTitle(/초대장 내용/);
     const root = mockPreviewScroll(frame, 0);
     fireEvent.load(frame);
-    await user.click(preview.getByText('배경·조합', { exact: true }));
+    await user.click(preview.getByRole('button', { name: '배경·조합' }));
     const preset = preview.getByRole('combobox', { name: '시그니처 조합' });
 
     expect(preset).toHaveValue('');
@@ -273,11 +321,13 @@ describe('갤러리 초대장 효과 체험', () => {
       'dreamBlur'
     );
     expect(root).toHaveAttribute(SHOWCASE_AMBIENT_ATTRIBUTE, 'bokeh');
+    expect(root).toHaveAttribute(SHOWCASE_AMBIENT_MOTION_ATTRIBUTE);
     await user.selectOptions(
       preview.getByRole('combobox', { name: '배경 효과' }),
       'aurora'
     );
     expect(preset).toHaveValue('');
     expect(root).toHaveAttribute(SHOWCASE_AMBIENT_ATTRIBUTE, 'aurora');
+    expect(root).not.toHaveAttribute(SHOWCASE_AMBIENT_MOTION_ATTRIBUTE);
   });
 });

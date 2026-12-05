@@ -6,6 +6,7 @@ import { useId, useState } from 'react';
 
 import { formatInvitationCreatedDate } from '@/app/dashboard/utils/formatInvitationCreatedDate';
 import { getInvitationCardTitleParts } from '@/app/dashboard/utils/invitationCardA11y';
+import { CollapsiblePanel } from '@/components/atoms/collapsible-panel/CollapsiblePanel';
 import KakaoIcon from '@/shared/assets/icons/kakao2.svg';
 import LinkIcon from '@/shared/assets/icons/link.svg';
 import { cn } from '@/shared/utils/cn';
@@ -58,13 +59,16 @@ function DashboardMobileInvitationItem({
   });
   const title = titleParts.title;
   const guestUrl =
-    invite?.guestUrl ?? (invite ? (getGuestUrl?.(invite.folderId) ?? null) : null);
+    invite?.guestUrl ??
+    (invite ? (getGuestUrl?.(invite.folderId) ?? null) : null);
   const isPublished = invite?.published ?? Boolean(guestUrl);
   const isPending =
     Boolean(invite?.isPending) ||
     invite?.readiness === 'pending' ||
     invite?.readiness === 'checking';
-  const isBusyDeleting = invite ? Boolean(isDeleting?.(invite.folderId)) : false;
+  const isBusyDeleting = invite
+    ? Boolean(isDeleting?.(invite.folderId))
+    : false;
   const isBusySharing = invite ? Boolean(isSharing?.(invite.folderId)) : false;
   const isBusyVisibility = invite
     ? Boolean(isVisibilityUpdating?.(invite.folderId))
@@ -144,7 +148,10 @@ function DashboardMobileInvitationItem({
           </div>
 
           {createdDate && (
-            <p id={metaId} className="font-pretendard text-[12px] leading-4 text-text-secondary">
+            <p
+              id={metaId}
+              className="font-pretendard text-[12px] leading-4 text-text-secondary"
+            >
               {createdDate}
             </p>
           )}
@@ -241,48 +248,47 @@ function DashboardMobileInvitationItem({
         </button>
       </div>
 
-      {shareOpen && invite && (
-        <div
-          id={`${titleId}-share`}
-          className="grid gap-2 border-t border-black/6 bg-[#FAFAFA] px-3 py-3"
-        >
-          <button
-            type="button"
-            {...audienceShare.kakaoButtonProps}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#FAE100] font-pretendard text-[14px] font-semibold text-[#3C1E1E] transition-colors hover:bg-[#F5DC00] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <KakaoIcon className="size-5" aria-hidden="true" />
-            {audienceShare.kakaoLabel}
-          </button>
-          <button
-            type="button"
-            {...audienceShare.linkButtonProps}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-bg-plain font-pretendard text-[14px] font-semibold text-white transition-colors hover:bg-[#202020] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <LinkIcon className="size-5" aria-hidden="true" />
-            {audienceShare.linkLabel}
-          </button>
-          <span aria-live="polite" className="sr-only">
-            {audienceShare.statusLabel}
-          </span>
-          {shareFailure && (
-            <p
-              role="alert"
-              className="flex items-start justify-between gap-2 font-pretendard text-[12px] leading-4 text-[#B42318]"
+      {invite && (
+        <CollapsiblePanel id={`${titleId}-share`} open={shareOpen}>
+          <div className="grid gap-2 border-t border-black/6 bg-[#FAFAFA] px-3 py-3">
+            <button
+              type="button"
+              {...audienceShare.kakaoButtonProps}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#FAE100] font-pretendard text-[14px] font-semibold text-[#3C1E1E] transition-colors hover:bg-[#F5DC00] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <span className="min-w-0">
-                {shareFailure.title} {shareFailure.description}
-              </span>
-              <button
-                type="button"
-                onClick={() => setDismissedShareFailure(shareFailureKey)}
-                className="shrink-0 font-semibold underline"
+              <KakaoIcon className="size-5" aria-hidden="true" />
+              {audienceShare.kakaoLabel}
+            </button>
+            <button
+              type="button"
+              {...audienceShare.linkButtonProps}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-bg-plain font-pretendard text-[14px] font-semibold text-white transition-colors hover:bg-[#202020] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <LinkIcon className="size-5" aria-hidden="true" />
+              {audienceShare.linkLabel}
+            </button>
+            <span aria-live="polite" className="sr-only">
+              {audienceShare.statusLabel}
+            </span>
+            {shareFailure && (
+              <p
+                role="alert"
+                className="flex items-start justify-between gap-2 font-pretendard text-[12px] leading-4 text-[#B42318]"
               >
-                닫기
-              </button>
-            </p>
-          )}
-        </div>
+                <span className="min-w-0">
+                  {shareFailure.title} {shareFailure.description}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDismissedShareFailure(shareFailureKey)}
+                  className="shrink-0 font-semibold underline"
+                >
+                  닫기
+                </button>
+              </p>
+            )}
+          </div>
+        </CollapsiblePanel>
       )}
 
       {audienceShare.picker}

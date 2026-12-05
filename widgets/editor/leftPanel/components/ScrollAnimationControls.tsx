@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useShallow } from 'zustand/shallow';
 
+import { CollapsiblePanel } from '@/components/atoms/collapsible-panel/CollapsiblePanel';
 import {
   getBlockEntrance,
   resolveScrollAnimation,
@@ -19,6 +20,7 @@ const TRIGGER_OPTIONS = [
 ] as const;
 
 export function ScrollAnimationControls({ embedded = false } = {}) {
+  const panelId = useId();
   const [expanded, setExpanded] = useState(false);
   const { scrollAnimation, updateScrollAnimation } = useEditorStore(
     useShallow(state => ({
@@ -39,11 +41,21 @@ export function ScrollAnimationControls({ embedded = false } = {}) {
       type="button"
       className="flex w-full items-center justify-between text-sm font-semibold"
       aria-expanded={expanded}
+      aria-controls={panelId}
       onClick={() => setExpanded(previous => !previous)}
     >
       {embedded ? '스크롤 세부 설정' : '스크롤 애니메이션'}
       <span aria-hidden="true">{expanded ? '−' : '+'}</span>
     </button>
+  );
+  const effectSelector = (
+    <FormSelector
+      label={embedded ? '스크롤 애니메이션' : '효과'}
+      className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary"
+      options={SCROLL_ANIMATION_OPTIONS}
+      value={animation.animationType}
+      onChange={animationType => updateScrollAnimation({ animationType })}
+    />
   );
   return (
     <div
@@ -53,22 +65,25 @@ export function ScrollAnimationControls({ embedded = false } = {}) {
           : 'w-full rounded-lg border border-black/5 bg-white p-3 shadow-edit'
       }
     >
-      {!embedded && toggle}
-      {(expanded || embedded) && (
+      {embedded ? (
+        <div className="flex flex-col gap-2">
+          {effectSelector}
+          {hasEffect && toggle}
+        </div>
+      ) : (
+        toggle
+      )}
+      <CollapsiblePanel
+        id={panelId}
+        open={expanded && (!embedded || hasEffect)}
+      >
         <div
           className={
-            embedded ? 'flex flex-col gap-2' : 'mt-3 flex flex-col gap-3'
+            embedded ? 'mt-2 flex flex-col gap-2' : 'mt-3 flex flex-col gap-3'
           }
         >
-          <FormSelector
-            label={embedded ? '스크롤 애니메이션' : '효과'}
-            className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary"
-            options={SCROLL_ANIMATION_OPTIONS}
-            value={animation.animationType}
-            onChange={animationType => updateScrollAnimation({ animationType })}
-          />
-          {embedded && hasEffect && toggle}
-          {expanded && hasEffect && (
+          {!embedded && effectSelector}
+          {hasEffect && (
             <>
               <label className="flex flex-col gap-2 text-xs">
                 <span className="flex justify-between">
@@ -107,19 +122,17 @@ export function ScrollAnimationControls({ embedded = false } = {}) {
               <p className="text-xs leading-relaxed text-text-tertiary">
                 설정을 바꾸면 미리보기에서 다시 재생돼요.
               </p>
+              <FormSelector
+                label="스크롤 재생 조건"
+                className="flex flex-col gap-1 text-xs"
+                options={TRIGGER_OPTIONS}
+                value={animation.triggerMode}
+                onChange={triggerMode => updateScrollAnimation({ triggerMode })}
+              />
             </>
           )}
-          {expanded && hasEffect && (
-            <FormSelector
-              label="스크롤 재생 조건"
-              className="flex flex-col gap-1 text-xs"
-              options={TRIGGER_OPTIONS}
-              value={animation.triggerMode}
-              onChange={triggerMode => updateScrollAnimation({ triggerMode })}
-            />
-          )}
         </div>
-      )}
+      </CollapsiblePanel>
     </div>
   );
 }

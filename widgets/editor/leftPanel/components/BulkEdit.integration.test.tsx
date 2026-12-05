@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { BODY_BULK_DATA, TITLE_BULK_DATA } from '@/shared/data/sample/bulkData';
 import { createPreviewSnapshot } from '@/features/invitation/preview/previewSnapshot';
@@ -59,18 +60,24 @@ describe('일괄 편집 즉시 반영', () => {
     expect(screen.getByText('제목입니다')).toBeInTheDocument();
   });
 
-  it('배경 편집 아래 초대장 연출에 오프닝, 배경 효과, 스크롤 설정을 표시한다', () => {
+  it('배경 편집 아래 초대장 연출을 키보드로 닫고 연출 설정을 다시 펼친다', async () => {
+    const user = userEvent.setup();
     useEditorStore.getState().updateInvitationEffects({ confetti: true });
     render(<BulkEdit />);
 
     const backgroundHeading = screen.getByText('배경 편집');
-    const effectsHeading = screen.getByText('초대장 연출');
+    const effectsToggle = screen.getByRole('button', { name: '초대장 연출' });
+    const effectsPanel = document.getElementById(
+      effectsToggle.getAttribute('aria-controls')!
+    );
+    const preset = screen.getByRole('combobox', { name: '시그니처 조합' });
+    const category = screen.getByRole('combobox', { name: '오프닝 카테고리' });
     const opening = screen.getByRole('combobox', { name: '오프닝' });
     const ambient = screen.getByRole('combobox', { name: '배경 효과' });
     const scroll = screen.getByRole('combobox', { name: '스크롤 애니메이션' });
 
     expect(
-      backgroundHeading.compareDocumentPosition(effectsHeading) &
+      backgroundHeading.compareDocumentPosition(effectsToggle) &
         Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
     expect(opening).toBeVisible();
@@ -81,6 +88,29 @@ describe('일괄 편집 즉시 반영', () => {
     expect(
       screen.getByRole('button', { name: '처음부터 보기' })
     ).toBeDisabled();
+
+    expect(effectsToggle).toHaveAttribute('aria-expanded', 'true');
+    expect(effectsPanel).toContainElement(preset);
+    expect(effectsPanel).toContainElement(category);
+    expect(effectsPanel).toContainElement(opening);
+    expect(effectsPanel).toContainElement(ambient);
+    expect(effectsPanel).toContainElement(scroll);
+
+    effectsToggle.focus();
+    await user.keyboard(' ');
+    expect(effectsToggle).toHaveAttribute('aria-expanded', 'false');
+    expect(effectsPanel).toHaveAttribute('aria-hidden', 'true');
+    expect(effectsPanel).toHaveAttribute('inert');
+    expect(
+      screen.queryByRole('combobox', { name: '시그니처 조합' })
+    ).toBeNull();
+
+    await user.keyboard('{Enter}');
+    expect(effectsToggle).toHaveAttribute('aria-expanded', 'true');
+    expect(effectsPanel).not.toHaveAttribute('inert');
+    expect(screen.getByRole('combobox', { name: '시그니처 조합' })).toBe(
+      preset
+    );
   });
 
   it('별도 블록을 추가하지 않고 오프닝을 하객 미리보기에 전달한다', () => {

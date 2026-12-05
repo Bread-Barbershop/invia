@@ -56,12 +56,25 @@ describe('신규 블록의 추가·저장 데이터·공개 화면 연결', () =
       ],
     });
     render(<FaqPreview blockInfo={block} isGuestPage />);
-    const question = screen.getByText('주차는 어디에 하나요?');
+    const question = screen.getByRole('button', {
+      name: '주차는 어디에 하나요?',
+    });
+    const answer = screen.getByText('지하 2층에 주차해 주세요.');
+    const panel = document.getElementById(
+      question.getAttribute('aria-controls')!
+    );
+    expect(panel).toHaveAttribute('inert');
+
     fireEvent.click(question);
-    expect(question.closest('details')).toHaveAttribute('open');
-    expect(screen.getByText('지하 2층에 주차해 주세요.')).toBeVisible();
+    expect(question).toHaveAttribute('aria-expanded', 'true');
+    expect(panel).not.toHaveAttribute('inert');
+    expect(answer).toBeVisible();
     expect(screen.queryByText('작성 중인 질문')).not.toBeInTheDocument();
     expect(screen.queryByText('답변을 작성해 주세요.')).not.toBeInTheDocument();
+
+    fireEvent.click(question);
+    expect(question).toHaveAttribute('aria-expanded', 'false');
+    expect(panel).toHaveAttribute('inert');
   });
 
   it('피로연의 별도 일정과 장소를 복원하고 검증된 지도 링크로 연결한다', () => {
