@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import GuestRenderer from '@/app/guest/[id]/components/GuestRenderer';
 import { GuestSurfaceProvider } from '@/components/organisms/wrapper/GuestSurfaceContext';
@@ -9,6 +9,7 @@ import {
   ReadingModeToggle,
   ReadingModeToolbar,
 } from '@/features/invitation/reading/InvitationReadingMode';
+import { useReadingMode } from '@/features/invitation/reading/useReadingMode';
 import { SHOWCASE_ACTION_CLASS_NAME } from '@/features/showcase/components/showcaseActionStyles';
 import {
   useShowcaseAmbientMotionOverride,
@@ -29,7 +30,7 @@ type Props = ReturnType<typeof buildShowcaseInvitation> & {
 };
 
 export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
-  const [largeText, setLargeText] = useState(false);
+  const { largeText, toggleReadingMode, bodyRef } = useReadingMode();
   const template = INVITATION_TEMPLATES.find(item => item.id === design.id)!;
   // 갤러리·홈 미리보기 모달(iframe)에는 바깥에 이미 제작 링크가 있으므로
   // 안쪽 초대장에는 제작 CTA를 두지 않는다.
@@ -79,10 +80,7 @@ export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
     >
       <div className="sticky top-0 z-50 h-0">
         <ReadingModeToolbar>
-          <ReadingModeToggle
-            large={largeText}
-            onToggle={() => setLargeText(value => !value)}
-          />
+          <ReadingModeToggle large={largeText} onToggle={toggleReadingMode} />
         </ReadingModeToolbar>
       </div>
       <header className={styles.poster}>
@@ -93,6 +91,7 @@ export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
         <GuestRenderer
           blocks={blocks}
           bulkData={previewBulkData}
+          readingBodyRef={bodyRef}
           largeText={largeText}
           isGuestPage
         />

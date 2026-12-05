@@ -1,12 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { InvitationBackgroundTexture } from '@/components/molecules/invitation-background-texture/InvitationBackgroundTexture';
 import { AmbientParticles } from '@/components/organisms/visualEffects/ParticleLayer';
 import { GuestSurfaceProvider } from '@/components/organisms/wrapper/GuestSurfaceContext';
 import { hideCustomShareText } from '@/features/invitation/privacy/settings';
 import { ReadingModeToggle } from '@/features/invitation/reading/InvitationReadingMode';
+import { useReadingMode } from '@/features/invitation/reading/useReadingMode';
 import InviaLogo from '@/shared/assets/logo/invia-logo.svg';
 import { DriveImageResolveModeProvider } from '@/shared/hooks/useDriveImageResolveMode';
 import { cn } from '@/shared/utils/cn';
@@ -52,7 +53,7 @@ function GuestInvitationView({
   fitPosterToViewport,
   openingDesign,
 }: GuestInvitationViewProps) {
-  const [largeText, setLargeText] = useState(false);
+  const { largeText, toggleReadingMode, bodyRef } = useReadingMode();
   const bulkData = useMemo(
     () =>
       effectiveStylePreset(payload.bulkData, payload.bulkData.stylePresetId),
@@ -111,7 +112,7 @@ function GuestInvitationView({
               readingToggle={
                 <ReadingModeToggle
                   large={largeText}
-                  onToggle={() => setLargeText(value => !value)}
+                  onToggle={toggleReadingMode}
                 />
               }
             />
@@ -134,6 +135,7 @@ function GuestInvitationView({
               <GuestRenderer
                 blocks={payload.blocks}
                 bulkData={bulkData}
+                readingBodyRef={bodyRef}
                 renderHints={payload.renderHints}
                 checklistStorageScope={checklistStorageScope}
                 {...(payload.activePrivacyFields && {
