@@ -73,7 +73,6 @@ export default function GalleryTemplateGrid() {
       <ShowcasePreviewProvider
         key={`${category}|${query}|${largePrintOnly}`}
         invitationIds={templates.map(({ id }) => id)}
-        galleryEffects
       >
         <GalleryTemplateCards
           templates={templates}

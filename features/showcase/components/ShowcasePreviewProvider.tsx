@@ -34,11 +34,9 @@ export function useShowcasePreview() {
 export default function ShowcasePreviewProvider({
   children,
   invitationIds,
-  galleryEffects = false,
 }: {
   children: ReactNode;
   invitationIds?: readonly string[];
-  galleryEffects?: boolean;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const close = useCallback(() => setSelectedId(null), []);
@@ -60,7 +58,6 @@ export default function ShowcasePreviewProvider({
         <ShowcasePreviewModal
           invitations={invitations}
           index={index}
-          galleryEffects={galleryEffects}
           onSelect={setSelectedId}
           onClose={close}
         />
@@ -72,13 +69,11 @@ export default function ShowcasePreviewProvider({
 function ShowcasePreviewModal({
   invitations,
   index,
-  galleryEffects,
   onSelect,
   onClose,
 }: {
   invitations: readonly ShowcaseInvitation[];
   index: number;
-  galleryEffects: boolean;
   onSelect: (id: string) => void;
   onClose: () => void;
 }) {
@@ -129,9 +124,7 @@ function ShowcasePreviewModal({
   }
 
   const frame = (
-    <div
-      className={`relative h-full w-full max-w-[430px] overflow-hidden bg-white ${galleryEffects ? '' : 'shadow-[0_4px_32px_#0000000d] min-[800px]:rounded-t-[18px]'}`}
-    >
+    <div className="relative h-full w-full max-w-[430px] overflow-hidden bg-white">
       <PreviewFrame
         key={design.id}
         id={design.id}
@@ -237,17 +230,13 @@ function ShowcasePreviewModal({
           </aside>
 
           <div className="relative flex min-h-0 flex-1 justify-center bg-[#E8E7E2] min-[800px]:p-6 min-[800px]:pb-0">
-            {galleryEffects ? (
-              <ShowcaseGalleryEffects
-                key={design.id}
-                design={design}
-                iframeRef={iframeRef}
-              >
-                {frame}
-              </ShowcaseGalleryEffects>
-            ) : (
-              frame
-            )}
+            <ShowcaseGalleryEffects
+              key={design.id}
+              design={design}
+              iframeRef={iframeRef}
+            >
+              {frame}
+            </ShowcaseGalleryEffects>
           </div>
         </div>
 
