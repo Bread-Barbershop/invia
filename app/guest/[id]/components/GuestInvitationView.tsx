@@ -5,15 +5,8 @@ import { useMemo } from 'react';
 import { InvitationBackgroundTexture } from '@/components/molecules/invitation-background-texture/InvitationBackgroundTexture';
 import { AmbientParticles } from '@/components/organisms/visualEffects/ParticleLayer';
 import { GuestSurfaceProvider } from '@/components/organisms/wrapper/GuestSurfaceContext';
-import {
-  hideCustomShareText,
-  hideOpeningPosterArtwork,
-} from '@/features/invitation/privacy/settings';
-import {
-  ReadableInvitationPoster,
-  ReadingModeToggle,
-} from '@/features/invitation/reading/InvitationReadingMode';
-import { guestReadingPoster } from '@/features/invitation/reading/readingPoster';
+import { hideCustomShareText } from '@/features/invitation/privacy/settings';
+import { ReadingModeToggle } from '@/features/invitation/reading/InvitationReadingMode';
 import { useReadingMode } from '@/features/invitation/reading/useReadingMode';
 import InviaLogo from '@/shared/assets/logo/invia-logo.svg';
 import { DriveImageResolveModeProvider } from '@/shared/hooks/useDriveImageResolveMode';
@@ -47,7 +40,6 @@ type GuestInvitationViewProps = {
   showScreenEffects?: boolean;
   fitPosterToViewport?: boolean;
   openingDesign?: OpeningPosterDesign;
-  readingDesign?: OpeningPosterDesign;
 };
 
 function GuestInvitationView({
@@ -60,10 +52,8 @@ function GuestInvitationView({
   showScreenEffects,
   fitPosterToViewport,
   openingDesign,
-  readingDesign,
 }: GuestInvitationViewProps) {
-  const { largeText, toggleReadingMode, posterRef, bodyRef } =
-    useReadingMode<HTMLDivElement>();
+  const { largeText, toggleReadingMode, bodyRef } = useReadingMode();
   const bulkData = useMemo(
     () =>
       effectiveStylePreset(payload.bulkData, payload.bulkData.stylePresetId),
@@ -85,15 +75,6 @@ function GuestInvitationView({
   )
     ? undefined
     : titleFromSavedInvitation(payload);
-  const readingPoster = largeText
-    ? guestReadingPoster(payload, readingDesign)
-    : undefined;
-  const readingPhoto = hideOpeningPosterArtwork(
-    new Set(payload.activePrivacyFields)
-  )
-    ? undefined
-    : payload.mainPoster.thumbnailFileId;
-
   const effects = resolveInvitationEffects(
     bulkData.invitationEffects,
     payload.blocks
@@ -139,19 +120,13 @@ function GuestInvitationView({
           {payload.activePrivacyFields?.includes('poster') ? (
             <GuestPrivacyNotice kind="poster" />
           ) : (
-            <div ref={posterRef} className="relative">
-              <ReadableInvitationPoster
-                large={largeText}
-                source={readingPhoto}
-                details={readingPoster}
-              >
-                <GuestMainPoster
-                  onReady={onMainPosterReady}
-                  thumbnailFileId={payload.mainPoster.thumbnailFileId ?? ''}
-                  title={invitationTitle}
-                  fitToViewport={fitPosterToViewport}
-                />
-              </ReadableInvitationPoster>
+            <div className="relative">
+              <GuestMainPoster
+                onReady={onMainPosterReady}
+                thumbnailFileId={payload.mainPoster.thumbnailFileId ?? ''}
+                title={invitationTitle}
+                fitToViewport={fitPosterToViewport}
+              />
               <AmbientParticles effects={effects} placement="poster" />
             </div>
           )}

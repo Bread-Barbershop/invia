@@ -1,4 +1,3 @@
-import { guestReadingPoster } from '@/features/invitation/reading/readingPoster';
 import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 
@@ -23,53 +22,22 @@ describe('저장 전 초대장 미리보기 데이터', () => {
     URL.revokeObjectURL = originalRevoke;
   });
 
-  it('reflows visible draft cover roles even when the opening is disabled', () => {
+  it('오프닝이 꺼져 있으면 표지 이미지 외에 개별 표지 요소를 전달하지 않는다', () => {
+    const src = 'data:image/webp;base64,cover';
     const { snapshot, dispose } = createPreviewSnapshot(
-      'data:image/webp;base64,cover',
-      [
-        { type: 'Textbox', id: 'text-1781771498353', text: 'Guest One' },
-        { type: 'Textbox', id: 'wedding_02_kor-bride', text: 'Guest Two' },
-        { type: 'Textbox', id: 'text-1781771141547', text: 'June 23' },
-        { type: 'Textbox', id: 'text-1781770854585', text: 'Wedding' },
-        {
-          type: 'Textbox',
-          id: 'text-1781770219122',
-          text: 'Hidden',
-          visible: false,
-        },
-        {
-          type: 'Image',
-          src: 'blob:raw-cover-photo',
-          slot: { filled: true, aspectMode: 'cover' },
-          slotFrameAngle: 0,
-          slotFrameLeft: 187.5,
-          slotFrameTop: 390,
-          slotFrameWidth: 220,
-          slotFrameHeight: 240,
-        },
-      ],
+      src,
+      [{ type: 'Textbox', id: 'wedding_02_kor-bride', text: 'Guest Two' }],
       'wedding'
     );
-    const parsed = parsePreviewSnapshot(JSON.parse(JSON.stringify(snapshot)))!;
-    expect(parsed.openingDesign).toBeUndefined();
-    expect(parsed.payload.mainPoster.objects).toEqual([]);
-    expect(guestReadingPoster(parsed.payload, parsed.readingDesign)).toEqual({
-      title: 'Guest One · Guest Two',
-      occasion: 'Wedding',
-      date: 'June 23',
-      photoCrop: {
-        x: 77.5 / 375,
-        y: 270 / 812,
-        width: 220 / 375,
-        height: 240 / 812,
-      },
-      venue: undefined,
+    expect(JSON.stringify(snapshot)).not.toContain('Guest Two');
+    expect(parsePreviewSnapshot(snapshot)?.payload.mainPoster).toMatchObject({
+      thumbnailFileId: src,
+      objects: [],
     });
-    expect(JSON.stringify(parsed)).not.toMatch(/Hidden|raw-cover-photo/);
     dispose();
   });
 
-  it('redacts reading and opening projections at both ends of the privacy boundary', () => {
+  it('비공개 표지 정보는 오프닝 미리보기 전송과 수신 시 모두 제외한다', () => {
     const state = useEditorStore.getState();
     state.updateInvitationEffects({ opening: 'birthdayPost' });
     state.setInvitationPrivacy({
@@ -82,14 +50,11 @@ describe('저장 전 초대장 미리보기 데이터', () => {
       [{ type: 'Textbox', id: 'firstBirthday_09-98', text: 'Private Family' }],
       'firstBirthday'
     );
-    expect(snapshot.readingDesign).toBeUndefined();
     expect(snapshot.openingDesign).toBeUndefined();
     const parsed = parsePreviewSnapshot({
       ...snapshot,
-      readingDesign: { posterTitle: 'Private Family' },
       openingDesign: { posterTitle: 'Private Family' },
     });
-    expect(parsed?.readingDesign).toBeUndefined();
     expect(parsed?.openingDesign).toBeUndefined();
     dispose();
   });

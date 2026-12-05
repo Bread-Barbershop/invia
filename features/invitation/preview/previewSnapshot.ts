@@ -43,7 +43,6 @@ export type PreviewSnapshot = {
   previewFolderId: string;
   localAudioSrc: string | null;
   openingDesign?: OpeningPosterDesign;
-  readingDesign?: OpeningPosterDesign;
 };
 
 function publicPreviewDesign(
@@ -77,11 +76,9 @@ export function parsePreviewSnapshot(input: unknown): PreviewSnapshot | null {
     Date.now()
   );
   const openingDesign = publicPreviewDesign(value.openingDesign, fields);
-  const readingDesign = publicPreviewDesign(value.readingDesign, fields);
   return {
     payload: parsed.payload,
     ...(openingDesign && { openingDesign }),
-    ...(readingDesign && { readingDesign }),
     previewFolderId: value.previewFolderId,
     localAudioSrc: audio,
   };
@@ -175,21 +172,8 @@ export function createPreviewSnapshot(
             activeFields
           )
         : undefined;
-    const readingDesign = posterObjects
-      ? opening === 'birthdayPost'
-        ? openingDesign
-        : publicPreviewDesign(
-            projectOpeningPosterDesign(
-              posterObjects,
-              'birthdayPost',
-              openingTemplateType
-            ),
-            activeFields
-          )
-      : undefined;
     const snapshot: PreviewSnapshot = {
       ...(openingDesign && { openingDesign }),
-      ...(readingDesign && { readingDesign }),
       payload: parsed.payload,
       previewFolderId: editor.invitationFolderId,
       localAudioSrc: bgm.userFileSrc,

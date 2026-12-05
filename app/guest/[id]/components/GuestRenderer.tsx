@@ -18,7 +18,7 @@ import {
   type InvitationOpeningPoster,
 } from '@/components/organisms/visualEffects/VisualEffectsPreview';
 import readingStyles from '@/features/invitation/reading/InvitationReadingMode.module.css';
-import { readingFontSize } from '@/features/invitation/reading/readingPoster';
+import { readingFontSize } from '@/features/invitation/reading/readingFontSize';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
 import { blockRegistry } from '@/shared/data/registry/registry';
 import { getFontFaces } from '@/shared/fonts/fontRegistry';

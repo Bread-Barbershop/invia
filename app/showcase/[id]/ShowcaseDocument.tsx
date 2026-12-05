@@ -6,11 +6,9 @@ import { useEffect } from 'react';
 import GuestRenderer from '@/app/guest/[id]/components/GuestRenderer';
 import { GuestSurfaceProvider } from '@/components/organisms/wrapper/GuestSurfaceContext';
 import {
-  ReadableInvitationPoster,
   ReadingModeToggle,
   ReadingModeToolbar,
 } from '@/features/invitation/reading/InvitationReadingMode';
-import { showcaseReadingPoster } from '@/features/invitation/reading/readingPoster';
 import { useReadingMode } from '@/features/invitation/reading/useReadingMode';
 import { SHOWCASE_ACTION_CLASS_NAME } from '@/features/showcase/components/showcaseActionStyles';
 import {
@@ -32,9 +30,7 @@ type Props = ReturnType<typeof buildShowcaseInvitation> & {
 };
 
 export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
-  const { largeText, toggleReadingMode, posterRef, bodyRef } =
-    useReadingMode<HTMLElement>();
-  const readingDetails = largeText ? showcaseReadingPoster(design) : undefined;
+  const { largeText, toggleReadingMode, bodyRef } = useReadingMode();
   const template = INVITATION_TEMPLATES.find(item => item.id === design.id)!;
   // 갤러리·홈 미리보기 모달(iframe)에는 바깥에 이미 제작 링크가 있으므로
   // 안쪽 초대장에는 제작 CTA를 두지 않는다.
@@ -87,24 +83,16 @@ export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
           <ReadingModeToggle large={largeText} onToggle={toggleReadingMode} />
         </ReadingModeToolbar>
       </div>
-      <header ref={posterRef} className={largeText ? undefined : styles.poster}>
-        {!readingDetails?.title && !readingDetails?.occasion && (
-          <h1 className="sr-only">{design.name}</h1>
-        )}
-        <ReadableInvitationPoster
-          large={largeText}
-          source={template.posterImage}
-          details={readingDetails}
-        >
-          <InvitationTemplatePoster template={template} />
-        </ReadableInvitationPoster>
+      <header className={styles.poster}>
+        <h1 className="sr-only">{design.name}</h1>
+        <InvitationTemplatePoster template={template} />
       </header>
       <GuestSurfaceProvider>
         <GuestRenderer
           blocks={blocks}
           bulkData={previewBulkData}
-          largeText={largeText}
           readingBodyRef={bodyRef}
+          largeText={largeText}
           isGuestPage
         />
       </GuestSurfaceProvider>

@@ -26,51 +26,32 @@ afterEach(() => {
 });
 
 describe('디자인마다 바로 읽을 수 있는 초대장', () => {
-  it('음악 없는 블루 스카이 표지를 큰 글씨로 다시 배치하고 원본으로 복원한다', () => {
-    const design = SHOWCASE_INVITATIONS.find(item => item.id === 'showcase-2')!;
-    render(
-      <ShowcaseDocument design={design} {...buildShowcaseInvitation(design)} />
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: '큰 글씨' }));
-    expect(screen.getByText('박민성 · 김아현')).toBeVisible();
-    expect(screen.getByText('2026.03.03')).toBeVisible();
-    expect(
-      screen.queryByRole('img', { name: '블루 스카이 포스터 미리보기' })
-    ).toBeNull();
-    expect(screen.getByRole('button', { name: '기본 글씨' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
-    expect(jest.mocked(GuestRenderer).mock.lastCall?.[0]).toMatchObject({
-      largeText: true,
-    });
-
-    fireEvent.click(screen.getByRole('button', { name: '기본 글씨' }));
-    expect(
-      screen.getByRole('img', { name: '블루 스카이 포스터 미리보기' })
-    ).toBeVisible();
-    expect(screen.queryByText('박민성 · 김아현')).toBeNull();
-  });
-
-  it('반려견 생일의 큰 글씨 표지는 제목과 날짜를 한 번씩 그리고 공개 사진만 자른다', () => {
+  it('편지 쓰는 겨울 표지는 그대로 두고 본문 글씨 크기만 전환한다', () => {
     const design = SHOWCASE_INVITATIONS.find(
-      item => item.id === 'showcase-68'
+      item => item.name === '편지 쓰는 겨울'
     )!;
     render(
       <ShowcaseDocument design={design} {...buildShowcaseInvitation(design)} />
     );
+    const poster = screen.getByRole('img', {
+      name: '편지 쓰는 겨울 포스터 미리보기',
+    });
+    const toggle = screen.getByRole('button', { name: '큰 글씨' });
 
-    fireEvent.click(screen.getByRole('button', { name: '큰 글씨' }));
-
-    expect(
-      screen.getByRole('heading', { level: 1, name: '콩이의 첫 생일' })
-    ).toBeVisible();
-    expect(screen.getAllByText('콩이의 첫 생일')).toHaveLength(1);
-    expect(screen.getAllByText('2026.12.20 · 17:00')).toHaveLength(1);
-    expect(
-      screen.getByRole('img', { name: '초대장 표지 사진' })
-    ).toHaveAttribute('src', '/templates/thumbnails/birthday_14.webp');
+    for (const largeText of [true, false]) {
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute('aria-pressed', String(largeText));
+      expect(jest.mocked(GuestRenderer).mock.lastCall?.[0].largeText).toBe(
+        largeText
+      );
+      expect(poster).toBeVisible();
+      expect(poster.closest('header')).toHaveClass(styles.poster);
+      expect(
+        screen.queryByRole('button', { name: '원본 표지 확대' })
+      ).toBeNull();
+      fireEvent.click(poster);
+      expect(screen.queryByRole('dialog')).toBeNull();
+    }
   });
 
   it.each([0, 1, 4, 12, 18, 20, 22])(

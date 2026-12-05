@@ -3,15 +3,13 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useReadingMode } from './useReadingMode';
 
 function Invitation() {
-  const { largeText, toggleReadingMode, posterRef, bodyRef } =
-    useReadingMode<HTMLElement>();
+  const { largeText, toggleReadingMode, bodyRef } = useReadingMode();
 
   return (
     <>
       <button onClick={toggleReadingMode} aria-pressed={largeText}>
         {largeText ? '기본 글씨' : '큰 글씨'}
       </button>
-      <header ref={posterRef} role="banner" />
       <div ref={bodyRef} role="main" />
     </>
   );
@@ -38,18 +36,20 @@ function setup(reduceMotion = false) {
   render(<Invitation />);
   const finishers: (() => void)[] = [];
   const animate = jest.fn(() => {
-    let finish!: () => void;
-    const finished = new Promise<void>(resolve => {
-      finish = resolve;
-    });
-    finishers.push(finish);
-    return { finished, cancel: finish };
+    let cancel = () => {};
+    return {
+      get finished() {
+        return new Promise<void>((resolve, reject) => {
+          finishers.push(resolve);
+          cancel = () => reject(new DOMException('Canceled', 'AbortError'));
+        });
+      },
+      cancel: () => cancel(),
+    };
   });
-  for (const role of ['banner', 'main']) {
-    Object.defineProperty(screen.getByRole(role), 'animate', {
-      value: animate,
-    });
-  }
+  Object.defineProperty(screen.getByRole('main'), 'animate', {
+    value: animate,
+  });
 
   return {
     animate,
@@ -59,17 +59,17 @@ function setup(reduceMotion = false) {
 }
 
 describe('초대장 글씨 크기 전환', () => {
-  it('표지와 본문이 흐려진 뒤 글씨 크기를 바꾸고 다시 선명하게 만든다', async () => {
+  it('본문이 흐려진 뒤 글씨 크기를 바꾸고 다시 선명하게 만든다', async () => {
     const { animate, finishAnimations } = setup();
     expect(animate).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: '큰 글씨' }));
-    expect(animate).toHaveBeenCalledTimes(2);
+    expect(animate).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'false');
 
     await finishAnimations();
     expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true');
-    expect(animate).toHaveBeenCalledTimes(4);
+    expect(animate).toHaveBeenCalledTimes(2);
   });
 
   it('연달아 두 번 누르면 마지막으로 선택한 기본 글씨가 적용된다', async () => {

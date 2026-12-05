@@ -7,17 +7,16 @@ const DIMMED_OPACITY = 0.15;
 const FADE_OUT_MS = 80;
 const FADE_IN_MS = 180;
 
-export function useReadingMode<PosterElement extends HTMLElement>() {
+export function useReadingMode() {
   const [largeText, setLargeText] = useState(false);
   const requestedLargeText = useRef(false);
-  const posterRef = useRef<PosterElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const animations = useRef<Animation[]>([]);
+  const animation = useRef<Animation | null>(null);
 
   useEffect(() => {
     return () => {
-      animations.current.forEach(animation => animation.cancel());
-      animations.current = [];
+      animation.current?.cancel();
+      animation.current = null;
     };
   }, []);
 
@@ -25,52 +24,41 @@ export function useReadingMode<PosterElement extends HTMLElement>() {
     const next = !requestedLargeText.current;
     requestedLargeText.current = next;
 
-    const elements = [posterRef.current, bodyRef.current].filter(
-      element => element !== null
-    );
+    const body = bodyRef.current;
     const canAnimate =
-      elements.length > 0 &&
-      !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches &&
-      elements.every(element => typeof element.animate === 'function');
-    const currentOpacity = canAnimate
-      ? elements.map(element => Number(getComputedStyle(element).opacity))
-      : [];
-    animations.current.forEach(animation => animation.cancel());
-    animations.current = [];
+      body &&
+      typeof body.animate === 'function' &&
+      !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const opacity = canAnimate ? Number(getComputedStyle(body).opacity) : 1;
+    animation.current?.cancel();
+    animation.current = null;
 
     if (!canAnimate) {
       setLargeText(next);
       return;
     }
 
-    const fadeOut = elements.map((element, index) =>
-      element.animate(
-        { opacity: [currentOpacity[index], DIMMED_OPACITY] },
-        {
-          duration: FADE_OUT_MS,
-          easing: 'ease-in',
-          fill: 'both',
-        }
-      )
+    const fadeOut = body.animate(
+      { opacity: [opacity, DIMMED_OPACITY] },
+      { duration: FADE_OUT_MS, easing: 'ease-in', fill: 'both' }
     );
-    animations.current = fadeOut;
-    await Promise.allSettled(fadeOut.map(animation => animation.finished));
-    if (animations.current !== fadeOut) return;
+    animation.current = fadeOut;
+    try {
+      await fadeOut.finished;
+    } catch {
+      // 연속 클릭 또는 화면 이탈로 취소된 전환은 적용하지 않는다.
+      return;
+    }
+    if (animation.current !== fadeOut) return;
 
-    // 페이드 아웃 상태가 풀리기 전에 표지와 본문의 크기를 함께 바꾼다.
+    // 본문이 흐려진 상태에서 글씨 크기를 바꾼 뒤 다시 표시한다.
     flushSync(() => setLargeText(next));
-    fadeOut.forEach(animation => animation.cancel());
-    animations.current = elements.map(element =>
-      element.animate(
-        { opacity: [DIMMED_OPACITY, 1] },
-        {
-          duration: FADE_IN_MS,
-          easing: 'ease-out',
-          fill: 'backwards',
-        }
-      )
+    fadeOut.cancel();
+    animation.current = body.animate(
+      { opacity: [DIMMED_OPACITY, 1] },
+      { duration: FADE_IN_MS, easing: 'ease-out', fill: 'backwards' }
     );
   }
 
-  return { largeText, toggleReadingMode, posterRef, bodyRef };
+  return { largeText, toggleReadingMode, bodyRef };
 }
