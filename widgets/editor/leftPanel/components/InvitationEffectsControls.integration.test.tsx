@@ -168,6 +168,7 @@ it('오프닝 카테고리로 유형을 찾고 문구와 글꼴, 재방문 동�
     target: { value: '우리의 가장 아름다운 시작' },
   });
   fireEvent.click(screen.getByText('오프닝 세부 설정'));
+  expect(screen.queryByLabelText('재생 시작')).toBeNull();
   fireEvent.change(screen.getByRole('combobox', { name: '글꼴' }), {
     target: { value: '나눔 스퀘어' },
   });

@@ -246,15 +246,6 @@ export function OpeningCustomizationControls({
           </label>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <SelectField
-            label="재생 시작"
-            value={configuration.trigger}
-            options={[
-              ['auto', '자동'],
-              ['tap', '눌러서 시작'],
-            ]}
-            onChange={trigger => change({ trigger })}
-          />
           <NumericField
             label="재생 시간 (초)"
             value={configuration.duration}
@@ -263,17 +254,17 @@ export function OpeningCustomizationControls({
             step={0.1}
             onChange={duration => change({ duration })}
           />
+          <SelectField
+            label="본문 전환"
+            value={configuration.transition}
+            options={[
+              ['fade', '페이드'],
+              ['zoom', '살짝 확대'],
+              ['cut', '바로 전환'],
+            ]}
+            onChange={transition => change({ transition })}
+          />
         </div>
-        <SelectField
-          label="본문 전환"
-          value={configuration.transition}
-          options={[
-            ['fade', '페이드'],
-            ['zoom', '살짝 확대'],
-            ['cut', '바로 전환'],
-          ]}
-          onChange={transition => change({ transition })}
-        />
         {capabilities.typography && (
           <>
             <label className={field}>
@@ -466,7 +457,9 @@ export function OpeningCustomizationControls({
             필름 카운트다운
           </label>
         )}
-        {Object.keys(configuration).some(key => key !== 'enabled') && (
+        {Object.keys(configuration).some(
+          key => key !== 'enabled' && key !== 'trigger'
+        ) && (
           <button
             type="button"
             className="min-h-8 justify-self-end text-xs text-text-secondary underline"

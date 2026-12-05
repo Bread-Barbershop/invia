@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -18,12 +19,12 @@ jest.mock('next/navigation', () => ({
   useSearchParams: jest.fn(),
 }));
 
-jest.mock('@/components/organisms/visualEffects/openings/openingPlayer', () => {
-  const actual = jest.requireActual(
-    '@/components/organisms/visualEffects/openings/openingPlayer'
-  );
-  return { ...actual, mountOpeningPlayer: jest.fn(actual.mountOpeningPlayer) };
-});
+jest.mock(
+  '@/components/organisms/visualEffects/openings/openingPlayer',
+  () => ({
+    mountOpeningPlayer: jest.fn(),
+  })
+);
 
 async function openPreview(
   user: ReturnType<typeof userEvent.setup>,
@@ -56,9 +57,19 @@ function mockPreviewScroll(frame: HTMLElement, scrollTop: number) {
   return root;
 }
 
+function finishCanvasPreview() {
+  act(() => jest.mocked(mountOpeningPlayer).mock.lastCall![4]());
+}
+
 describe('갤러리 초대장 효과 체험', () => {
   beforeEach(() => {
-    jest.mocked(mountOpeningPlayer).mockClear();
+    jest
+      .mocked(mountOpeningPlayer)
+      .mockClear()
+      .mockImplementation((_stage, _canvas, _options, onReady) => {
+        onReady();
+        return { dispose: jest.fn() };
+      });
     HTMLElement.prototype.scrollIntoView = jest.fn();
     HTMLDialogElement.prototype.showModal = function () {
       this.setAttribute('open', '');
@@ -66,17 +77,14 @@ describe('갤러리 초대장 효과 체험', () => {
     HTMLDialogElement.prototype.close = function () {
       this.removeAttribute('open');
     };
-    jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   });
 
-  afterEach(() => jest.restoreAllMocks());
-
   it.each([
-    ['wedding', '정갈한 혼례 초대', '리본 풀기', 'ribbon', 'showcase-44'],
-    ['firstBirthday', '비단에 담은 첫돌', '매듭 풀기', 'gift', 'showcase-25'],
+    ['wedding', '정갈한 혼례 초대', 'ribbon', 'showcase-44'],
+    ['firstBirthday', '비단에 담은 첫돌', 'gift', 'showcase-25'],
   ])(
-    '%s 추천 오프닝을 체험하고 건너뛴 후 다시 열 수 있다',
-    async (category, name, action, opening, id) => {
+    '%s 추천 오프닝이 자동 재생되고 끝나면 다시 체험할 수 있다',
+    async (category, name, opening, id) => {
       const user = userEvent.setup();
       const preview = within(await openPreview(user, category, name));
       const frame = preview.getByTitle(`${name} 초대장 내용`);
@@ -93,9 +101,12 @@ describe('갤러리 초대장 효과 체험', () => {
       await user.click(preview.getByRole('button', { name: '오프닝 체험' }));
       expect(root.scrollTop).toBe(0);
 
-      let intro = within(screen.getByRole('dialog', { name: '초대장 오프닝' }));
-      await intro.findAllByRole('button', { name: action });
-      await user.click(intro.getByRole('button', { name: '건너뛰기' }));
+      const intro = within(
+        screen.getByRole('dialog', { name: '초대장 오프닝' })
+      );
+      await waitFor(() => expect(mountOpeningPlayer).toHaveBeenCalledTimes(1));
+      expect(intro.queryByRole('button')).not.toBeInTheDocument();
+      finishCanvasPreview();
       expect(
         screen.queryByRole('dialog', { name: '초대장 오프닝' })
       ).toBeNull();
@@ -109,11 +120,8 @@ describe('갤러리 초대장 효과 체험', () => {
       root.scrollTop = 200;
       await user.click(preview.getByRole('button', { name: '다시 보기' }));
       expect(root.scrollTop).toBe(0);
-      intro = within(screen.getByRole('dialog', { name: '초대장 오프닝' }));
-      const openingButtons = await intro.findAllByRole('button', {
-        name: action,
-      });
-      await user.click(openingButtons[openingButtons.length - 1]);
+      await waitFor(() => expect(mountOpeningPlayer).toHaveBeenCalledTimes(2));
+      finishCanvasPreview();
       expect(
         screen.queryByRole('dialog', { name: '초대장 오프닝' })
       ).toBeNull();
@@ -130,18 +138,16 @@ describe('갤러리 초대장 효과 체험', () => {
 
     await user.selectOptions(selector, 'ribbon');
     await user.click(preview.getByRole('button', { name: '오프닝 체험' }));
-    const ribbon = within(
-      screen.getByRole('dialog', { name: '초대장 오프닝' })
-    );
-    await ribbon.findAllByRole('button', { name: '리본 풀기' });
-    await user.click(ribbon.getByRole('button', { name: '건너뛰기' }));
+    await waitFor(() => expect(mountOpeningPlayer).toHaveBeenCalledTimes(1));
+    finishCanvasPreview();
 
     await user.selectOptions(selector, 'envelope');
     await user.click(preview.getByRole('button', { name: '오프닝 체험' }));
-    const envelope = within(
-      preview.getByRole('dialog', { name: '초대장 열기' })
-    );
-    expect(envelope.getByRole('button', { name: '초대장 열기' })).toBeVisible();
+    const envelope = preview.getByRole('dialog', { name: '봉투 오프닝' });
+    expect(within(envelope).queryByRole('button')).not.toBeInTheDocument();
+    fireEvent.animationEnd(envelope);
+    expect(envelope).not.toBeInTheDocument();
+    expect(preview.getByRole('button', { name: '다시 보기' })).toHaveFocus();
   });
 
   it.each([
@@ -225,7 +231,8 @@ describe('갤러리 초대장 효과 체험', () => {
       })
     );
 
-    await waitFor(() => expect(opening).toBeEnabled());
+    finishCanvasPreview();
+    expect(opening).toBeEnabled();
     await user.selectOptions(opening, 'birthdayPost');
     await user.click(preview.getByRole('button', { name: '오프닝 체험' }));
 

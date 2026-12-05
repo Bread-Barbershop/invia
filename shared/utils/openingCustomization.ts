@@ -41,6 +41,7 @@ export type OpeningCustomization = {
   photoSelection?: OpeningPhotoSelection;
   photoCrop?: OpeningPosterCrop;
   duration?: number;
+  /** @deprecated Retained for saved invitations. Openings start automatically. */
   trigger?: 'auto' | 'tap';
   transition?: 'fade' | 'zoom' | 'cut';
   skipOnRevisit?: boolean;

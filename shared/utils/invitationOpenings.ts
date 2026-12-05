@@ -176,7 +176,7 @@ export const INVITATION_OPENINGS = {
   ),
   waxSeal: designedOpening(
     '왁스 씰 봉투',
-    '봉인을 풀면 포근한 편지지가 올라옵니다.',
+    '봉인이 열리며 포근한 편지지가 올라옵니다.',
     burgundy,
     antiqueGold,
     rose
@@ -334,18 +334,6 @@ export const OPENING_GROUPS: ReadonlyArray<{
     openings: ['verticalLetter', 'waxSeal', 'goldenLettering'],
   },
 ];
-
-export const INTERACTIVE_OPENING_ACTIONS: Partial<
-  Record<AdvancedOpening, string>
-> = {
-  ribbon: '리본 풀기',
-  gift: '매듭 풀기',
-  birthdayPost: '봉투 열기',
-  waxSeal: '봉인 열기',
-  curtain: '커튼 열기',
-  weddingDoor: '문 열기',
-  storybook: '책 펼치기',
-};
 
 export function isInvitationOpening(
   value: unknown

@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import React from 'react';
 
 import GuestRenderer from './GuestRenderer';
@@ -231,10 +237,10 @@ describe('GuestRenderer', () => {
     ];
     render(<GuestRenderer bulkData={bulkData} blocks={blocks} />);
 
-    const cover = screen.getByRole('dialog', { name: '초대장 열기' });
+    const cover = screen.getByRole('dialog', { name: '봉투 오프닝' });
     expect(screen.getAllByTestId('scroll-animation')).toHaveLength(1);
     expect(document.querySelectorAll('.invia-effect-layer')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: '초대장 열기' }));
+    expect(within(cover).queryByRole('button')).not.toBeInTheDocument();
     fireEvent.animationEnd(cover);
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

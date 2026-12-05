@@ -30,7 +30,13 @@ jest.mock('./birthdayPostScene', () => ({
   createBirthdayPostScene: () => jest.fn(),
 }));
 
-describe('매듭 오프닝 재생', () => {
+jest.mock('./invitationScenes', () => ({
+  invitationScenes: {
+    waxSeal: { duration: 4.2, createScene: () => jest.fn() },
+  },
+}));
+
+describe('캔버스 오프닝 자동 재생', () => {
   const path = globalThis.Path2D;
   const matchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
 
@@ -39,10 +45,10 @@ describe('매듭 오프닝 재생', () => {
     kind: OpeningOptions['kind'] = 'gift',
     options: Omit<OpeningOptions, 'kind'> = {}
   ) {
-    const stage = document.createElement('button');
+    const stage = document.createElement('div');
     const canvas = document.createElement('canvas');
     const onComplete = jest.fn();
-    const onMode = jest.fn();
+    const onReady = jest.fn();
     const setTransform = jest.fn();
     Object.defineProperties(stage, {
       clientWidth: { value: 375 },
@@ -75,16 +81,31 @@ describe('매듭 오프닝 재생', () => {
     jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(id => {
       frames.delete(id);
     });
-    jest.spyOn(performance, 'now').mockReturnValue(0);
+    const now = jest.spyOn(performance, 'now').mockReturnValue(0);
+    const hidden = jest.spyOn(document, 'hidden', 'get').mockReturnValue(false);
     const player = mountOpeningPlayer(
       stage,
       canvas,
       { kind, ...options },
-      onMode,
+      onReady,
       onComplete
     );
-    const ready = () => waitFor(() => expect(setTransform).toHaveBeenCalled());
-    return { player, frames, onMode, onComplete, ready };
+    const ready = () => waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
+    const paintFrame = (timestamp: number) => {
+      const [id, tick] = Array.from(frames)[0];
+      frames.delete(id);
+      tick(timestamp);
+    };
+    return {
+      player,
+      frames,
+      onReady,
+      onComplete,
+      ready,
+      now,
+      hidden,
+      paintFrame,
+    };
   }
 
   afterEach(() => {
@@ -99,32 +120,30 @@ describe('매듭 오프닝 재생', () => {
     else Reflect.deleteProperty(window, 'matchMedia');
   });
 
-  it('축소된 화면에서 술을 끌어 놓으면 재생하고 같은 입력의 클릭은 무시한다', async () => {
-    const { player, frames, onMode, onComplete, ready } = setup();
-    await ready();
+  it.each(['gift', 'ribbon', 'waxSeal', 'birthdayPost', 'polaroid'] as const)(
+    '%s 오프닝은 저장된 탭 방식 설정과 관계없이 자동으로 재생한다',
+    async kind => {
+      const { player, frames, onComplete, ready, paintFrame } = setup(
+        false,
+        kind,
+        { customization: { trigger: 'tap' } }
+      );
+      await ready();
 
-    const pointer = { pointerId: 1, clientX: 130, clientY: 250 };
-    expect(player.beginDrag(pointer)).toBe(true);
-    // 2.3 physical pixels reach the opening threshold only after accounting for the preview transform.
-    player.moveDrag({ ...pointer, clientY: 252.3 });
-    player.endDrag(pointer.pointerId);
-    player.stageClick(false);
-
-    expect(onMode.mock.calls).toEqual([['idle'], ['playing']]);
-    for (const [id, tick] of frames) {
-      frames.delete(id);
-      tick(5_100);
+      expect(frames.size).toBe(1);
+      paintFrame(6_000);
+      expect(onComplete).toHaveBeenCalledTimes(1);
+      expect(frames.size).toBe(0);
+      player.dispose();
     }
-    expect(onComplete).toHaveBeenCalledTimes(1);
-    player.dispose();
-  });
+  );
 
-  it('동작 줄이기를 설정한 사용자는 즉시 본문으로 이동한다', () => {
-    const { player, frames, onComplete } = setup(true);
+  it('동작 줄이기를 설정한 사용자는 자동으로 본문으로 이동한다', async () => {
+    jest.useFakeTimers();
+    const { player, frames, onReady, onComplete } = setup(true, 'birthdayPost');
+    await jest.advanceTimersByTimeAsync(0);
 
-    player.toggle();
-    player.finish();
-
+    expect(onReady).not.toHaveBeenCalled();
     expect(frames.size).toBe(0);
     expect(onComplete).toHaveBeenCalledTimes(1);
     player.dispose();
@@ -134,7 +153,6 @@ describe('매듭 오프닝 재생', () => {
     const { player, frames, onComplete, ready } = setup();
     await ready();
 
-    player.toggle();
     const [pending] = frames.values();
     player.dispose();
     pending(5_100);
@@ -143,22 +161,40 @@ describe('매듭 오프닝 재생', () => {
     expect(onComplete).not.toHaveBeenCalled();
   });
 
-  it('폴라로이드는 준비된 뒤 자동으로 재생한다', async () => {
-    const { player, ready, frames, onMode } = setup(false, 'polaroid');
+  it('탭으로 돌아오면 숨겨진 시간을 제외하고 재생을 이어간다', async () => {
+    const { player, ready, frames, onComplete, now, hidden, paintFrame } =
+      setup(false, 'polaroid');
     await ready();
 
-    expect(onMode.mock.calls).toEqual([['idle'], ['playing']]);
+    now.mockReturnValue(500);
+    hidden.mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(frames.size).toBe(0);
+
+    now.mockReturnValue(10_000);
+    hidden.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
     expect(frames.size).toBe(1);
+    paintFrame(10_500);
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(mockPolaroidPaint).toHaveBeenLastCalledWith(
+      expect.objectContaining({ time: 1 })
+    );
+    paintFrame(13_400);
+    expect(onComplete).toHaveBeenCalledTimes(1);
     player.dispose();
   });
 
   it('재생 중 장면 그리기가 실패하면 본문을 열고 다음 프레임을 만들지 않는다', async () => {
-    const { player, ready, frames, onComplete } = setup(false, 'polaroid');
+    const { player, ready, frames, onComplete, paintFrame } = setup(
+      false,
+      'polaroid'
+    );
     await ready();
-    mockPolaroidPaint.mockImplementationOnce(() => { throw new Error('Unsupported image'); });
-    const [next] = frames.entries();
-    frames.delete(next[0]);
-    next[1](33);
+    mockPolaroidPaint.mockImplementationOnce(() => {
+      throw new Error('Unsupported image');
+    });
+    paintFrame(33);
 
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(frames.size).toBe(0);
@@ -173,12 +209,19 @@ describe('매듭 오프닝 재생', () => {
     player.dispose();
   });
 
-  it('이미 로드된 탭 방식 오프닝은 열려고 누를 때까지 기다린다', async () => {
+  it('표지 이미지가 지연되면 대기 한도 후 기본 장면으로 재생한다', async () => {
     jest.useFakeTimers();
-    const { player, ready, onComplete } = setup(false, 'birthdayPost');
-    await ready();
-    jest.advanceTimersByTime(6_000);
-    expect(onComplete).not.toHaveBeenCalled();
+    const { player, onReady } = setup(false, 'polaroid', {
+      posterUrl: '/stalled.webp',
+    });
+    await jest.advanceTimersByTimeAsync(999);
+    expect(onReady).not.toHaveBeenCalled();
+
+    await jest.advanceTimersByTimeAsync(1);
+    expect(onReady).toHaveBeenCalledTimes(1);
+    expect(mockPolaroidPaint).toHaveBeenCalledWith(
+      expect.objectContaining({ time: 0, poster: null })
+    );
     player.dispose();
   });
 
@@ -192,31 +235,6 @@ describe('매듭 오프닝 재생', () => {
     });
     await ready();
     expect(createImage).not.toHaveBeenCalled();
-    player.dispose();
-  });
-
-  it('첫돌 우체국은 모듈을 기다리는 동안 누른 열기 동작을 이어서 재생한다', async () => {
-    const { player, ready, onMode } = setup(false, 'birthdayPost');
-    expect(onMode.mock.calls).toEqual([['idle']]);
-    player.stageClick(true);
-    await ready();
-
-    expect(onMode.mock.calls).toEqual([['idle'], ['playing']]);
-    player.dispose();
-  });
-
-  it('동작 줄이기에서 봉투는 준비 후에도 열기 입력을 기다린다', async () => {
-    const { player, ready, frames, onMode, onComplete } = setup(
-      true,
-      'birthdayPost'
-    );
-    await ready();
-
-    expect(onMode.mock.calls).toEqual([['idle']]);
-    expect(frames.size).toBe(0);
-    player.stageClick(true);
-    expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(frames.size).toBe(0);
     player.dispose();
   });
 });

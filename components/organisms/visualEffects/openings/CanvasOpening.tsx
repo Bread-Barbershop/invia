@@ -1,12 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { ResolvedInvitationEffects } from '@/shared/utils/invitationEffects';
-import {
-  INTERACTIVE_OPENING_ACTIONS,
-  normalizeOpeningEventType,
-} from '@/shared/utils/invitationOpenings';
+import { normalizeOpeningEventType } from '@/shared/utils/invitationOpenings';
 import {
   defaultOpeningMessage,
   type OpeningCustomization,
@@ -15,13 +12,10 @@ import {
 import { AmbientParticles } from '../ParticleLayer';
 
 import styles from './CanvasOpening.module.css';
-import {
-  mountOpeningPlayer,
-  type OpeningMode,
-  type OpeningOptions,
-} from './openingPlayer';
+import { mountOpeningPlayer, type OpeningOptions } from './openingPlayer';
 
 type CanvasOpeningProps = OpeningOptions & {
+  onReady?: () => void;
   onComplete: () => void;
   openingAtmosphere?: ResolvedInvitationEffects;
 };
@@ -54,19 +48,16 @@ export function CanvasOpening({
   posterPhotoCrop,
   stampCrop,
   galleryPreview,
+  onReady,
   onComplete,
   openingAtmosphere,
 }: CanvasOpeningProps) {
-  const stage = useRef<HTMLButtonElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const primary = useRef<HTMLButtonElement>(null);
-  const player = useRef<ReturnType<typeof mountOpeningPlayer> | null>(null);
-  const complete = useRef(onComplete);
-  const [mode, setMode] = useState<OpeningMode>('idle');
+  const callbacks = useRef({ onReady, onComplete });
   const [firstName, secondName] = posterNames ?? [];
   const photoList = JSON.stringify(photoUrls ?? []);
   const customizationData = JSON.stringify(customization ?? {});
-  const isKnot = kind === 'gift' || kind === 'ribbon';
   const {
     x: cropX,
     y: cropY,
@@ -81,12 +72,8 @@ export function CanvasOpening({
   } = stampCrop ?? {};
 
   useEffect(() => {
-    complete.current = onComplete;
-  }, [onComplete]);
-
-  useEffect(() => {
-    primary.current?.focus({ preventScroll: true });
-  }, []);
+    callbacks.current = { onReady, onComplete };
+  }, [onReady, onComplete]);
 
   useEffect(() => {
     if (!stage.current || !canvas.current) return;
@@ -120,14 +107,10 @@ export function CanvasOpening({
         posterPhotoCrop: openingCrop(cropX, cropY, cropWidth, cropHeight),
         stampCrop: openingCrop(stampX, stampY, stampWidth, stampHeight),
       },
-      setMode,
-      () => complete.current()
+      () => callbacks.current.onReady?.(),
+      () => callbacks.current.onComplete()
     );
-    player.current = mounted;
-    return () => {
-      mounted.dispose();
-      player.current = null;
-    };
+    return mounted.dispose;
   }, [
     kind,
     color,
@@ -154,78 +137,16 @@ export function CanvasOpening({
     stampHeight,
   ]);
 
-  const action =
-    mode === 'playing'
-      ? '일시 정지'
-      : mode === 'paused'
-        ? '이어서 보기'
-        : (INTERACTIVE_OPENING_ACTIONS[kind] ?? '연출 보기');
-
   return (
-    <div
-      className={styles.root}
-      data-opening={kind}
-      hidden={mode === 'done'}
-      lang="ko"
-    >
-      <button
-        ref={stage}
-        type="button"
-        className={styles.stage}
-        tabIndex={-1}
-        aria-label={action}
-        onClick={event => player.current?.stageClick(event.detail === 0)}
-        onPointerDownCapture={event => {
-          if (event.isPrimary) player.current?.resetStageClick();
-        }}
-      >
-        <canvas ref={canvas} className={styles.canvas} aria-hidden />
-        {isKnot && (
-          <span
-            className={styles.tail}
-            hidden={mode !== 'idle'}
-            aria-hidden
-            onPointerDown={event => {
-              if (
-                event.button === 0 &&
-                event.isPrimary &&
-                player.current?.beginDrag(event)
-              ) {
-                event.currentTarget.setPointerCapture?.(event.pointerId);
-              }
-            }}
-            onPointerMove={event => player.current?.moveDrag(event)}
-            onPointerUp={event => player.current?.endDrag(event.pointerId)}
-            onPointerCancel={event =>
-              player.current?.endDrag(event.pointerId, true)
-            }
-            onLostPointerCapture={event =>
-              player.current?.endDrag(event.pointerId, true)
-            }
-          />
-        )}
-      </button>
+    <div ref={stage} className={styles.root} data-opening={kind} aria-hidden>
+      <canvas ref={canvas} className={styles.canvas} />
       {openingAtmosphere && (
         <AmbientParticles
           effects={openingAtmosphere}
           placement={openingAtmosphere.ambientScope}
           phase="opening"
-          paused={mode === 'paused'}
         />
       )}
-      <div className={styles.controls}>
-        <button
-          ref={primary}
-          type="button"
-          data-invia-opening-action=""
-          onClick={() => player.current?.toggle()}
-        >
-          {action}
-        </button>
-        <button type="button" onClick={() => player.current?.finish()}>
-          건너뛰기
-        </button>
-      </div>
     </div>
   );
 }

@@ -1,6 +1,5 @@
 'use client';
 
-import { MailOpen, X } from 'lucide-react';
 import {
   useCallback,
   useEffect,
@@ -32,6 +31,7 @@ import {
 
 import { CanvasOpeningOverlay } from './CanvasOpeningOverlay';
 import { AmbientParticles, ParticleLayer } from './ParticleLayer';
+import { useOpeningDialog } from './useOpeningDialog';
 
 import type {
   AnimationEvent,
@@ -64,78 +64,31 @@ function EnvelopeIntro({
   openingAtmosphere?: ResolvedInvitationEffects;
   onOpened: () => void;
 }) {
-  const prefersReducedMotion = usePrefersReducedMotion();
-  const [opening, setOpening] = useState(false);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const openButtonRef = useRef<HTMLButtonElement>(null);
   const duration = 1200 / speed;
   const contained = scope !== 'viewport';
+  const { dialogRef, frameRef } = useOpeningDialog(contained, contentRef);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    const previousFocus = document.activeElement;
-    if (contained) {
-      const content = contentRef?.current;
-      const wasInert = content?.hasAttribute('inert') ?? false;
-      content?.setAttribute('inert', '');
-      openButtonRef.current?.focus({ preventScroll: true });
-      return () => {
-        content?.toggleAttribute('inert', wasInert);
-        if (previousFocus instanceof HTMLElement) {
-          previousFocus.focus({ preventScroll: true });
-        }
-      };
-    }
-    if (!dialog) return;
-    dialog.showModal();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      dialog.close();
-    };
-  }, [contained, contentRef]);
-
-  useEffect(() => {
-    if (!opening) return;
-    const timeout = window.setTimeout(
-      onOpened,
-      prefersReducedMotion ? 0 : duration + 80
-    );
+    const timeout = window.setTimeout(onOpened, duration + 80);
     return () => window.clearTimeout(timeout);
-  }, [duration, onOpened, opening, prefersReducedMotion]);
-
-  const openEnvelope = () => {
-    if (opening) return;
-    if (prefersReducedMotion) {
-      onOpened();
-      return;
-    }
-    setOpening(true);
-  };
+  }, [duration, onOpened]);
 
   const backdrop = parseInvitationBackgroundColor(backgroundColor);
   const tint =
     backdrop &&
     `rgba(${backdrop.r}, ${backdrop.g}, ${backdrop.b}, ${backdrop.a})`;
   const coverProps = {
-    'aria-label': '초대장 열기',
+    'aria-label': '봉투 오프닝',
     'data-invia-intro-dark':
       isDarkInvitationBackground(backgroundColor) || undefined,
-    className: [
-      'invia-intro',
-      contained && 'invia-intro-preview',
-      opening && 'invia-intro-opening',
-    ]
-      .filter(Boolean)
-      .join(' '),
+    className: contained ? 'invia-intro invia-intro-preview' : 'invia-intro',
     style: {
       '--intro-duration': `${duration / 1000}s`,
       '--motion-easing': easing,
       '--intro-paper': tint,
     } as CSSProperties,
     onAnimationEnd: (event: AnimationEvent<HTMLElement>) => {
-      if (opening && event.target === event.currentTarget) onOpened();
+      if (event.target === event.currentTarget) onOpened();
     },
   };
 
@@ -155,16 +108,6 @@ function EnvelopeIntro({
         <span className="invia-intro-flap" />
         <span className="invia-intro-seal">✦</span>
       </div>
-      <button
-        type="button"
-        ref={openButtonRef}
-        className="invia-intro-button"
-        aria-disabled={opening}
-        onClick={openEnvelope}
-      >
-        <MailOpen aria-hidden="true" size={16} />
-        초대장 열기
-      </button>
     </>
   );
 
@@ -172,7 +115,9 @@ function EnvelopeIntro({
     return (
       <div
         {...coverProps}
+        ref={frameRef}
         role="dialog"
+        tabIndex={-1}
         onKeyDown={event => {
           if (event.key === 'Escape') {
             event.preventDefault();
@@ -181,26 +126,7 @@ function EnvelopeIntro({
           }
         }}
       >
-        {scope === 'editor' && (
-          <button
-            type="button"
-            className="absolute right-3 top-3 rounded-full p-2 hover:bg-black/5"
-            onClick={onOpened}
-            aria-label="봉투 미리보기 닫기"
-          >
-            <X aria-hidden="true" size={18} />
-          </button>
-        )}
         {envelope}
-        {scope === 'frame' && (
-          <button
-            type="button"
-            className="invia-intro-button"
-            onClick={onOpened}
-          >
-            건너뛰기
-          </button>
-        )}
       </div>
     );
   }
@@ -216,9 +142,6 @@ function EnvelopeIntro({
       }}
     >
       {envelope}
-      <button type="button" className="invia-intro-button" onClick={onOpened}>
-        건너뛰기
-      </button>
     </dialog>
   );
 }
@@ -264,6 +187,7 @@ function InvitationEffectsLayers({
   openingVisitKey,
   ...poster
 }: InvitationVisualEffectsProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
   const { opening, advancedOpening } = effects;
   const visitKey =
     scope === 'viewport' &&
@@ -289,6 +213,18 @@ function InvitationEffectsLayers({
     onOpeningComplete?.();
   }, [onOpeningComplete, visitKey]);
   const contained = scope !== 'viewport';
+  const showOpening = !opened && !prefersReducedMotion;
+
+  useEffect(() => {
+    if (opened || !prefersReducedMotion) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) reveal();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [opened, prefersReducedMotion, reveal]);
 
   return (
     <>
@@ -299,7 +235,7 @@ function InvitationEffectsLayers({
           contained={contained}
         />
       )}
-      {!opened && isAdvancedOpening(opening) && advancedOpening && (
+      {showOpening && isAdvancedOpening(opening) && advancedOpening && (
         <CanvasOpeningOverlay
           {...poster}
           {...advancedOpening}
@@ -310,7 +246,7 @@ function InvitationEffectsLayers({
           onComplete={reveal}
         />
       )}
-      {!opened && opening === 'envelope' && (
+      {showOpening && opening === 'envelope' && (
         <EnvelopeIntro
           {...effects.openingMotion}
           scope={scope}
@@ -320,7 +256,7 @@ function InvitationEffectsLayers({
           onOpened={reveal}
         />
       )}
-      {opened && visitKey && (
+      {opened && visitKey && !prefersReducedMotion && (
         <button
           type="button"
           className="fixed bottom-4 left-4 z-40 min-h-11 rounded-full border border-black/15 bg-white/95 px-4 text-xs font-medium text-neutral-800 shadow-sm"

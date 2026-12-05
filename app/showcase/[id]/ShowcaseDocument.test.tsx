@@ -88,7 +88,7 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
       ).toBeVisible();
       expect(screen.getByText('편집 가능한 초대장 본문')).toBeVisible();
       expect(
-        screen.queryByRole('button', { name: /초대장 열기/ })
+        screen.queryByRole('dialog', { name: '봉투 오프닝' })
       ).not.toBeInTheDocument();
     }
   );
