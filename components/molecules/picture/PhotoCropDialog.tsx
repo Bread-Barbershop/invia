@@ -239,7 +239,12 @@ export function PhotoCropDialog({
               className="w-full"
               aria-label="포스터에 적용될 배경 영역"
             />
-            <figcaption className="text-xs">배경 미리보기</figcaption>
+            <figcaption className="text-center text-xs">
+              배경 미리보기
+            </figcaption>
+            <p className="text-center text-[11px] leading-tight text-text-secondary">
+              여백 없이 꽉 채워요
+            </p>
           </figure>
         )}
       </div>
