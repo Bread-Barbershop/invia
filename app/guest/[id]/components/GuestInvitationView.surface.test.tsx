@@ -16,8 +16,7 @@ jest.mock('@/components/organisms/visualEffects/ParticleLayer', () => ({
 }));
 jest.mock('./GuestBgm', () => ({
   __esModule: true,
-  default: ({ readingToggle }: { readingToggle?: ReactNode }) =>
-    readingToggle,
+  default: ({ readingToggle }: { readingToggle?: ReactNode }) => readingToggle,
 }));
 jest.mock('./GuestPrivacyNotice', () => ({
   GuestPrivacyNotice: () => null,
@@ -61,7 +60,28 @@ function payloadWith(shareUrl: NormalizedGuestPayload['shareUrl']) {
 }
 
 describe('GuestInvitationView - 하객 표면', () => {
-  it('비공개 이름과 장소를 큰 글씨 표지에 다시 노출하지 않는다', () => {
+  it('큰 글씨에서도 하객용 표지를 유지하고 눌러도 확대창을 열지 않는다', () => {
+    const payload = payloadWith(undefined);
+    payload.blocks = [
+      {
+        id: 'place',
+        type: 'wedding',
+        component: 'place',
+        props: { placeName: '문구점 종이' },
+      },
+    ];
+    render(<GuestInvitationView payload={payload} />);
+    const poster = screen.getByRole('img');
+    expect(screen.queryByRole('button', { name: '원본 표지 확대' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: '큰 글씨' }));
+    expect(poster).toBeVisible();
+    expect(screen.queryByRole('button', { name: '원본 표지 확대' })).toBeNull();
+    fireEvent.click(poster);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('큰 글씨를 켜도 비공개 이름과 장소를 노출하지 않는다', () => {
     const payload = payloadWith(undefined);
     payload.activePrivacyFields = ['name', 'location', 'media'];
     payload.mainPoster.objects = [

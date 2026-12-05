@@ -106,7 +106,6 @@ export default function DraftInvitationDocument() {
           previewFolderId={snapshot.previewFolderId}
           localAudioSrc={snapshot.localAudioSrc}
           openingDesign={snapshot.openingDesign}
-          readingDesign={snapshot.readingDesign}
           fitPosterToViewport
         />
       ) : (

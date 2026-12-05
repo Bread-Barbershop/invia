@@ -27,6 +27,7 @@ jest.mock('@/components/organisms/bgm/context/EditorBgmPlayerContext', () => ({
 describe('편집 화면 전체 초대장 미리보기', () => {
   beforeEach(() => {
     mockExport.mockClear();
+    mockExportIntersectedJSON.mockClear();
     useEditorStore.getState().reset();
     mockExport.mockReturnValue({
       dataUrl: 'data:image/webp;base64,current-poster',
@@ -72,11 +73,11 @@ describe('편집 화면 전체 초대장 미리보기', () => {
         data: { type: PREVIEW_MESSAGE.ready },
       })
     );
+    expect(mockExportIntersectedJSON).not.toHaveBeenCalled();
     expect(send).toHaveBeenCalledWith(
       expect.objectContaining({
         type: PREVIEW_MESSAGE.snapshot,
         snapshot: expect.objectContaining({
-          readingDesign: expect.objectContaining({ posterDate: 'June 23' }),
           payload: expect.objectContaining({
             blocks: expect.arrayContaining([
               expect.objectContaining({
@@ -106,6 +107,9 @@ describe('편집 화면 전체 초대장 미리보기', () => {
 
   it('표지 요소를 내보내지 못해도 원본 표지와 본문 미리보기를 연다', async () => {
     const user = userEvent.setup();
+    useEditorStore
+      .getState()
+      .updateInvitationEffects({ opening: 'birthdayPost' });
     mockExportIntersectedJSON.mockImplementationOnce(() => {
       throw new Error('Poster objects could not be exported');
     });

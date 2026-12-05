@@ -8,6 +8,8 @@ import {
   createPreviewSnapshot,
   type PreviewSnapshot,
 } from '@/features/invitation/preview/previewSnapshot';
+import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
 import {
   useFabricActionsContext,
   useFabricViewContext,
@@ -60,9 +62,12 @@ export default function InvitationPreviewButton() {
           if (!poster) throw new Error('Poster is not ready');
           let posterDesign: ReturnType<typeof exportIntersectedJSON>;
           try {
-            posterDesign = exportIntersectedJSON();
+            const opening =
+              useEditorStore.getState().invitationEffects?.opening;
+            if (isAdvancedOpening(opening))
+              posterDesign = exportIntersectedJSON();
           } catch {
-            // Cover zoom and the invitation body work from the flattened export.
+            // 표지 요소를 읽지 못해도 이미지와 본문은 미리 볼 수 있다.
           }
           const resource = createPreviewSnapshot(
             poster.dataUrl,
