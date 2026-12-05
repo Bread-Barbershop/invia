@@ -29,9 +29,9 @@ export const bookLaunchCollection: ShowcaseInvitation[] = [
     date: '2027-01-17',
     time: '17:00',
     venue: '서점 문장 · 2층 낭독방',
-    venueAddress: '서울 마포구 동교로 12안길 24',
-    venueLat: 37.5563,
-    venueLng: 126.9056,
+    venueAddress: '서울 종로구 북촌로11길 12',
+    venueLat: 37.5826,
+    venueLng: 126.985,
     sections: [
       {
         component: 'greeting',
@@ -177,21 +177,21 @@ export const bookLaunchCollection: ShowcaseInvitation[] = [
         component: 'place',
         title: '서점 문장',
         detail:
-          '동교로에서 골목으로 한 번 접어들면 낮은 담장에 나무 간판이 하나 있습니다. 문을 열고 1층 책장을 지나 2층으로 올라오시면 됩니다.',
+          '북촌로에서 골목으로 한 번 접어들면 낮은 담장에 나무 간판이 하나 있습니다. 문을 열고 1층 책장을 지나 2층으로 올라오시면 됩니다.',
       },
       {
         component: 'transportation',
         title: '오시는 길',
-        subwayLine: '6호선',
-        subwayStation: '망원역',
-        subwayExit: '3번 출구',
+        subwayLine: '3호선',
+        subwayStation: '안국역',
+        subwayExit: '2번 출구',
         subwayWalk:
-          '망원역 3번 출구에서 동교로를 따라 7분쯤 걸어오시면 됩니다. 골목이 어두우니 큰길 쪽에서 들어오세요.',
-        busRoutes: '7011, 7016 · 망원동주민센터 하차, 도보 3분',
+          '안국역 2번 출구에서 북촌로를 따라 10분쯤 걸어오시면 됩니다. 오르막이 조금 있으니 편한 신발을 권합니다.',
+        busRoutes: '109, 151, 1711 · 북촌한옥마을 하차',
         parkingHours:
-          '서점 앞 주차는 없습니다. 동교로 공영주차장(도보 4분)을 이용해 주세요.',
+          '서점 앞에는 주차할 곳이 없습니다. 북촌 공영주차장을 이용해 주세요. 차량 번호를 미리 알려 주시면 등록해 드립니다.',
         alternativeParking:
-          '골목이 좁아 차로 들어오기 어렵습니다. 저녁에는 자리가 잘 나지 않으니 대중교통을 권합니다.',
+          '골목이 좁아 차로 들어오기 어렵습니다. 주차장에서 걸어서 3분 거리입니다.',
       },
       {
         component: 'notice',
