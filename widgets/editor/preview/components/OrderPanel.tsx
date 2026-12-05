@@ -428,7 +428,7 @@ function OrderPanel() {
             <button
               type="button"
               className={`flex-center px-3 py-2 w-24 cursor-pointer select-none rounded-sm ${selectedId === 'mainPoster' ? 'bg-[#DBE8FC]' : ''}`}
-              onPointerDown={() => handleSelect('mainPoster')}
+              onClick={() => handleSelect('mainPoster')}
             >
               포스터
             </button>

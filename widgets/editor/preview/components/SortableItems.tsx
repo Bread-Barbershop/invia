@@ -63,18 +63,13 @@ const SortableItems = React.memo(
       opacity: isDragging ? 0.5 : 1,
     };
 
-    const handlePointerDown = (e: React.PointerEvent) => {
-      onSelect(id);
-      listeners?.onPointerDown?.(e);
-    };
-
     const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
       if (
         event.target === event.currentTarget &&
         (event.key === 'Enter' || event.key === ' ')
       ) {
         event.preventDefault();
-        onSelect(id);
+        event.currentTarget.click();
         return;
       }
 
@@ -92,7 +87,7 @@ const SortableItems = React.memo(
           data-order-block-id={id}
           onContextMenu={e => onContextMenu(e, id)}
           onKeyDown={handleKeyDown}
-          onPointerDown={handlePointerDown}
+          onClick={() => onSelect(id)}
           className={cn(
             'flex-center py-2 cursor-pointer rounded-sm w-24 transition-colors duration-200 select-none relative',
             isSelected ? 'bg-[#DBE8FC]' : ''

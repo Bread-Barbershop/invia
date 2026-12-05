@@ -1,9 +1,8 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
-
 import {
   dashboardCarouselLayout,
+  dashboardCarouselStageStyle,
   dashboardCarouselVars,
 } from './carouselLayout';
 
@@ -209,7 +208,7 @@ function DashboardCarouselSkeleton({
   return (
     <section
       className="relative left-1/2 w-screen -translate-x-1/2"
-      style={{ height: stageHeight, minWidth: DESKTOP_CONTENT_MIN_WIDTH }}
+      style={{ ...dashboardCarouselStageStyle, height: stageHeight }}
       aria-hidden="true"
     >
       <div
