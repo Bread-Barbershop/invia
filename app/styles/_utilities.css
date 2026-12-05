@@ -218,6 +218,10 @@
       appearance: base-select;
     }
 
+    .animated-select {
+      align-items: center;
+    }
+
     .animated-select::picker(select) {
       margin-block: 0.25rem;
       border: 1px solid var(--color-border-divider);
