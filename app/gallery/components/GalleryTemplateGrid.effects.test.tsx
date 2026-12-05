@@ -207,7 +207,16 @@ describe('갤러리 초대장 효과 체험', () => {
     expect(root.scrollTop).toBe(200);
     expect(preview.getByTitle('커피 감각 연구소 초대장 내용')).toBe(frame);
 
-    await user.selectOptions(ambient, '');
+    await user.selectOptions(
+      ambient,
+      within(ambient).getByRole('option', { name: '없음' })
+    );
+    expect(root).toHaveAttribute(SHOWCASE_AMBIENT_ATTRIBUTE, 'none');
+
+    await user.selectOptions(
+      ambient,
+      within(ambient).getByRole('option', { name: '템플릿 기본' })
+    );
     expect(root).not.toHaveAttribute(SHOWCASE_AMBIENT_ATTRIBUTE);
     expect(frame).toHaveAttribute('src', '/showcase/showcase-40');
   });

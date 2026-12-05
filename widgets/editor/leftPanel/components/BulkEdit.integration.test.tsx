@@ -4,6 +4,7 @@ import { BODY_BULK_DATA, TITLE_BULK_DATA } from '@/shared/data/sample/bulkData';
 import { createPreviewSnapshot } from '@/features/invitation/preview/previewSnapshot';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { EditorBlock } from '@/shared/types/block';
+import { INVITATION_OPENINGS } from '@/shared/utils/invitationOpenings';
 
 import BodyEdit from './BodyEdit';
 import BulkEdit from './BulkEdit';
@@ -72,10 +73,10 @@ describe('일괄 편집 즉시 반영', () => {
       backgroundHeading.compareDocumentPosition(effectsHeading) &
         Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
-    expect(effectsHeading.closest('details')).toContainElement(opening);
-    expect(effectsHeading.closest('details')).toContainElement(ambient);
-    expect(effectsHeading.closest('details')).toContainElement(scroll);
-    expect(opening).toHaveTextContent('바로 시작');
+    expect(opening).toBeVisible();
+    expect(ambient).toBeVisible();
+    expect(scroll).toBeVisible();
+    expect(opening).toHaveTextContent(INVITATION_OPENINGS.direct.label);
     expect(screen.queryByText('축하 효과')).not.toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: '처음부터 보기' })

@@ -285,7 +285,7 @@ export default function ShowcaseGalleryEffects({
                 }}
               >
                 <option value="">템플릿 기본</option>
-                <option value="none">효과 없음</option>
+                <option value="none">없음</option>
                 {galleryAmbientGroups.map(group => (
                   <optgroup key={group} label={group}>
                     {AMBIENT_EFFECT_OPTIONS.filter(

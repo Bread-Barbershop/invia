@@ -83,7 +83,7 @@ function designedOpening(
 }
 
 export const INVITATION_OPENINGS = {
-  direct: { label: '바로 시작' },
+  direct: { label: '없음' },
   envelope: { label: '편지봉투 열기' },
   ribbon: {
     label: '리본 풀기',

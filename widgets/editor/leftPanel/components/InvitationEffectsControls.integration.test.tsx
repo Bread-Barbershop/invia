@@ -29,6 +29,15 @@ function openStampEditor() {
   return dialog;
 }
 
+it('오프닝과 배경, 스크롤 효과 선택기에 없음으로 표시한다', () => {
+  useEditorStore.getState().reset();
+  render(<InvitationEffectsControls />);
+
+  for (const name of ['오프닝', '배경 효과', '스크롤 애니메이션']) {
+    expect(screen.getByRole('combobox', { name })).toHaveTextContent(/^없음$/);
+  }
+});
+
 describe('우편 초대장 우표 영역 편집', () => {
   beforeAll(() => {
     HTMLDialogElement.prototype.showModal = function () {

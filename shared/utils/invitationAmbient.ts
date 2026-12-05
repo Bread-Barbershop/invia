@@ -1,7 +1,7 @@
 import { isJsonRecord } from './json';
 
 export const AMBIENT_EFFECT_OPTIONS = [
-  { value: 'none', label: '효과 없음' },
+  { value: 'none', label: '없음' },
   { value: 'petals', label: '벚꽃잎', group: '자연' },
   { value: 'cherryBlossoms', label: '벚꽃송이', group: '자연' },
   { value: 'rosePetals', label: '장미꽃잎', group: '자연' },
