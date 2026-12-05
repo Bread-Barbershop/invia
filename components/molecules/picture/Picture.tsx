@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 
 import { Label } from '@/components/atoms/label';
 import { PictureInput } from '@/components/atoms/picture/PictureInput';
@@ -10,6 +10,8 @@ import SortableItem from '@/features/DndKit/Sort/SortableItem';
 import SortableWrapper from '@/features/DndKit/Sort/SortableWrapper';
 import { useDriveImageResolveContext } from '@/shared/hooks/useDriveImageResolveMode';
 import { cn } from '@/shared/utils/cn';
+import { prepareReplacementImage } from '@/shared/utils/imageCompression';
+import { describeImagePreparationError } from '@/shared/utils/imageUploadPreparation';
 import { resolveDriveImageSource } from '@/shared/utils/media/driveImageUtils';
 
 import { croppedPhotoFile } from './photoCrop';
@@ -50,12 +52,18 @@ export const Picture = ({
 
   const previewRef = useRef(preview);
   const nextId = useRef(0);
+  const pendingReplacement = useRef<{
+    id: string;
+    controller: AbortController;
+  } | null>(null);
+  const [replacing, setReplacing] = useState(false);
+  const [replacementError, setReplacementError] = useState<string | null>(null);
   const [cropId, setCropId] = useState<string | null>(null);
   const cropTarget = preview.find(item => item.id === cropId);
   const updateFiles = onUpdateFiles ?? onChange;
   const { folderId, mode } = useDriveImageResolveContext();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const remaining = [...previewRef.current];
     const newPreview = (value ?? []).map(file => {
       const index = remaining.findIndex(item => item.file === file);
@@ -76,8 +84,10 @@ export const Picture = ({
   }, [value, folderId, mode]);
 
   // 컴포넌트 언마운트 시 모든 URL 해제
-  useEffect(() => {
+  useLayoutEffect(() => {
     return () => {
+      pendingReplacement.current?.controller.abort();
+      pendingReplacement.current = null;
       previewRef.current.forEach(item => {
         if (typeof item.file !== 'string') {
           URL.revokeObjectURL(item.src);
@@ -108,60 +118,125 @@ export const Picture = ({
     updateFiles?.(files);
   };
 
+  /** 삭제 후 다시 추가하지 않고 같은 자리의 사진만 새 파일로 바꾼다. */
+  const handleReplace = async (id: string, file: File) => {
+    if (!updateFiles || pendingReplacement.current) return;
+
+    const controller = new AbortController();
+    const request = { id, controller };
+    pendingReplacement.current = request;
+    setReplacing(true);
+    setReplacementError(null);
+
+    let saving = false;
+    try {
+      const replacement = await prepareReplacementImage(
+        file,
+        controller.signal
+      );
+      const current = previewRef.current;
+      if (controller.signal.aborted || !current.some(item => item.id === id)) {
+        return;
+      }
+
+      saving = true;
+      await updateFiles(
+        current.map(item => (item.id === id ? replacement : item.file))
+      );
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setReplacementError(
+        saving
+          ? '사진을 저장하지 못했어요. 다시 시도해주세요.'
+          : describeImagePreparationError(error)
+      );
+    } finally {
+      if (pendingReplacement.current === request) {
+        pendingReplacement.current = null;
+        setReplacing(false);
+      }
+    }
+  };
+
   const handleRemove = (id: string) => {
     if (!value || !onDelete) return;
+    if (pendingReplacement.current?.id === id) {
+      pendingReplacement.current.controller.abort();
+    }
     const updatedFiles = preview
       .filter(item => item.id !== id)
       .map(item => item.file);
     onDelete(updatedFiles);
   };
   return (
-    <div className={cn(pictureVariants(), className)}>
-      <Label className={cn('font-semibold shrink-0', labelClassName)}>
-        {label}
-      </Label>
-      <SortableWrapper
-        items={preview}
-        onChange={(items, e) => {
-          e?.stopPropagation();
-          handleMove(items);
-        }}
-        className="flex-row flex-wrap gap-2"
-        suffix={
-          <>
-            {Array.from({ length: loadingCount }).map((_, index) => (
-              <li key={`picture-loading-${index}`}>
-                <PictureLoadingSkeleton className={previewClassName} />
-              </li>
-            ))}
-            {(multiple || preview.length === 0) && loadingCount === 0 && (
-              <li>
-                <PictureInput
-                  aria-label={`${label} 추가`}
-                  multiple={multiple}
-                  className={inputClassName}
-                  onChange={handleChange}
-                />
-              </li>
-            )}
-          </>
-        }
-      >
-        {item => (
-          <SortableItem id={item.id} key={item.id}>
-            <PicturePreview
-              src={item.src}
-              className={previewClassName}
-              onDelete={() => handleRemove(item.id)}
-              onCrop={
-                loadingCount === 0 && updateFiles
-                  ? () => setCropId(item.id)
-                  : undefined
-              }
-            />
-          </SortableItem>
-        )}
-      </SortableWrapper>
+    <div className={cn('flex flex-col gap-1', className)}>
+      <div className={pictureVariants()}>
+        <Label className={cn('font-semibold shrink-0', labelClassName)}>
+          {label}
+        </Label>
+        <SortableWrapper
+          items={preview}
+          onChange={(items, e) => {
+            e?.stopPropagation();
+            handleMove(items);
+          }}
+          className="flex-row flex-wrap gap-2"
+          suffix={
+            <>
+              {Array.from({ length: loadingCount }).map((_, index) => (
+                <li key={`picture-loading-${index}`}>
+                  <PictureLoadingSkeleton className={previewClassName} />
+                </li>
+              ))}
+              {(multiple || preview.length === 0) &&
+                loadingCount === 0 &&
+                !replacing && (
+                  <li>
+                    <PictureInput
+                      aria-label={`${label} 추가`}
+                      multiple={multiple}
+                      className={inputClassName}
+                      onChange={handleChange}
+                    />
+                  </li>
+                )}
+            </>
+          }
+        >
+          {item => (
+            <SortableItem id={item.id} key={item.id}>
+              <PicturePreview
+                src={item.src}
+                className={previewClassName}
+                onDelete={() => handleRemove(item.id)}
+                onReplace={
+                  loadingCount === 0 && !replacing && updateFiles
+                    ? (file: File) => void handleReplace(item.id, file)
+                    : undefined
+                }
+                onCrop={
+                  loadingCount === 0 && !replacing && updateFiles
+                    ? () => setCropId(item.id)
+                    : undefined
+                }
+              />
+            </SortableItem>
+          )}
+        </SortableWrapper>
+      </div>
+      {replacing && (
+        <p role="status" className="text-xs text-text-secondary">
+          새 사진을 처리하고 있어요.
+        </p>
+      )}
+      {replacementError && (
+        <p
+          role="alert"
+          className="break-keep text-balance text-xs leading-relaxed text-status-error"
+        >
+          {replacementError}
+        </p>
+      )}
       {cropTarget && (
         <PhotoCropDialog
           key={cropTarget.id}
