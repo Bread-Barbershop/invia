@@ -1,4 +1,5 @@
 import { safeNavigationUrl } from './navigationUrl';
+import { sanitizeTransportationText } from './sanitizeTransportationText';
 
 export interface TransportationSummaryProps {
   title?: string;
@@ -14,7 +15,8 @@ export interface TransportationSummaryProps {
   navigationUrl?: string;
 }
 
-const clean = (value?: string) => (value ?? '').trim();
+const clean = (value?: string) =>
+  sanitizeTransportationText(value ?? '').trim();
 
 const joinDetails = (...values: (string | undefined)[]) =>
   values.map(clean).filter(Boolean).join(' · ');
