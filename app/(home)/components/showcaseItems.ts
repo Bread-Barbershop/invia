@@ -69,6 +69,7 @@ import showcase6 from '@/shared/assets/images/showcase/showcase-6.webp';
 import showcase7 from '@/shared/assets/images/showcase/showcase-7.webp';
 import showcase8 from '@/shared/assets/images/showcase/showcase-8.webp';
 import showcase9 from '@/shared/assets/images/showcase/showcase-9.webp';
+import { buildShowcaseCardLabel } from '@/shared/data/showcaseCardLabel';
 import {
   getShowcaseInvitation,
   SHOWCASE_CATEGORY_LABELS,
@@ -150,7 +151,11 @@ export const showcaseItems = [
   const invitation = getShowcaseInvitation(item.id)!;
   return {
     ...item,
-    alt: `${invitation.name} ${SHOWCASE_CATEGORY_LABELS[invitation.type]} 초대장`,
+    // "프리즘 광학 세미나 세미나 초대장"처럼 같은 말이 두 번 나오지 않게 만든다. (NEW-09)
+    alt: buildShowcaseCardLabel(
+      invitation.name,
+      SHOWCASE_CATEGORY_LABELS[invitation.type]
+    ),
   };
 });
 
