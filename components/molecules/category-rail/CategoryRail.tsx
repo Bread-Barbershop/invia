@@ -5,13 +5,20 @@ import {
   useEffect,
   useRef,
   useState,
+  type MouseEvent,
   type ReactNode,
 } from 'react';
 
 import SlideArrow from '@/shared/assets/icons/slideArrow.svg';
 
 /** 네이티브 스크롤을 유지해 터치와 버튼 포커스 이동을 지원한다. */
-export function CategoryRail({ children }: { children: ReactNode }) {
+export function CategoryRail({
+  children,
+  revealOnClick = false,
+}: {
+  children: ReactNode;
+  revealOnClick?: boolean;
+}) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const prevRef = useRef<HTMLButtonElement>(null);
@@ -82,15 +89,42 @@ export function CategoryRail({ children }: { children: ReactNode }) {
     };
   }, [syncEdges]);
 
-  const move = (direction: number) => {
-    const viewport = viewportRef.current;
+  const scrollBy = (viewport: HTMLDivElement, left: number) => {
     const reducedMotion = window.matchMedia?.(
       '(prefers-reduced-motion: reduce)'
     ).matches;
-    viewport?.scrollBy({
-      left: direction * viewport.clientWidth * 0.7,
+    viewport.scrollBy({
+      left,
       behavior: reducedMotion ? 'instant' : 'smooth',
     });
+  };
+
+  const move = (direction: number) => {
+    const viewport = viewportRef.current;
+    if (viewport) scrollBy(viewport, direction * viewport.clientWidth * 0.7);
+  };
+
+  const revealButton = (event: MouseEvent<HTMLDivElement>) => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest('button');
+    if (!button) return;
+
+    const viewport = event.currentTarget;
+    const viewportBounds = viewport.getBoundingClientRect();
+    const buttonBounds = button.getBoundingClientRect();
+    // 화살표가 겹쳐 있는 부분을 제외하고 버튼이 보이는 영역을 계산한다.
+    const left =
+      viewportBounds.left +
+      (edges.prev ? (prevRef.current?.offsetWidth ?? 0) : 0);
+    const right =
+      viewportBounds.right -
+      (edges.next ? (nextRef.current?.offsetWidth ?? 0) : 0);
+
+    if (buttonBounds.left < left) {
+      scrollBy(viewport, buttonBounds.left - left);
+    } else if (buttonBounds.right > right) {
+      scrollBy(viewport, buttonBounds.right - right);
+    }
   };
 
   const arrow = (edge: 'prev' | 'next') => (
@@ -114,6 +148,7 @@ export function CategoryRail({ children }: { children: ReactNode }) {
       {arrow('prev')}
       <div
         ref={viewportRef}
+        onClick={revealOnClick ? revealButton : undefined}
         onScroll={syncEdges}
         className="scroll-px-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
