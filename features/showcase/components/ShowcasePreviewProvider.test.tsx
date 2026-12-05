@@ -44,20 +44,20 @@ describe('초대장 카드 미리보기', () => {
         return <button onClick={() => openPreview(id)}>초대장 미리보기</button>;
       }
       render(
-        <ShowcasePreviewProvider galleryEffects>
+        <ShowcasePreviewProvider>
           <OpenSample />
         </ShowcasePreviewProvider>
       );
 
       await user.click(screen.getByRole('button', { name: '초대장 미리보기' }));
 
-      expect(screen.getByRole('combobox', { name: '오프닝 효과' })).toHaveValue(
+      expect(screen.getByRole('combobox', { name: '오프닝' })).toHaveValue(
         opening
       );
       expect(
         screen.getByRole('option', { name: `${label} · 추천` })
       ).toHaveProperty('selected', true);
-      expect(screen.getByRole('button', { name: '오프닝 체험' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: '재생하기' })).toBeEnabled();
     }
   );
 
