@@ -1,6 +1,7 @@
 import type { InvitationType } from '@/shared/types/block';
 
 import { birthdayCollection } from './showcaseBirthdayCollection';
+import { bookLaunchCollection } from './showcaseBookLaunchCollection';
 import { bridalShowerCollection } from './showcaseBridalShowerCollection';
 import { exhibitionCollection } from './showcaseExhibitionCollection';
 import { familyCelebrationCollection } from './showcaseFamilyCelebrationCollection';
@@ -3031,6 +3032,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   ...exhibitionCollection,
   ...yearEndCollection,
   ...petBirthdayCollection,
+  ...bookLaunchCollection,
 ];
 
 export function getShowcaseInvitation(id: string) {

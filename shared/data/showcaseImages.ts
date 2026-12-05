@@ -267,4 +267,10 @@ export const SHOWCASE_PHOTOS = {
   petBrush: '/images/showcase/dog-brush.webp',
   petClose: '/images/showcase/dog-close.webp',
   petNotice: '/images/showcase/dog-close.webp',
+  // 첫 책 출간 기념 낭독회 본문 사진
+  bookTable: '/images/showcase/book-table.webp',
+  bookShelves: '/images/showcase/book-shelves.webp',
+  bookLamp: '/images/showcase/book-lamp.webp',
+  bookManuscript: '/images/showcase/book-manuscript.webp',
+  bookTea: '/images/showcase/book-tea.webp',
 } as const;
