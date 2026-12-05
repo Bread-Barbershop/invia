@@ -123,6 +123,30 @@ function makeInvitation(): GuestPayload {
 const cutoff = Date.parse('2026-11-21T15:00:00.000Z');
 
 describe('행사일 이후 공개 초대장', () => {
+  it('이름과 사진을 가릴 때 오프닝 문구와 선택 사진 참조도 지운다', () => {
+    const original = makeInvitation();
+    original.bulkData.invitationEffects = {
+      opening: 'memoryCollage',
+      openingCustomization: {
+        subtitle: '민준이를 위한 편지',
+        sealText: '민준',
+        photoSource: 'gallery',
+        photoSelection: { blockId: 'hidden-gallery', index: 0 },
+        photoCrop: { x: 0.1, y: 0.1, width: 0.8, height: 0.8 },
+        duration: 3,
+      },
+    };
+    const publicInvitation = applyInvitationPrivacy(original, cutoff);
+    expect(
+      publicInvitation.bulkData.invitationEffects?.openingCustomization
+    ).toEqual({
+      photoSource: 'gallery',
+      duration: 3,
+    });
+    expect(
+      original.bulkData.invitationEffects.openingCustomization?.subtitle
+    ).toBe('민준이를 위한 편지');
+  });
   it('행사일에는 기존 표시를 유지하고 한국 시간 다음 날 자정부터 가린다', () => {
     const original = makeInvitation();
     expect(applyInvitationPrivacy(original, cutoff - 1)).toBe(original);
@@ -130,6 +154,69 @@ describe('행사일 이후 공개 초대장', () => {
       applyInvitationPrivacy(original, cutoff).activePrivacyFields
     ).toHaveLength(7);
   });
+
+  it('개인정보 비공개가 시작되면 자유 형식 오프닝 문구를 공개 데이터에서 제거한다', () => {
+    const original = makeInvitation();
+    original.bulkData.invitationEffects = {
+      opening: 'ribbon',
+      openingColor: '#9a4655',
+      openingMessage: '박민준의 초대장 · 01012345678',
+    };
+
+    const before = applyInvitationPrivacy(original, cutoff - 1);
+    const after = applyInvitationPrivacy(original, cutoff);
+
+    expect(before.bulkData.invitationEffects?.openingMessage).toBe(
+      '박민준의 초대장 · 01012345678'
+    );
+    expect(after.bulkData.invitationEffects?.openingMessage).toBeUndefined();
+    expect(after.bulkData.invitationEffects?.openingColor).toBe('#9a4655');
+  });
+
+  it('표지만 비공개로 지정해도 공개 오프닝에 자유 문구가 남지 않는다', () => {
+    const original = makeInvitation();
+    original.bulkData.invitationPrivacy = {
+      enabled: true,
+      eventDate: '2026-11-21',
+      fields: ['poster'],
+    };
+    original.bulkData.invitationEffects = {
+      opening: 'handwriting',
+      openingMessage: '표지에 있던 비공개 문구',
+    };
+
+    const after = applyInvitationPrivacy(original, cutoff);
+
+    expect(after.bulkData.invitationEffects?.opening).toBe('handwriting');
+    expect(after.bulkData.invitationEffects?.openingMessage).toBeUndefined();
+    expect(after.mainPoster.thumbnailFileId).toBeUndefined();
+  });
+
+  it.each(['poster', 'media', 'name'] as const)(
+    '%s 비공개가 시작되면 공개 응답에서 우표 영역을 제거한다',
+    field => {
+      const original = makeInvitation();
+      const crop = { x: 0.1, y: 0.2, width: 0.3, height: 0.4 };
+      original.bulkData.invitationPrivacy = {
+        enabled: true,
+        eventDate: '2026-11-21',
+        fields: [field],
+      };
+      original.bulkData.invitationEffects = {
+        opening: 'birthdayPost',
+        openingStampCrop: crop,
+      };
+
+      const after = applyInvitationPrivacy(original, cutoff);
+
+      expect(after.bulkData.invitationEffects).toEqual({
+        opening: 'birthdayPost',
+      });
+      expect(original.bulkData.invitationEffects.openingStampCrop).toEqual(
+        crop
+      );
+    }
+  );
 
   it('휴대전화와 계좌는 형식을 유지하고 생년월일과 여러 곳의 성함을 가린다', () => {
     const projected = applyInvitationPrivacy(makeInvitation(), cutoff);
@@ -226,7 +313,8 @@ describe('행사일 이후 공개 초대장', () => {
           { question: '아이의 생년월일은 언제인가요?', answer: '2025. 08. 11' },
           {
             question: '생년월일은 언제인가요?',
-            answer: '초대장을 2026년 11월 1일에 보냈어요. 아이는 2025년 8월 11일에 태어났어요.',
+            answer:
+              '초대장을 2026년 11월 1일에 보냈어요. 아이는 2025년 8월 11일에 태어났어요.',
           },
           { question: '일정은 언제인가요?', answer: '2026. 11. 21' },
         ],
@@ -259,7 +347,8 @@ describe('행사일 이후 공개 초대장', () => {
       items: [
         { answer: '****. **. **' },
         {
-          answer: '초대장을 2026년 11월 1일에 보냈어요. 아이는 ****년 *월 **일에 태어났어요.',
+          answer:
+            '초대장을 2026년 11월 1일에 보냈어요. 아이는 ****년 *월 **일에 태어났어요.',
         },
         { answer: '2026. 11. 21' },
       ],

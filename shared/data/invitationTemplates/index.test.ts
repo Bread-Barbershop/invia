@@ -17,6 +17,43 @@ import {
 
 const originalFetch = global.fetch;
 
+const expectedOpeningTextNames: Partial<
+  Record<string, Readonly<Record<string, string>>>
+> = {
+  '/templates/json/wedding_01.v1.json': {
+    'text-1781770126074': 'invitation-opening:text-1781770126074',
+    'text-1781770219122': 'invitation-opening:text-1781770219122',
+    'wedding_01-bride': 'invitation-opening:wedding_01-bride',
+    'text-1781770371293': 'invitation-opening:text-1781770371293',
+  },
+  '/templates/json/wedding_02_kor.v1.json': {
+    'text-1781770854585': 'invitation-opening:text-1781770854585',
+    'text-1781771141547': 'invitation-opening:text-1781771141547',
+    'text-1781771498353': 'invitation-opening:text-1781771498353',
+    'wedding_02_kor-bride': 'invitation-opening:wedding_02_kor-bride',
+  },
+  '/templates/json/wedding_03.v1.json': {
+    'text-1781574611981': 'invitation-opening:text-1781574611981',
+    'text-1781574740181': 'invitation-opening:text-1781574740181',
+    'text-1781574795570': 'invitation-opening:text-1781574795570',
+  },
+  '/templates/json/firstBirthday_03.v1.json': {
+    'firstBirthday_03-8': 'invitation-opening:firstBirthday_03-8',
+    'firstBirthday_03-9': 'invitation-opening:firstBirthday_03-9',
+    'firstBirthday_03-17': 'invitation-opening:firstBirthday_03-17',
+  },
+  '/templates/json/firstBirthday_09.v1.json': {
+    'firstBirthday_09-34': 'invitation-opening:firstBirthday_09-34',
+    'firstBirthday_09-98': 'invitation-opening:firstBirthday_09-98',
+    'firstBirthday_09-99': 'invitation-opening:firstBirthday_09-99',
+  },
+  '/templates/json/wedding_15.v1.json': {
+    'wedding_15-1': 'invitation-opening:wedding_15-1',
+    'wedding_15-2': 'invitation-opening:wedding_15-2',
+    'wedding_15-5': 'invitation-opening:wedding_15-5',
+  },
+};
+
 const readOriginal = (url: string) =>
   JSON.parse(
     readFileSync(join(process.cwd(), 'public', url.replace(/^\//, '')), 'utf8')
@@ -60,6 +97,28 @@ afterAll(() => {
 });
 
 describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
+  it('그림엽서 마켓은 개막일과 그 이후에 사흘간의 운영 일정을 표시한다', async () => {
+    const editor = await createInvitationTemplate('showcase-67');
+    const schedule =
+      '2026년 12월 18일(금)부터 20일(일)까지\n매일 낮 12시부터 저녁 7시까지';
+
+    expect(
+      editor.blocks.find(block => block.component === 'countdown')?.props
+    ).toMatchObject({
+      eventDateTime: '2026-12-18T12:00',
+      onDayMessage: schedule,
+      afterMessage: schedule,
+    });
+  });
+
+  it('책방 웨딩을 편집할 때 양쪽 계좌번호를 빈 값으로 시작한다', async () => {
+    const editor = await createInvitationTemplate('showcase-66');
+
+    expect(
+      editor.blocks.find(block => block.component === 'account')?.props
+    ).toMatchObject({ accountList: [[{ account: '' }], [{ account: '' }]] });
+  });
+
   it('홈의 모든 디자인을 실제 제작 가능한 카테고리별 템플릿으로 제공한다', () => {
     expect(showcaseItems.map(item => item.id)).toEqual(
       INVITATION_TEMPLATES.map(item => item.id)
@@ -67,23 +126,32 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     expect(INVITATION_TEMPLATES.map(item => item.id)).toEqual(
       SHOWCASE_INVITATIONS.map(item => item.id)
     );
-    expect(getInvitationTemplates('wedding')).toHaveLength(16);
-    expect(getInvitationTemplates('seminar')).toHaveLength(13);
-    expect(getInvitationTemplates('birthday')).toHaveLength(13);
+    expect(getInvitationTemplates('wedding')).toHaveLength(17);
+    expect(getInvitationTemplates('seminar')).toHaveLength(14);
+    expect(getInvitationTemplates('birthday')).toHaveLength(14);
     expect(getInvitationTemplates('firstBirthday')).toHaveLength(11);
-    expect(getInvitationTemplates('bridalShower')).toHaveLength(4);
-    expect(getInvitationTemplates('homeParty')).toHaveLength(3);
-    expect(getInvitationTemplates('exhibition')).toHaveLength(3);
+    expect(getInvitationTemplates('bridalShower')).toHaveLength(5);
+    expect(getInvitationTemplates('homeParty')).toHaveLength(4);
+    expect(getInvitationTemplates('exhibition')).toHaveLength(4);
     expect(getInvitationTemplates('yearEnd')).toHaveLength(3);
     expect(new Set(SHOWCASE_INVITATIONS.map(item => item.id)).size).toBe(
       SHOWCASE_INVITATIONS.length
     );
     expect(getInvitationTemplates('homeParty').map(item => item.id)).toEqual([
+      'showcase-69',
       'showcase-52',
       'showcase-53',
       'showcase-54',
     ]);
+    expect(getInvitationTemplates('bridalShower').map(item => item.id)).toEqual([
+      'showcase-70',
+      'showcase-45',
+      'showcase-46',
+      'showcase-47',
+      'showcase-50',
+    ]);
     expect(getInvitationTemplates('exhibition').map(item => item.id)).toEqual([
+      'showcase-67',
       'showcase-55',
       'showcase-56',
       'showcase-57',
@@ -228,14 +296,25 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
       expect(withoutFreshIds(editor.blocks)).toEqual(
         withoutFreshIds(preview.blocks)
       );
-      expect(editor.posterJson.objects).toHaveLength(
-        (sourcePoster.objects as unknown[]).length
-      );
+      const originalObjects = sourcePoster.objects as Record<string, unknown>[];
+      const expectedNames = expectedOpeningTextNames[original.jsonUrl];
+      const expectedPoster = expectedNames
+        ? {
+            ...sourcePoster,
+            objects: originalObjects.map(object => {
+              const id = object.id;
+              return typeof id === 'string' && Object.hasOwn(expectedNames, id)
+                ? { ...object, name: expectedNames[id] }
+                : object;
+            }),
+          }
+        : sourcePoster;
+
+      expect(editor.posterJson.objects).toHaveLength(originalObjects.length);
       expect(withoutFreshIds(editor.posterJson)).toEqual(
-        withoutFreshIds(sourcePoster)
+        withoutFreshIds({ ...expectedPoster, openingTemplateType: design.type })
       );
 
-      const originalObjects = sourcePoster.objects as Record<string, unknown>[];
       const objects = editor.posterJson.objects as Record<string, unknown>[];
       expect(objects.map(object => object.type)).toEqual(
         originalObjects.map(object => object.type)

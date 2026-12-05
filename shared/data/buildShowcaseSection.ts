@@ -3,8 +3,12 @@ import { blockSchema } from '@/shared/data/registry/block.schema';
 import type { EditorBlock } from '@/shared/types/block';
 import type { BlockType } from '@/shared/types/editor';
 
+import {
+  DEFAULT_SHOWCASE_COUPLE,
+  type ShowcaseSection,
+} from './showcaseSections';
+
 import type { ShowcaseInvitation } from './showcaseInvitations';
-import type { ShowcaseSection } from './showcaseSections';
 import type { JSONContent } from '@tiptap/core';
 
 // 주소를 따로 지정하지 않은 예시 초대장이 쓰는 기본 예식장 주소.
@@ -159,8 +163,8 @@ export function buildShowcaseSection(
       return block('coupleIntroduction', {
         title: section.title,
         checkedSubTitle: false,
-        groom: section.groom ?? '박민성',
-        bride: section.bride ?? '김아현',
+        groom: section.groom ?? DEFAULT_SHOWCASE_COUPLE.groom,
+        bride: section.bride ?? DEFAULT_SHOWCASE_COUPLE.bride,
         showTitle: true,
         showContent: true,
         showProfileImage: false,

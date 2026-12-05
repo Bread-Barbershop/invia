@@ -114,7 +114,7 @@ describe('초대장 갤러리', () => {
     const grid = screen.getByRole('region', { name: '초대장 디자인' });
 
     expect(
-      screen.getByRole('checkbox', { name: '큰 글씨만 보기' })
+      screen.getByRole('checkbox', { name: '큰 글씨 표지만 보기' })
     ).toBeChecked();
     expect(within(grid).getAllByRole('button')).toHaveLength(expected.length);
     for (const template of expected) {
@@ -254,10 +254,10 @@ describe('초대장 갤러리', () => {
     renderGallery('birthday', 'q=없는검색어xyz');
 
     expect(
-      screen.getByText('‘없는검색어xyz’와 맞는 템플릿이 없어요.')
+      screen.getByText('생일 분류에는 ‘없는검색어xyz’와 맞는 템플릿이 없어요.')
     ).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(
-      '‘없는검색어xyz’ 검색 결과 0개 템플릿'
+      '생일 분류에서 ‘없는검색어xyz’ 검색 결과 0개 템플릿'
     );
     expect(screen.getByRole('link', { name: '검색 초기화' })).toHaveAttribute(
       'href',

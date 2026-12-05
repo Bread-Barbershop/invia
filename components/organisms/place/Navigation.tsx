@@ -62,9 +62,9 @@ export function Navigation({ lat, lng, name }: Props) {
   };
 
   return (
-    <div className="space-y-1">
+    <div className="w-full min-w-0 space-y-1">
       <p className="font-bold text-center text-text-tertiary">길 안내</p>
-      <div className="flex flex-row items-center justify-center gap-2">
+      <div className="flex flex-row flex-wrap items-center justify-center gap-2">
         <Button
           variant="bordered"
           size="sm"

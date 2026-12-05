@@ -220,6 +220,36 @@ describe('useInvitationTemplate', () => {
     expect(mockConfirm.mock.calls[0][0].message).toContain('현재 표지만 교체');
   });
 
+  it.each([false, true])(
+    '표지 교체가 성공한 경우에만 수동 우표 영역을 초기화한다 (%s)',
+    async confirmed => {
+      mockConfirm.mockResolvedValue(confirmed);
+      const crop = { x: 0.1, y: 0.2, width: 0.3, height: 0.4 };
+      useEditorStore.setState({
+        invitationEffects: {
+          opening: 'birthdayPost',
+          openingColor: '#984e47',
+          openingStampCrop: crop,
+        },
+      });
+      const { result } = renderHook(() => useInvitationTemplate());
+
+      await act(async () => {
+        await result.current.applyTemplate('test-template', {
+          posterOnly: true,
+        });
+      });
+
+      expect(useEditorStore.getState().invitationEffects).toMatchObject({
+        opening: 'birthdayPost',
+        openingColor: '#984e47',
+      });
+      expect(
+        useEditorStore.getState().invitationEffects?.openingStampCrop
+      ).toEqual(confirmed ? undefined : crop);
+    }
+  );
+
   it.each([
     { mode: '표지 교체', posterOnly: true },
     { mode: '전체 템플릿 교체', posterOnly: false },

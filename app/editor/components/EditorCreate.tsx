@@ -18,10 +18,12 @@ import {
 import EditorDraftRecoveryDialog from '@/features/editor/draft/EditorDraftRecoveryDialog';
 import { useToastStore } from '@/shared/store/useToastStore';
 import type { BgmData } from '@/shared/types/invitationSave';
+import { normalizeOpeningEventType } from '@/shared/utils/invitationOpenings';
 import { hydrateShareUrlState } from '@/shared/utils/shareUrlDefaults';
 import { FabricProvider } from '@/widgets/mainPoster/context/FabricContext';
 
 import { toEditorDraftSavedData } from './draftSavedData';
+import EditorEntryAnalytics from './EditorEntryAnalytics';
 import MainContentsArea from './MainContentsArea';
 import TemplateEditorEntry from './TemplateEditorEntry';
 
@@ -41,6 +43,7 @@ type TemplateManifest = {
   templates: Array<{
     id: string;
     jsonUrl: string;
+    category?: string;
   }>;
 };
 
@@ -130,7 +133,9 @@ async function loadPosterTemplateJson(templateId: string) {
     throw new Error(`poster_template_failed:${templateResponse.status}`);
   }
 
-  return templateResponse.json();
+  const poster = await templateResponse.json();
+  const openingTemplateType = normalizeOpeningEventType(template.category);
+  return openingTemplateType ? { ...poster, openingTemplateType } : poster;
 }
 
 async function loadSampleSavedData(sampleId: string): Promise<SavedData> {
@@ -307,6 +312,8 @@ function SampleEditorCreate({
   return (
     <FabricProvider initialData={savedData?.mainPoster}>
       <div className="w-full h-full bg-[#E7E9EB] flex flex-col gap-13 justify-center overflow-x-auto overflow-y-hidden">
+        {/* 초안 복원을 기다리거나 불러오기에 실패한 화면은 편집기가 열린 것이 아니다. */}
+        <EditorEntryAnalytics hasTemplate={false} />
         <MainContentsArea savedData={savedData} draftKey={draftKey} />
       </div>
     </FabricProvider>

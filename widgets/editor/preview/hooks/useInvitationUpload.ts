@@ -27,6 +27,7 @@ import {
   useEditorStore,
 } from '@/shared/store/editorStore/useEditorStore';
 import { getFileKey } from '@/shared/utils/fileUtils';
+import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
 import {
   customShareTitle,
   titleFromSavedInvitation,
@@ -302,7 +303,9 @@ export const useInvitationUpload = (
         isZoom: editorData.isZoom,
         invitationPrivacy: editorData.invitationPrivacy,
         scrollAnimation: editorData.scrollAnimation,
-        invitationEffects: editorData.invitationEffects,
+        invitationEffects: normalizeInvitationEffects(
+          editorData.invitationEffects
+        ),
       };
 
       const mainPoster = exportIntersectedJSON() ?? {

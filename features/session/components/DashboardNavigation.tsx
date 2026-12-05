@@ -96,7 +96,11 @@ export default function DashboardNavigation({
           'flex h-full items-center gap-6',
           responsive &&
             'max-lg:absolute max-lg:inset-x-4 max-lg:top-full max-lg:h-auto max-lg:max-h-[calc(100dvh-4.5rem)] max-lg:flex-col max-lg:items-stretch max-lg:gap-1 max-lg:overflow-y-auto max-lg:rounded-xl max-lg:bg-white max-lg:p-2 max-lg:shadow-lg max-lg:[&>:is(a,button)]:min-h-11',
-          responsive && !isOpen && 'max-lg:hidden'
+          responsive &&
+            'max-lg:transition-[opacity,translate,visibility] max-lg:duration-(--duration-dropdown) max-lg:ease-out max-lg:motion-reduce:transition-none',
+          responsive &&
+            !isOpen &&
+            'max-lg:pointer-events-none max-lg:invisible max-lg:-translate-y-1 max-lg:opacity-0'
         )}
       >
         <NavMenu onNavigate={isOpen ? closeAndFocusToggle : undefined} />

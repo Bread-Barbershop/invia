@@ -6,6 +6,7 @@ import { resolveStylePresetId } from '@/shared/data/stylePresets';
 import type { BulkData } from '@/shared/types/block';
 import type { GuestRenderHints } from '@/shared/types/renderHints';
 import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
+import { normalizeOpeningEventType } from '@/shared/utils/invitationOpenings';
 
 import {
   normalizeGuestBlock,
@@ -147,8 +148,10 @@ function normalizeGuestMainPosterData(x: unknown): GuestMainPosterData | null {
     return null;
   }
 
+  const openingTemplateType = normalizeOpeningEventType(x.openingTemplateType);
   return {
     version: x.version,
+    ...(openingTemplateType && { openingTemplateType }),
     objects: x.objects as unknown as (
       | SerializedTextboxProps
       | SerializedImageProps

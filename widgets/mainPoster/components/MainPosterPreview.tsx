@@ -17,8 +17,13 @@ import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/shallow';
 
 import LoadingSpinner from '@/shared/assets/icons/loadingSpinner.svg';
+import {
+  POSTER_CANVAS_HEIGHT,
+  POSTER_CANVAS_WIDTH,
+} from '@/shared/constants/posterCanvas';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { cn } from '@/shared/utils/cn';
+import { normalizeOpeningEventType } from '@/shared/utils/invitationOpenings';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 
 import { useImageUploadPreparation } from '../hooks/useImageUploadPreparation';
@@ -236,7 +241,11 @@ export const MainPosterPreview = () => {
           typeof initialData === 'string'
             ? JSON.parse(initialData)
             : initialData;
-        const jsonData = restoreLegacyPosterBackground(savedPoster);
+        const jsonData = restoreLegacyPosterBackground({
+          ...savedPoster,
+          openingTemplateType:
+            normalizeOpeningEventType(savedPoster?.openingTemplateType) ?? null,
+        });
 
         await preloadFonts(jsonData);
         if (signal.aborted) return;
@@ -320,8 +329,8 @@ export const MainPosterPreview = () => {
     if (!canvasRef.current) return;
 
     const fabricCanvas = new Canvas(canvasRef.current, {
-      width: 375,
-      height: 812,
+      width: POSTER_CANVAS_WIDTH,
+      height: POSTER_CANVAS_HEIGHT,
       backgroundColor: '#ffffff',
       fireRightClick: true,
       stopContextMenu: true,
@@ -507,8 +516,8 @@ export const MainPosterPreview = () => {
       }
     };
 
-    const handleMouseUp = (options: TPointerEventInfo) => {
-      // 드래그 종료 시 (또는 클릭 종료 시) 잠긴 객체와 배경 레이어의 selectable 다시 복구
+    /** 잠긴 객체·배경·프레임의 선택 가능 상태를 되돌린다. */
+    const restoreLockedSelection = () => {
       fabricCanvas.getObjects().forEach(obj => {
         const target = obj as FabricObjectWithLock;
         if (
@@ -516,9 +525,14 @@ export const MainPosterPreview = () => {
           target.get('id') === 'background-layer' ||
           isFrameTarget(target)
         ) {
-          target.set({ selectable: true });
+          if (!target.selectable) target.set({ selectable: true });
         }
       });
+    };
+
+    const handleMouseUp = (options: TPointerEventInfo) => {
+      // 드래그 종료 시 (또는 클릭 종료 시) 잠긴 객체와 배경 레이어의 selectable 다시 복구
+      restoreLockedSelection();
 
       const pointer =
         options.scenePoint || fabricCanvas.getScenePoint(options.e);
@@ -543,11 +557,18 @@ export const MainPosterPreview = () => {
     fabricCanvas.on('mouse:down', handleMouseDown);
     fabricCanvas.on('mouse:up', handleMouseUp);
 
+    // 캔버스 밖에서 손을 떼거나 창을 벗어나면 mouse:up이 오지 않는다.
+    // 그때 selectable:false가 남으면 템플릿의 장식 Path·프레임을 다시는 고를 수 없다.
+    window.addEventListener('pointerup', restoreLockedSelection);
+    window.addEventListener('blur', restoreLockedSelection);
+
     return () => {
       cleanupEmpty();
       fabricCanvas.off('mouse:dblclick', handleDoubleClick);
       fabricCanvas.off('mouse:down', handleMouseDown);
       fabricCanvas.off('mouse:up', handleMouseUp);
+      window.removeEventListener('pointerup', restoreLockedSelection);
+      window.removeEventListener('blur', restoreLockedSelection);
     };
   }, [
     canvas,

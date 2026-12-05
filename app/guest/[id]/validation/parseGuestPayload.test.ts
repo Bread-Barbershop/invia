@@ -42,6 +42,25 @@ const basePayload = {
 };
 
 describe('parseGuestPayload', () => {
+  it('공식 표지 행사 종류와 공개 우표 오프닝의 수동 영역을 복원한다', () => {
+    const openingStampCrop = { x: 0.1, y: 0.2, width: 0.4, height: 0.1 };
+    const result = parseGuestPayload({
+      ...basePayload,
+      mainPoster: { ...basePayload.mainPoster, openingTemplateType: 'wedding' },
+      bulkData: {
+        ...bulkData,
+        invitationEffects: { opening: 'birthdayPost', openingStampCrop },
+      },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.payload.mainPoster.openingTemplateType).toBe('wedding');
+    expect(result.payload.bulkData.invitationEffects).toEqual({
+      opening: 'birthdayPost',
+      openingStampCrop,
+    });
+  });
+
   it('유효한 프리셋 ID와 원본 스타일을 함께 보존한다', () => {
     const result = parseGuestPayload({
       ...basePayload,

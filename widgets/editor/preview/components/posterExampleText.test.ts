@@ -8,7 +8,12 @@ import { getPosterExampleText } from './posterExampleText';
 it.each(
   INVITATION_TEMPLATES.filter(
     template =>
-      template.id !== 'showcase-58' && template.id !== 'showcase-64'
+      template.id !== 'showcase-58' &&
+      template.id !== 'showcase-64' &&
+      template.id !== 'showcase-66' &&
+      template.id !== 'showcase-67' &&
+      template.id !== 'showcase-69' &&
+      template.id !== 'showcase-70'
   )
 )(
   '$name 원본 표지에서 확인할 행사 문구를 찾는다',

@@ -1,0 +1,35 @@
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: #3c2628;
+  color-scheme: light;
+  pointer-events: none;
+}
+
+.canvas {
+  position: absolute;
+  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background: linear-gradient(145deg, #f5f0e9, #d2c4b6);
+}
+
+.root[data-opening='polaroid'] .canvas {
+  background: #eeebe7;
+}
+
+.root[data-opening='handwriting'] .canvas {
+  background: #56646b;
+}
+
+.root[data-opening='dreamBlur'] .canvas {
+  background: #45483e;
+}
+
+.root[data-opening='birthdayPost'] .canvas {
+  background: #f0e6d7;
+}

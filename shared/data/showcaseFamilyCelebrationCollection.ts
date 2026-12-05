@@ -25,7 +25,7 @@ export const familyCelebrationCollection: ShowcaseInvitation[] = [
     venueLng: 127.045939,
     venueTel: '02-558-4900',
     sections: [
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'picture',
         title: '생신상을 차렸어요',
@@ -129,7 +129,7 @@ export const familyCelebrationCollection: ShowcaseInvitation[] = [
     venueLng: 127.0115793,
     venueTel: '02-584-1132',
     sections: [
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       { component: 'calendar', title: '잔치 일시', template: 'calendarType9' },
       { component: 'place', title: '식사 장소', detail: '1층 소나무실' },
       {
@@ -236,7 +236,7 @@ export const familyCelebrationCollection: ShowcaseInvitation[] = [
         title: '모이는 곳',
         detail: '일주문을 지나 유하정으로 오시면 안내해 드릴게요.',
       },
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'gallery',
         title: '두 분을 위해 차린 정원 식탁',
@@ -370,7 +370,7 @@ export const familyCelebrationCollection: ShowcaseInvitation[] = [
         onDayMessage: '오늘, 민서와 지훈이 부부가 됩니다.',
         afterMessage: '함께해 주셔서 감사합니다.',
       },
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'picture',
         title: '두 사람의 약속',

@@ -479,9 +479,10 @@ export function MobileShowcaseCardStack({
 
   return (
     <div
-      className="relative mt-[23px] h-[var(--mobile-card-height)] w-screen touch-none overflow-visible"
+      className="relative mt-[23px] h-[var(--mobile-card-height)] min-h-44 w-screen touch-none overflow-visible [@media(max-height:740px)]:mt-3"
       style={CARD_STACK_STYLE}
-      aria-label="초대장 쇼케이스 카드"
+      role="group"
+      aria-label="대표 초대장 디자인"
     >
       <div className="absolute left-1/2 top-0 h-full max-w-[196px] -translate-x-1/2 aspect-[196/397]">
         {renderEntries.map(({ entry, isOutgoing, stackPosition, zIndex }) => {

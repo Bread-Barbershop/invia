@@ -5,9 +5,11 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
+import { track } from '@vercel/analytics';
 
 import { createInvitationTemplate } from '@/shared/data/invitationTemplates';
 
+import EditorCreate from './EditorCreate';
 import TemplateEditorEntry from './TemplateEditorEntry';
 
 import type { SavedData } from '../[id]/types/savedata';
@@ -37,7 +39,10 @@ jest.mock('@/shared/data/invitationTemplates/originalPosterLoader', () => ({
 const mockReplace = jest.fn();
 const mockRefresh = jest.fn();
 const mockRouter = { replace: mockReplace, refresh: mockRefresh };
-jest.mock('next/navigation', () => ({ useRouter: () => mockRouter }));
+jest.mock('next/navigation', () => ({
+  useRouter: () => mockRouter,
+  useSearchParams: () => new URLSearchParams('template=unknown'),
+}));
 jest.mock('@/shared/hooks/useToast', () => ({
   useToast: () => ({ success: jest.fn() }),
 }));
@@ -178,6 +183,7 @@ describe('선택한 템플릿으로 로그인 후 바로 제작', () => {
     );
     await screen.findByRole('heading', { name: '마이 데이 포토' });
     expect(screen.queryByTestId('editor')).not.toBeInTheDocument();
+    expect(track).not.toHaveBeenCalled();
     expect(
       screen.queryByRole('progressbar', { name: '초대장을 준비하는 중' })
     ).not.toBeInTheDocument();
@@ -191,6 +197,8 @@ describe('선택한 템플릿으로 로그인 후 바로 제작', () => {
     completeOAuth();
     await screen.findByTestId('editor');
     await expectChosenData('showcase-18');
+    expect(track).toHaveBeenCalledWith('editor_entry', { has_template: true });
+    expect(track).toHaveBeenCalledTimes(1);
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
@@ -324,9 +332,8 @@ describe('선택한 템플릿으로 로그인 후 바로 제작', () => {
   });
 
   it('잘못된 ID일 때 인증이나 빈 초대장을 열지 않고 다시 고를 수 있게 한다', () => {
-    render(
-      <TemplateEditorEntry templateId="unknown" initialIsLoggedIn={false} />
-    );
+    render(<EditorCreate initialIsLoggedIn={false} />);
+    expect(track).not.toHaveBeenCalled();
     expect(
       screen.getByRole('heading', { name: '이 템플릿을 찾을 수 없어요.' })
     ).toBeVisible();
@@ -344,6 +351,7 @@ describe('선택한 템플릿으로 로그인 후 바로 제작', () => {
       <TemplateEditorEntry templateId="showcase-24" initialIsLoggedIn={false} />
     );
     await screen.findByRole('heading', { name: '템플릿을 불러오지 못했어요.' });
+    expect(track).not.toHaveBeenCalled();
     expect(screen.queryByTestId('editor')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }));

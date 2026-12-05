@@ -18,7 +18,7 @@ function renderFilter(query = '') {
       new URLSearchParams(query) as unknown as ReadonlyURLSearchParams
     );
   render(<GalleryLargePrintFilter />);
-  return screen.getByRole('checkbox', { name: '큰 글씨만 보기' });
+  return screen.getByRole('checkbox', { name: '큰 글씨 표지만 보기' });
 }
 
 function lastReplaceHref() {

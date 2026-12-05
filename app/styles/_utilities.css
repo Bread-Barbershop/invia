@@ -171,6 +171,87 @@
     grid-template-rows: 0fr;
     opacity: 0;
   }
+
+  .dropdown-panel {
+    transition:
+      opacity var(--duration-dropdown) ease-out,
+      translate var(--duration-dropdown) ease-out,
+      visibility var(--duration-dropdown);
+  }
+
+  .dropdown-panel[data-open='false'] {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 -0.25rem;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dropdown-enter {
+    animation: dropdown-enter var(--duration-dropdown) ease-out;
+  }
+
+  .dropdown-popover[popover] {
+    opacity: 0;
+    pointer-events: none;
+    transition-property: opacity, display, overlay;
+    transition-duration: var(--duration-dropdown);
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  .dropdown-popover[popover]:popover-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @starting-style {
+    .dropdown-popover[popover]:popover-open {
+      opacity: 0;
+    }
+  }
+
+  @supports (appearance: base-select) and selector(::picker(select)) {
+    .animated-select,
+    .animated-select::picker(select) {
+      appearance: base-select;
+    }
+
+    .animated-select {
+      align-items: center;
+    }
+
+    .animated-select::picker(select) {
+      margin-block: 0.25rem;
+      border: 1px solid var(--color-border-divider);
+      border-radius: 0.5rem;
+      background: white;
+      box-shadow: var(--shadow-edit);
+      opacity: 0;
+      transition-property: opacity, display, overlay;
+      transition-duration: var(--duration-dropdown);
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
+    }
+
+    .animated-select:open::picker(select) {
+      opacity: 1;
+    }
+
+    @starting-style {
+      .animated-select:open::picker(select) {
+        opacity: 0;
+      }
+    }
+  }
+}
+
+@keyframes dropdown-enter {
+  from {
+    opacity: 0;
+    translate: 0 -0.25rem;
+  }
 }
 
 @keyframes equalize {
@@ -273,6 +354,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .accordion-motion,
+  .dropdown-panel {
+    transition: none;
+  }
+
   .animate-eq {
     animation: none;
   }

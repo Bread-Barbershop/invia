@@ -26,6 +26,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'picture',
@@ -175,6 +176,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'picture',
@@ -281,6 +283,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'calendar',
@@ -407,6 +410,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'mealMenu',
@@ -534,6 +538,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'countdown',
@@ -676,7 +681,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
       '와인은 제가 고른 걸로 몇 병, 나머지는 편하게 오세요. 사람이 많지 않으니 부담 갖지 마시고, 오실 수 있는 분은 12월 10일까지 알려주세요.',
     ],
     sections: [
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'countdown',
         title: '우리의 마지막 식탁',

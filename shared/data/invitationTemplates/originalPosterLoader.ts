@@ -1,3 +1,5 @@
+import { openingTemplateTextName } from './openingTemplateText';
+
 const ORIGINAL_POSTER_TIMEOUT_MS = 15_000;
 const originalPosterRequests = new Map<
   string,
@@ -44,6 +46,15 @@ const cloneWithFreshFabricIds = (value: unknown): unknown => {
     } else {
       cloned[key] = cloneWithFreshFabricIds(child);
     }
+  }
+
+  if (
+    originalId &&
+    !Object.hasOwn(source, 'name') &&
+    source.type === 'Textbox'
+  ) {
+    const name = openingTemplateTextName(originalId);
+    if (name) cloned.name = name;
   }
 
   return cloned;

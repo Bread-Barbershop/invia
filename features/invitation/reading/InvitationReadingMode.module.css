@@ -1,0 +1,93 @@
+.toolbar {
+  position: absolute;
+  z-index: 50;
+  top: max(10px, calc(env(safe-area-inset-top, 0px) - 6px));
+  right: max(10px, calc(env(safe-area-inset-right, 0px) - 6px));
+  display: flex;
+  align-items: center;
+}
+
+.phoneToolbar {
+  top: calc(var(--phone-frame-bgm-top, 2rem) - 6px);
+  right: calc(var(--phone-frame-bgm-right, 2rem) - 6px);
+}
+
+.control {
+  display: inline-grid;
+  min-height: 44px;
+  place-items: center;
+  border-radius: 24px;
+  padding: 6px;
+  cursor: pointer;
+}
+
+.pill {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgb(51 43 33 / 12%);
+  border-radius: 20px;
+  padding: 0 11px;
+  background: rgb(255 253 249 / 96%);
+  box-shadow: 0 2px 7px rgb(39 29 15 / 17%);
+  color: #292520;
+  font:
+    650 12px/1.1 var(--font-pretendard, system-ui),
+    sans-serif;
+  white-space: nowrap;
+}
+
+.glyph {
+  font-family: Batang, Georgia, serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.glyph sup {
+  margin-inline-start: 1px;
+  font:
+    700 9px/1 system-ui,
+    sans-serif;
+}
+
+.largeBody {
+  --text-xs: 1.25rem;
+  --text-sm: 1.25rem;
+  --text-base: 1.25rem;
+  font-size: 1.25rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.largeBody
+  :where(
+    p,
+    li,
+    dt,
+    dd,
+    label,
+    legend,
+    figcaption,
+    [class~='text-[10px]'],
+    [class~='text-[11px]'],
+    [class~='text-[12px]'],
+    [class~='text-[13px]'],
+    [class~='text-[14px]'],
+    [class~='text-[15px]'],
+    [class~='text-[16px]']
+  ):not([aria-hidden='true']) {
+  font-size: max(1em, 1.25rem);
+}
+
+.largeBody
+  :where(
+    [class~='truncate'],
+    [class~='whitespace-nowrap'],
+    [class*='line-clamp-']
+  ) {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  -webkit-line-clamp: unset;
+}

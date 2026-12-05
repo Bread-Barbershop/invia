@@ -2,6 +2,7 @@ import {
   getTodayKstDateString,
   parseStrictDate,
 } from '@/shared/utils/dateValidation';
+import type { OpeningCustomization } from '@/shared/utils/openingCustomization';
 
 export const INVITATION_PRIVACY_FIELDS = [
   {
@@ -98,4 +99,37 @@ export function hideCustomShareText(
     fields.has('birthday') ||
     fields.has('location')
   );
+}
+
+export function hideOpeningPosterArtwork(
+  fields: ReadonlySet<InvitationPrivacyField>
+) {
+  return (
+    fields.has('poster') || fields.has('media') || hideCustomShareText(fields)
+  );
+}
+
+export function redactOpeningCustomization(
+  customization: OpeningCustomization | undefined,
+  fields: ReadonlySet<InvitationPrivacyField>
+) {
+  if (!customization) return customization;
+  const hideText = fields.has('poster') || hideCustomShareText(fields);
+  const hidePhoto = hideOpeningPosterArtwork(fields);
+  if (
+    (!hideText || (!customization.subtitle && !customization.sealText)) &&
+    (!hidePhoto || (!customization.photoCrop && !customization.photoSelection))
+  ) {
+    return customization;
+  }
+  const result = { ...customization };
+  if (hideText) {
+    delete result.subtitle;
+    delete result.sealText;
+  }
+  if (hidePhoto) {
+    delete result.photoCrop;
+    delete result.photoSelection;
+  }
+  return result;
 }

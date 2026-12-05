@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
 
 import { normalizeGuestBlock } from '@/app/guest/[id]/validation/normalizeGuestBlock';
@@ -56,12 +56,25 @@ describe('신규 블록의 추가·저장 데이터·공개 화면 연결', () =
       ],
     });
     render(<FaqPreview blockInfo={block} isGuestPage />);
-    const question = screen.getByText('주차는 어디에 하나요?');
+    const question = screen.getByRole('button', {
+      name: '주차는 어디에 하나요?',
+    });
+    const answer = screen.getByText('지하 2층에 주차해 주세요.');
+    const panel = document.getElementById(
+      question.getAttribute('aria-controls')!
+    );
+    expect(panel).toHaveAttribute('inert');
+
     fireEvent.click(question);
-    expect(question.closest('details')).toHaveAttribute('open');
-    expect(screen.getByText('지하 2층에 주차해 주세요.')).toBeVisible();
+    expect(question).toHaveAttribute('aria-expanded', 'true');
+    expect(panel).not.toHaveAttribute('inert');
+    expect(answer).toBeVisible();
     expect(screen.queryByText('작성 중인 질문')).not.toBeInTheDocument();
     expect(screen.queryByText('답변을 작성해 주세요.')).not.toBeInTheDocument();
+
+    fireEvent.click(question);
+    expect(question).toHaveAttribute('aria-expanded', 'false');
+    expect(panel).toHaveAttribute('inert');
   });
 
   it('피로연의 별도 일정과 장소를 복원하고 검증된 지도 링크로 연결한다', () => {
@@ -130,7 +143,7 @@ describe('신규 블록의 추가·저장 데이터·공개 화면 연결', () =
       />
     );
     expect(
-      screen.queryByRole('dialog', { name: '초대장 열기' })
+      screen.queryByRole('dialog', { name: '봉투 오프닝' })
     ).not.toBeInTheDocument();
     view.rerender(
       <InvitationVisualEffects
@@ -142,8 +155,10 @@ describe('신규 블록의 추가·저장 데이터·공개 화면 연결', () =
         ])}
       />
     );
-    const dialog = screen.getByRole('dialog', { name: '초대장 열기' });
-    fireEvent.click(screen.getByRole('button', { name: '초대장 열기' }));
+    const dialog = screen.getByRole('dialog', { name: '봉투 오프닝' });
+    expect(within(dialog).queryByRole('button')).not.toBeInTheDocument();
+    fireEvent.animationEnd(within(dialog).getByText('You’re invited'));
+    expect(dialog).toBeInTheDocument();
     fireEvent.animationEnd(dialog);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
@@ -165,14 +180,37 @@ describe('신규 블록의 추가·저장 데이터·공개 화면 연결', () =
     );
 
     const frame = screen.getByRole('region', { name: '휴대폰 화면' });
-    const cover = within(frame).getByRole('dialog', { name: '초대장 열기' });
+    const cover = within(frame).getByRole('dialog', { name: '봉투 오프닝' });
     expect(contentRef.current).toHaveAttribute('inert');
-    fireEvent.click(within(frame).getByRole('button', { name: '초대장 열기' }));
     fireEvent.animationEnd(cover);
 
     expect(contentRef.current).not.toHaveAttribute('inert');
     expect(within(frame).queryByRole('dialog')).not.toBeInTheDocument();
     expect(frame.querySelector('.invia-effect-layer')).toBeNull();
+  });
+
+  it('편집기 봉투 모션의 종료 이벤트를 못 받아도 자동으로 미리보기를 닫는다', () => {
+    jest.useFakeTimers();
+    const complete = jest.fn();
+    try {
+      render(
+        <InvitationVisualEffects
+          effects={resolveInvitationEffects({ opening: 'envelope' }, [])}
+          scope="editor"
+          onOpeningComplete={complete}
+        />
+      );
+
+      const dialog = screen.getByRole('dialog', { name: '봉투 오프닝' });
+      expect(dialog).toHaveFocus();
+      expect(within(dialog).queryByRole('button')).not.toBeInTheDocument();
+      act(() => jest.advanceTimersByTime(1_280));
+
+      expect(dialog).not.toBeInTheDocument();
+      expect(complete).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('포스터 효과를 봉투를 연 뒤에도 표시하고 화면 전체로 옮긴다', () => {
@@ -201,7 +239,6 @@ describe('신규 블록의 추가·저장 데이터·공개 화면 연결', () =
     expect(document.querySelectorAll('.invia-effect-layer')).toHaveLength(1);
 
     const envelope = screen.getByRole('dialog');
-    fireEvent.click(screen.getByRole('button', { name: '초대장 열기' }));
     fireEvent.animationEnd(envelope);
     expect(poster.querySelector('.invia-effect-petals')).toBeInTheDocument();
     expect(document.querySelectorAll('.invia-effect-layer')).toHaveLength(1);
@@ -237,7 +274,7 @@ describe('신규 블록의 추가·저장 데이터·공개 화면 연결', () =
     );
     expect(layer.style.getPropertyValue('--motion-easing')).toBe('ease-in-out');
     expect(particle.textContent).toBe('');
-    expect(screen.getByRole('dialog', { name: '초대장 열기' })).toHaveStyle({
+    expect(screen.getByRole('dialog', { name: '봉투 오프닝' })).toHaveStyle({
       '--intro-duration': '2.4s',
     });
     view.rerender(
@@ -253,7 +290,7 @@ describe('신규 블록의 추가·저장 데이터·공개 화면 연결', () =
     expect(
       parseFloat(particle.style.getPropertyValue('--duration'))
     ).toBeCloseTo(slowDuration / 4);
-    expect(screen.getByRole('dialog', { name: '초대장 열기' })).toHaveStyle({
+    expect(screen.getByRole('dialog', { name: '봉투 오프닝' })).toHaveStyle({
       '--intro-duration': '0.6s',
     });
   });

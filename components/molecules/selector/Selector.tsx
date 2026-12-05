@@ -437,7 +437,9 @@ export const Selector = <T extends Option>({
         aria-label={accessibleLabel}
         aria-labelledby={labelledBy}
         aria-hidden={!isOpen}
+        inert={!isOpen}
         className={cn(
+          'dropdown-popover',
           selectorListClass,
           popoverPos.above
             ? 'rounded-b-none border-b-0'

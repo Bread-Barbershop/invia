@@ -6,6 +6,7 @@ import type { EditorBlock } from '@/shared/types/block';
 
 import { LeftEditorWrapper } from '../wrapper/LeftEditorWrapper';
 
+import { sanitizeTransportationText } from './sanitizeTransportationText';
 import { transportationSchema } from './Transportation.schema';
 
 type FieldName = keyof typeof transportationSchema.fields;
@@ -67,7 +68,12 @@ export function TransportationBlock({
 }) {
   const updateBlock = useEditorStore(state => state.updateBlock);
   const setField = (key: FieldName, value: string) =>
-    updateBlock(id, { [key]: value.slice(0, FIELD_MAX_LENGTHS[key]) });
+    updateBlock(id, {
+      [key]: sanitizeTransportationText(value).slice(
+        0,
+        FIELD_MAX_LENGTHS[key]
+      ),
+    });
 
   return (
     <LeftEditorWrapper ariaLabel="교통 / 주차" className="gap-3">
@@ -113,7 +119,9 @@ export function TransportationBlock({
         ))}
         <p className="text-xs text-text-secondary">
           입력한 항목만 초대장에 표시됩니다. 내비게이션 주소는 신뢰할 수 있는
-          지도 서비스의 HTTPS 링크만 열 수 있습니다.
+          지도 서비스의 HTTPS 링크만 열 수 있습니다. 문서에서 복사한 글자는
+          보이지 않는 제어 문자가 섞여 빈 네모(□)로 보일 수 있어 자동으로
+          걸러 냅니다.
         </p>
       </div>
     </LeftEditorWrapper>

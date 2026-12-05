@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, type Ref } from 'react';
 
 import {
   getBlockEntrance,
@@ -13,11 +13,17 @@ import InvitationChapter, {
   getBlockSectionStyle,
   getBlockTitleColor,
 } from '@/components/organisms/invitation-chapter/InvitationChapter';
-import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
+import {
+  InvitationVisualEffects,
+  type InvitationOpeningPoster,
+} from '@/components/organisms/visualEffects/VisualEffectsPreview';
+import readingStyles from '@/features/invitation/reading/InvitationReadingMode.module.css';
+import { readingFontSize } from '@/features/invitation/reading/readingFontSize';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
 import { blockRegistry } from '@/shared/data/registry/registry';
 import { getFontFaces } from '@/shared/fonts/fontRegistry';
 import { InvitationStyleProvider } from '@/shared/hooks/InvitationStyleContext';
+import { cn } from '@/shared/utils/cn';
 import { usesDarkInvitationCards } from '@/shared/utils/invitationBackgroundColor';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
 
@@ -64,6 +70,9 @@ function GuestRenderer({
   checklistStorageScope,
   isGuestPage: isGuestPageOverride,
   showVisualEffects = true,
+  openingPoster,
+  largeText = false,
+  readingBodyRef,
   renderBlock,
 }: {
   blocks: NormalizedGuestPayload['blocks'];
@@ -73,6 +82,9 @@ function GuestRenderer({
   checklistStorageScope?: string;
   isGuestPage?: boolean;
   showVisualEffects?: boolean;
+  openingPoster?: InvitationOpeningPoster;
+  largeText?: boolean;
+  readingBodyRef?: Ref<HTMLDivElement>;
   renderBlock?: (
     block: GuestRendererBlock,
     view: React.ReactNode
@@ -136,10 +148,22 @@ function GuestRenderer({
       );
     }
   }, [bulkData.isZoom]);
+  const readingTitle = largeText
+    ? { ...titleData, fontSize: readingFontSize(titleData.fontSize, 26) }
+    : titleData;
+  const readingBody = largeText
+    ? { ...bodyData, fontSize: readingFontSize(bodyData.fontSize, 20) }
+    : bodyData;
   return (
-    <InvitationStyleProvider titleData={titleData} bodyData={bodyData}>
+    <InvitationStyleProvider
+      titleData={readingTitle}
+      bodyData={readingBody}
+      largeText={largeText}
+    >
       <div
-        className="flex flex-col"
+        ref={readingBodyRef}
+        className={cn('flex flex-col', largeText && readingStyles.largeBody)}
+        data-invia-large-text={largeText || undefined}
         data-invitation-dark={darkCards || undefined}
       >
         {fontFaceStyles && <style>{fontFaceStyles}</style>}
@@ -147,6 +171,8 @@ function GuestRenderer({
           <InvitationVisualEffects
             effects={effects}
             backgroundColor={bulkData.backgroundColor}
+            openingVisitKey={checklistStorageScope}
+            {...openingPoster}
           />
         )}
         {blocks.map(block => {

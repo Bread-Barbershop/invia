@@ -4,6 +4,7 @@ import type { BackgroundTextureSettings } from '@/shared/data/backgroundTextures
 import type { StylePresetId } from '@/shared/data/stylePresets';
 import type {
   BulkData,
+  InvitationType,
   PersistedEditorBlock,
   ShareUrlState,
 } from '@/shared/types/block';
@@ -33,6 +34,7 @@ export type BgmData = {
 
 export type MainPosterData = {
   version: string;
+  openingTemplateType?: InvitationType;
   objects: (
     | SerializedTextboxProps
     | SerializedImageProps
