@@ -228,6 +228,7 @@ describe('GuestPage 서버 컴포넌트 테스트', () => {
       bulkData: validGuestPayload.bulkData,
       isGuestPage: true,
       checklistStorageScope: expect.stringMatching(/^[\w-]{43}$/),
+      readingBodyRef: expect.objectContaining({ current: null }),
       renderHints: undefined,
     });
 
@@ -294,6 +295,7 @@ describe('GuestPage 서버 컴포넌트 테스트', () => {
       },
       isGuestPage: true,
       checklistStorageScope: expect.stringMatching(/^[\w-]{43}$/),
+      readingBodyRef: expect.objectContaining({ current: null }),
       renderHints: undefined,
     });
   });
@@ -327,6 +329,7 @@ describe('GuestPage 서버 컴포넌트 테스트', () => {
       },
       isGuestPage: true,
       checklistStorageScope: expect.stringMatching(/^[\w-]{43}$/),
+      readingBodyRef: expect.objectContaining({ current: null }),
       renderHints: payloadWithRenderHints.renderHints,
     });
   });

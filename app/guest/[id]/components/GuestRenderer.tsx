@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, type Ref } from 'react';
 
 import {
   getBlockEntrance,
@@ -72,6 +72,7 @@ function GuestRenderer({
   showVisualEffects = true,
   openingPoster,
   largeText = false,
+  readingBodyRef,
   renderBlock,
 }: {
   blocks: NormalizedGuestPayload['blocks'];
@@ -83,6 +84,7 @@ function GuestRenderer({
   showVisualEffects?: boolean;
   openingPoster?: InvitationOpeningPoster;
   largeText?: boolean;
+  readingBodyRef?: Ref<HTMLDivElement>;
   renderBlock?: (
     block: GuestRendererBlock,
     view: React.ReactNode
@@ -159,6 +161,7 @@ function GuestRenderer({
       largeText={largeText}
     >
       <div
+        ref={readingBodyRef}
         className={cn('flex flex-col', largeText && readingStyles.largeBody)}
         data-invia-large-text={largeText || undefined}
         data-invitation-dark={darkCards || undefined}

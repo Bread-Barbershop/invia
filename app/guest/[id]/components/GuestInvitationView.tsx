@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { InvitationBackgroundTexture } from '@/components/molecules/invitation-background-texture/InvitationBackgroundTexture';
 import { AmbientParticles } from '@/components/organisms/visualEffects/ParticleLayer';
@@ -14,6 +14,7 @@ import {
   ReadingModeToggle,
 } from '@/features/invitation/reading/InvitationReadingMode';
 import { guestReadingPoster } from '@/features/invitation/reading/readingPoster';
+import { useReadingMode } from '@/features/invitation/reading/useReadingMode';
 import InviaLogo from '@/shared/assets/logo/invia-logo.svg';
 import { DriveImageResolveModeProvider } from '@/shared/hooks/useDriveImageResolveMode';
 import { cn } from '@/shared/utils/cn';
@@ -61,7 +62,8 @@ function GuestInvitationView({
   openingDesign,
   readingDesign,
 }: GuestInvitationViewProps) {
-  const [largeText, setLargeText] = useState(false);
+  const { largeText, toggleReadingMode, posterRef, bodyRef } =
+    useReadingMode<HTMLDivElement>();
   const bulkData = useMemo(
     () =>
       effectiveStylePreset(payload.bulkData, payload.bulkData.stylePresetId),
@@ -129,7 +131,7 @@ function GuestInvitationView({
               readingToggle={
                 <ReadingModeToggle
                   large={largeText}
-                  onToggle={() => setLargeText(value => !value)}
+                  onToggle={toggleReadingMode}
                 />
               }
             />
@@ -137,7 +139,7 @@ function GuestInvitationView({
           {payload.activePrivacyFields?.includes('poster') ? (
             <GuestPrivacyNotice kind="poster" />
           ) : (
-            <div className="relative">
+            <div ref={posterRef} className="relative">
               <ReadableInvitationPoster
                 large={largeText}
                 source={readingPhoto}
@@ -158,6 +160,7 @@ function GuestInvitationView({
               <GuestRenderer
                 blocks={payload.blocks}
                 bulkData={bulkData}
+                readingBodyRef={bodyRef}
                 renderHints={payload.renderHints}
                 checklistStorageScope={checklistStorageScope}
                 {...(payload.activePrivacyFields && {
