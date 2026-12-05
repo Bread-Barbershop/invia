@@ -12,6 +12,7 @@ import gardenBrunchCover from '@/public/templates/thumbnails/bridalShower_01.web
 import hotelPajamaCover from '@/public/templates/thumbnails/bridalShower_02.webp';
 import whiteRibbonCover from '@/public/templates/thumbnails/bridalShower_03.webp';
 import brunchShowerCover from '@/public/templates/thumbnails/bridalShower_04.webp';
+import candleShowerCover from '@/public/templates/thumbnails/bridalShower_05.webp';
 import popupOpeningCover from '@/public/templates/thumbnails/exhibition_01.webp';
 import bukchonCeramicCover from '@/public/templates/thumbnails/exhibition_02.webp';
 import hannamSalonCover from '@/public/templates/thumbnails/exhibition_03.webp';
@@ -28,6 +29,7 @@ import hundredDaysCover from '@/public/templates/thumbnails/firstBirthday_11.web
 import brunchCover from '@/public/templates/thumbnails/homeParty_01.webp';
 import jazzNightCover from '@/public/templates/thumbnails/homeParty_02.webp';
 import newHomeDinnerCover from '@/public/templates/thumbnails/homeParty_03.webp';
+import jeonNightCover from '@/public/templates/thumbnails/homeParty_04.webp';
 import clayCover from '@/public/templates/thumbnails/seminar_06.webp';
 import prismCover from '@/public/templates/thumbnails/seminar_07.webp';
 import cityCover from '@/public/templates/thumbnails/seminar_08.webp';
@@ -36,6 +38,7 @@ import exhibitionCover from '@/public/templates/thumbnails/seminar_10.webp';
 import alumniCover from '@/public/templates/thumbnails/seminar_11.webp';
 import kindergartenCover from '@/public/templates/thumbnails/seminar_12.webp';
 import letterCover from '@/public/templates/thumbnails/seminar_13.webp';
+import bookLaunchCover from '@/public/templates/thumbnails/seminar_14.webp';
 import weddingLetterCover from '@/public/templates/thumbnails/wedding_15.webp';
 import winterGardenCover from '@/public/templates/thumbnails/wedding_16.webp';
 import bookshopWeddingCover from '@/public/templates/thumbnails/wedding_17.webp';
@@ -67,6 +70,7 @@ import showcase6 from '@/shared/assets/images/showcase/showcase-6.webp';
 import showcase7 from '@/shared/assets/images/showcase/showcase-7.webp';
 import showcase8 from '@/shared/assets/images/showcase/showcase-8.webp';
 import showcase9 from '@/shared/assets/images/showcase/showcase-9.webp';
+import { buildShowcaseCardLabel } from '@/shared/data/showcaseCardLabel';
 import {
   getShowcaseInvitation,
   SHOWCASE_CATEGORY_LABELS,
@@ -123,6 +127,8 @@ export const showcaseItems = [
   { id: 'showcase-65', image: letterCover },
   { id: 'showcase-66', image: bookshopWeddingCover },
   { id: 'showcase-67', image: postcardMarketCover },
+  { id: 'showcase-69', image: jeonNightCover },
+  { id: 'showcase-70', image: candleShowerCover },
   { id: 'showcase-41', image: birthdayLetterCover },
   { id: 'showcase-42', image: seventiethCover },
   { id: 'showcase-43', image: eightiethCover },
@@ -142,11 +148,16 @@ export const showcaseItems = [
   { id: 'showcase-61', image: bye2026Cover },
   { id: 'showcase-62', image: firstBrunchCover },
   { id: 'showcase-68', image: dogBirthdayCover },
+  { id: 'showcase-71', image: bookLaunchCover },
 ].map(item => {
   const invitation = getShowcaseInvitation(item.id)!;
   return {
     ...item,
-    alt: `${invitation.name} ${SHOWCASE_CATEGORY_LABELS[invitation.type]} 초대장`,
+    // "프리즘 광학 세미나 세미나 초대장"처럼 같은 말이 두 번 나오지 않게 만든다. (NEW-09)
+    alt: buildShowcaseCardLabel(
+      invitation.name,
+      SHOWCASE_CATEGORY_LABELS[invitation.type]
+    ),
   };
 });
 

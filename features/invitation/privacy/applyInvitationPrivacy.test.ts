@@ -123,6 +123,30 @@ function makeInvitation(): GuestPayload {
 const cutoff = Date.parse('2026-11-21T15:00:00.000Z');
 
 describe('행사일 이후 공개 초대장', () => {
+  it('이름과 사진을 가릴 때 오프닝 문구와 선택 사진 참조도 지운다', () => {
+    const original = makeInvitation();
+    original.bulkData.invitationEffects = {
+      opening: 'memoryCollage',
+      openingCustomization: {
+        subtitle: '민준이를 위한 편지',
+        sealText: '민준',
+        photoSource: 'gallery',
+        photoSelection: { blockId: 'hidden-gallery', index: 0 },
+        photoCrop: { x: 0.1, y: 0.1, width: 0.8, height: 0.8 },
+        duration: 3,
+      },
+    };
+    const publicInvitation = applyInvitationPrivacy(original, cutoff);
+    expect(
+      publicInvitation.bulkData.invitationEffects?.openingCustomization
+    ).toEqual({
+      photoSource: 'gallery',
+      duration: 3,
+    });
+    expect(
+      original.bulkData.invitationEffects.openingCustomization?.subtitle
+    ).toBe('민준이를 위한 편지');
+  });
   it('행사일에는 기존 표시를 유지하고 한국 시간 다음 날 자정부터 가린다', () => {
     const original = makeInvitation();
     expect(applyInvitationPrivacy(original, cutoff - 1)).toBe(original);

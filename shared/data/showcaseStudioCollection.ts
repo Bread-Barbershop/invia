@@ -24,6 +24,7 @@ export const studioCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'speakerInformation',

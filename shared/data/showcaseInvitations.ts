@@ -1,6 +1,7 @@
 import type { InvitationType } from '@/shared/types/block';
 
 import { birthdayCollection } from './showcaseBirthdayCollection';
+import { bookLaunchCollection } from './showcaseBookLaunchCollection';
 import { bridalShowerCollection } from './showcaseBridalShowerCollection';
 import { exhibitionCollection } from './showcaseExhibitionCollection';
 import { familyCelebrationCollection } from './showcaseFamilyCelebrationCollection';
@@ -101,7 +102,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     ],
     sectionStyle: 'paper',
     sections: [
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'interview',
         title: '두 사람을 만나다',
@@ -217,7 +218,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         image: SHOWCASE_PHOTOS.monoRings,
         caption: '두 사람이 고른, 장식 없는 한 쌍.',
       },
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'coupleIntroduction',
         title: '나란히 걷는 사람들',
@@ -319,7 +320,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     ],
     sectionStyle: 'rounded',
     sections: [
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'calendar',
         title: '우리의 봄날',
@@ -434,7 +435,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         title: '나무 그늘 아래 차린 식탁',
         image: SHOWCASE_PHOTOS.gardenTable,
       },
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'timeline',
         title: '정원의 오후',
@@ -544,7 +545,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     ],
     sectionStyle: 'paper',
     sections: [
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'picture',
         title: '봉투를 닫기 전에',
@@ -652,7 +653,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     sectionStyle: 'plain',
     sections: [
       { component: 'calendar', title: '8월의 약속', template: 'calendarType5' },
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'gallery',
         title: '8월호 화보',
@@ -770,7 +771,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         story:
           '먼저 일어난 사람이 물을 올리고, 늦게 오는 사람을 기다리는 저녁을 오래 지켜 가겠습니다.',
       },
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'picture',
         title: '서약을 쓰던 밤',
@@ -895,7 +896,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
           SHOWCASE_PHOTOS.summerRoad,
         ],
       },
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'interview',
         title: '사진 밖의 이야기',
@@ -984,7 +985,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     ],
     sectionStyle: 'outlined',
     sections: [
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'coupleIntroduction',
         title: '도시에서 만난 두 사람',
@@ -1104,7 +1105,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
           '토요일 아침이면 집 앞 빵집까지 걸어요. 돌아오는 길에는 빵이 꼭 하나씩 줄어 있어요.',
         image: SHOWCASE_PHOTOS.weekendBakery,
       },
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'gallery',
         title: '산책하다 멈춘 자리',
@@ -1214,7 +1215,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
           '운동화도 좋아요. 빨간 양말이나 작은 액세서리 하나면 충분해요.',
         ],
       },
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'picture',
         title: '신발부터 편하게',
@@ -1321,7 +1322,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     ],
     sectionStyle: 'paper',
     sections: [
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'coupleIntroduction',
         title: '함께 뿌리내릴 두 사람',
@@ -1447,7 +1448,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         bio: '시장 신호를 읽고 팀의 우선순위를 다시 정했던 두 사례를 비교합니다. 어느 시점에 결정을 내렸는지 들어보세요.',
         image: SHOWCASE_PHOTOS.businessSpeaker,
       },
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'notice',
         title: '입장 데스크',
@@ -1497,7 +1498,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     ],
     sectionStyle: 'rounded',
     sections: [
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'speakerInformation',
         title: '테이블 대화의 첫 질문',
@@ -1585,7 +1586,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
           { time: '15:45', title: '짝과 바꿔 읽기' },
         ],
       },
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'speakerInformation',
         title: '함께 스케치할 진행자',
@@ -1659,7 +1660,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
           { time: '15:40', title: '객석 마이크 개방' },
         ],
       },
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       { component: 'calendar', title: '강연 일시' },
       {
         component: 'picture',
@@ -1724,7 +1725,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     ],
     sectionStyle: 'paper',
     sections: [
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'speakerInformation',
         title: '오늘의 대화 상대',
@@ -1800,7 +1801,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     ],
     sectionStyle: 'plain',
     sections: [
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'picture',
         title: '잔을 맞댈 자리',
@@ -1908,7 +1909,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     ],
     sectionStyle: 'paper',
     sections: [
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'gallery',
         title: '작년 생일에 남긴 세 컷',
@@ -2028,7 +2029,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
           { name: '차', dishes: ['따뜻한 얼그레이', '아이스 베리 티'] },
         ],
       },
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'picture',
         title: '티 테이블을 차렸어요',
@@ -2130,7 +2131,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         title: '27번째 생일 파티',
         template: 'calendarType4',
       },
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'notice',
         title: '신청곡 한 곡',
@@ -2233,7 +2234,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         image: SHOWCASE_PHOTOS.littleCakeChild,
         caption: '초 한 개를 꽂고 민준이의 첫 생일 노래를 연습했어요.',
       },
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'myFamily',
         title: '초대장을 보낸 우리 가족',
@@ -2332,7 +2333,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     ],
     sectionStyle: 'rounded',
     sections: [
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'calendar',
         title: '첫 번째 생일',
@@ -2455,7 +2456,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     ],
     sectionStyle: 'outlined',
     sections: [
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'gallery',
         title: '둘이 걸어온 능선',
@@ -2576,7 +2577,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         title: '벽돌 골목의 갤러리홀',
         detail: '붉은 벽돌 건물 2층, 입구에서 맞이할게요.',
       },
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'picture',
         title: '골목 끝 빵집',
@@ -2680,7 +2681,10 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     eyebrow: 'INVITATION',
     heading: '겨울 정원에서',
     message: [
-      '서준과 지우가 겨울 정원에서 작은 예식을 올립니다. 처음 만난 날도 눈이 내렸고, 함께 살 집을 고를 때도 창밖에 나무가 보이면 좋겠다고 했습니다. 그래서 이번 겨울에는 유리로 지은 온실 하나를 빌렸습니다. 긴 식탁에 마주 앉아 따뜻한 차를 나누고, 서로의 얼굴을 오래 보는 하루였으면 합니다. 오셔서 잠깐 앉아 계시다 가 주세요. 한서준 · 윤지우',
+      '서준과 지우가 겨울 정원에서 작은 예식을 올립니다. 처음 만난 날도 눈이 내렸고, 함께 살 집을 고를 때도 창밖에 나무가 보이면 좋겠다고 했습니다.',
+      '그래서 이번 겨울에는 유리로 지은 온실 하나를 빌렸습니다. 긴 식탁에 마주 앉아 따뜻한 차를 나누고, 서로의 얼굴을 오래 보는 하루였으면 합니다.',
+      '오셔서 잠깐 앉아 계시다 가 주세요.',
+      '한서준 · 윤지우',
     ],
     date: '2027-02-06',
     time: '15:00',
@@ -2691,6 +2695,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'coupleIntroduction',
@@ -2774,8 +2779,20 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         preset: 'time',
         title: '예식 안내',
         heading: '조용한 예식을 위해',
-        message:
-          '온실이 넓지 않아 가족과 가까운 분들만 모셨습니다. 휴대폰은 무음으로 두고, 예식 중에는 자리에서 일어나지 않도록 조금만 부탁드립니다. 사진은 예식이 끝나는 대로 다 같이 찍겠습니다.',
+        message: [
+          {
+            label: '자리',
+            body: '온실이 넓지 않아 가족과 가까운 분들만 모셨습니다.',
+          },
+          {
+            label: '예식 중',
+            body: '휴대폰은 무음으로 두고, 예식 중에는 자리에서 일어나지 않도록 조금만 부탁드립니다.',
+          },
+          {
+            label: '사진',
+            body: '사진은 예식이 끝나는 대로 다 같이 찍겠습니다.',
+          },
+        ],
         image: SHOWCASE_PHOTOS.winterGardenTable,
       },
       {
@@ -3015,6 +3032,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   ...exhibitionCollection,
   ...yearEndCollection,
   ...petBirthdayCollection,
+  ...bookLaunchCollection,
 ];
 
 export function getShowcaseInvitation(id: string) {

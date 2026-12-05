@@ -245,6 +245,20 @@ export const SHOWCASE_PHOTOS = {
     'https://lh3.googleusercontent.com/d/1cQw44WyffUeENB-ALhU9C1JK96n0m68O',
   y3BrunchWindow:
     'https://lh3.googleusercontent.com/d/1hMpbgEiYGXA2Wkl-nbrpz6e-bRGSyhp9',
+  // 홈파티 · 겨울밤 전 부치는 집 (showcase-69)
+  jeonCover: '/images/showcase/jeon-cover.webp',
+  jeonTable: '/images/showcase/jeon-table.webp',
+  jeonHands: '/images/showcase/jeon-hands.webp',
+  jeonFriends: '/images/showcase/jeon-friends.webp',
+  jeonWindow: '/images/showcase/jeon-window.webp',
+  jeonDoor: '/images/showcase/jeon-door.webp',
+  // 브라이덜샤워 · 캔들라이트 브라이덜 샤워 (showcase-70)
+  candleShowerCover: '/images/showcase/candle-shower-cover.webp',
+  candleShowerBride: '/images/showcase/candle-shower-bride.webp',
+  candleShowerToast: '/images/showcase/candle-shower-toast.webp',
+  candleShowerTable: '/images/showcase/candle-shower-table.webp',
+  candleShowerNotes: '/images/showcase/candle-shower-notes.webp',
+  candleShowerBar: '/images/showcase/candle-shower-bar.webp',
   // 반려견 첫 생일 본문 사진
   petCover: '/images/showcase/dog-cover.webp',
   petWindow: '/images/showcase/dog-window.webp',
@@ -253,4 +267,10 @@ export const SHOWCASE_PHOTOS = {
   petBrush: '/images/showcase/dog-brush.webp',
   petClose: '/images/showcase/dog-close.webp',
   petNotice: '/images/showcase/dog-close.webp',
+  // 첫 책 출간 기념 낭독회 본문 사진
+  bookTable: '/images/showcase/book-table.webp',
+  bookShelves: '/images/showcase/book-shelves.webp',
+  bookLamp: '/images/showcase/book-lamp.webp',
+  bookManuscript: '/images/showcase/book-manuscript.webp',
+  bookTea: '/images/showcase/book-tea.webp',
 } as const;

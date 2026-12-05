@@ -6,6 +6,10 @@ import {
   ColorPickerChange,
   ColorPickerValue,
 } from '@/components/molecules/color-picker/components/colorPicker.types';
+import {
+  clampCropToImage,
+  coverScale,
+} from '@/components/molecules/picture/photoCrop';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { parseInvitationBackgroundColor } from '@/shared/utils/invitationBackgroundColor';
 
@@ -39,12 +43,8 @@ const getBackgroundObject = (canvas: Canvas | null) => {
     | null;
 };
 
-const getCoverScale = (canvas: Canvas, image: FabricImage) => {
-  const scaleX = canvas.width / image.width;
-  const scaleY = canvas.height / image.height;
-
-  return Math.max(scaleX, scaleY);
-};
+const getCoverScale = (canvas: Canvas, image: FabricImage) =>
+  coverScale(canvas.width, canvas.height, image.width, image.height);
 
 const applyBackgroundTransform = (
   canvas: Canvas,
@@ -55,7 +55,10 @@ const applyBackgroundTransform = (
     scale?: number;
   }
 ) => {
-  const baseScale = image.imageBaseScale ?? getCoverScale(canvas, image);
+  // 배경은 항상 "지금 캔버스를 꽉 채우는 배율"을 기준(100%)으로 삼는다.
+  // 저장된 imageBaseScale을 그대로 쓰면 캔버스 크기가 달라진 초안에서
+  // 배경이 덜/더 확대되어 아래쪽이 비거나 잘린다.
+  const baseScale = getCoverScale(canvas, image);
   const sliderX = clampBackgroundPosition(options?.x ?? image.imageSliderX ?? 0);
   const sliderY = clampBackgroundPosition(options?.y ?? image.imageSliderY ?? 0);
   const sliderScale = clampBackgroundScale(
@@ -163,11 +166,15 @@ export const useFabricBackground = ({ canvas, saveHistory }: Props) => {
         reuseBackground.set({ cropX: 0, cropY: 0 });
       }
       if (crop) {
+        // 자르기 좌표를 사진 경계 안의 정수 픽셀로 고정한다. 소수점/경계 초과 좌표는
+        // fabric이 원본을 잘라 그려 표지 아래쪽이 밀리거나 비는 원인이 된다.
+        const original = nextImage.getOriginalSize();
+        const safeCrop = clampCropToImage(crop, original.width, original.height);
         nextImage.set({
-          cropX: crop.x,
-          cropY: crop.y,
-          width: crop.width,
-          height: crop.height,
+          cropX: safeCrop.x,
+          cropY: safeCrop.y,
+          width: safeCrop.width,
+          height: safeCrop.height,
         });
       }
 

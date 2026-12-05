@@ -67,6 +67,39 @@ function ChipCarousel({
 
   const isVertical = options?.axis === 'y';
 
+  const revealSlide = (event: React.MouseEvent<HTMLDivElement>) => {
+    const target = event.target;
+    if (!emblaApi || !(target instanceof Node)) return;
+    const slide = emblaApi.slideNodes().find(item => item.contains(target));
+    if (!slide) return;
+
+    const viewport = event.currentTarget;
+    const viewportBounds = viewport.getBoundingClientRect();
+    const slideBounds = slide.getBoundingClientRect();
+    const fromTop = slideBounds.top - viewportBounds.top;
+    const fromBottom = slideBounds.bottom - viewportBounds.bottom;
+    if (fromTop >= -1 && fromBottom <= 1) return;
+
+    const scrollRange =
+      emblaApi.containerNode().scrollHeight - viewport.clientHeight;
+    if (scrollRange <= 0) return;
+
+    // 가려진 거리를 Embla의 진행률로 바꿔 항목이 보이는 가장 가까운 위치를 찾는다.
+    const towardBottom = fromTop >= -1;
+    const offset = towardBottom ? fromBottom : fromTop;
+    const targetProgress = emblaApi.scrollProgress() + offset / scrollRange;
+    const tolerance = 1 / scrollRange;
+    const snaps = emblaApi.scrollSnapList();
+    const snapIndex = towardBottom
+      ? snaps.findIndex(snap => snap >= targetProgress - tolerance)
+      : snaps.findLastIndex(snap => snap <= targetProgress + tolerance);
+    const endIndex = towardBottom ? snaps.length - 1 : 0;
+    const reducedMotion = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    emblaApi.scrollTo(snapIndex === -1 ? endIndex : snapIndex, reducedMotion);
+  };
+
   return (
     <div className={cn('min-w-0 flex-1', className)}>
       <div
@@ -117,7 +150,11 @@ function ChipCarousel({
           )}
         </AnimatePresence>
         <div className="flex-1  w-full">
-          <div ref={emblaRef} className="overflow-hidden">
+          <div
+            ref={emblaRef}
+            onClick={isVertical ? revealSlide : undefined}
+            className="overflow-hidden"
+          >
             <div className={cn('flex gap-1.5 max-h-94', parentClassName)}>
               {children}
             </div>

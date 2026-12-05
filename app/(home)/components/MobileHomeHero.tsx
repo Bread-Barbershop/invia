@@ -170,7 +170,11 @@ function MobileHomeHero() {
             </div>
           </section>
 
-          <h2 className="sr-only">대표 초대장 디자인</h2>
+          {/*
+           * 문서당 h2는 하나만 둔다. 모바일 분기는 데스크톱 분기와 함께 DOM에 있으므로
+           * 같은 h2를 또 두면 문서 개요가 중복되고, 화면에 보이지 않는 분기 때문에
+           * 제목 목록에도 같은 말이 두 번 생긴다. 카드 묶음은 role=group의 이름으로 묶는다. (NEW-45)
+           */}
           <MobileShowcaseCardStack
             cards={showcaseCards}
             onPreview={openPreview}

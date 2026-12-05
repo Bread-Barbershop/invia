@@ -9,6 +9,7 @@ import { cn } from '@/shared/utils/cn';
 import { copyClipboardText } from '@/shared/utils/copyClipboardText';
 
 import { buildStationMapSearchUrl, safeNavigationUrl } from './navigationUrl';
+import { sanitizeTransportationText } from './sanitizeTransportationText';
 import styles from './transportationPreview.module.css';
 import { buildTransportationSummary } from './transportationSummary';
 
@@ -35,17 +36,32 @@ export function TransportationPreview({
   } | null>(null);
   const statusKeyRef = useRef(0);
 
+  // 저장된 초대장에 남아 있는 제어 문자도 하객 화면에서 빈 네모(□)로 보이지 않게 한다.
+  const text = (value?: string) => sanitizeTransportationText(value ?? '');
   const sections = [
     {
       label: '지하철',
       lines: [
-        [props.subwayLine, props.subwayStation, props.subwayExit].filter(Boolean).join(' · '),
-        props.subwayWalk,
+        [text(props.subwayLine), text(props.subwayStation), text(props.subwayExit)]
+          .filter(Boolean)
+          .join(' · '),
+        text(props.subwayWalk),
       ].filter(Boolean),
     },
-    { label: '버스', lines: [props.busRoutes].filter(Boolean) },
-    { label: '셔틀버스', lines: [props.shuttleStop, props.shuttleInterval].filter(Boolean) },
-    { label: '자가용 / 주차', lines: [props.parkingHours, props.alternativeParking].filter(Boolean) },
+    {
+      label: '버스',
+      lines: [text(props.busRoutes)].filter(Boolean),
+    },
+    {
+      label: '셔틀버스',
+      lines: [text(props.shuttleStop), text(props.shuttleInterval)].filter(Boolean),
+    },
+    {
+      label: '자가용 / 주차',
+      lines: [text(props.parkingHours), text(props.alternativeParking)].filter(
+        Boolean
+      ),
+    },
   ].filter(section => section.lines.length > 0);
   const navigationUrl = safeNavigationUrl(props.navigationUrl);
   const stationSearchUrl = navigationUrl
@@ -78,7 +94,7 @@ export function TransportationPreview({
       matchBodyFontSize
       className={className}
       titleClassName={titleClassName}
-      mainTitle={props.title}
+      mainTitle={text(props.title)}
       mainTitleDefault="오시는 길 안내"
       {...rest}
     >
