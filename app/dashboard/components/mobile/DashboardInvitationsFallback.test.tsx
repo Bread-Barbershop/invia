@@ -38,7 +38,7 @@ describe('대시보드 로딩 자리', () => {
 
     expect(
       container.querySelector('[data-desktop-skeleton]')?.parentElement
-    ).toHaveClass('hidden', 'min-[1340px]:block');
+    ).toHaveClass('hidden', 'min-[1340px]:contents');
     expect(
       container.querySelector('[data-mobile-dashboard-skeleton]')
     ).not.toBeInTheDocument();

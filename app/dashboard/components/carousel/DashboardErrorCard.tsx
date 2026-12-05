@@ -2,12 +2,11 @@
 
 import { CloudOff, Loader2 } from 'lucide-react';
 
-import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
-
 import { getDashboardLoadErrorDescription } from '../../dashboardErrorMessages';
 
 import {
   dashboardCarouselLayout,
+  dashboardCarouselStageStyle,
   dashboardCarouselVars,
 } from './carouselLayout';
 
@@ -31,10 +30,7 @@ function DashboardErrorCard({
   return (
     <section
       className="relative left-1/2 w-screen -translate-x-1/2"
-      style={{
-        height: dashboardCarouselLayout.dashboardStageHeight,
-        minWidth: DESKTOP_CONTENT_MIN_WIDTH,
-      }}
+      style={dashboardCarouselStageStyle}
     >
       <div
         className="h-full w-full overflow-hidden"
