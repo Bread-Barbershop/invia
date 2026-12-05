@@ -26,6 +26,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'myChild',
@@ -176,6 +177,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'calendar',
@@ -295,6 +297,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'countdown',
@@ -445,6 +448,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'notice',
@@ -574,6 +578,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'picture',
@@ -701,6 +706,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'myChild',
@@ -836,6 +842,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'myFamily',
@@ -970,7 +977,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
       '2월 20일 낮, 잠깐 들러 도윤이 얼굴 한 번 봐 주세요.',
     ],
     sections: [
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'myChild',
         title: '도윤이의 첫 겨울',
@@ -1109,7 +1116,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
       '12월 27일 저녁, 잠깐 들러 온이 얼굴 한 번 봐 주세요.',
     ],
     sections: [
-      { component: 'greeting' },
+      { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'myChild',
         title: '온이의 백 번째 날',

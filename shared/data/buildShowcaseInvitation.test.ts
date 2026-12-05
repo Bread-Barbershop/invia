@@ -11,6 +11,8 @@ import {
   SHOWCASE_INVITATIONS,
 } from './showcaseInvitations';
 
+import type { JSONContent } from '@tiptap/core';
+
 describe('첫 화면 초대장 샘플', () => {
   it('모든 카드가 고유한 본문과 일대일로 연결된다', () => {
     expect(showcaseItems.length).toBeGreaterThanOrEqual(60);
@@ -49,7 +51,7 @@ describe('첫 화면 초대장 샘플', () => {
     const legacyGreeting = buildShowcaseInvitation(
       legacyMultiParagraphDesign
     ).blocks.find(block => block.component === 'greeting');
-    expect(legacyGreeting?.props.paragraphLayout).toBeNull();
+    expect(legacyGreeting?.props.paragraphLayout).toBe('letter');
 
     const notice = blocks.find(block => block.component === 'notice');
     expect(notice?.props.noticeList?.[0]?.layout).toBe('labeled');
@@ -90,6 +92,66 @@ describe('첫 화면 초대장 샘플', () => {
     expect(notice?.props.noticeList?.[0]?.content.messageHtml).toContain(
       '<strong>좌석</strong>'
     );
+  });
+
+  it('모든 쇼케이스 인사말은 문단 사이 여백이 생기는 편지 레이아웃을 쓴다', () => {
+    // paragraphLayout 이 없으면 본문 문단이 0px로 붙어 한 덩어리처럼 보인다.
+    const layouts = SHOWCASE_INVITATIONS.map(design => ({
+      id: design.id,
+      layout:
+        buildShowcaseInvitation(design).blocks.find(
+          block => block.component === 'greeting'
+        )?.props.paragraphLayout ?? null,
+    }));
+    expect(layouts.filter(row => row.layout !== 'letter')).toEqual([]);
+  });
+
+  it('인사말은 한 문단이 너무 길어지지 않게 문장 묶음으로 나뉜다', () => {
+    const problems = SHOWCASE_INVITATIONS.flatMap(design => {
+      const greeting = buildShowcaseInvitation(design).blocks.find(
+        block => block.component === 'greeting'
+      );
+      const paragraphs = greeting?.props.messageJson?.content ?? [];
+      const tooLong = paragraphs
+        .map((paragraph: JSONContent) =>
+          (paragraph.content ?? []).map(node => node.text ?? '').join('')
+        )
+        .filter(text => text.length > 150);
+      return paragraphs.length === design.message.length && !tooLong.length
+        ? []
+        : [
+            {
+              id: design.id,
+              paragraphs: paragraphs.length,
+              expected: design.message.length,
+              tooLong,
+            },
+          ];
+    });
+    expect(problems).toEqual([]);
+  });
+
+  it('라벨형 공지는 항목명이 굵게 선 문단으로 나뉜다', () => {
+    const labeledNotices = SHOWCASE_INVITATIONS.flatMap(design =>
+      design.sections.flatMap(section =>
+        section.component === 'notice' && Array.isArray(section.message)
+          ? [{ design, messageCount: section.message.length }]
+          : []
+      )
+    );
+    expect(labeledNotices.length).toBeGreaterThanOrEqual(3);
+
+    const problems = labeledNotices.flatMap(({ design, messageCount }) => {
+      const notice = buildShowcaseInvitation(design).blocks.find(
+        block => block.component === 'notice'
+      );
+      const item = notice?.props.noticeList?.[0];
+      const paragraphs = item?.content.messageJson?.content?.length ?? 0;
+      return item?.layout === 'labeled' && paragraphs === messageCount
+        ? []
+        : [{ id: design.id, layout: item?.layout, paragraphs, messageCount }];
+    });
+    expect(problems).toEqual([]);
   });
 
   it('문자열 관람 안내는 기존 한 문단 형태로 계속 생성된다', () => {
