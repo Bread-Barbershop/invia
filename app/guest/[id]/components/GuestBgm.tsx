@@ -6,14 +6,17 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BgmPlaybackHint } from '@/components/organisms/bgm/components/BgmPlaybackHint';
 import BgmToggleButton from '@/components/organisms/bgm/components/BgmToggleButton';
 import { BGM_LIST } from '@/components/organisms/bgm/data/bgmList';
+import { ReadingModeToolbar } from '@/features/invitation/reading/InvitationReadingMode';
 
 import type { GuestBgm as GuestBgmData } from '../types/guestTypes';
+import type { ReactNode } from 'react';
 
 interface GuestBgmProps {
   bgm: GuestBgmData;
   mode?: 'guest' | 'dashboard-preview';
   previewFolderId?: string;
   localAudioSrc?: string | null;
+  readingToggle?: ReactNode;
 }
 
 const USER_BGM_ID = 'user-bgm';
@@ -51,6 +54,7 @@ function GuestBgm({
   mode = 'guest',
   previewFolderId,
   localAudioSrc,
+  readingToggle,
 }: GuestBgmProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isOn, setIsOn] = useState(false);
@@ -217,35 +221,46 @@ function GuestBgm({
     setIsOn(prev => !prev);
   };
   const isDashboardPreview = mode === 'dashboard-preview';
+  const bgmToggle = selectedAudioSrc && (
+    <BgmToggleButton
+      inline={Boolean(readingToggle)}
+      className={
+        isDashboardPreview && !readingToggle
+          ? `${PREVIEW_CONTROL_TOP} !right-[var(--phone-frame-bgm-right,2rem)]`
+          : ''
+      }
+      isOn={isOn}
+      onToggle={handleToggle}
+    />
+  );
 
   return (
     <>
       <audio ref={audioRef} preload="none" />
-      {selectedAudioSrc && (
-        <>
-          {isPosterReady && (
-            <BgmPlaybackHint
-              className={
-                isDashboardPreview
-                  ? `${PREVIEW_CONTROL_TOP} !right-[calc(var(--phone-frame-bgm-right,2rem)+40px)] !bg-white/72 !text-text-plain
-                    in-[.phone-preview-frame]:h-auto! in-[.phone-preview-frame]:min-h-8
-                    in-[.phone-preview-frame]:max-w-[calc(100%-var(--phone-frame-bgm-right)-48px)]
-                    in-[.phone-preview-frame]:px-[min(0.75rem,3%)]! in-[.phone-preview-frame]:py-1`
-                  : ''
-              }
-              isDismissed={isHintDismissed}
-            />
-          )}
-          <BgmToggleButton
-            className={
-              isDashboardPreview
-                ? `${PREVIEW_CONTROL_TOP} !right-[var(--phone-frame-bgm-right,2rem)]`
+      {readingToggle ? (
+        <ReadingModeToolbar phoneFrame={isDashboardPreview}>
+          {readingToggle}
+          {bgmToggle}
+        </ReadingModeToolbar>
+      ) : (
+        bgmToggle
+      )}
+      {selectedAudioSrc && isPosterReady && (
+        <BgmPlaybackHint
+          className={
+            readingToggle
+              ? isDashboardPreview
+                ? '!top-[calc(var(--phone-frame-bgm-top,2rem)+38px)] !right-[var(--phone-frame-bgm-right,2rem)]'
+                : '!top-[56px] !right-4'
+              : isDashboardPreview
+                ? `${PREVIEW_CONTROL_TOP} !right-[calc(var(--phone-frame-bgm-right,2rem)+40px)] !bg-white/72 !text-text-plain
+                  in-[.phone-preview-frame]:h-auto! in-[.phone-preview-frame]:min-h-8
+                  in-[.phone-preview-frame]:max-w-[calc(100%-var(--phone-frame-bgm-right)-48px)]
+                  in-[.phone-preview-frame]:px-[min(0.75rem,3%)]! in-[.phone-preview-frame]:py-1`
                 : ''
-            }
-            isOn={isOn}
-            onToggle={handleToggle}
-          />
-        </>
+          }
+          isDismissed={isHintDismissed}
+        />
       )}
     </>
   );

@@ -212,7 +212,8 @@ export const PicturePopViewer = ({
                 {/* 현재 사진과 양옆 사진은 미리 불러와 넘길 때 비지 않게 합니다. */}
                 <GalleryImage
                   src={src}
-                  alt={`팝업 이미지 ${idx + 1}`}
+                  alt={`갤러리 사진 ${idx + 1} / ${images.length}`}
+                  errorLabel={`갤러리 사진 ${idx + 1} / ${images.length}을 불러오지 못했어요`}
                   loading={
                     Math.abs(idx - selectedIndex) <= 1 ? 'eager' : 'lazy'
                   }
@@ -239,10 +240,20 @@ export const PicturePopViewer = ({
         )}
       </div>
 
-      {/* 페이지 인디케이터 (1 / 5) */}
+      {/* 페이지 인디케이터 (1 / 5) — 넘길 때마다 화면 읽기 프로그램에도 알린다. */}
       {images.length > 1 && (
-        <div className="mt-3 px-3 py-1 bg-black/50 backdrop-blur-sm text-white/90 text-xs font-medium rounded-full pointer-events-none">
-          {selectedIndex + 1} / {images.length}
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="mt-3 px-3 py-1 bg-black/50 backdrop-blur-sm text-white/90 text-xs font-medium rounded-full pointer-events-none"
+        >
+          <span aria-hidden="true">
+            {selectedIndex + 1} / {images.length}
+          </span>
+          <span className="sr-only">
+            총 {images.length}장 중 {selectedIndex + 1}번째 사진
+          </span>
         </div>
       )}
     </div>,

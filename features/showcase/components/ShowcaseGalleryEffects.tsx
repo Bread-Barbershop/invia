@@ -3,16 +3,13 @@
 import { Play, RotateCcw, Sparkles } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import {
-  InvitationVisualEffects,
-  type InvitationOpeningPoster,
-} from '@/components/organisms/visualEffects/VisualEffectsPreview';
+import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
 import {
   SHOWCASE_CATEGORY_LABELS,
   type ShowcaseInvitation,
 } from '@/shared/data/showcaseInvitations';
+import { showcaseOpeningSample } from '@/shared/data/showcaseOpeningSamples';
 import { showcaseStampCrop } from '@/shared/data/showcaseOpeningStampCrops';
-import { getShowcaseOriginalTemplate } from '@/shared/data/showcaseOriginalTemplates';
 import { DEFAULT_SHOWCASE_COUPLE } from '@/shared/data/showcaseSections';
 import {
   AMBIENT_EFFECT_OPTIONS,
@@ -20,77 +17,50 @@ import {
   type AmbientEffect,
 } from '@/shared/utils/invitationEffects';
 import {
-  INVITATION_OPENING_OPTIONS,
+  applyInvitationMotionPreset,
+  INVITATION_MOTION_PRESETS,
+  normalizeInvitationMotionPreset,
+  type InvitationMotionPresetId,
+} from '@/shared/utils/invitationMotionPresets';
+import {
+  INVITATION_OPENINGS,
+  OPENING_GROUPS,
   POSTAL_OPENING_OCCASIONS,
-  type AdvancedOpening,
   type InvitationOpening,
 } from '@/shared/utils/invitationOpenings';
 
-import { SHOWCASE_AMBIENT_ATTRIBUTE } from './showcaseAmbientPreview';
+import {
+  SHOWCASE_AMBIENT_ATTRIBUTE,
+  SHOWCASE_AMBIENT_MOTION_ATTRIBUTE,
+} from './showcaseAmbientPreview';
 
 import type { MouseEvent, ReactNode, RefObject } from 'react';
 
-const OPENING_SAMPLES: Partial<
-  Record<
-    string,
-    InvitationOpeningPoster & { opening: AdvancedOpening; color?: string }
-  >
-> = {
-  'showcase-1': {
-    opening: 'polaroid',
-    posterNames: ['MIN SUNG', 'AH HYUN'],
-    posterDate: '17.03.2026',
-    posterPhotoCrop: {
-      x: 32 / 375,
-      y: 185 / 812,
-      width: 311 / 375,
-      height: 311 / 812,
-    },
-  },
-  'showcase-2': {
-    opening: 'handwriting',
-    color: '#ffffff',
-    posterNames: ['박민성', '김아현'],
-    posterOccasion: 'Wedding Day',
-    posterDate: '2026.03.03',
-    posterPhotoCrop: {
-      x: 20 / 375,
-      y: 104 / 812,
-      width: 335 / 375,
-      height: 595 / 812,
-    },
-  },
-  'showcase-3': {
-    opening: 'dreamBlur',
-    posterTitle: 'MINSUNG PARK & AHHYUN KIM',
-    posterOccasion: 'Wedding Day',
-    posterDate: 'August 11, 2026',
-    photoUrl: '/templates/artwork/wedding_03-photo.webp',
-  },
-  'showcase-25': {
-    opening: 'gift',
-    // firstBirthday_03.webp의 750 × 1624 표지 안에 있는 사진 영역입니다.
-    posterPhotoCrop: {
-      x: 99 / 750,
-      y: 480 / 1624,
-      width: 552 / 750,
-      height: 605 / 1624,
-    },
-  },
-  'showcase-31': {
-    opening: 'birthdayPost',
-    posterNames: ['민준'],
-    posterOccasion: '첫돌 우체국',
-    posterDate: '2027.05.15',
-    posterPhotoCrop: {
-      x: 59 / 375,
-      y: 233 / 812,
-      width: 257 / 375,
-      height: 250 / 812,
-    },
-  },
-  'showcase-44': { opening: 'ribbon', posterTitle: '민서와 지훈' },
+const galleryGroupPreference: Partial<Record<InvitationOpening, string>> = {
+  cinematic: 'photo',
+  crayonDiary: 'party',
+  floatingBalloons: 'party',
+  verticalLetter: 'traditional',
 };
+
+const galleryOpeningGroups = OPENING_GROUPS.map(group => ({
+  ...group,
+  openings: group.openings.filter(opening => {
+    const category =
+      galleryGroupPreference[opening] ??
+      OPENING_GROUPS.find(candidate => candidate.openings.includes(opening))
+        ?.id;
+    return category === group.id;
+  }),
+})).filter(group => group.openings.length > 0);
+
+const galleryAmbientGroups = Array.from(
+  new Set(
+    AMBIENT_EFFECT_OPTIONS.flatMap(option =>
+      'group' in option ? [option.group] : []
+    )
+  )
+);
 
 const OPENING_OCCASIONS = {
   ...SHOWCASE_CATEGORY_LABELS,
@@ -110,16 +80,24 @@ export default function ShowcaseGalleryEffects({
   design: ShowcaseInvitation;
   iframeRef: RefObject<HTMLIFrameElement | null>;
 }) {
-  const sample = OPENING_SAMPLES[design.id];
-  const recommendedOpening = sample?.opening;
+  const sample = showcaseOpeningSample(design.id);
+  const recommendedOpening = sample.opening;
   const [opening, setOpening] = useState<InvitationOpening>(
     recommendedOpening ?? 'envelope'
   );
   const [playedOpening, setPlayedOpening] = useState<InvitationOpening>();
   const [previewing, setPreviewing] = useState(false);
   const [ambient, setAmbient] = useState<AmbientEffect | ''>('');
+  const [signature, setSignature] = useState<InvitationMotionPresetId | ''>('');
+  const signatureSettings =
+    signature && applyInvitationMotionPreset(signature, undefined, design.type);
+  const ambientMotion =
+    signatureSettings && signatureSettings.ambientEffect === ambient
+      ? signatureSettings.ambientMotion
+      : undefined;
   const contentRef = useRef<HTMLDivElement>(null);
   const playButtonRef = useRef<HTMLButtonElement>(null);
+  const effectOptionsRef = useRef<HTMLDetailsElement>(null);
   const completeOpening = useCallback(() => {
     setPreviewing(false);
     playButtonRef.current?.focus({ preventScroll: true });
@@ -136,22 +114,29 @@ export default function ShowcaseGalleryEffects({
     section => section.component === 'organizerInformation'
   );
   const postal = opening === 'birthdayPost';
-  const coupleNames =
-    postal && couple
-      ? [
-          couple.groom ?? DEFAULT_SHOWCASE_COUPLE.groom,
-          couple.bride ?? DEFAULT_SHOWCASE_COUPLE.bride,
-        ]
-      : [couple?.groom, couple?.bride];
+  const coupleNames = couple
+    ? [
+        couple.groom ?? DEFAULT_SHOWCASE_COUPLE.groom,
+        couple.bride ?? DEFAULT_SHOWCASE_COUPLE.bride,
+      ]
+    : [];
   const names =
     sample?.posterNames ??
     [...coupleNames, child?.name].filter((name): name is string =>
       Boolean(name)
     );
+  const personalEvent = [
+    'wedding',
+    'firstBirthday',
+    'birthday',
+    'bridalShower',
+  ].some(type => type === design.type);
   const posterTitle =
     sample?.posterTitle ??
     (names.join(' · ') ||
-      (postal ? organizer?.organizer || design.heading : design.name));
+      (postal || !personalEvent
+        ? organizer?.organizer || design.heading
+        : undefined));
   const posterOccasion =
     postal && sample?.opening !== 'birthdayPost'
       ? POSTAL_OPENING_OCCASIONS[design.type]
@@ -167,14 +152,42 @@ export default function ShowcaseGalleryEffects({
       const root = frame?.contentDocument?.documentElement;
       if (ambient) root?.setAttribute(SHOWCASE_AMBIENT_ATTRIBUTE, ambient);
       else root?.removeAttribute(SHOWCASE_AMBIENT_ATTRIBUTE);
+      if (ambientMotion)
+        root?.setAttribute(
+          SHOWCASE_AMBIENT_MOTION_ATTRIBUTE,
+          JSON.stringify(ambientMotion)
+        );
+      else root?.removeAttribute(SHOWCASE_AMBIENT_MOTION_ATTRIBUTE);
     }
     syncAmbientPreview();
     frame?.addEventListener('load', syncAmbientPreview);
-    return () => frame?.removeEventListener('load', syncAmbientPreview);
-  }, [ambient, iframeRef]);
+    return () => {
+      frame?.removeEventListener('load', syncAmbientPreview);
+      const root = frame?.contentDocument?.documentElement;
+      root?.removeAttribute(SHOWCASE_AMBIENT_ATTRIBUTE);
+      root?.removeAttribute(SHOWCASE_AMBIENT_MOTION_ATTRIBUTE);
+    };
+  }, [ambient, ambientMotion, iframeRef]);
+
+  function changeSignature(value: string) {
+    const id = normalizeInvitationMotionPreset(value);
+    setSignature(id ?? '');
+    const preset =
+      id && applyInvitationMotionPreset(id, undefined, design.type);
+    if (!preset) {
+      setOpening(recommendedOpening ?? 'envelope');
+      setAmbient('');
+      return;
+    }
+    setOpening(preset.opening ?? 'envelope');
+    setAmbient(
+      preset.ambientEffect === 'blocks' ? '' : (preset.ambientEffect ?? '')
+    );
+  }
 
   function playOpening(event: MouseEvent<HTMLButtonElement>) {
     if (opening === 'direct' || previewing) return;
+    if (effectOptionsRef.current) effectOptionsRef.current.open = false;
     event.currentTarget.focus({ preventScroll: true });
     iframeRef.current?.contentDocument?.scrollingElement?.scrollTo({
       top: 0,
@@ -196,15 +209,28 @@ export default function ShowcaseGalleryEffects({
           className="min-h-11 min-w-0 flex-1 cursor-pointer rounded-lg border border-black/12 bg-white px-2 text-[12px] font-semibold text-text-plain focus-visible:outline-2 disabled:cursor-default min-[800px]:min-h-9"
           value={opening}
           disabled={previewing}
-          onChange={event =>
-            setOpening(event.currentTarget.value as InvitationOpening)
-          }
+          onChange={event => {
+            setSignature('');
+            setOpening(event.currentTarget.value as InvitationOpening);
+          }}
         >
-          {INVITATION_OPENING_OPTIONS.map(({ value, label }) => (
+          {(['direct', 'envelope'] as const).map(value => (
             <option key={value} value={value}>
-              {label}
-              {value === recommendedOpening ? ' · 추천' : ''}
+              {INVITATION_OPENINGS[value].label}
             </option>
+          ))}
+          {galleryOpeningGroups.map(group => (
+            <optgroup key={group.id} label={group.label}>
+              {group.openings.map(value => (
+                <option key={value} value={value}>
+                  {INVITATION_OPENINGS[value].label}
+                  {value === recommendedOpening ||
+                  (value === 'memoryCollage' && !!sample.photoUrls?.length)
+                    ? ' · 추천'
+                    : ''}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
         <button
@@ -221,32 +247,59 @@ export default function ShowcaseGalleryEffects({
           />
           {replay ? '다시 보기' : '오프닝 체험'}
         </button>
-        <details className="relative shrink-0">
+        <details ref={effectOptionsRef} className="relative shrink-0">
           <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center gap-1 rounded-lg px-2 text-[12px] font-semibold whitespace-nowrap text-black/70 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 min-[800px]:min-h-9 [&::-webkit-details-marker]:hidden">
             <Sparkles
               size={14}
               aria-hidden="true"
               className="max-[359px]:hidden"
             />
-            배경
+            배경·조합
           </summary>
-          <label className="absolute right-0 top-full mt-1 grid w-44 gap-2 rounded-xl border border-black/10 bg-[#F5F4F0] p-3 text-[12px] font-semibold shadow-lg">
-            배경 효과
-            <select
-              className="min-h-11 w-full cursor-pointer rounded-lg border border-black/12 bg-white px-2 focus-visible:outline-2 min-[800px]:min-h-9"
-              value={ambient}
-              onChange={event =>
-                setAmbient(event.currentTarget.value as AmbientEffect | '')
-              }
-            >
-              <option value="">템플릿 기본</option>
-              {AMBIENT_EFFECT_OPTIONS.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="absolute right-0 top-full mt-1 grid w-48 gap-3 rounded-xl border border-black/10 bg-[#F5F4F0] p-3 text-[12px] font-semibold shadow-lg">
+            <label className="grid gap-1.5">
+              시그니처 조합
+              <select
+                className="min-h-11 w-full cursor-pointer rounded-lg border border-black/12 bg-white px-2 focus-visible:outline-2 min-[800px]:min-h-9"
+                value={signature}
+                disabled={previewing}
+                onChange={event => changeSignature(event.currentTarget.value)}
+              >
+                <option value="">직접 선택</option>
+                {INVITATION_MOTION_PRESETS.map(({ id, label }) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-1.5">
+              배경 효과
+              <select
+                className="min-h-11 w-full cursor-pointer rounded-lg border border-black/12 bg-white px-2 focus-visible:outline-2 min-[800px]:min-h-9"
+                value={ambient}
+                disabled={previewing}
+                onChange={event => {
+                  setSignature('');
+                  setAmbient(event.currentTarget.value as AmbientEffect | '');
+                }}
+              >
+                <option value="">템플릿 기본</option>
+                <option value="none">없음</option>
+                {galleryAmbientGroups.map(group => (
+                  <optgroup key={group} label={group}>
+                    {AMBIENT_EFFECT_OPTIONS.filter(
+                      option => 'group' in option && option.group === group
+                    ).map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          </div>
         </details>
       </div>
       <div className="relative isolate min-h-0 flex-1 overflow-hidden">
@@ -257,23 +310,34 @@ export default function ShowcaseGalleryEffects({
           <InvitationVisualEffects
             effects={resolveInvitationEffects(
               {
+                ...(signatureSettings || {}),
                 opening,
-                openingColor: isOfficialSample ? sample?.color : undefined,
+                openingColor: signatureSettings
+                  ? signatureSettings.openingColor
+                  : isOfficialSample
+                    ? sample.color
+                    : undefined,
+                ambientEffect: ambient || undefined,
+                ambientMotion,
+                ambientPhase: 'opening',
               },
               []
             )}
             scope="frame"
             contentRef={contentRef}
             backgroundColor={design.palette[0]}
-            posterUrl={getShowcaseOriginalTemplate(design.id)?.thumbnailUrl}
+            posterUrl={sample.posterUrl}
             posterTitle={posterTitle}
             posterNames={names.length ? names : undefined}
             posterOccasion={posterOccasion}
             posterDate={sample?.posterDate ?? design.date}
-            posterEventType={postal ? design.type : undefined}
+            posterEventType={design.type}
             posterPhotoCrop={sample?.posterPhotoCrop}
             stampCrop={postal ? showcaseStampCrop(design.id) : undefined}
             photoUrl={postal ? undefined : sample?.photoUrl}
+            photoUrls={
+              opening === 'memoryCollage' ? sample.photoUrls : undefined
+            }
             galleryPreview={isOfficialSample}
             onOpeningComplete={completeOpening}
           />

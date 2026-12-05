@@ -1,86 +1,87 @@
 'use client';
 
-import { lazy, Suspense, useLayoutEffect, useRef } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useState,
+} from 'react';
 
+import type { ResolvedInvitationEffects } from '@/shared/utils/invitationEffects';
 import type { AdvancedOpening } from '@/shared/utils/invitationOpenings';
+import type { OpeningCustomization } from '@/shared/utils/openingCustomization';
 
+import { OpeningLoading } from './OpeningLoading';
+import { useOpeningDialog } from './useOpeningDialog';
+
+import type { CanvasOpening as CanvasOpeningView } from './openings/CanvasOpening';
 import type { InvitationOpeningPoster } from './VisualEffectsPreview';
-import type { RefObject } from 'react';
+import type { ComponentProps, ComponentType, RefObject } from 'react';
+
+const OPENING_LOAD_TIMEOUT_MS = 8_000;
 
 type CanvasOpeningOverlayProps = InvitationOpeningPoster & {
   kind: AdvancedOpening;
   color: string;
   message?: string;
   speed: number;
+  customization?: OpeningCustomization;
   onComplete: () => void;
-  showPlaybackControls?: boolean;
+  openingAtmosphere?: ResolvedInvitationEffects;
 };
 
-function OpeningFallback({ onComplete }: { onComplete: () => void }) {
-  return (
-    <div className="absolute inset-0 flex items-end justify-center bg-[#f7f3ed] p-8">
-      <button
-        type="button"
-        className="min-h-11 rounded-full border border-black/15 bg-white px-6 text-sm text-neutral-800"
-        data-invia-opening-action
-        onClick={onComplete}
-      >
-        건너뛰기
-      </button>
-    </div>
-  );
+function OpeningUnavailable({ onComplete }: { onComplete: () => void }) {
+  useEffect(() => {
+    onComplete();
+  }, [onComplete]);
+  return null;
 }
 
-const CanvasOpening = lazy(() =>
+const CanvasOpening = lazy<
+  ComponentType<ComponentProps<typeof CanvasOpeningView>>
+>(() =>
   import('./openings/CanvasOpening').then(
     module => ({ default: module.CanvasOpening }),
-    () => ({ default: OpeningFallback })
+    () => ({ default: OpeningUnavailable })
   )
 );
 
 export function CanvasOpeningOverlay({
   contained,
   contentRef,
+  onComplete,
   ...props
 }: CanvasOpeningOverlayProps & {
   contained: boolean;
   contentRef?: RefObject<HTMLElement | null>;
 }) {
-  const overlayRef = useRef<HTMLDialogElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
+  const { dialogRef, frameRef } = useOpeningDialog(contained, contentRef);
+  const [sceneReady, setSceneReady] = useState(false);
+  const handleReady = useCallback(() => setSceneReady(true), []);
+  const completeOnTimeout = useEffectEvent(onComplete);
 
-  useLayoutEffect(() => {
-    if (contained) {
-      const previousFocus = document.activeElement;
-      const content = contentRef?.current;
-      const wasInert = content?.hasAttribute('inert') ?? false;
-      content?.setAttribute('inert', '');
-      frameRef.current
-        ?.querySelector<HTMLElement>('[data-invia-opening-action]')
-        ?.focus({ preventScroll: true });
-      return () => {
-        content?.toggleAttribute('inert', wasInert);
-        if (previousFocus instanceof HTMLElement) {
-          previousFocus.focus({ preventScroll: true });
-        }
-      };
-    }
-
-    const dialog = overlayRef.current;
-    if (!dialog) return;
-    dialog.showModal();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      dialog.close();
-    };
-  }, [contained, contentRef]);
+  useEffect(() => {
+    if (sceneReady) return;
+    const timeout = window.setTimeout(
+      () => completeOnTimeout(),
+      OPENING_LOAD_TIMEOUT_MS
+    );
+    return () => window.clearTimeout(timeout);
+  }, [sceneReady]);
 
   const stage = (
-    <Suspense fallback={<OpeningFallback onComplete={props.onComplete} />}>
-      <CanvasOpening {...props} />
-    </Suspense>
+    <>
+      <Suspense fallback={null}>
+        <CanvasOpening
+          {...props}
+          onReady={handleReady}
+          onComplete={onComplete}
+        />
+      </Suspense>
+      {!sceneReady && <OpeningLoading />}
+    </>
   );
 
   if (contained) {
@@ -89,12 +90,13 @@ export function CanvasOpeningOverlay({
         ref={frameRef}
         role="dialog"
         aria-label="초대장 오프닝"
-        className="absolute inset-0 z-[61] overflow-hidden"
+        tabIndex={-1}
+        className="absolute inset-0 z-[61] overflow-hidden outline-none"
         onKeyDown={event => {
           if (event.key !== 'Escape') return;
           event.preventDefault();
           event.stopPropagation();
-          props.onComplete();
+          onComplete();
         }}
       >
         {stage}
@@ -104,13 +106,14 @@ export function CanvasOpeningOverlay({
 
   return (
     <dialog
-      ref={overlayRef}
+      ref={dialogRef}
       aria-label="초대장 오프닝"
       aria-modal="true"
+      data-invia-opening-dialog=""
       className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-transparent"
       onCancel={event => {
         event.preventDefault();
-        props.onComplete();
+        onComplete();
       }}
     >
       {stage}

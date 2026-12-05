@@ -7,9 +7,13 @@ import InvitationPreviewButton from './InvitationPreviewButton';
 const mockExport = jest.fn(() => ({
   dataUrl: 'data:image/webp;base64,current-poster',
 }));
+const mockExportIntersectedJSON = jest.fn(() => undefined);
 jest.mock('@/widgets/mainPoster/context/FabricContext', () => ({
   useFabricViewContext: () => ({ canvas: {} }),
-  useFabricActionsContext: () => ({ exportCanvasPreview: mockExport }),
+  useFabricActionsContext: () => ({
+    exportCanvasPreview: mockExport,
+    exportIntersectedJSON: mockExportIntersectedJSON,
+  }),
 }));
 jest.mock('@/components/organisms/bgm/context/EditorBgmPlayerContext', () => ({
   useEditorBgmPlayer: () => ({ isPlaying: false, togglePlay: jest.fn() }),

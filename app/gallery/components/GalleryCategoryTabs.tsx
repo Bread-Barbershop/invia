@@ -4,17 +4,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
-const CATEGORIES = [
-  { label: '전체', value: 'all' },
-  { label: '결혼식', value: 'wedding' },
-  { label: '생일', value: 'birthday' },
-  { label: '세미나', value: 'seminar' },
-  { label: '돌잔치', value: 'firstBirthday' },
-  { label: '브라이덜샤워', value: 'bridalShower' },
-  { label: '홈파티', value: 'homeParty' },
-  { label: '전시·팝업', value: 'exhibition' },
-  { label: '송년·신년', value: 'yearEnd' },
-] as const;
+import { GALLERY_CATEGORIES } from './galleryCategories';
 
 function GalleryCategoryTabs() {
   const pathname = usePathname();
@@ -38,7 +28,7 @@ function GalleryCategoryTabs() {
         aria-label="디자인 종류"
         className="-mx-5 flex flex-nowrap snap-x scroll-px-5 gap-1.5 overflow-x-auto px-5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:flex-wrap md:gap-3 md:overflow-visible md:px-0 md:scroll-px-0"
       >
-        {CATEGORIES.map(category => {
+        {GALLERY_CATEGORIES.map(category => {
           const selected = category.value === selectedCategory;
           const nextParams = new URLSearchParams(searchParams);
 

@@ -8,7 +8,10 @@ export function CalendarType4({
 }: CalendarTemplateProps) {
   return (
     <div className="w-full flex flex-col items-center font-lineseed">
-      <h3 className="h-[68px] text-[44px] text-[color:var(--calendar-text,#111827)] tracking-wide uppercase mb-1">
+      <h3
+        data-calendar-month
+        className="h-[68px] text-[44px] text-[color:var(--calendar-text,#111827)] tracking-wide uppercase mb-1"
+      >
         {monthText}
       </h3>
 

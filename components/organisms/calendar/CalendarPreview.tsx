@@ -1,6 +1,7 @@
 'use client';
 
 import { isCalendarCardType } from '@/shared/data/template/componentTemplate';
+import { useInvitationStyleContext } from '@/shared/hooks/InvitationStyleContext';
 import { useBodyFontInfo } from '@/shared/hooks/useBodyFontInfo';
 import { useTitleFontInfo } from '@/shared/hooks/useTitleFontInfo';
 import { EditorBlock } from '@/shared/types/block';
@@ -12,6 +13,7 @@ import { getCalendarMessageHtml } from './calendarMessage';
 import styles from './calendarPreview.module.css';
 import { CalendarTemplates, DDayCountdown } from './components';
 import { CalendarCard } from './components/CalendarCard';
+import { KOR_DAYS } from './constants/calendar';
 import { useCalendarData } from './hooks/useCalendarData';
 
 import type { CSSProperties } from 'react';
@@ -45,6 +47,7 @@ export function CalendarPreview({
     isSubTitle,
   } = blockInfo.props;
   const cardType = isCalendarCardType(template) ? template : undefined;
+  const largeText = useInvitationStyleContext()?.largeText === true;
   const language = requestedLanguage ?? (cardType ? 'ko' : 'en');
   const defaultTitle = blockInfo.type === 'wedding' ? '예식 일시' : '행사일시';
   const defaultSubTitle =
@@ -95,6 +98,7 @@ export function CalendarPreview({
       mainTitle={title}
       mainTitleDefault={defaultTitle}
       childClassName="gap-6"
+      data-large-calendar={largeText || undefined}
       {...rest}
     >
       {isDateIncomplete ? (
@@ -122,7 +126,7 @@ export function CalendarPreview({
               <CalendarCard
                 template={cardType}
                 calendarDays={calendarDays}
-                headerDays={headerDays}
+                headerDays={largeText ? KOR_DAYS : headerDays}
                 date={date}
                 time={time}
                 language={language}
@@ -135,7 +139,7 @@ export function CalendarPreview({
                 currentYear={currentYear}
                 currentMonth={currentMonth}
                 calendarDays={calendarDays}
-                headerDays={headerDays}
+                headerDays={largeText ? KOR_DAYS : headerDays}
                 time={time}
                 timeInfo={timeInfo}
                 language={language}

@@ -3,6 +3,7 @@
 import React, {
   HTMLAttributes,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -49,6 +50,10 @@ export interface ScrollFadeInProps extends HTMLAttributes<HTMLDivElement> {
 
 const emptySubscribe = () => () => {};
 
+/** 서버 렌더링에서는 useLayoutEffect 경고 없이 useEffect로 대체한다. */
+const useIsomorphicLayoutEffect =
+  typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 function getObserverSupported(): boolean {
   return typeof window !== 'undefined' && 'IntersectionObserver' in window;
 }
@@ -67,9 +72,13 @@ export function ScrollFadeIn({
   ...rest
 }: ScrollFadeInProps) {
   const ref = useRef<HTMLDivElement>(null);
+  // 서버 HTML은 항상 보이는 상태로 내려보낸다. 검색엔진·JS 이전 첫 페인트에서
+  // 본문이 opacity-0으로 비어 보이던 문제(NEW-41)를 막고, 숨김은 하이드레이션
+  // 직후 첫 페인트 전에 적용해 스크롤 등장 효과는 그대로 유지한다.
   const [phase, setPhase] = useState<'hidden' | 'entering' | 'visible'>(
-    'hidden'
+    'visible'
   );
+  const [isArmed, setIsArmed] = useState(false);
 
   const isObserverSupported = useSyncExternalStore(
     emptySubscribe,
@@ -80,6 +89,13 @@ export function ScrollFadeIn({
 
   const shouldBypassAnimation =
     !isObserverSupported || prefersReducedMotion || animationType === 'none';
+
+  useIsomorphicLayoutEffect(() => {
+    if (shouldBypassAnimation) return;
+
+    setIsArmed(true);
+    setPhase('hidden');
+  }, [shouldBypassAnimation]);
 
   useEffect(() => {
     if (shouldBypassAnimation) return;
@@ -143,7 +159,7 @@ export function ScrollFadeIn({
     };
   }, [shouldBypassAnimation, threshold, rootMargin, triggerMode]);
 
-  const isVisible = shouldBypassAnimation || phase !== 'hidden';
+  const isVisible = shouldBypassAnimation || !isArmed || phase !== 'hidden';
   const isEntering = !shouldBypassAnimation && phase === 'entering';
   const duration = isEntering
     ? `${boundedMotionNumber(animationDurationMs, 200, 2000, 700)}ms`

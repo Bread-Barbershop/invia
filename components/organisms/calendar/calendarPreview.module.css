@@ -9,3 +9,50 @@
   --calendar-outside-month-opacity: 1;
   --calendar-divider: rgb(255 255 255 / 28%);
 }
+
+.preview[data-large-calendar] :global(.grid-cols-7) {
+  --text-xs: 1rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  min-width: 0;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.preview[data-large-calendar] :global(.grid-cols-7) [class~='size-5.5'] {
+  width: 26px;
+  height: 26px;
+}
+
+.preview[data-large-calendar] :global(.grid-cols-7) [class~='h-5.5'] {
+  height: 28px;
+}
+
+.preview[data-large-calendar] :global(.grid-cols-7) [class~='translate-y-0.5'] {
+  translate: 0 0;
+}
+
+.preview[data-large-calendar] table :where(th, td) {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.preview
+  :where(
+    [data-calendar-list-weekday],
+    [data-calendar-list-day],
+    [data-calendar-month]
+  ) {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.preview[data-large-calendar] [data-calendar-list-day] {
+  padding-top: 0;
+}
+
+@media (max-width: 460px) {
+  .preview [data-calendar-month] {
+    font-size: clamp(1.5rem, 9vw, 2.75rem);
+  }
+}

@@ -22,6 +22,7 @@ export const seminarCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'picture',
@@ -105,6 +106,7 @@ export const seminarCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'timeline',
@@ -206,6 +208,7 @@ export const seminarCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'place',
@@ -275,6 +278,7 @@ export const seminarCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'calendar',
@@ -378,6 +382,7 @@ export const seminarCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'countdown',
@@ -396,8 +401,20 @@ export const seminarCollection: ShowcaseInvitation[] = [
         preset: 'time',
         title: '모임 공지',
         heading: '이번엔 미리 알려 둘게요',
-        message:
-          '자리는 6시부터 열어 둡니다. 회비는 3만 원이고, 술은 각자 먹은 만큼만 조금 더하겠습니다. 부담 갖지 마시고 3만 원만 내셔도 됩니다. 아이를 데리고 와도 괜찮습니다. 다만 식당이 작아서 유모차는 입구 한쪽에 세워 두어야 해요.',
+        message: [
+          {
+            label: '자리',
+            body: '자리는 6시부터 열어 둡니다.',
+          },
+          {
+            label: '회비',
+            body: '회비는 3만 원이고, 술은 각자 먹은 만큼만 조금 더하겠습니다. 부담 갖지 마시고 3만 원만 내셔도 됩니다.',
+          },
+          {
+            label: '아이',
+            body: '아이를 데리고 와도 괜찮습니다. 다만 식당이 작아서 유모차는 입구 한쪽에 세워 두어야 해요.',
+          },
+        ],
         image: SHOWCASE_PHOTOS.alumniGlasses,
       },
       {

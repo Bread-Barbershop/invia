@@ -61,6 +61,26 @@ export function normalizeOpeningEventType(value: unknown) {
 
 const ribbonIvory = { value: '#efe0c9', label: '아이보리' };
 const burgundy = { value: '#831c3c', label: '버건디' };
+const ink = { value: '#3d3029', label: '잉크 브라운' };
+const antiqueGold = { value: '#b98b48', label: '앤틱 골드' };
+const ivory = { value: '#fff7eb', label: '크림 화이트' };
+const rose = { value: '#a55561', label: '로즈' };
+const sage = { value: '#526b5e', label: '세이지' };
+const violet = { value: '#7a6593', label: '바이올렛' };
+
+function designedOpening(
+  label: string,
+  description: string,
+  first: { value: string; label: string },
+  ...colors: { value: string; label: string }[]
+) {
+  return {
+    label,
+    description,
+    colorLabel: '연출 색상',
+    colors: [first, ...colors],
+  };
+}
 
 export const INVITATION_OPENINGS = {
   direct: { label: '없음' },
@@ -126,6 +146,111 @@ export const INVITATION_OPENINGS = {
       burgundy,
     ],
   },
+  typewriter: designedOpening(
+    '타자기로 쓴 편지',
+    '종이 위에 문장이 한 글자씩 완성돼요.',
+    ink,
+    burgundy,
+    sage
+  ),
+  editorial: designedOpening(
+    '에디토리얼 타이포',
+    '큰 명조 글자가 한 줄씩 모습을 드러내요.',
+    ink,
+    rose,
+    sage
+  ),
+  goldenLettering: designedOpening(
+    '금빛 레터링',
+    '고요한 금박 광택이 글자를 따라 흐릅니다.',
+    antiqueGold,
+    { value: '#c48783', label: '로즈골드' },
+    { value: '#b8c3cd', label: '실버' }
+  ),
+  verticalLetter: designedOpening(
+    '세로 손편지',
+    '한지 위에 글줄이 오른쪽부터 풀려요.',
+    ink,
+    burgundy,
+    sage
+  ),
+  waxSeal: designedOpening(
+    '왁스 씰 봉투',
+    '봉인이 열리며 포근한 편지지가 올라옵니다.',
+    burgundy,
+    antiqueGold,
+    rose
+  ),
+  curtain: designedOpening(
+    '커튼 열림',
+    '얇은 천이 열리면서 사진을 보여줘요.',
+    ivory,
+    rose,
+    sage
+  ),
+  weddingDoor: designedOpening(
+    '웨딩홀 문 열기',
+    '두 문이 열리며 초대장 표지로 이어집니다.',
+    antiqueGold,
+    sage,
+    rose
+  ),
+  storybook: designedOpening(
+    '동화책 펼치기',
+    '작은 책의 첫 장에서 사진과 이름을 펼쳐요.',
+    sage,
+    violet,
+    rose
+  ),
+  filmProjector: designedOpening(
+    '필름 영사기',
+    '영사기의 따뜻한 빛 속에서 사진이 나타나요.',
+    { value: '#eee0c8', label: '필름 아이보리' },
+    antiqueGold,
+    rose
+  ),
+  cinematic: designedOpening(
+    '시네마틱 타이틀',
+    '영화 첫 장면처럼 이름과 날짜가 이어집니다.',
+    ivory,
+    antiqueGold,
+    { value: '#cbd8ea', label: '미스트 블루' }
+  ),
+  memoryCollage: designedOpening(
+    '추억의 콜라주',
+    '여러 사진이 겹쳐 하나의 장면을 완성해요.',
+    ink,
+    antiqueGold,
+    rose
+  ),
+  floatingBalloons: designedOpening(
+    '풍선이 날아올라요',
+    '파스텔 풍선이 떠오르며 축하를 전해요.',
+    rose,
+    violet,
+    sage
+  ),
+  crayonDiary: designedOpening(
+    '크레용 그림일기',
+    '종이 위에 작은 꽃과 하트, 별을 그려요.',
+    rose,
+    violet,
+    sage
+  ),
+  birthdayCandle: designedOpening(
+    '생일 촛불',
+    '촛불이 켜지며 생일 문구와 이름이 나타나요.',
+    rose,
+    antiqueGold,
+    violet
+  ),
+  starryStory: designedOpening(
+    '별빛 동화',
+    '달빛 아래 은은한 별이 모습을 드러내요.',
+    ivory,
+    antiqueGold,
+    { value: '#d7c8ee', label: '라벤더' }
+  ),
 } as const;
 
 export type InvitationOpening = keyof typeof INVITATION_OPENINGS;
@@ -135,6 +260,80 @@ export const INVITATION_OPENING_OPTIONS = (
 ).map(value => ({ value, label: INVITATION_OPENINGS[value].label }));
 
 export type AdvancedOpening = Exclude<InvitationOpening, 'direct' | 'envelope'>;
+
+export const OPENING_GROUPS: ReadonlyArray<{
+  id: string;
+  label: string;
+  openings: readonly AdvancedOpening[];
+}> = [
+  {
+    id: 'typography',
+    label: '타이포그래피',
+    openings: [
+      'handwriting',
+      'typewriter',
+      'editorial',
+      'goldenLettering',
+      'cinematic',
+    ],
+  },
+  {
+    id: 'letter',
+    label: '손편지',
+    openings: [
+      'handwriting',
+      'typewriter',
+      'waxSeal',
+      'birthdayPost',
+      'verticalLetter',
+    ],
+  },
+  {
+    id: 'romance',
+    label: '로맨틱',
+    openings: ['ribbon', 'curtain', 'weddingDoor', 'dreamBlur'],
+  },
+  {
+    id: 'photo',
+    label: '사진·필름',
+    openings: [
+      'filmProjector',
+      'polaroid',
+      'dreamBlur',
+      'cinematic',
+      'memoryCollage',
+    ],
+  },
+  {
+    id: 'birthday',
+    label: '돌잔치·생일',
+    openings: [
+      'storybook',
+      'birthdayPost',
+      'gift',
+      'floatingBalloons',
+      'crayonDiary',
+      'birthdayCandle',
+      'starryStory',
+    ],
+  },
+  {
+    id: 'party',
+    label: '파티',
+    openings: [
+      'waxSeal',
+      'gift',
+      'floatingBalloons',
+      'crayonDiary',
+      'birthdayCandle',
+    ],
+  },
+  {
+    id: 'traditional',
+    label: '전통 감성',
+    openings: ['verticalLetter', 'waxSeal', 'goldenLettering'],
+  },
+];
 
 export function isInvitationOpening(
   value: unknown

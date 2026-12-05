@@ -17,10 +17,13 @@ import {
   InvitationVisualEffects,
   type InvitationOpeningPoster,
 } from '@/components/organisms/visualEffects/VisualEffectsPreview';
+import readingStyles from '@/features/invitation/reading/InvitationReadingMode.module.css';
+import { readingFontSize } from '@/features/invitation/reading/readingPoster';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
 import { blockRegistry } from '@/shared/data/registry/registry';
 import { getFontFaces } from '@/shared/fonts/fontRegistry';
 import { InvitationStyleProvider } from '@/shared/hooks/InvitationStyleContext';
+import { cn } from '@/shared/utils/cn';
 import { usesDarkInvitationCards } from '@/shared/utils/invitationBackgroundColor';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
 
@@ -68,6 +71,7 @@ function GuestRenderer({
   isGuestPage: isGuestPageOverride,
   showVisualEffects = true,
   openingPoster,
+  largeText = false,
   renderBlock,
 }: {
   blocks: NormalizedGuestPayload['blocks'];
@@ -78,6 +82,7 @@ function GuestRenderer({
   isGuestPage?: boolean;
   showVisualEffects?: boolean;
   openingPoster?: InvitationOpeningPoster;
+  largeText?: boolean;
   renderBlock?: (
     block: GuestRendererBlock,
     view: React.ReactNode
@@ -141,10 +146,21 @@ function GuestRenderer({
       );
     }
   }, [bulkData.isZoom]);
+  const readingTitle = largeText
+    ? { ...titleData, fontSize: readingFontSize(titleData.fontSize, 26) }
+    : titleData;
+  const readingBody = largeText
+    ? { ...bodyData, fontSize: readingFontSize(bodyData.fontSize, 20) }
+    : bodyData;
   return (
-    <InvitationStyleProvider titleData={titleData} bodyData={bodyData}>
+    <InvitationStyleProvider
+      titleData={readingTitle}
+      bodyData={readingBody}
+      largeText={largeText}
+    >
       <div
-        className="flex flex-col"
+        className={cn('flex flex-col', largeText && readingStyles.largeBody)}
+        data-invia-large-text={largeText || undefined}
         data-invitation-dark={darkCards || undefined}
       >
         {fontFaceStyles && <style>{fontFaceStyles}</style>}
@@ -152,6 +168,7 @@ function GuestRenderer({
           <InvitationVisualEffects
             effects={effects}
             backgroundColor={bulkData.backgroundColor}
+            openingVisitKey={checklistStorageScope}
             {...openingPoster}
           />
         )}

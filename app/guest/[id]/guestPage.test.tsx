@@ -70,13 +70,16 @@ const guestRendererMock = jest.fn(
   }
 );
 
-const guestBgmMock = jest.fn((props: { bgm: unknown }) => {
-  return React.createElement(
-    'div',
-    { 'data-testid': 'guest-bgm' },
-    JSON.stringify(props.bgm)
-  );
-});
+const guestBgmMock = jest.fn(
+  (props: { bgm: unknown; readingToggle?: React.ReactNode }) => {
+    return React.createElement(
+      'div',
+      { 'data-testid': 'guest-bgm' },
+      JSON.stringify(props.bgm),
+      props.readingToggle
+    );
+  }
+);
 
 jest.mock('@/app/guest/[id]/components/GuestMainPoster', () => ({
   GuestMainPoster: (props: { thumbnailFileId: string }) =>
@@ -91,7 +94,7 @@ jest.mock('@/app/guest/[id]/components/GuestRenderer', () => ({
 
 jest.mock('@/app/guest/[id]/components/GuestBgm', () => ({
   __esModule: true,
-  default: (props: { bgm: unknown }) => guestBgmMock(props),
+  default: (props: Parameters<typeof guestBgmMock>[0]) => guestBgmMock(props),
 }));
 
 jest.mock('@/shared/assets/logo/invia-logo.svg', () => ({
@@ -231,13 +234,17 @@ describe('GuestPage 서버 컴포넌트 테스트', () => {
     expect(guestBgmMock).toHaveBeenCalledWith({
       bgm: validGuestPayload.bgm,
       mode: 'guest',
+      readingToggle: expect.any(Object),
     });
 
     expect(html).toContain('data-testid="guest-main-poster"');
     expect(html).toContain('data-testid="guest-renderer"');
     expect(html).toContain('data-testid="guest-bgm"');
     expect(html).toContain('max-w-[430px]');
-    expect(html).toContain('min-w-[375px]');
+    expect(html).toContain('min-w-0');
+    expect(html).not.toContain('min-w-[375px]');
+    expect(html).toContain('aria-pressed="false"');
+    expect(html).toContain('큰 글씨');
   });
 
   it('payload block props를 정규화한 뒤 GuestRenderer에 전달한다', async () => {

@@ -34,23 +34,21 @@ describe('대시보드 제목 영역', () => {
 });
 
 describe('대시보드 스테이지 높이', () => {
-  it('선택 카드가 상·하단 여백과 컨트롤 바까지 포함해 잘리지 않는 높이를 보장한다', () => {
-    // max(82%, 724px)에서 최소값을 꺼낸다.
+  it('세로로 짧은 화면에서도 선택 카드 하단과 컨트롤 바를 분리한다', () => {
     const minStage = Number.parseInt(
-      dashboardCarouselLayout.dashboardStageHeight.replace(/[^\d]/g, '').slice(-3),
+      dashboardCarouselLayout.dashboardStageMinHeight,
       10
     );
     const remToPx = 16;
-    const cardWithHeader =
-      Number.parseFloat(dashboardCarouselLayout.cardHeight) +
-      Number.parseFloat(dashboardCarouselLayout.headerHeight);
-    const required =
-      cardWithHeader +
-      Number.parseFloat(dashboardCarouselLayout.safeTop) * remToPx +
-      Number.parseFloat(dashboardCarouselLayout.safeBottom) * remToPx +
-      Number.parseFloat(dashboardCarouselLayout.controllerClearance) * remToPx;
+    const selectedCardBottom =
+      (Number.parseFloat(dashboardCarouselLayout.buriedOffset) -
+        Number.parseFloat(dashboardCarouselLayout.dashboardSelectedLift)) *
+        remToPx +
+      Number.parseFloat(dashboardCarouselLayout.cardHeight);
+    const controllerHeight = Number.parseFloat(
+      dashboardCarouselLayout.controllerHeight
+    );
 
-    expect(minStage).toBeGreaterThanOrEqual(required);
-    expect(minStage).toBe(724);
+    expect(minStage - controllerHeight).toBeGreaterThan(selectedCardBottom);
   });
 });
