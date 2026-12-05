@@ -220,7 +220,7 @@ export const createHandwritingScene: OpeningSceneFactory = (
     }
 
     const crop = options.posterPhotoCrop;
-    const artwork = getPublicPhoto(poster, photo, crop);
+    const artwork = getPublicPhoto(poster, photo, crop, options.photoCrop);
     const artworkImage = artwork?.image ?? null;
     const flattened =
       artworkImage !== null && artworkImage === poster && !gallerySky;

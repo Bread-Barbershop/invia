@@ -1,0 +1,19 @@
+.segment {
+  transform: translateX(75%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segment {
+    animation: opening-loading 1.1s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes opening-loading {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(150%);
+  }
+}

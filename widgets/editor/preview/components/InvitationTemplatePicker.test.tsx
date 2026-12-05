@@ -90,7 +90,7 @@ describe('InvitationTemplatePicker', () => {
         onApply={jest.fn()}
       />
     );
-    fireEvent.click(screen.getByRole('switch', { name: '큰 글씨만 보기' }));
+    fireEvent.click(screen.getByRole('switch', { name: '큰 글씨 표지만 보기' }));
     expect(
       screen.getByRole('button', { name: '칠순 감사연 템플릿 선택' })
     ).toBeVisible();
@@ -121,7 +121,7 @@ describe('InvitationTemplatePicker', () => {
     const categories = within(
       screen.getByRole('navigation', { name: '초대장 종류' })
     );
-    fireEvent.click(screen.getByRole('switch', { name: '큰 글씨만 보기' }));
+    fireEvent.click(screen.getByRole('switch', { name: '큰 글씨 표지만 보기' }));
     fireEvent.click(categories.getByRole('button', { name: '송년·신년' }));
     expect(props.onTypeChange).toHaveBeenCalledWith('yearEnd');
 
@@ -130,7 +130,7 @@ describe('InvitationTemplatePicker', () => {
       '송년·신년'
     );
     expect(
-      screen.getByRole('switch', { name: '큰 글씨만 보기' })
+      screen.getByRole('switch', { name: '큰 글씨 표지만 보기' })
     ).toBeChecked();
   });
 

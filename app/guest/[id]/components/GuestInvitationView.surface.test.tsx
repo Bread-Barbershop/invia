@@ -1,16 +1,24 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import GuestInvitationView from './GuestInvitationView';
 
 import type { NormalizedGuestPayload } from '../validation/parseGuestPayload';
+import type { ReactNode } from 'react';
 
-jest.mock('@/components/molecules/invitation-background-texture/InvitationBackgroundTexture', () => ({
-  InvitationBackgroundTexture: () => null,
-}));
+jest.mock(
+  '@/components/molecules/invitation-background-texture/InvitationBackgroundTexture',
+  () => ({
+    InvitationBackgroundTexture: () => null,
+  })
+);
 jest.mock('@/components/organisms/visualEffects/ParticleLayer', () => ({
   AmbientParticles: () => null,
 }));
-jest.mock('./GuestBgm', () => ({ __esModule: true, default: () => null }));
+jest.mock('./GuestBgm', () => ({
+  __esModule: true,
+  default: ({ readingToggle }: { readingToggle?: ReactNode }) =>
+    readingToggle,
+}));
 jest.mock('./GuestPrivacyNotice', () => ({
   GuestPrivacyNotice: () => null,
 }));
@@ -53,6 +61,28 @@ function payloadWith(shareUrl: NormalizedGuestPayload['shareUrl']) {
 }
 
 describe('GuestInvitationView - 하객 표면', () => {
+  it('비공개 이름과 장소를 큰 글씨 표지에 다시 노출하지 않는다', () => {
+    const payload = payloadWith(undefined);
+    payload.activePrivacyFields = ['name', 'location', 'media'];
+    payload.mainPoster.objects = [
+      { type: 'Textbox', id: 'wedding_02_kor-bride', text: '비공개 이름' },
+    ] as unknown as NormalizedGuestPayload['mainPoster']['objects'];
+    payload.blocks = [
+      {
+        id: 'place',
+        type: 'wedding',
+        component: 'place',
+        props: { placeName: '비공개 장소' },
+      },
+    ];
+
+    render(<GuestInvitationView payload={payload} />);
+    fireEvent.click(screen.getByRole('button', { name: '큰 글씨' }));
+    expect(screen.getByRole('button', { name: '기본 글씨' })).toBeVisible();
+    expect(screen.queryByText('비공개 이름')).toBeNull();
+    expect(screen.queryByText('비공개 장소')).toBeNull();
+  });
+
   it('공유 제목을 대표 이미지 alt에 쓸 이름으로 넘긴다', () => {
     render(
       <GuestInvitationView
@@ -134,7 +164,10 @@ describe('GuestInvitationView - 하객 표면', () => {
 
   it('대시보드 미리보기 모드에서도 하객이 보는 그대로를 보여 준다', () => {
     render(
-      <GuestInvitationView payload={payloadWith(undefined)} mode="dashboard-preview" />
+      <GuestInvitationView
+        payload={payloadWith(undefined)}
+        mode="dashboard-preview"
+      />
     );
 
     expect(screen.getByText('하객 표면 본문')).toBeInTheDocument();

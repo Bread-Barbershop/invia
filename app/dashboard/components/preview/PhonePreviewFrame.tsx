@@ -50,7 +50,7 @@ function PhonePreviewFrame({
 }: PhonePreviewFrameProps) {
   const screenContentRef = useRef<HTMLDivElement>(null);
   const openingPayload =
-    payload?.bulkData.invitationEffects?.opening === 'birthdayPost'
+    payload && isAdvancedOpening(payload.bulkData.invitationEffects?.opening)
       ? applyInvitationPrivacy(payload)
       : payload;
   const effects =

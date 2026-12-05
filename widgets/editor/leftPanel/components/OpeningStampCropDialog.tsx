@@ -63,18 +63,21 @@ const cropLabels = {
 };
 
 export function OpeningStampCropDialog({
+  mode = 'stamp',
   src,
   initialCrop,
   photoArea,
   onApply,
   onClose,
 }: {
+  mode?: 'stamp' | 'photo';
   src?: string;
   initialCrop?: OpeningPosterCrop;
   photoArea?: OpeningPosterCrop;
   onApply: (crop?: OpeningPosterCrop) => void;
   onClose: () => void;
 }) {
+  const stamp = mode === 'stamp';
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -187,10 +190,12 @@ export function OpeningStampCropDialog({
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id={titleId} className="text-lg font-semibold">
-            우표 사진 영역
+            {stamp ? '우표 사진 영역' : '대표 사진 영역'}
           </h2>
           <p id={descriptionId} className="mt-1 text-sm text-text-secondary">
-            공개 표지에서 우표에 담을 부분을 선택하세요.
+            {stamp
+              ? '공개 표지에서 우표에 담을 부분을 선택하세요.'
+              : '오프닝에 보여 줄 부분을 선택하세요.'}
           </p>
         </div>
         <button
@@ -212,14 +217,18 @@ export function OpeningStampCropDialog({
               onChange={(_, percent) => changeCrop(percent)}
               keepSelection
               disabled={!poster}
-              ariaLabels={cropLabels}
+              ariaLabels={
+                stamp
+                  ? cropLabels
+                  : { ...cropLabels, cropArea: '대표 사진 영역' }
+              }
             >
               {/* Coordinates come from this decoded preview of the public cover. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 ref={imageRef}
                 src={src}
-                alt="현재 표지"
+                alt={stamp ? '현재 표지' : '현재 대표 사진'}
                 draggable={false}
                 className="block max-w-full select-none"
                 style={{
@@ -253,7 +262,7 @@ export function OpeningStampCropDialog({
                   width={Math.round(STAMP_PREVIEW_HEIGHT * STAMP_ASPECT)}
                   height={STAMP_PREVIEW_HEIGHT}
                   className="block w-full bg-white"
-                  aria-label="선택한 우표 사진"
+                  aria-label={stamp ? '선택한 우표 사진' : '선택한 대표 사진'}
                   role="img"
                 />
               ) : (
@@ -267,11 +276,13 @@ export function OpeningStampCropDialog({
               )}
             </div>
             <figcaption className="mt-2 text-xs text-text-secondary">
-              {automatic
-                ? autoCrop
-                  ? '자동 우표'
-                  : '자동 장식'
-                : '우표 미리보기'}
+              {!stamp
+                ? '사진 미리보기'
+                : automatic
+                  ? autoCrop
+                    ? '자동 우표'
+                    : '자동 장식'
+                  : '우표 미리보기'}
             </figcaption>
           </figure>
         </div>

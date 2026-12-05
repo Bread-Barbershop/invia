@@ -152,7 +152,12 @@ export const createPolaroidScene: OpeningSceneFactory = (context, options) => {
 
   return current => {
     const { time, poster, photo } = current;
-    const artwork = getPublicPhoto(poster, photo, options.posterPhotoCrop);
+    const artwork = getPublicPhoto(
+      poster,
+      photo,
+      options.posterPhotoCrop,
+      options.photoCrop
+    );
     const showSampleText =
       options.galleryPreview &&
       !options.message &&

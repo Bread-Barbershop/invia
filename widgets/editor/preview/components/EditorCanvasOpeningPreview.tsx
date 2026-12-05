@@ -7,6 +7,7 @@ import {
   getActivePrivacyFields,
   hideCustomShareText,
   hideOpeningPosterArtwork,
+  redactOpeningCustomization,
   type InvitationPrivacyField,
 } from '@/features/invitation/privacy/settings';
 import { useResolvedImageSource } from '@/shared/hooks/useResolvedImageSource';
@@ -14,9 +15,9 @@ import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { EditorState } from '@/shared/types/block';
 import type { ResolvedInvitationEffects } from '@/shared/utils/invitationEffects';
 import {
-  openingPhotoSource,
   openingPosterMetadata,
   projectOpeningPosterDesign,
+  resolveOpeningPhotoSources,
   type OpeningPosterDesign,
 } from '@/shared/utils/invitationOpeningPoster';
 import type { AdvancedOpening } from '@/shared/utils/invitationOpenings';
@@ -38,8 +39,6 @@ export function EditorCanvasOpeningPreview({
   const { exportCanvasPreview, exportIntersectedJSON } =
     useFabricActionsContext();
   const privacy = useEditorStore(state => state.invitationPrivacy);
-  const photoSource = openingPhotoSource({ blocks }, kind);
-  const photoUrl = useResolvedImageSource(photoSource);
   const [poster, setPoster] = useState<{
     url?: string;
     design: OpeningPosterDesign;
@@ -48,10 +47,7 @@ export function EditorCanvasOpeningPreview({
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      const activePrivacyFields = getActivePrivacyFields(
-        kind === 'birthdayPost' ? privacy : undefined,
-        Date.now()
-      );
+      const activePrivacyFields = getActivePrivacyFields(privacy, Date.now());
       const url = hideOpeningPosterArtwork(activePrivacyFields)
         ? undefined
         : exportCanvasPreview()?.dataUrl;
@@ -69,17 +65,45 @@ export function EditorCanvasOpeningPreview({
     return () => window.cancelAnimationFrame(frame);
   }, [exportCanvasPreview, exportIntersectedJSON, kind, privacy]);
 
+  const customization = effects.advancedOpening?.customization;
+  const photoCrop = poster?.url
+    ? ((customization?.photoSource !== 'gallery'
+        ? customization?.photoCrop
+        : undefined) ?? poster.design.posterPhotoCrop)
+    : undefined;
+  const activePrivacyFields = poster && [...poster.activePrivacyFields];
+  const sources =
+    poster &&
+    resolveOpeningPhotoSources(
+      { blocks, activePrivacyFields },
+      kind,
+      customization,
+      photoCrop
+    );
+  const photoUrl = useResolvedImageSource(sources?.primary);
+  const firstExtra = useResolvedImageSource(sources?.extras?.[0]);
+  const secondExtra = useResolvedImageSource(sources?.extras?.[1]);
+  const thirdExtra = useResolvedImageSource(sources?.extras?.[2]);
+  const photoUrls = [firstExtra, secondExtra, thirdExtra].filter(
+    (photo): photo is string => Boolean(photo)
+  );
   if (!poster) return null;
   const hideMessage =
     poster.activePrivacyFields.has('poster') ||
     hideCustomShareText(poster.activePrivacyFields);
-  const previewEffects =
-    hideMessage && effects.advancedOpening
-      ? {
-          ...effects,
-          advancedOpening: { ...effects.advancedOpening, message: undefined },
-        }
-      : effects;
+  const previewEffects = effects.advancedOpening
+    ? {
+        ...effects,
+        advancedOpening: {
+          ...effects.advancedOpening,
+          message: hideMessage ? undefined : effects.advancedOpening.message,
+          customization: redactOpeningCustomization(
+            customization,
+            poster.activePrivacyFields
+          ),
+        },
+      }
+    : effects;
 
   return (
     <InvitationVisualEffects
@@ -87,19 +111,16 @@ export function EditorCanvasOpeningPreview({
       effects={previewEffects}
       contentRef={contentRef}
       posterUrl={poster.url}
-      posterPhotoCrop={poster.url ? poster.design.posterPhotoCrop : undefined}
+      posterPhotoCrop={photoCrop}
       stampCrop={
         kind === 'birthdayPost' && poster.url
           ? effects.openingStampCrop
           : undefined
       }
-      photoUrl={
-        poster.url && poster.design.posterPhotoCrop
-          ? undefined
-          : (photoUrl ?? undefined)
-      }
+      photoUrl={photoUrl ?? undefined}
+      photoUrls={photoUrls}
       {...openingPosterMetadata(
-        { blocks, activePrivacyFields: [...poster.activePrivacyFields] },
+        { blocks, activePrivacyFields },
         kind,
         poster.design
       )}

@@ -114,7 +114,7 @@ describe('초대장 갤러리', () => {
     const grid = screen.getByRole('region', { name: '초대장 디자인' });
 
     expect(
-      screen.getByRole('checkbox', { name: '큰 글씨만 보기' })
+      screen.getByRole('checkbox', { name: '큰 글씨 표지만 보기' })
     ).toBeChecked();
     expect(within(grid).getAllByRole('button')).toHaveLength(expected.length);
     for (const template of expected) {
