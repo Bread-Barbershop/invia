@@ -1220,8 +1220,20 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
         component: 'notice',
         title: '알려드릴 것',
         heading: '조용한 골목, 느린 저녁',
-        message:
-          '이웃이 사는 주택가라 목소리는 조금만 낮춰 주세요. 아이가 잠들면 방 안에 작은 요람을 두겠습니다. 마루에 방석은 넉넉히 준비해 두었어요.',
+        message: [
+          {
+            label: '소리',
+            body: '이웃이 사는 주택가라 목소리는 조금만 낮춰 주세요.',
+          },
+          {
+            label: '아이',
+            body: '아이가 잠들면 방 안에 작은 요람을 두겠습니다.',
+          },
+          {
+            label: '자리',
+            body: '마루에 방석은 넉넉히 준비해 두었어요.',
+          },
+        ],
         preset: 'party',
         image: SHOWCASE_PHOTOS.baekilTea,
       },
