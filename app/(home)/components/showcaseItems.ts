@@ -17,6 +17,7 @@ import popupOpeningCover from '@/public/templates/thumbnails/exhibition_01.webp'
 import bukchonCeramicCover from '@/public/templates/thumbnails/exhibition_02.webp';
 import hannamSalonCover from '@/public/templates/thumbnails/exhibition_03.webp';
 import postcardMarketCover from '@/public/templates/thumbnails/exhibition_04.webp';
+import kitchenCover from '@/public/templates/thumbnails/exhibition_05.webp';
 import hanbokCover from '@/public/templates/thumbnails/firstBirthday_03.webp';
 import orchardCover from '@/public/templates/thumbnails/firstBirthday_04.webp';
 import seaCover from '@/public/templates/thumbnails/firstBirthday_05.webp';
@@ -149,6 +150,7 @@ export const showcaseItems = [
   { id: 'showcase-62', image: firstBrunchCover },
   { id: 'showcase-68', image: dogBirthdayCover },
   { id: 'showcase-71', image: bookLaunchCover },
+  { id: 'showcase-72', image: kitchenCover },
 ].map(item => {
   const invitation = getShowcaseInvitation(item.id)!;
   return {
