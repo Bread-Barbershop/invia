@@ -23,7 +23,6 @@ export type ShowcaseInvitation = {
   name: string;
   description: string;
   tags?: string[];
-  largePrint?: boolean;
   palette: [background: string, accent: string, text: string];
   font: string;
   bodyFont?: string;

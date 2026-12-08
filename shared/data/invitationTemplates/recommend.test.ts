@@ -16,7 +16,6 @@ const template = (
   eyebrow: 'INVITATION',
   description: '차분한 예식 초대',
   tags: ['웨딩'],
-  largePrint: false,
   colors: { background: '#FFFFFF', accent: '#999999', text: '#111111' },
   poster: { width: 375, height: 812 },
   posterImage: `/templates/thumbnails/${overrides.id}.webp`,

@@ -80,8 +80,8 @@ describe('갤러리 초대장 효과 체험', () => {
   });
 
   it.each([
-    ['wedding', '정갈한 혼례 초대', 'ribbon', 'showcase-44'],
     ['firstBirthday', '비단에 담은 첫돌', 'gift', 'showcase-25'],
+    ['wedding', '어반 모노크롬', 'polaroid', 'showcase-1'],
   ])(
     '%s 추천 오프닝이 자동 재생되고 끝나면 다시 체험할 수 있다',
     async (category, name, opening, id) => {
@@ -165,7 +165,13 @@ describe('갤러리 초대장 효과 체험', () => {
       '한 잔을 읽는 세 가지 감각',
       '세미나',
     ],
-    ['wedding', '정갈한 혼례 초대', 'gift', '민서와 지훈', '결혼식'],
+    [
+      'wedding',
+      '클래식 모먼트',
+      'gift',
+      '민성 · 아현',
+      'The Beginning of Forever',
+    ],
     ['firstBirthday', '비단에 담은 첫돌', 'ribbon', '민준', '첫돌 잔치'],
   ])(
     '%s 템플릿에서 다른 오프닝을 골라도 실제 행사 문구를 사용한다',
@@ -223,7 +229,7 @@ describe('갤러리 초대장 효과 체험', () => {
   it('오프닝, 배경, 재생 순서로 이동하며 두 효과를 독립적으로 고른다', async () => {
     const user = userEvent.setup();
     const preview = within(
-      await openPreview(user, 'wedding', '정갈한 혼례 초대')
+      await openPreview(user, 'wedding', '클래식 모먼트')
     );
     const controls = within(
       preview.getByRole('group', { name: '초대장 효과 체험' })

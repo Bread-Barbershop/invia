@@ -5,7 +5,6 @@ import homeBackgroundImage from '@/shared/assets/images/home/home-background.png
 import { buildPageMetadata } from '@/shared/config/pageMetadata';
 
 import GalleryCategoryTabs from './components/GalleryCategoryTabs';
-import GalleryLargePrintFilter from './components/GalleryLargePrintFilter';
 import GallerySearchBar from './components/GallerySearchBar';
 import { readGalleryFilters } from './components/gallerySearchParams';
 import GalleryTemplateGrid from './components/GalleryTemplateGrid';
@@ -32,11 +31,11 @@ export default async function GalleryPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const { category, query, largePrintOnly } = readGalleryFilters(name => {
+  const { category, query } = readGalleryFilters(name => {
     const value = params[name];
     return Array.isArray(value) ? value[0] : value;
   });
-  const showTemplateIndex = category === 'all' && !query && !largePrintOnly;
+  const showTemplateIndex = category === 'all' && !query;
 
   return (
     <DashboardShell>
@@ -48,7 +47,7 @@ export default async function GalleryPage({
           <GalleryTitleBox />
         </div>
 
-        <section className="sticky top-0 z-20 mt-2.5 flex justify-start pt-0.5 pb-1 md:top-[max(-154px,-20vh)] md:mt-6 md:py-0">
+        <section className="relative z-20 mt-2.5 flex justify-start pt-0.5 pb-1 md:mt-6 md:py-0 lg:sticky lg:top-[max(-154px,-20vh)]">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 -inset-x-5 bg-[#fcfcfc]/[.97] md:-inset-x-10 md:-top-60 md:-bottom-6 md:bg-transparent md:bg-fixed md:bg-cover md:bg-center md:bg-no-repeat md:[background-image:var(--gallery-background)]"
@@ -60,9 +59,6 @@ export default async function GalleryPage({
             </Suspense>
             <Suspense fallback={null}>
               <GallerySearchBar />
-            </Suspense>
-            <Suspense fallback={null}>
-              <GalleryLargePrintFilter />
             </Suspense>
           </div>
         </section>

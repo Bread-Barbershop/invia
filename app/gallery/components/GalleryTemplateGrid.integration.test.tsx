@@ -9,7 +9,6 @@ import {
 import { filterInvitationTemplates } from '@/shared/data/invitationTemplates/search';
 
 import GalleryCategoryTabs from './GalleryCategoryTabs';
-import GalleryLargePrintFilter from './GalleryLargePrintFilter';
 import GalleryTemplateGrid from './GalleryTemplateGrid';
 
 jest.mock('next/navigation', () => ({
@@ -27,7 +26,6 @@ function renderGallery(category?: string, query?: string) {
   render(
     <>
       <GalleryCategoryTabs />
-      <GalleryLargePrintFilter />
       <GalleryTemplateGrid />
     </>
   );
@@ -105,75 +103,42 @@ describe('초대장 갤러리', () => {
     );
   });
 
-  it('큰 글씨 필터를 켜면 그 분류의 큰 글씨 디자인만 남는다', async () => {
-    const user = userEvent.setup();
-    renderGallery('birthday', 'largePrint=1');
-    const expected = INVITATION_TEMPLATES.filter(
-      template => template.type === 'birthday' && template.largePrint
-    );
+  it('예전 큰 글씨 매개변수는 분류의 디자인 결과를 좁히지 않는다', () => {
+    renderGallery('birthday', 'largePrint=1&source=shared');
+    const expected = getInvitationTemplates('birthday');
     const grid = screen.getByRole('region', { name: '초대장 디자인' });
 
-    expect(
-      screen.getByRole('checkbox', { name: '큰 글씨 표지만 보기' })
-    ).toBeChecked();
     expect(within(grid).getAllByRole('button')).toHaveLength(expected.length);
     for (const template of expected) {
       expect(
         within(grid).getByRole('button', { name: template.name })
       ).toBeInTheDocument();
     }
-    expect(
-      within(grid).queryByRole('button', { name: '생신 꽃편지' })
-    ).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(
-      `큰 글씨 템플릿 ${expected.length}개`
+      `생일 분류 템플릿 ${expected.length}개`
     );
-
-    await user.click(
-      within(grid).getByRole('button', { name: expected[0].name })
-    );
-    await user.click(screen.getByRole('button', { name: '디자인 미리보기' }));
-    expect(
-      screen.getByRole('dialog', { name: expected[0].name })
-    ).toBeInTheDocument();
+    expect(within(grid).queryByText('큰 글씨')).not.toBeInTheDocument();
   });
 
-  it('큰 글씨 디자인이 없는 분류에는 필터를 끄는 길을 보여준다', () => {
-    const emptyCategory = [
-      'seminar',
-      'firstBirthday',
-      'bridalShower',
-      'homeParty',
-      'exhibition',
-    ].find(
-      category =>
-        !INVITATION_TEMPLATES.some(
-          template => template.type === category && template.largePrint
-        )
-    );
-    expect(emptyCategory).toBeDefined();
-
-    renderGallery(emptyCategory, 'largePrint=1');
+  it('디자인이 없는 분류에는 분류 전용 빈 상태를 보여준다', () => {
+    renderGallery('unknown');
 
     expect(
-      screen.getByText('이 분류에는 큰 글씨 템플릿이 아직 없어요.')
+      screen.getByText('해당 카테고리에 등록된 디자인이 없습니다.')
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: '큰 글씨 필터 끄기' })
-    ).toHaveAttribute('href', `/gallery?category=${emptyCategory}`);
-    expect(screen.getByRole('status')).toHaveTextContent('큰 글씨 템플릿 0개');
+    expect(screen.getByRole('status')).toHaveTextContent('총 0개 템플릿');
   });
 
-  it('카테고리 링크가 큰 글씨 필터와 다른 검색 매개변수를 유지한다', () => {
-    renderGallery('birthday', 'category=birthday&largePrint=1&source=shared');
+  it('카테고리 링크가 source 매개변수를 유지한다', () => {
+    renderGallery('birthday', 'category=birthday&source=shared');
 
     expect(screen.getByRole('link', { name: '세미나' })).toHaveAttribute(
       'href',
-      '/gallery?category=seminar&largePrint=1&source=shared'
+      '/gallery?category=seminar&source=shared'
     );
     expect(screen.getByRole('link', { name: '전체' })).toHaveAttribute(
       'href',
-      '/gallery?largePrint=1&source=shared'
+      '/gallery?source=shared'
     );
   });
 

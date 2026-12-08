@@ -347,7 +347,6 @@ export function collectPosterSignals({
  */
 const GENERIC_TAGS = new Set<string>([
   ...Object.values(SHOWCASE_CATEGORY_LABELS),
-  '큰 글씨',
   '사진·문구 편집 가능',
 ]);
 

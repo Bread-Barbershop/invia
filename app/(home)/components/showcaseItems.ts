@@ -4,8 +4,6 @@ import cinemaCover from '@/public/templates/thumbnails/birthday_07.webp';
 import flowersCover from '@/public/templates/thumbnails/birthday_08.webp';
 import campCover from '@/public/templates/thumbnails/birthday_09.webp';
 import birthdayLetterCover from '@/public/templates/thumbnails/birthday_10.webp';
-import seventiethCover from '@/public/templates/thumbnails/birthday_11.webp';
-import eightiethCover from '@/public/templates/thumbnails/birthday_12.webp';
 import yearEndTableCover from '@/public/templates/thumbnails/birthday_13.webp';
 import dogBirthdayCover from '@/public/templates/thumbnails/birthday_14.webp';
 import gardenBrunchCover from '@/public/templates/thumbnails/bridalShower_01.webp';
@@ -39,7 +37,6 @@ import alumniCover from '@/public/templates/thumbnails/seminar_11.webp';
 import kindergartenCover from '@/public/templates/thumbnails/seminar_12.webp';
 import letterCover from '@/public/templates/thumbnails/seminar_13.webp';
 import bookLaunchCover from '@/public/templates/thumbnails/seminar_14.webp';
-import weddingLetterCover from '@/public/templates/thumbnails/wedding_15.webp';
 import winterGardenCover from '@/public/templates/thumbnails/wedding_16.webp';
 import bookshopWeddingCover from '@/public/templates/thumbnails/wedding_17.webp';
 import lastBottleCover from '@/public/templates/thumbnails/yearEnd_01.webp';
@@ -130,9 +127,6 @@ export const showcaseItems = [
   { id: 'showcase-69', image: jeonNightCover },
   { id: 'showcase-70', image: candleShowerCover },
   { id: 'showcase-41', image: birthdayLetterCover },
-  { id: 'showcase-42', image: seventiethCover },
-  { id: 'showcase-43', image: eightiethCover },
-  { id: 'showcase-44', image: weddingLetterCover },
   { id: 'showcase-45', image: gardenBrunchCover },
   { id: 'showcase-46', image: hotelPajamaCover },
   { id: 'showcase-47', image: whiteRibbonCover },

@@ -112,13 +112,6 @@ describe('분위기로 찾기', () => {
     const 집들이 = names('집들이', 'homeParty');
     expect(집들이).toEqual(['토요일의 긴 점심', '새 집의 첫 저녁']);
 
-    const 큰글씨 = filterInvitationTemplates(INVITATION_TEMPLATES, '큰글씨');
-    expect(큰글씨.map(template => template.id).sort()).toEqual(
-      INVITATION_TEMPLATES.filter(template => template.largePrint)
-        .map(template => template.id)
-        .sort()
-    );
-
     expect(filterInvitationTemplates(INVITATION_TEMPLATES, '없는검색어xyz')).toEqual(
       []
     );
