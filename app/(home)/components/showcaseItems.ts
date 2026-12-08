@@ -45,6 +45,7 @@ import bookshopWeddingCover from '@/public/templates/thumbnails/wedding_17.webp'
 import lastBottleCover from '@/public/templates/thumbnails/yearEnd_01.webp';
 import bye2026Cover from '@/public/templates/thumbnails/yearEnd_02.webp';
 import firstBrunchCover from '@/public/templates/thumbnails/yearEnd_03.webp';
+import lastRunCover from '@/public/templates/thumbnails/yearEnd_04.webp';
 import showcase0 from '@/shared/assets/images/showcase/showcase-0.webp';
 import showcase1 from '@/shared/assets/images/showcase/showcase-1.webp';
 import showcase10 from '@/shared/assets/images/showcase/showcase-10.webp';
@@ -147,6 +148,7 @@ export const showcaseItems = [
   { id: 'showcase-60', image: lastBottleCover },
   { id: 'showcase-61', image: bye2026Cover },
   { id: 'showcase-62', image: firstBrunchCover },
+  { id: 'showcase-73', image: lastRunCover },
   { id: 'showcase-68', image: dogBirthdayCover },
   { id: 'showcase-71', image: bookLaunchCover },
 ].map(item => {
