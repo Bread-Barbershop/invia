@@ -38,6 +38,10 @@ describe('검색에 여는 대표 템플릿', () => {
         'yearEnd',
       ].sort()
     );
+    expect(SHOWCASE_INDEXABLE_IDS).toContain('showcase-41');
+    ['showcase-42', 'showcase-43', 'showcase-44'].forEach(id => {
+      expect(SHOWCASE_INDEXABLE_IDS).not.toContain(id);
+    });
   });
 
   it('열지 않은 템플릿은 열린 것으로 판정하지 않는다', () => {

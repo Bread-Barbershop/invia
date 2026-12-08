@@ -217,7 +217,7 @@ describe('첫 화면 초대장 샘플', () => {
 
   it.each(
     [
-      { previousCount: 4, ids: [2, 5, 6, 17, 20, 42, 43, 44] },
+      { previousCount: 4, ids: [2, 5, 6, 17, 20] },
       {
         previousCount: 5,
         ids: [

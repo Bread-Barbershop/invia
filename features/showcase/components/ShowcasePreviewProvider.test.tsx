@@ -13,8 +13,8 @@ function SampleCard() {
       <button onClick={() => openPreview('showcase-22')}>
         민준이의 첫 초대 미리보기
       </button>
-      <button onClick={() => openPreview('showcase-44')}>
-        마지막 초대장 미리보기
+      <button onClick={() => openPreview('showcase-41')}>
+        생신 초대 미리보기
       </button>
     </>
   );
@@ -95,9 +95,9 @@ describe('초대장 카드 미리보기', () => {
     expectCurrentInvitation('비단에 담은 첫돌', 'showcase-25');
     await user.click(screen.getByRole('button', { name: '미리보기 닫기' }));
     await user.click(
-      screen.getByRole('button', { name: '마지막 초대장 미리보기' })
+      screen.getByRole('button', { name: '생신 초대 미리보기' })
     );
-    expectCurrentInvitation('정갈한 혼례 초대', 'showcase-44');
+    expectCurrentInvitation('생신 꽃편지', 'showcase-41');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('샴페인 가든 브런치', 'showcase-45');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));

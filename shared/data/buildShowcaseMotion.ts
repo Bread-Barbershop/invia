@@ -10,7 +10,7 @@ import type {
 import type { SectionStyle } from './sectionStyles';
 import type { ShowcaseInvitation } from './showcaseInvitations';
 
-// 템플릿 자체가 가진 성격(행사 종류·카드 스타일·계절·큰 글씨·블록 구성)에서
+// 템플릿 자체가 가진 성격(행사 종류·카드 스타일·계절·블록 구성)에서
 // 등장 모션과 배경 효과를 정한다. 쇼케이스 목록에 이름을 하나씩 적는 대신
 // 규칙으로 배정하므로, 앞으로 추가되는 템플릿도 같은 기준으로 자동 적용된다.
 export type ShowcaseMotion = {
@@ -211,14 +211,6 @@ const SCROLL_BY_TYPE_AND_STYLE: Partial<
   },
 };
 
-// 큰 글씨를 쓰는 초대장(칠순·팔순·전통 혼례)은 글자를 읽는 데 방해가 되지 않도록
-// 움직임을 확대·이동 없이 밝기만 바꾸는 페이드로 낮춘다.
-const LARGE_PRINT_MOTION: Omit<ScrollAnimationSettings, 'triggerMode'> = {
-  animationType: 'fade',
-  animationDurationMs: 900,
-  animationEasing: 'soft',
-};
-
 // 표에 아직 없는 새 행사 종류가 들어와도 모션이 꺼지지 않게 하는 기본값.
 const FALLBACK_MOTION: Omit<ScrollAnimationSettings, 'triggerMode'> = {
   animationType: 'fade-up',
@@ -278,9 +270,6 @@ function blockEntranceFor(
   design: ShowcaseInvitation,
   component: string
 ): BlockEntrance | undefined {
-  // 큰 글씨 초대장은 섹션마다 다른 움직임을 주지 않고 하나의 결로 읽게 한다.
-  if (design.largePrint) return undefined;
-
   switch (component) {
     case 'countdown':
       return 'zoom-in';
@@ -319,19 +308,17 @@ function blockEntranceFor(
 export function buildShowcaseMotion(
   design: ShowcaseInvitation
 ): ShowcaseMotion {
-  const base = design.largePrint
-    ? LARGE_PRINT_MOTION
-    : (SCROLL_BY_TYPE_AND_STYLE[design.type]?.[design.sectionStyle] ??
-      FALLBACK_MOTION);
+  const base =
+    SCROLL_BY_TYPE_AND_STYLE[design.type]?.[design.sectionStyle] ??
+    FALLBACK_MOTION;
   const scrollAnimation: ScrollAnimationSettings = {
     ...base,
     triggerMode: REPEAT_ENTRANCE_IDS.has(design.id) ? 'down-repeat' : 'down-only',
   };
 
-  const ambient = design.largePrint
-    ? 'none'
-    : (AMBIENT_OVERRIDES[design.id] ??
-      defaultAmbientEffect(design.type, seasonOf(design.date)));
+  const ambient =
+    AMBIENT_OVERRIDES[design.id] ??
+    defaultAmbientEffect(design.type, seasonOf(design.date));
 
   const blockEntrances: Partial<Record<string, BlockEntrance>> = {};
   for (const component of new Set(

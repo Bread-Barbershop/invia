@@ -57,8 +57,8 @@ describe('갤러리 검색 입력', () => {
     });
   });
 
-  it('보고 있던 분류는 그대로 두고 검색어만 주소에 더한다', () => {
-    renderSearchBar('category=birthday');
+  it('보고 있던 분류와 source는 그대로 두고 검색어만 주소에 더한다', () => {
+    renderSearchBar('category=birthday&source=shared');
 
     fireEvent.change(screen.getByLabelText('템플릿 검색'), {
       target: { value: '꽃' },
@@ -69,6 +69,7 @@ describe('갤러리 검색 입력', () => {
 
     const url = lastReplaceHref();
     expect(url.searchParams.get('category')).toBe('birthday');
+    expect(url.searchParams.get('source')).toBe('shared');
     expect(url.searchParams.get('q')).toBe('꽃');
   });
 
