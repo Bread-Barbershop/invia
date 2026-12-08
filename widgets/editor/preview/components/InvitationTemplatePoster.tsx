@@ -19,6 +19,7 @@ export default function InvitationTemplatePoster({
       height={template.poster.height}
       sizes={sizes}
       className="block h-full w-full object-cover"
+      draggable={false}
     />
   );
 }

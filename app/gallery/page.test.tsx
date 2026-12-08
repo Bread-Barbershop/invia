@@ -9,7 +9,6 @@ jest.mock('@/features/session/components/DashboardShell', () => ({
   default: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 jest.mock('./components/GalleryCategoryTabs', () => () => null);
-jest.mock('./components/GalleryLargePrintFilter', () => () => null);
 jest.mock('./components/GallerySearchBar', () => () => null);
 jest.mock('./components/GalleryTemplateGrid', () => () => null);
 
@@ -26,8 +25,8 @@ describe('갤러리 전체 템플릿 목록', () => {
     ).toHaveAttribute('href', '/showcase/showcase-60');
   });
 
-  it.each([{ category: 'wedding' }, { q: '없는 디자인' }, { largePrint: '1' }])(
-    '검색이나 필터가 적용된 화면에는 전체 링크를 반복하지 않는다 (%j)',
+  it.each([{ category: 'wedding' }, { q: '없는 디자인' }])(
+    '분류나 검색이 적용된 화면에는 전체 링크를 반복하지 않는다 (%j)',
     async filter => {
       render(
         await GalleryPage({ searchParams: Promise.resolve(filter) })
@@ -38,4 +37,14 @@ describe('갤러리 전체 템플릿 목록', () => {
       ).not.toBeInTheDocument();
     }
   );
+
+  it('예전 큰 글씨 매개변수는 기본 템플릿 목록을 숨기지 않는다', async () => {
+    render(
+      await GalleryPage({ searchParams: Promise.resolve({ largePrint: '1' }) })
+    );
+
+    expect(
+      screen.getByRole('region', { name: '템플릿 이름으로 보기' })
+    ).toBeInTheDocument();
+  });
 });

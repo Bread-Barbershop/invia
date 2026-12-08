@@ -72,8 +72,6 @@ export const TEMPLATE_MOOD_TAGS: Record<string, readonly string[]> = {
   'showcase-24': ['빈티지', '따뜻한', '시크', '모던'],
   // 유리 온실의 겨울 스몰 웨딩
   'showcase-58': ['겨울', '우아', '차분', '내추럴'],
-  // 큰 한글로 또렷한 정갈한 혼례
-  'showcase-44': ['전통', '우아', '차분', '따뜻한'],
 
   // 세미나 — 큰 질문과 선명한 인사이트
   'showcase-12': ['모던', '화려', '시크'],
@@ -119,10 +117,6 @@ export const TEMPLATE_MOOD_TAGS: Record<string, readonly string[]> = {
   'showcase-49': ['겨울', '따뜻한', '감성', '럭셔리'],
   // 꽃을 곁들인 편지
   'showcase-41': ['로맨틱', '감성', '전통', '따뜻한'],
-  // 짙은 쪽빛과 한지빛 글씨
-  'showcase-42': ['전통', '차분', '우아', '감성'],
-  // 햇살 드는 정원 식탁의 팔순 잔치
-  'showcase-43': ['내추럴', '차분', '따뜻한', '화사', '전통'],
 
   // 돌잔치 — 오려 붙인 추억
   'showcase-21': ['귀여운', '빈티지', '따뜻한', '감성'],

@@ -46,16 +46,17 @@ describe('표지·템플릿 검색', () => {
     expect(results.every(template => template.name.includes('꽃'))).toBe(true);
   });
 
-  it('큰 글씨 태그로 찾으면 큰 글씨 표지만 남는다', () => {
-    const results = filterInvitationTemplates(INVITATION_TEMPLATES, '큰글씨');
-    const largePrintTemplates = INVITATION_TEMPLATES.filter(
-      template => template.largePrint
-    );
-
-    expect(largePrintTemplates.length).toBeGreaterThan(0);
-    expect(results.map(template => template.id).sort()).toEqual(
-      largePrintTemplates.map(template => template.id).sort()
-    );
+  it('은퇴한 큰 글씨 디자인과 태그는 검색 결과에 나오지 않는다', () => {
+    for (const query of [
+      '큰글씨',
+      '칠순 감사연',
+      '팔순 가족 잔치',
+      '정갈한 혼례 초대',
+    ]) {
+      expect(filterInvitationTemplates(INVITATION_TEMPLATES, query)).toEqual(
+        []
+      );
+    }
   });
 
   it('분류 이름 대신 쓰는 말로도 그 분류의 표지를 찾는다', () => {

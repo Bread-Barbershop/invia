@@ -16,11 +16,9 @@ export const INVITATION_TEMPLATES: InvitationTemplate[] =
       name: design.name,
       eyebrow: design.eyebrow,
       description: design.description,
-      largePrint: design.largePrint === true,
       tags: [
         SHOWCASE_CATEGORY_LABELS[design.type],
         ...(design.tags ?? []),
-        ...(design.largePrint ? ['큰 글씨'] : []),
         '사진·문구 편집 가능',
       ],
       searchKeywords: design.venue ? [design.venue] : [],
@@ -37,10 +35,8 @@ export const INVITATION_TEMPLATES: InvitationTemplate[] =
     };
   });
 
-export function getInvitationTemplates(type: string, largePrintOnly = false) {
+export function getInvitationTemplates(type: string) {
   return INVITATION_TEMPLATES.filter(
-    template =>
-      (type === 'all' || template.type === type) &&
-      (!largePrintOnly || template.largePrint)
+    template => type === 'all' || template.type === type
   );
 }

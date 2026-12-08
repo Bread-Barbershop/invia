@@ -11,10 +11,7 @@ import {
 } from '@/features/invitation/reading/InvitationReadingMode';
 import { useReadingMode } from '@/features/invitation/reading/useReadingMode';
 import { SHOWCASE_ACTION_CLASS_NAME } from '@/features/showcase/components/showcaseActionStyles';
-import {
-  useShowcaseAmbientMotionOverride,
-  useShowcaseAmbientOverride,
-} from '@/features/showcase/components/showcaseAmbientPreview';
+import { useShowcaseAmbientOverride } from '@/features/showcase/components/showcaseAmbientPreview';
 import type { buildShowcaseInvitation } from '@/shared/data/buildShowcaseInvitation';
 import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog';
 import type { ShowcaseInvitation } from '@/shared/data/showcaseInvitations';
@@ -36,7 +33,6 @@ export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
   // 안쪽 초대장에는 제작 CTA를 두지 않는다.
   const embedded = useEmbeddedShowcasePreview();
   const ambientOverride = useShowcaseAmbientOverride(embedded);
-  const ambientMotion = useShowcaseAmbientMotionOverride(embedded);
   const previewBulkData = ambientOverride
     ? {
         ...bulkData,
@@ -44,7 +40,6 @@ export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
           ...bulkData.invitationEffects,
           ambientEffect: ambientOverride,
           ambientScope: 'screen' as const,
-          ...(ambientMotion && { ambientMotion }),
         },
       }
     : bulkData;

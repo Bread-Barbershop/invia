@@ -68,7 +68,6 @@ describe('쇼케이스 템플릿 모션 배정', () => {
     const { scrollAnimation } = buildShowcaseMotion({
       ...sample,
       type: unknownType,
-      largePrint: false,
     });
     expect(scrollAnimation.animationType).not.toBe('none');
     expect(ANIMATION_VALUES).toContain(scrollAnimation.animationType);
@@ -79,24 +78,16 @@ describe('쇼케이스 템플릿 모션 배정', () => {
       expect(buildShowcaseMotion(design)).toEqual(buildShowcaseMotion(design));
   });
 
-  it('큰 글씨 초대장은 확대·이동 없이 밝기만 바꾸는 느린 페이드를 쓴다', () => {
-    const largePrint = SHOWCASE_INVITATIONS.filter(design => design.largePrint);
-    expect(largePrint.map(design => design.id)).toEqual([
-      'showcase-42',
-      'showcase-43',
-      'showcase-44',
-    ]);
-    for (const design of largePrint) {
-      const { scrollAnimation, blockEntrances, invitationEffects } =
-        buildShowcaseMotion(design);
-      expect(scrollAnimation).toMatchObject({
-        animationType: 'fade',
-        animationDurationMs: 900,
-        animationEasing: 'soft',
-      });
-      expect(blockEntrances).toEqual({});
-      expect(invitationEffects).toBeUndefined();
-    }
+  it('생신 꽃편지는 생일·종이 디자인의 기본 모션과 효과를 쓴다', () => {
+    const { motion } = motionOf('showcase-41');
+
+    expect(motion.scrollAnimation).toMatchObject({
+      animationType: 'fade',
+      animationDurationMs: 800,
+      animationEasing: 'soft',
+    });
+    expect(motion.invitationEffects).toMatchObject({ ambientEffect: 'petals' });
+    expect(motion.blockEntrances).toMatchObject({ picture: 'focus-in' });
   });
 
   it('정보를 읽는 세미나는 배경 효과 없이 짧은 페이드로 절제한다', () => {

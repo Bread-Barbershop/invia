@@ -20,7 +20,6 @@ import {
   type GalleryFilterSummary,
 } from './galleryResultLabel';
 import {
-  GALLERY_LARGE_PRINT_PARAM,
   GALLERY_QUERY_PARAM,
   readGalleryFilters,
 } from './gallerySearchParams';
@@ -34,16 +33,12 @@ const ACTION_STYLE = {
 export default function GalleryTemplateGrid() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
-  const { category, query, largePrintOnly } = readGalleryFilters(name =>
+  const { category, query } = readGalleryFilters(name =>
     searchParams.get(name)
   );
   const templates = useMemo(
-    () =>
-      filterInvitationTemplates(
-        getInvitationTemplates(category, largePrintOnly),
-        query
-      ),
-    [category, query, largePrintOnly]
+    () => filterInvitationTemplates(getInvitationTemplates(category), query),
+    [category, query]
   );
 
   const resetSearchParams = new URLSearchParams(searchParams);
@@ -51,14 +46,7 @@ export default function GalleryTemplateGrid() {
   const resetQuery = resetSearchParams.toString();
   const resetHref = resetQuery ? `${pathname}?${resetQuery}` : pathname;
 
-  const withoutLargePrintParams = new URLSearchParams(searchParams);
-  withoutLargePrintParams.delete(GALLERY_LARGE_PRINT_PARAM);
-  const withoutLargePrintQuery = withoutLargePrintParams.toString();
-  const withoutLargePrintHref = withoutLargePrintQuery
-    ? `${pathname}?${withoutLargePrintQuery}`
-    : pathname;
-
-  const filters = { category, query, largePrintOnly };
+  const filters = { category, query };
   const countLabel = galleryResultCountLabel(filters, templates.length);
 
   return (
@@ -71,15 +59,13 @@ export default function GalleryTemplateGrid() {
         {countLabel}
       </p>
       <ShowcasePreviewProvider
-        key={`${category}|${query}|${largePrintOnly}`}
+        key={`${category}|${query}`}
         invitationIds={templates.map(({ id }) => id)}
-        galleryEffects
       >
         <GalleryTemplateCards
           templates={templates}
           filters={filters}
           resetHref={resetHref}
-          withoutLargePrintHref={withoutLargePrintHref}
         />
       </ShowcasePreviewProvider>
     </div>
@@ -90,14 +76,12 @@ function GalleryTemplateCards({
   templates,
   filters,
   resetHref,
-  withoutLargePrintHref,
 }: {
   templates: InvitationTemplate[];
   filters: GalleryFilterSummary;
   resetHref: string;
-  withoutLargePrintHref: string;
 }) {
-  const { query, largePrintOnly } = filters;
+  const { query } = filters;
   const openPreview = useShowcasePreview();
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -147,11 +131,6 @@ function GalleryTemplateCards({
               <span className="block h-full motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]">
                 <InvitationTemplatePoster template={template} sizes="240px" />
               </span>
-              {template.largePrint && (
-                <span className="absolute left-2 top-2 rounded bg-white px-2 py-1 text-sm font-bold text-neutral-900 shadow-sm">
-                  큰 글씨
-                </span>
-              )}
             </button>
 
             {isSelected ? (
@@ -205,23 +184,6 @@ function GalleryTemplateCards({
                 className="mt-4 inline-flex min-h-11 items-center rounded-full bg-black px-5 text-sm font-semibold text-white transition-colors hover:bg-[#202020]"
               >
                 검색 초기화
-              </Link>
-            </>
-          ) : largePrintOnly ? (
-            <>
-              <p className="text-lg font-semibold text-text-primary">
-                이 분류에는 큰 글씨 템플릿이 아직 없어요.
-              </p>
-              <p className="mt-1 text-sm text-text-secondary">
-                큰 글씨 필터를 끄면 이 분류의 모든 디자인을 볼 수 있어요.
-              </p>
-              <Link
-                href={withoutLargePrintHref}
-                replace
-                scroll={false}
-                className="mt-4 inline-flex min-h-11 items-center rounded-full bg-black px-5 text-sm font-semibold text-white transition-colors hover:bg-[#202020]"
-              >
-                큰 글씨 필터 끄기
               </Link>
             </>
           ) : (

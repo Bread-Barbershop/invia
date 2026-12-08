@@ -73,7 +73,6 @@ export function buildShowcaseSection(
         ...(section.paragraphLayout === 'letter' && {
           paragraphLayout: section.paragraphLayout,
         }),
-        ...(design.largePrint && { checkedSubTitle: false }),
         ...richText(...design.message),
       });
     case 'countdown':

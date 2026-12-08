@@ -5,7 +5,7 @@ import { SHOWCASE_INVITATIONS } from './showcaseInvitations';
  *
  * 네이버 SEO P0 작업에서 "공개 템플릿 64개인데 검색 가능한 문서는 3개" 문제를 다루면서,
  * 64장을 한꺼번에 색인시키면 한 장짜리 유사 문서가 대량으로 생길 위험이 있어
- * 카테고리를 고루 덮는 대표 18개만 먼저 연다.
+ * 카테고리를 고루 덮는 대표 16개만 먼저 연다.
  * 나머지는 계속 `noindex`이고, 품질을 확인한 템플릿부터 이 목록에 추가한다.
  *
  * 추가할 때: 카테고리 편중이 생기지 않게 하고, 20개를 넘기지 않는다
@@ -17,15 +17,13 @@ export const SHOWCASE_INDEXABLE_IDS: readonly string[] = [
   'showcase-1', // 어반 모노크롬
   'showcase-4', // 로맨틱 레터
   'showcase-6', // 콰이어트 프로미스
-  'showcase-44', // 정갈한 혼례 초대
   'showcase-58', // 겨울 정원에서
   // 돌잔치 — 행사형 키워드
   'showcase-25', // 비단에 담은 첫돌
   'showcase-27', // 꼬마 선장의 항해일지
   'showcase-31', // 첫돌 우체국
-  // 생일·환갑 계열
-  'showcase-42', // 칠순 감사연
-  'showcase-43', // 팔순 가족 잔치
+  // 생일
+  'showcase-41', // 생신 꽃편지
   // 브라이덜샤워
   'showcase-47', // 화이트 리본 티파티
   'showcase-50', // 포레 온실 브런치 샤워
