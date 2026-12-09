@@ -261,6 +261,12 @@ const exampleDetails = new Set([
   '서점 문장 · 2층 낭독방',
   '스무 자리 · 1월 10일까지 회신',
   '지우 · 산문집 『창문 쪽 자리』',
+  // 공방 원데이 클래스 표지 (showcase-74)
+  'one-day wreath class',
+  '초록을 엮는 저녁',
+  '2026. 12. 17 (목) 19:00',
+  '공방 여백 · 연남동',
+  '여덟 자리 · 두 시간 · 재료 포함',
 ]);
 
 interface PosterLayer {
