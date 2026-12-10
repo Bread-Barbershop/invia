@@ -1,9 +1,10 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import RightPanel from './RightPanel';
+import { render, screen, waitFor } from '@testing-library/react';
+
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+
+import RightPanel from './RightPanel';
 import { useComponentType } from './hooks/useComponentType';
 
-// Mock the dependencies
 jest.mock('@/shared/store/editorStore/useEditorStore');
 jest.mock('./hooks/useComponentType');
 jest.mock('./components/TypePanel', () => ({
@@ -30,26 +31,7 @@ describe('RightPanel 컴포넌트 테스트', () => {
     jest.clearAllMocks();
   });
 
-  it('typeArray가 있을 경우 기본적으로 "타입" 탭이 선택된다', () => {
-    // Arrange
-    mockUseEditorStore.mockReturnValue({
-      block: [],
-      selectedId: 'component-1',
-    });
-    mockUseComponentType.mockReturnValue({
-      typeArray: STABLE_TYPE_ARRAY,
-    });
-
-    // Act
-    render(<RightPanel />);
-
-    // Assert
-    const typeButton = screen.getByRole('tab', { name: /타입/i });
-    expect(typeButton).toHaveClass('border-b text-text-primary');
-  });
-
-  it('typeArray가 없을 경우 기본적으로 "포스터" 탭이 선택된다', () => {
-    // Arrange
+  it('포스터 선택 시 포스터·타입 탭 없이 표지 선택 패널만 보여준다', () => {
     mockUseEditorStore.mockReturnValue({
       block: [],
       selectedId: 'mainPoster',
@@ -58,79 +40,74 @@ describe('RightPanel 컴포넌트 테스트', () => {
       typeArray: STABLE_EMPTY_ARRAY,
     });
 
-    // Act
     render(<RightPanel />);
 
-    // Assert
-    const posterButton = screen.getByRole('tab', { name: /포스터/i });
-    const typeButton = screen.getByRole('tab', { name: /타입/i });
-    expect(posterButton).toHaveClass('border-b text-text-primary');
-    expect(typeButton).toBeDisabled();
-    expect(typeButton).toHaveClass('cursor-not-allowed');
-  });
-
-  it('유저가 수동으로 탭을 변경할 수 있다', () => {
-    // Arrange
-    mockUseEditorStore.mockReturnValue({
-      block: [],
-      selectedId: 'component-1',
-    });
-    mockUseComponentType.mockReturnValue({
-      typeArray: STABLE_TYPE_ARRAY,
-    });
-
-    render(<RightPanel />);
-    const posterButton = screen.getByRole('tab', { name: /포스터/i });
-
-    // Act
-    fireEvent.click(posterButton);
-
-    // Assert
-    expect(posterButton).toHaveClass('border-b text-text-primary');
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.queryByRole('tab', { name: '포스터' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: '타입' })).toBeNull();
+    expect(screen.getByTestId('poster-panel')).toBeVisible();
+    expect(screen.queryByTestId('type-panel')).toBeNull();
   });
 
   it.each(['gallery', 'calendar'])(
-    '%s 컴포넌트 선택 시 포스터 탭을 클릭할 수 없다',
+    '%s 블록 선택 시 포스터·타입 탭 없이 타입 선택 패널만 보여준다',
     component => {
       mockUseEditorStore.mockReturnValue({
         block: [{ id: 'component-1', component }],
         selectedId: 'component-1',
-      } as any);
+      } as unknown as ReturnType<typeof useEditorStore>);
       mockUseComponentType.mockReturnValue({
         typeArray: STABLE_TYPE_ARRAY,
       });
 
       render(<RightPanel />);
-      const posterButton = screen.getByRole('tab', { name: /포스터/i });
 
-      fireEvent.click(posterButton);
-
-      expect(posterButton).toBeDisabled();
-      expect(screen.getByTestId('type-panel')).toBeInTheDocument();
-      expect(screen.queryByTestId('poster-panel')).not.toBeInTheDocument();
+      expect(screen.queryByRole('tablist')).toBeNull();
+      expect(screen.queryByRole('tab', { name: '포스터' })).toBeNull();
+      expect(screen.queryByRole('tab', { name: '타입' })).toBeNull();
+      expect(screen.getByTestId('type-panel')).toBeVisible();
+      expect(screen.queryByTestId('poster-panel')).toBeNull();
     }
   );
 
-  it('selectedId가 변경되어 typeArray가 달라지면 탭이 자동으로 재설정된다', () => {
-    // Stage 1: comp-1 with types
-    mockUseEditorStore.mockReturnValue({ selectedId: 'comp-1', block: [] });
+  it('타입이 없는 일반 블록 선택 시 우측 패널을 숨긴다', () => {
+    mockUseEditorStore.mockReturnValue({
+      block: [{ id: 'component-1', component: 'greeting' }],
+      selectedId: 'component-1',
+    } as unknown as ReturnType<typeof useEditorStore>);
+    mockUseComponentType.mockReturnValue({
+      typeArray: STABLE_EMPTY_ARRAY,
+    });
+
+    const { container } = render(<RightPanel />);
+
+    expect(container.firstChild).toHaveClass('invisible');
+    expect(container.firstChild).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByTestId('poster-panel')).toBeNull();
+    expect(screen.queryByTestId('type-panel')).toBeNull();
+  });
+
+  it('선택 대상이 변경되면 패널 내용이 대상에 맞게 전환된다', async () => {
+    mockUseEditorStore.mockReturnValue({
+      block: [{ id: 'comp-1', component: 'gallery' }],
+      selectedId: 'comp-1',
+    } as unknown as ReturnType<typeof useEditorStore>);
     mockUseComponentType.mockReturnValue({ typeArray: STABLE_TYPE_ARRAY });
 
     const { rerender } = render(<RightPanel />);
-    expect(screen.getByRole('tab', { name: /타입/i })).toHaveClass(
-      'border-b text-text-primary'
-    );
+    expect(screen.getByTestId('type-panel')).toBeVisible();
 
-    // Stage 2: mainPoster with no types
-    mockUseEditorStore.mockReturnValue({ selectedId: 'mainPoster', block: [] });
+    mockUseEditorStore.mockReturnValue({
+      block: [{ id: 'comp-1', component: 'gallery' }],
+      selectedId: 'mainPoster',
+    } as unknown as ReturnType<typeof useEditorStore>);
     mockUseComponentType.mockReturnValue({ typeArray: STABLE_EMPTY_ARRAY });
 
-    // Act
     rerender(<RightPanel />);
 
-    // Assert
-    expect(screen.getByRole('tab', { name: /포스터/i })).toHaveClass(
-      'border-b text-text-primary'
-    );
+    await waitFor(() => {
+      expect(screen.getByTestId('poster-panel')).toBeVisible();
+    });
+    expect(screen.queryByTestId('type-panel')).toBeNull();
   });
 });
