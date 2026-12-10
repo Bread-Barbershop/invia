@@ -5,6 +5,7 @@ import { normalizeGuestBlock } from '@/app/guest/[id]/validation/normalizeGuestB
 import { parseGuestPayload } from '@/app/guest/[id]/validation/parseGuestPayload';
 import { showcaseItems } from '@/app/(home)/components/showcaseItems';
 import { buildShowcaseInvitation } from '../buildShowcaseInvitation';
+import { buildShowcaseBgmData } from '../showcaseBgm';
 import {
   getShowcaseInvitation,
   SHOWCASE_INVITATIONS,
@@ -297,6 +298,8 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
       expect(editor.titleData).toEqual(preview.bulkData.titleData);
       expect(editor.bodyData).toEqual(preview.bulkData.bodyData);
       expect(editor.sectionStyle).toBe(preview.bulkData.sectionStyle);
+      expect(editor.bgm).toEqual(buildShowcaseBgmData(design.id));
+      expect(editor.bgm.selectedBgmId).not.toBeNull();
       expect(resolveSectionStyle(editor.sectionStyle)).toBe(
         editor.sectionStyle
       );
