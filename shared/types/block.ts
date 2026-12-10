@@ -107,9 +107,20 @@ export interface ShapeConfig {
   fillColor: PickerHsva;
 }
 
+export type GlobalStyleCategory =
+  | 'preset'
+  | 'font'
+  | 'background'
+  | 'cardStyle'
+  | 'opening'
+  | 'ambient'
+  | 'scroll';
+
 export interface UISlice {
   isEdit: boolean;
   setIsEdit: (isEdit: boolean) => void;
+  globalStyleCategory: GlobalStyleCategory;
+  setGlobalStyleCategory: (category: GlobalStyleCategory) => void;
   selectedId: string | null;
   selectedBlock: (id: string | null) => void;
   activeTab:

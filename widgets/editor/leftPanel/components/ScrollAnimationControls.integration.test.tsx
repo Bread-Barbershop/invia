@@ -30,11 +30,16 @@ describe('일괄 스크롤 애니메이션 편집', () => {
     });
 
     render(<ScrollAnimationControls />);
-    fireEvent.click(screen.getByRole('button', { name: '스크롤 애니메이션' }));
-    const effect = screen.getByRole('combobox', { name: '효과' });
-    expect(effect).toHaveTextContent(/^없음$/);
-    fireEvent.click(effect);
-    fireEvent.click(screen.getByRole('option', { name: '왼쪽에서 등장' }));
+    const effects = within(screen.getByRole('group', { name: '스크롤 효과' }));
+    expect(effects.getAllByRole('button')).toHaveLength(8);
+    expect(effects.getByRole('button', { name: '없음' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(screen.getByRole('slider', { name: '등장 시간' })).toBeDisabled();
+    const fromLeft = effects.getByRole('button', { name: '왼쪽에서 등장' });
+    fireEvent.click(fromLeft);
+    expect(fromLeft).toHaveAttribute('aria-pressed', 'true');
     const trigger = screen.getByRole('combobox', { name: /스크롤 재생 조건/ });
     expect(trigger).toHaveTextContent('처음 내릴 때만');
     fireEvent.click(trigger);
@@ -70,6 +75,57 @@ describe('일괄 스크롤 애니메이션 편집', () => {
       expect.not.objectContaining({ animationType: 'fade' }),
     ]);
   });
+
+  it('개별 블록 효과가 있으면 전체 효과가 없어도 세부 설정을 적용한다', () => {
+    const { addBlock } = useEditorStore.getState();
+    addBlock('birthday', 'gallery', 'photos', { entranceEffect: 'paired' });
+    render(<ScrollAnimationControls />);
+
+    const duration = screen.getByRole('slider', { name: '등장 시간' });
+    expect(duration).toBeEnabled();
+    fireEvent.change(duration, { target: { value: '1200' } });
+
+    const { scrollAnimation, block } = useEditorStore.getState();
+    expect(scrollAnimation).toMatchObject({
+      animationType: 'none',
+      animationDurationMs: 1200,
+    });
+    expect(block[0].props.entranceEffect).toBe('paired');
+  });
+
+  it.each([false, true])(
+    '움직임 줄이기 설정이 %s일 때 카드 미리보기에 반영한다',
+    reducedMotion => {
+      const originalMatchMedia = window.matchMedia;
+      const originalAnimate = HTMLElement.prototype.animate;
+      const animate = jest.fn(
+        () => ({ cancel: jest.fn() }) as unknown as Animation
+      );
+      window.matchMedia = jest.fn(
+        query =>
+          ({
+            matches:
+              reducedMotion && query === '(prefers-reduced-motion: reduce)',
+          }) as MediaQueryList
+      );
+      HTMLElement.prototype.animate = animate;
+
+      try {
+        render(<ScrollAnimationControls />);
+        const fromRight = screen.getByRole('button', {
+          name: '오른쪽에서 등장',
+        });
+        fireEvent.mouseEnter(fromRight);
+        expect(animate).toHaveBeenCalledTimes(reducedMotion ? 0 : 1);
+        expect(useEditorStore.getState().scrollAnimation.animationType).toBe(
+          'none'
+        );
+      } finally {
+        window.matchMedia = originalMatchMedia;
+        HTMLElement.prototype.animate = originalAnimate;
+      }
+    }
+  );
 
   it('저장 JSON을 다시 읽으면 공통 설정을 복원하고 구형 개별 값은 사용하지 않는다', () => {
     act(() =>
@@ -190,10 +246,16 @@ describe('일괄 스크롤 애니메이션 편집', () => {
     expect(effect).toHaveTextContent('전체 설정 따르기 (없음)');
     fireEvent.click(effect);
     fireEvent.click(screen.getByRole('option', { name: '양옆에서 모이기' }));
-    expect(useEditorStore.getState().block.map(b => b.props.entranceEffect)).toEqual(['paired', undefined]);
-    expect(useEditorStore.getState().scrollAnimation.animationType).toBe('none');
+    expect(
+      useEditorStore.getState().block.map(b => b.props.entranceEffect)
+    ).toEqual(['paired', undefined]);
+    expect(useEditorStore.getState().scrollAnimation.animationType).toBe(
+      'none'
+    );
     fireEvent.click(effect);
     fireEvent.click(screen.getByRole('option', { name: /전체 설정 따르기/ }));
-    expect(useEditorStore.getState().block[0].props.entranceEffect).toBeUndefined();
+    expect(
+      useEditorStore.getState().block[0].props.entranceEffect
+    ).toBeUndefined();
   });
 });

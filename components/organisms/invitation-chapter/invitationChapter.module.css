@@ -1,9 +1,14 @@
 .surface {
+  --card-fill: rgb(255 255 255 / 70%);
+  --card-border: rgb(89 71 51 / 16%);
+  --card-accent: rgb(89 71 51 / 30%);
+  --card-fold: rgb(155 131 108 / 35%);
+
   position: relative;
   min-width: 0;
   margin: 16px 12px 28px;
   padding: 8px 0;
-  background: rgb(255 255 255 / 70%);
+  background: var(--card-fill);
 }
 
 .surface[data-section-style='paper'] {
@@ -11,16 +16,91 @@
 }
 
 .surface[data-section-style='rounded'] {
-  border-radius: 20px;
+  border-radius: var(--card-rounded-radius, 20px);
   box-shadow: 0 4px 16px rgb(32 32 32 / 4%);
 }
 
 .surface[data-section-style='outlined'] {
-  border: 1px solid rgb(89 71 51 / 16%);
+  border: 1px solid var(--card-border);
 }
 
-[data-invitation-dark] .surface[data-section-style='outlined'] {
-  border-color: rgb(255 255 255 / 28%);
+.surface[data-section-style='arch'] {
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-arch-radius, 72px 72px 8px 8px);
+  padding-top: var(--card-arch-padding, 28px);
+}
+
+.surface[data-section-style='classic'] {
+  border: 3px double var(--card-accent);
+}
+
+.surface[data-section-style='dashed'] {
+  border: 1.5px dashed var(--card-accent);
+  border-radius: var(--card-dashed-radius, 14px);
+}
+
+.surface[data-section-style='ticket'] {
+  --notch: var(--card-ticket-notch, 9px);
+
+  border-block: 1px dashed var(--card-accent);
+  mask:
+    radial-gradient(
+        circle at left center,
+        transparent var(--notch),
+        black calc(var(--notch) + 1px)
+      )
+      left / 51% 100% no-repeat,
+    radial-gradient(
+        circle at right center,
+        transparent var(--notch),
+        black calc(var(--notch) + 1px)
+      )
+      right / 51% 100% no-repeat;
+}
+
+.surface[data-section-style='fold'] {
+  --fold-size: var(--card-fold-size, 22px);
+
+  background:
+    linear-gradient(
+        45deg,
+        var(--card-fill) 48%,
+        var(--card-fold) 50% 70%,
+        transparent 72%
+      )
+      top right / var(--fold-size) var(--fold-size) no-repeat,
+    linear-gradient(var(--card-fill), var(--card-fill)) left /
+      calc(100% - var(--fold-size)) 100% no-repeat,
+    linear-gradient(var(--card-fill), var(--card-fill)) bottom right /
+      var(--fold-size) calc(100% - var(--fold-size)) no-repeat;
+  filter: drop-shadow(0 2px 2px rgb(51 40 25 / 11%));
+}
+
+.surface.cardSample {
+  --card-fill: rgb(255 255 255 / 88%);
+  --card-border: rgb(89 71 51 / 28%);
+  --card-accent: rgb(89 71 51 / 42%);
+  --card-rounded-radius: 11px;
+  --card-arch-radius: 26px 26px 3px 3px;
+  --card-arch-padding: 6px;
+  --card-dashed-radius: 8px;
+  --card-ticket-notch: 4px;
+  --card-fold-size: 12px;
+
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 6px;
+  color: #25272d;
+}
+
+.cardSample[data-section-style='plain'] {
+  background: transparent;
 }
 
 /* Compatibility styles for invitations saved before shared card presets. */
@@ -147,7 +227,18 @@
   background: #f5f1e960;
 }
 
-[data-invitation-dark] .surface,
+[data-invitation-dark] .surface {
+  --card-fill: rgb(0 0 0 / 12%);
+  --card-border: rgb(255 255 255 / 28%);
+  --card-accent: rgb(255 255 255 / 34%);
+  --card-fold: rgb(255 255 255 / 26%);
+}
+
+[data-invitation-dark] .cardSample {
+  --card-fill: rgb(255 255 255 / 12%);
+  color: #fffaf2;
+}
+
 [data-invitation-dark]
   .chapter:is(
     [data-design='showcase-2'],

@@ -7,6 +7,7 @@ import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { EditorBlock } from '@/shared/types/block';
 import { getBlockDisplayName } from '@/shared/utils/blockManagement';
+import { cn } from '@/shared/utils/cn';
 
 import BulkEdit from './components/BulkEdit';
 import Edit from './components/Edit';
@@ -41,7 +42,10 @@ function LeftPanel() {
 
   return (
     <div
-      className="w-93.75 max-h-[810px] ml-5 min-[1540px]:ml-15 flex flex-col gap-4"
+      className={cn(
+        'ml-5 flex max-h-[810px] w-93.75 flex-col gap-4 min-[1540px]:ml-15',
+        isEdit && 'h-[810px]'
+      )}
       data-editor-left-panel
     >
       <div className="flex w-full flex-col gap-2">
@@ -53,9 +57,7 @@ function LeftPanel() {
           expanded={isEdit}
           onToggle={() => setIsEdit(!isEdit)}
         >
-          <div className="max-h-158 overflow-hidden rounded-b-lg">
-            <BulkEdit />
-          </div>
+          {isEdit && <BulkEdit />}
         </StylePanelSection>
       </div>
 

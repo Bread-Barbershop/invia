@@ -14,21 +14,27 @@ import { toStyle } from '@/shared/utils/toStyle';
 type BodyEditProps = {
   activeColorPickerId: BulkColorPickerId | null;
   onActiveColorPickerChange: (id: BulkColorPickerId | null) => void;
+  presetValue?: BulkData;
+  backgroundOverride?: string;
 };
 
 function BodyEdit({
   activeColorPickerId,
   onActiveColorPickerChange,
+  presetValue,
+  backgroundOverride,
 }: BodyEditProps) {
   const bodyData = useEditorStore(state => state.bodyData);
 
-  const bulkBodyData = bodyData.isDefault
-    ? {
-        ...BODY_BULK_DATA,
-        color: bodyData.color,
-        colorMode: bodyData.colorMode,
-      }
-    : bodyData;
+  const bulkBodyData =
+    presetValue ??
+    (bodyData.isDefault
+      ? {
+          ...BODY_BULK_DATA,
+          color: bodyData.color,
+          colorMode: bodyData.colorMode,
+        }
+      : bodyData);
 
   const handleBodyChange = (next: BulkData) => {
     useEditorStore.setState(state => {
@@ -56,6 +62,7 @@ function BodyEdit({
         colorPickerId="body"
         activeColorPickerId={activeColorPickerId}
         onActiveColorPickerChange={onActiveColorPickerChange}
+        backgroundOverride={backgroundOverride}
       >
         <div className="w-full h-full flex flex-col gap-1 px-3">
           <p

@@ -1,7 +1,7 @@
 'use client';
 
 import { X } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import SmallColorPicker from '@/components/molecules/color-picker/SmallColorPicker';
 import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationBar';
@@ -27,6 +27,7 @@ export function DressCodeBlock({
 }) {
   const updateBlock = useEditorStore(state => state.updateBlock);
   const [editingColor, setEditingColor] = useState<number | null>(null);
+  const colorButton = useRef<HTMLButtonElement>(null);
   const { title } = blockInfo.props;
   const colors = normalizeDressCodeColors(blockInfo.props.colors);
   const guidelines = normalizeDressCodeGuidelines(blockInfo.props.guidelines);
@@ -62,6 +63,7 @@ export function DressCodeBlock({
             {colors.map((color, index) => (
               <div key={index} className="relative">
                 <button
+                  ref={editingColor === index ? colorButton : undefined}
                   type="button"
                   aria-label={`컬러 ${index + 1} 수정`}
                   aria-pressed={editingColor === index}
@@ -95,6 +97,7 @@ export function DressCodeBlock({
           {editingColor !== null && colors[editingColor] && (
             <SmallColorPicker
               title="추천 컬러 수정"
+              triggerRef={colorButton}
               value={colors[editingColor]}
               onChange={({ hex }) => changeColor(editingColor, hex)}
               onClose={() => setEditingColor(null)}

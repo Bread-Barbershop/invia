@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus, X } from 'lucide-react';
+import { Minus, Plus, X } from 'lucide-react';
 
 import { FormSelector } from '@/components/molecules/selector/FormSelector';
 import {
@@ -9,7 +9,6 @@ import {
   type ActiveAmbientEffect,
   type AmbientMotion,
   type AmbientMotionSetting,
-  type AmbientPhase,
 } from '@/shared/utils/invitationAmbient';
 import type { InvitationEffectsSettings } from '@/shared/utils/invitationEffects';
 
@@ -26,11 +25,6 @@ const advanced = [
   ['opacity', '투명도'],
   ['rotation', '회전'],
   ['sway', '좌우 흔들림'],
-] as const;
-const phases = [
-  { value: 'body', label: '본문에서만' },
-  { value: 'opening', label: '오프닝에서만' },
-  { value: 'both', label: '오프닝과 본문 모두' },
 ] as const;
 const directions = [
   { value: 'auto', label: '효과 기본 방향' },
@@ -73,7 +67,7 @@ function MotionSlider({
       </span>
       <input
         type="range"
-        className="h-6 w-full accent-text-primary"
+        className="h-6 w-full cursor-pointer accent-primary"
         min={min}
         max={max}
         step={step}
@@ -90,12 +84,10 @@ function MotionSlider({
 export function AmbientMotionControls({
   effect,
   settings,
-  phase,
   onChange,
 }: {
   effect: ActiveAmbientEffect;
   settings?: InvitationEffectsSettings;
-  phase: AmbientPhase;
   onChange: (settings: Partial<InvitationEffectsSettings>) => void;
 }) {
   const tuning = settings?.ambientMotion;
@@ -104,31 +96,10 @@ export function AmbientMotionControls({
   const customPalette = tuning?.palette;
   const change = (value: AmbientMotion) =>
     onChange({ ambientMotion: { ...tuning, ...value } });
-  const enabled = settings?.ambientEnabled !== false;
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3">
-      <label className="flex items-center gap-2 text-sm text-text-primary">
-        <input
-          type="checkbox"
-          checked={enabled}
-          className="size-4 accent-text-primary"
-          onChange={event =>
-            onChange({
-              ambientEnabled: event.currentTarget.checked ? undefined : false,
-            })
-          }
-        />
-        배경 효과 사용
-      </label>
-      <FormSelector
-        label="표시 시점"
-        className={base}
-        options={phases}
-        value={phase}
-        onChange={ambientPhase => onChange({ ambientPhase })}
-      />
-      <div className="grid grid-cols-2 gap-x-3">
+      <div className="grid grid-cols-2 gap-2">
         {basic.map(([setting, label]) => (
           <MotionSlider
             key={setting}
@@ -139,14 +110,20 @@ export function AmbientMotionControls({
           />
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
-        <span className="mr-1 font-medium">입자 색상</span>
+      <div
+        className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-text-secondary"
+        role="group"
+        aria-label="입자 색상"
+      >
+        <span className="mr-1 font-medium" aria-hidden="true">
+          입자 색상
+        </span>
         {palette.map((color, index) => (
           <div key={index} className="flex items-center gap-0.5">
             <input
               type="color"
               aria-label={`입자 색상 ${index + 1}`}
-              className="size-9 cursor-pointer rounded-md border border-border-divider bg-white p-1"
+              className="size-8 cursor-pointer rounded-md border border-border-divider bg-white p-0.5"
               value={color}
               onChange={event => {
                 const next = [...palette];
@@ -174,7 +151,7 @@ export function AmbientMotionControls({
           <button
             type="button"
             aria-label="색상 추가"
-            className="grid size-9 place-items-center rounded-md border border-border-divider hover:bg-bg-sub"
+            className="grid size-8 place-items-center rounded-md border border-border-divider hover:bg-bg-sub"
             onClick={() => change({ palette: [...palette, '#e3b9ad'] })}
           >
             <Plus size={14} aria-hidden />
@@ -190,11 +167,13 @@ export function AmbientMotionControls({
           </button>
         )}
       </div>
-      <details className="rounded-md border border-border-divider px-3 py-2">
-        <summary className="cursor-pointer text-xs font-semibold text-text-primary">
+      <details className="group rounded-md border border-border-divider">
+        <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-2 rounded-md px-3 text-xs font-semibold text-text-primary focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
           배경 효과 고급 설정
+          <Plus size={14} className="group-open:hidden" aria-hidden />
+          <Minus size={14} className="hidden group-open:block" aria-hidden />
         </summary>
-        <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 px-3 pt-2 pb-3">
           {advanced.map(([setting, label]) => (
             <MotionSlider
               key={setting}
@@ -232,7 +211,7 @@ export function AmbientMotionControls({
         {tuning && (
           <button
             type="button"
-            className="mt-2 min-h-8 text-xs text-text-secondary underline underline-offset-2"
+            className="mx-3 mb-2 min-h-8 text-xs text-text-secondary underline underline-offset-2"
             onClick={() => onChange({ ambientMotion: undefined })}
           >
             기본값으로 되돌리기

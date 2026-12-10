@@ -10,6 +10,8 @@ export const createUISlice: StateCreator<
 > = set => ({
   isEdit: false,
   setIsEdit: (isEdit: boolean) => set({ isEdit }),
+  globalStyleCategory: 'preset',
+  setGlobalStyleCategory: globalStyleCategory => set({ globalStyleCategory }),
   selectedId: null,
   selectedBlock: id =>
     set({

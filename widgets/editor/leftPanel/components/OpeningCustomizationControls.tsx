@@ -1,7 +1,9 @@
 'use client';
 
+import { Minus, Plus } from 'lucide-react';
 import { useState } from 'react';
 
+import { FormSelector } from '@/components/molecules/selector/FormSelector';
 import { useResolvedImageSource } from '@/shared/hooks/useResolvedImageSource';
 import type { EditorBlock, InvitationType } from '@/shared/types/block';
 import {
@@ -53,23 +55,16 @@ function SelectField<T extends string>({
   onChange: (value?: T) => void;
 }) {
   return (
-    <label className={field}>
-      {label}
-      <select
-        className={input}
-        value={value ?? ''}
-        onChange={event =>
-          onChange(options.find(([key]) => key === event.target.value)?.[0])
-        }
-      >
-        <option value="">기본</option>
-        {options.map(([key, name]) => (
-          <option key={key} value={key}>
-            {name}
-          </option>
-        ))}
-      </select>
-    </label>
+    <FormSelector
+      label={label}
+      className={field}
+      value={value ?? ''}
+      options={[
+        { value: '', label: '기본' },
+        ...options.map(([value, label]) => ({ value, label })),
+      ]}
+      onChange={value => onChange(options.find(([key]) => key === value)?.[0])}
+    />
   );
 }
 
@@ -110,9 +105,11 @@ function NumericField({
 
 export function OpeningPhraseSelect({
   blocks,
+  phrase,
   onApply,
 }: {
   blocks: readonly EditorBlock[];
+  phrase?: string;
   onApply: (phrase: string) => void;
 }) {
   const type = openingEventType(blocks);
@@ -123,31 +120,22 @@ export function OpeningPhraseSelect({
         ...categories.filter(([category]) => category !== type),
       ]
     : categories;
+  const options = ordered.flatMap(([category, phrases]) =>
+    (phrases ?? []).map(value => ({
+      value,
+      label: value,
+      group: `${eventLabels[category as InvitationType]}${category === type ? ' · 추천' : ''}`,
+    }))
+  );
   return (
-    <label className={field}>
-      문구 프리셋
-      <select
-        className={input}
-        value=""
-        onChange={event => {
-          if (event.currentTarget.value) onApply(event.currentTarget.value);
-        }}
-      >
-        <option value="">문구 선택</option>
-        {ordered.map(([category, phrases]) => (
-          <optgroup
-            key={category}
-            label={`${eventLabels[category as InvitationType]}${category === type ? ' · 추천' : ''}`}
-          >
-            {phrases?.map(phrase => (
-              <option value={phrase} key={phrase}>
-                {phrase}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
-    </label>
+    <FormSelector
+      label="문구 프리셋"
+      className={field}
+      value={options.find(({ value }) => value === phrase)?.value ?? null}
+      options={options}
+      placeholder="문구 선택"
+      onChange={onApply}
+    />
   );
 }
 
@@ -209,9 +197,19 @@ export function OpeningCustomizationControls({
   ] as const;
 
   return (
-    <details className="w-full min-w-0 rounded-lg border border-border-divider px-3">
-      <summary className="min-h-10 cursor-pointer py-2 text-xs font-semibold text-text-primary">
+    <details className="group w-full min-w-0 rounded-lg border border-border-divider px-3">
+      <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between text-xs font-semibold text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
         오프닝 세부 설정
+        <Plus
+          className="text-text-secondary group-open:hidden"
+          size={14}
+          aria-hidden="true"
+        />
+        <Minus
+          className="hidden text-text-secondary group-open:block"
+          size={14}
+          aria-hidden="true"
+        />
       </summary>
       <div className="grid gap-3 pb-3">
         <div className="flex flex-wrap gap-x-3 gap-y-2 text-xs text-text-secondary">
@@ -396,29 +394,21 @@ export function OpeningCustomizationControls({
           />
         )}
         {configuration.photoSource === 'gallery' && gallery.length > 0 && (
-          <label className={field}>
-            사용할 본문 사진
-            <select
-              className={input}
-              value={Math.max(0, selectedIndex)}
-              onChange={event =>
-                change({
-                  photoSelection:
-                    gallery[Number(event.target.value)]?.selection,
-                  photoCrop: undefined,
-                })
-              }
-            >
-              {gallery.map(({ selection }, index) => (
-                <option
-                  key={`${selection.blockId}:${selection.index}`}
-                  value={index}
-                >
-                  사진 {index + 1}
-                </option>
-              ))}
-            </select>
-          </label>
+          <FormSelector
+            label="사용할 본문 사진"
+            className={field}
+            value={String(Math.max(0, selectedIndex))}
+            options={gallery.map((_, index) => ({
+              value: String(index),
+              label: `사진 ${index + 1}`,
+            }))}
+            onChange={index =>
+              change({
+                photoSelection: gallery[Number(index)]?.selection,
+                photoCrop: undefined,
+              })
+            }
+          />
         )}
         {capabilities.photos &&
           configuration.photoSource !== 'none' &&
