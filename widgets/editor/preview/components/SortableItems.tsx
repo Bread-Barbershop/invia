@@ -97,9 +97,9 @@ const SortableItems = React.memo(
           <span
             aria-hidden="true"
             data-order-drag-handle={id}
-            title="꾹 눌러서 순서 변경"
+            title="끌어서 순서 변경"
             className={cn(
-              'absolute left-1 top-1/2 -translate-y-1/2 z-10 flex size-4 items-center justify-center rounded-sm text-neutral-400 opacity-0 transition-all duration-200 cursor-grab active:cursor-grabbing group-hover:opacity-100 group-focus-visible/order-item:opacity-100 hover:text-neutral-600',
+              'absolute left-1 top-1/2 -translate-y-1/2 z-10 flex size-4 touch-none items-center justify-center rounded-sm text-neutral-400 opacity-0 transition-all duration-200 cursor-grab active:cursor-grabbing group-hover:opacity-100 group-focus-visible/order-item:opacity-100 hover:text-neutral-600',
               isSelected ? 'bg-[#DBE8FC]/90 text-neutral-500' : 'bg-bg-base/90',
               isDragging && 'opacity-100 cursor-grabbing text-neutral-600'
             )}
