@@ -64,22 +64,41 @@ describe('블록 Delete 단축키', () => {
     expect(state.isEdit).toBe(false);
   });
 
-  it('마지막 배경음악 블록을 Delete로 삭제하면 선택을 지우고 중복 블록이 남으면 유지한다', () => {
+  it('이전 배경음악 블록을 숨기고 콘텐츠 단축키와 순서 변경에서 제외한다', () => {
     act(() => {
       const state = useEditorStore.getState();
-      state.addBlock('wedding', 'bgm', 'bgm-1');
-      state.addBlock('wedding', 'bgm', 'bgm-2');
-      state.selectedBlock('bgm-1');
+      state.addBlock('wedding', 'divider', 'divider');
+      const [greeting, divider] = useEditorStore.getState().block;
+      useEditorStore.setState({
+        block: [
+          greeting,
+          { id: 'legacy-bgm', type: 'wedding', component: 'bgm', props: {} },
+          divider,
+        ],
+        selectedId: 'legacy-bgm',
+      });
       useBgmStore.getState().setSelectedBgmId('toward-tomorrow');
     });
     render(<OrderPanel />);
 
+    expect(screen.queryByText('legacy-bgm')).toBeNull();
+    fireEvent.keyDown(window, { key: 'd', ctrlKey: true });
+    fireEvent.keyDown(window, { key: 'ArrowDown', altKey: true });
     fireEvent.keyDown(window, { key: 'Delete' });
-    expect(useBgmStore.getState().selectedBgmId).toBe('toward-tomorrow');
+    expect(useEditorStore.getState().block.map(block => block.id)).toEqual([
+      'test-greeting',
+      'legacy-bgm',
+      'divider',
+    ]);
 
-    act(() => useEditorStore.getState().selectedBlock('bgm-2'));
-    fireEvent.keyDown(window, { key: 'Delete' });
-    expect(useBgmStore.getState().selectedBgmId).toBeNull();
+    act(() => useEditorStore.getState().selectedBlock('test-greeting'));
+    fireEvent.keyDown(window, { key: 'ArrowDown', altKey: true });
+    expect(
+      screen
+        .getByText('divider')
+        .compareDocumentPosition(screen.getByText('test-greeting'))
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(useBgmStore.getState().selectedBgmId).toBe('toward-tomorrow');
   });
 
   it('저장된 방명록은 순서에서 숨기고 Delete 키로 삭제하지 않는다', () => {

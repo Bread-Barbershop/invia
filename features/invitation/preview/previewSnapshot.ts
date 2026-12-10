@@ -11,6 +11,7 @@ import {
 } from '@/features/invitation/privacy/settings';
 import { getSavedAudioFileId } from '@/features/invitation/save/savedAudioFiles';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { withoutLegacyBgmBlocks } from '@/shared/utils/invitationBgm';
 import {
   normalizeOpeningPosterDesign,
   projectOpeningPosterDesign,
@@ -110,12 +111,15 @@ export function createPreviewSnapshot(
     objectUrls.forEach(url => URL.revokeObjectURL(url));
     objectUrls.clear();
   };
+  const objectUrlFor = (file: Blob) => {
+    const existing = objectUrls.get(file);
+    if (existing) return existing;
+    const url = URL.createObjectURL(file);
+    objectUrls.set(file, url);
+    return url;
+  };
   const resolveFiles = (value: unknown): unknown => {
-    if (value instanceof Blob) {
-      if (!objectUrls.has(value))
-        objectUrls.set(value, URL.createObjectURL(value));
-      return objectUrls.get(value);
-    }
+    if (value instanceof Blob) return objectUrlFor(value);
     if (Array.isArray(value)) return value.map(resolveFiles);
     if (value && typeof value === 'object')
       return Object.fromEntries(
@@ -126,7 +130,7 @@ export function createPreviewSnapshot(
 
   try {
     const parsed = parseGuestPayload({
-      blocks: resolveFiles(editor.block),
+      blocks: resolveFiles(withoutLegacyBgmBlocks(editor.block)),
       bulkData: {
         backgroundColor: editor.backgroundColor,
         backgroundTexture: editor.backgroundTexture,
@@ -176,7 +180,10 @@ export function createPreviewSnapshot(
       ...(openingDesign && { openingDesign }),
       payload: parsed.payload,
       previewFolderId: editor.invitationFolderId,
-      localAudioSrc: bgm.userFileSrc,
+      localAudioSrc:
+        bgm.selectedBgmId === 'user-bgm' && bgm.userFile
+          ? objectUrlFor(bgm.userFile)
+          : null,
     };
     return { snapshot, dispose };
   } catch (error) {

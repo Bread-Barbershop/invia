@@ -172,7 +172,7 @@ function Preview({
     if (invitationEffectsReplay > 0 && previewScrollContainerRef.current) {
       previewScrollContainerRef.current.scrollTop = 0;
     }
-  }, [invitationEffectsReplay]);
+  }, [invitationEffectsReplay, playingAdvancedOpening]);
 
   const finishDrag = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -206,7 +206,7 @@ function Preview({
       )}
       {playingAdvancedOpening && (
         <EditorCanvasOpeningPreview
-          key={invitationEffectsReplay}
+          key={`${playingAdvancedOpening}-${invitationEffectsReplay}`}
           effects={effects}
           kind={playingAdvancedOpening}
           contentRef={previewScrollContainerRef}
@@ -230,7 +230,7 @@ function Preview({
           ref={previewScrollContainerRef}
           className="overflow-y-auto h-full w-full box-border scrollbar-hide"
         >
-          {block.length === 0 && !selectedId && (
+          {visibleBlocks.length === 0 && !selectedId && (
             <EmptyCanvasGuide
               onChoosePoster={() => {
                 selectedBlock('mainPoster');

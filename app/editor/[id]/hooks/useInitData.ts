@@ -11,6 +11,11 @@ import { preloadFontFamilyWeights } from '@/shared/fonts/fontLoader';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { extractFileGroups } from '@/shared/utils/extractFileGroups';
 import { getFileKey } from '@/shared/utils/fileUtils';
+import {
+  DEFAULT_INVITATION_BGM,
+  normalizeEditorInvitationBgm,
+  withoutLegacyBgmBlocks,
+} from '@/shared/utils/invitationBgm';
 import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
 import { hydrateShareUrlState } from '@/shared/utils/shareUrlDefaults';
 
@@ -105,9 +110,10 @@ export const useInitData = ({
     clearCleanUpFiles();
 
     if (blocks) {
-      setBlock(blocks);
+      const contentBlocks = withoutLegacyBgmBlocks(blocks);
+      setBlock(contentBlocks);
 
-      const imageMap = extractFileGroups(blocks, invitationImage ?? []);
+      const imageMap = extractFileGroups(contentBlocks, invitationImage ?? []);
       if (imageMap) {
         for (const [imageId, value] of imageMap.entries()) {
           // value.file이 단일 File인 경우도 배열로 통일하여 에러 방지
@@ -180,21 +186,20 @@ export const useInitData = ({
   const initBgmStore = useCallback(() => {
     resetBgm();
 
-    if (bgm) {
-      if (bgm.bgmFile) {
-        setUserFile(
-          bgm.bgmFile,
-          bgm.bgmInfo?.userBgmTitle || '',
-          bgm.bgmInfo?.userBgmDuration || ''
-        );
-      }
-      setIsLoop(bgm.bgmInfo?.isLoop || false);
-      setSelectedBgmId(bgm.bgmInfo?.selectedBgmId || null);
-      if (typeof bgm.bgmInfo?.volume === 'number') {
-        setVolume(bgm.bgmInfo.volume);
-      }
+    const bgmInfo =
+      normalizeEditorInvitationBgm(bgm?.bgmInfo ?? undefined, blocks) ??
+      DEFAULT_INVITATION_BGM;
+    if (bgm?.bgmFile) {
+      setUserFile(
+        bgm.bgmFile,
+        bgmInfo.userBgmTitle || bgm.bgmFile.name,
+        bgmInfo.userBgmDuration || ''
+      );
     }
-  }, [bgm, resetBgm, setUserFile, setIsLoop, setSelectedBgmId, setVolume]);
+    setIsLoop(bgmInfo.isLoop);
+    setSelectedBgmId(bgmInfo.selectedBgmId);
+    setVolume(bgmInfo.volume);
+  }, [bgm, blocks, resetBgm, setUserFile, setIsLoop, setSelectedBgmId, setVolume]);
 
   const initBulkData = useCallback(() => {
     setStylePresetId(resolveStylePresetId(bulkData?.stylePresetId));

@@ -29,13 +29,24 @@ function openStampEditor() {
   return dialog;
 }
 
-it('오프닝과 배경, 스크롤 효과 선택기에 없음으로 표시한다', () => {
+it('오프닝을 설정하지 않으면 펼쳐진 장면 목록에서 없음을 선택 상태로 표시한다', () => {
   useEditorStore.getState().reset();
-  render(<InvitationEffectsControls />);
+  const { container } = render(<InvitationEffectsControls />);
 
-  for (const name of ['오프닝', '배경 효과', '스크롤 애니메이션']) {
-    expect(screen.getByRole('combobox', { name })).toHaveTextContent(/^없음$/);
-  }
+  expect(screen.getByRole('heading', { name: '초대장 연출' })).toBeVisible();
+  expect(screen.getByRole('group', { name: '오프닝 장면' })).toBeVisible();
+  expect(screen.queryByRole('heading', { name: '장면으로 고르기' })).toBeNull();
+  expect(screen.getByRole('button', { name: '없음' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  expect(
+    screen.getByRole('combobox', { name: '오프닝 카테고리' })
+  ).toBeVisible();
+  expect(
+    screen.queryByRole('combobox', { name: '오프닝', exact: true })
+  ).toBeNull();
+  expect(container.querySelector('select')).toBeNull();
 });
 
 describe('우편 초대장 우표 영역 편집', () => {
@@ -137,20 +148,19 @@ describe('우편 초대장 우표 영역 편집', () => {
   });
 });
 
-it('장면 선택기를 펼친 뒤에만 정지 이미지를 불러오고 같은 장면을 다시 재생한다', () => {
+it('선택한 카테고리의 정지 이미지에서 장면을 선택하고 다시 재생한다', () => {
   useEditorStore.getState().reset();
-  const { container } = render(<InvitationEffectsControls />);
-  expect(container.querySelector('img[src^="/images/openings/"]')).toBeNull();
-
-  const details = screen.getByText('장면으로 고르기').closest('details')!;
-  details.open = true;
-  fireEvent(details, new Event('toggle'));
+  render(<InvitationEffectsControls />);
 
   fireEvent.click(screen.getByRole('combobox', { name: '오프닝 카테고리' }));
   fireEvent.click(screen.getByRole('option', { name: '사진·필름' }));
   const picker = within(screen.getByRole('group', { name: '오프닝 장면' }));
   expect(picker.queryByRole('button', { name: '세로 손편지' })).toBeNull();
   const card = picker.getByRole('button', { name: '추억의 콜라주' });
+  expect(card.querySelector('img')).toHaveAttribute(
+    'src',
+    '/images/openings/memoryCollage.webp'
+  );
   fireEvent.click(card);
 
   expect(card).toHaveAttribute('aria-pressed', 'true');
@@ -160,28 +170,116 @@ it('장면 선택기를 펼친 뒤에만 정지 이미지를 불러오고 같은
   expect(useEditorStore.getState().invitationEffectsReplay).toBe(1);
   fireEvent.click(card);
   expect(useEditorStore.getState().invitationEffectsReplay).toBe(2);
+  fireEvent.click(picker.getByRole('button', { name: '없음' }));
+  expect(useEditorStore.getState().invitationEffects?.opening).toBe('direct');
+  expect(useEditorStore.getState().invitationEffectsReplay).toBe(0);
+});
+
+it('기존 봉투 효과의 선택 상태를 표시하고 손편지 목록에서 다시 선택할 수 있다', () => {
+  const editor = useEditorStore.getState();
+  editor.reset();
+  editor.addBlock('wedding', 'visualEffects', 'legacy-envelope', {
+    showEnvelopeIntro: true,
+  });
+  render(<InvitationEffectsControls />);
+  const envelope = { name: '편지봉투 열기' };
+  expect(screen.getByRole('button', envelope)).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  expect(
+    screen.getByRole('button', envelope).querySelector('img')
+  ).toHaveAttribute('src', '/images/openings/envelope.webp');
+
+  fireEvent.click(screen.getByRole('combobox', { name: '오프닝 카테고리' }));
+  fireEvent.click(screen.getByRole('option', { name: '손편지' }));
+  fireEvent.click(screen.getByRole('button', { name: '없음' }));
+  fireEvent.click(screen.getByRole('button', envelope));
+
+  expect(useEditorStore.getState().invitationEffects?.opening).toBe('envelope');
+  expect(useEditorStore.getState().invitationEffectsReplay).toBe(1);
+});
+
+it('비활성화했던 장면은 없음으로 표시하고 장면을 다시 선택하면 설정과 함께 복원한다', () => {
+  const editor = useEditorStore.getState();
+  editor.reset();
+  editor.setInvitationEffects({
+    opening: 'cinematic',
+    openingColor: '#123456',
+    openingMessage: '다시 초대해요',
+    openingCustomization: { enabled: false },
+  });
+  render(<InvitationEffectsControls />);
+  expect(screen.getByRole('button', { name: '없음' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  expect(screen.queryByLabelText('오프닝 문구')).toBeNull();
+
+  fireEvent.click(screen.getByRole('button', { name: '시네마틱 타이틀' }));
+
+  expect(screen.getByRole('textbox', { name: '오프닝 문구' })).toHaveValue(
+    '다시 초대해요'
+  );
+  expect(useEditorStore.getState().invitationEffects).toMatchObject({
+    opening: 'cinematic',
+    openingColor: '#123456',
+  });
+  expect(
+    useEditorStore.getState().invitationEffects?.openingCustomization
+  ).not.toHaveProperty('enabled');
+  expect(screen.queryByRole('checkbox', { name: '오프닝 사용' })).toBeNull();
+  expect(useEditorStore.getState().invitationEffectsReplay).toBe(1);
+});
+
+it('비활성화한 장면에서 없음을 고르면 저장된 오프닝을 없음으로 변경한다', () => {
+  const editor = useEditorStore.getState();
+  editor.reset();
+  editor.setInvitationEffects({
+    opening: 'cinematic',
+    openingColor: '#123456',
+    openingMessage: '다시 초대해요',
+    openingSpeed: 1.25,
+    openingCustomization: { enabled: false, skipOnRevisit: true },
+  });
+  render(<InvitationEffectsControls />);
+
+  expect(screen.queryByRole('checkbox')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '없음' }));
+
+  expect(useEditorStore.getState().invitationEffects).toMatchObject({
+    opening: 'direct',
+    openingColor: '#123456',
+    openingMessage: '다시 초대해요',
+    openingSpeed: 1.25,
+    openingCustomization: { skipOnRevisit: true },
+  });
+  expect(
+    useEditorStore.getState().invitationEffects?.openingCustomization
+  ).not.toHaveProperty('enabled');
+  expect(useEditorStore.getState().invitationEffectsReplay).toBe(0);
 });
 
 it('오프닝 카테고리로 유형을 찾고 문구와 글꼴, 재방문 동작을 설정한다', () => {
   useEditorStore.getState().reset();
   useEditorStore.getState().addBlock('wedding', 'greeting', 'greeting');
-  render(<InvitationEffectsControls />);
+  const { container } = render(<InvitationEffectsControls />);
   fireEvent.click(screen.getByRole('combobox', { name: '오프닝 카테고리' }));
   fireEvent.click(screen.getByRole('option', { name: '타이포그래피' }));
-  fireEvent.click(screen.getByRole('combobox', { name: '오프닝' }));
   expect(
-    screen.queryByRole('option', { name: '풍선이 날아올라요' })
+    screen.queryByRole('button', { name: '풍선이 날아올라요' })
   ).toBeNull();
-  fireEvent.click(screen.getByRole('option', { name: '타자기로 쓴 편지' }));
-  fireEvent.change(screen.getByRole('combobox', { name: '문구 프리셋' }), {
-    target: { value: '우리의 가장 아름다운 시작' },
-  });
+  fireEvent.click(screen.getByRole('button', { name: '타자기로 쓴 편지' }));
+  fireEvent.click(screen.getByRole('combobox', { name: '문구 프리셋' }));
+  fireEvent.click(
+    screen.getByRole('option', { name: '우리의 가장 아름다운 시작' })
+  );
   fireEvent.click(screen.getByText('오프닝 세부 설정'));
   expect(screen.queryByLabelText('재생 시작')).toBeNull();
-  fireEvent.change(screen.getByRole('combobox', { name: '글꼴' }), {
-    target: { value: '나눔 스퀘어' },
-  });
+  fireEvent.click(screen.getByRole('combobox', { name: '글꼴' }));
+  fireEvent.click(screen.getByRole('option', { name: '나눔 스퀘어' }));
   fireEvent.click(screen.getByRole('checkbox', { name: '재방문 시 생략' }));
+  expect(container.querySelector('select')).toBeNull();
   expect(useEditorStore.getState().invitationEffects).toMatchObject({
     opening: 'typewriter',
     openingMessage: '우리의 가장 아름다운 시작',
@@ -192,46 +290,25 @@ it('오프닝 카테고리로 유형을 찾고 문구와 글꼴, 재방문 동�
   });
 });
 
-it('시그니처 조합과 배경 효과 미리보기 없이도 연출을 접었다 펼치며 배경 효과의 표시 시점과 속도를 조정할 수 있다', () => {
+it('장면에 맞는 다섯 색과 직접 선택 팔레트로 색상과 재생 속도를 설정한다', () => {
   useEditorStore.getState().reset();
   render(<InvitationEffectsControls />);
-  expect(
-    screen.queryByRole('combobox', { name: '시그니처 조합' })
-  ).not.toBeInTheDocument();
-
-  fireEvent.click(screen.getByRole('combobox', { name: '오프닝' }));
-  fireEvent.click(screen.getByRole('option', { name: '드림 블러' }));
-  fireEvent.click(screen.getByRole('combobox', { name: '배경 효과' }));
-  fireEvent.click(screen.getByRole('option', { name: '빛망울' }));
-
-  expect(screen.getByRole('combobox', { name: '오프닝' })).toHaveTextContent(
-    '드림 블러'
-  );
-  expect(screen.getByRole('combobox', { name: '배경 효과' })).toHaveTextContent(
-    '빛망울'
-  );
-  expect(
-    screen.queryByRole('button', { name: '배경 효과 미리보기' })
-  ).not.toBeInTheDocument();
-  expect(
-    screen.queryByRole('button', { name: '미리보기 멈춤' })
-  ).not.toBeInTheDocument();
-
-  const toggle = screen.getByRole('button', { name: '초대장 연출' });
-  fireEvent.click(toggle);
-  expect(screen.queryByRole('combobox', { name: '표시 시점' })).toBeNull();
-  fireEvent.click(toggle);
-
-  fireEvent.click(screen.getByRole('combobox', { name: '표시 시점' }));
-  fireEvent.click(screen.getByRole('option', { name: '본문에서만' }));
-  fireEvent.change(screen.getByRole('slider', { name: '속도' }), {
-    target: { value: '1.25' },
+  fireEvent.click(screen.getByRole('button', { name: '리본 풀기' }));
+  const colors = within(screen.getByRole('group', { name: '리본 색상' }));
+  expect(colors.getAllByRole('button')).toHaveLength(5);
+  const ivory = colors.getByRole('button', { name: '아이보리' });
+  fireEvent.click(ivory);
+  expect(ivory).toHaveAttribute('aria-pressed', 'true');
+  const custom = colors.getByLabelText('연출 색상 직접 선택');
+  expect(custom).toHaveAttribute('type', 'color');
+  fireEvent.change(custom, { target: { value: '#123456' } });
+  fireEvent.change(screen.getByRole('slider', { name: '오프닝 속도' }), {
+    target: { value: '2' },
   });
 
   expect(useEditorStore.getState().invitationEffects).toMatchObject({
-    opening: 'dreamBlur',
-    ambientEffect: 'bokeh',
-    ambientPhase: 'body',
-    ambientMotion: { speed: 1.25 },
+    opening: 'ribbon',
+    openingColor: '#123456',
+    openingSpeed: 2,
   });
 });

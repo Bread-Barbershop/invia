@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import SmallColorPicker from '@/components/molecules/color-picker/SmallColorPicker';
 import {
@@ -50,6 +50,7 @@ const TITLED_BLOCKS = new Set([
 
 export function SectionStyleControls({ block }: { block: EditorBlock }) {
   const [colorPickerOpen, setColorPickerOpen] = useState(false);
+  const colorButton = useRef<HTMLButtonElement>(null);
   const updateAppearance = useEditorStore(state => state.updateBlockAppearance);
   const { mainStyle } = useTitleFontInfo();
   const defaultTitleColor = mainStyle.color ?? '#000000';
@@ -99,6 +100,7 @@ export function SectionStyleControls({ block }: { block: EditorBlock }) {
             <span>블록 제목 색상</span>
             <div className="flex items-center gap-2">
               <button
+                ref={colorButton}
                 type="button"
                 aria-label="블록 제목 색상 선택"
                 aria-expanded={colorPickerOpen}
@@ -128,6 +130,7 @@ export function SectionStyleControls({ block }: { block: EditorBlock }) {
           {colorPickerOpen && (
             <SmallColorPicker
               title="블록 제목 색상"
+              triggerRef={colorButton}
               value={titleColor ?? defaultTitleColor}
               onChange={({ hex }) => updateAppearance(id, { titleColor: hex })}
               onClose={() => setColorPickerOpen(false)}

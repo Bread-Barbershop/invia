@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { resolveDashboardTitle } from '@/app/dashboard/server/resolveDashboardTitle';
 import type { InviteListItem } from '@/app/dashboard/types';
 import { parseGuestPayload } from '@/app/guest/[id]/validation/parseGuestPayload';
+import { withoutLegacyBgmBlocks } from '@/shared/utils/invitationBgm';
 import {
   previewDriveFileUrl,
   publicDriveFileUrl,
@@ -343,13 +344,19 @@ async function readCloneSource(sourceFolderId: string) {
     );
   }
   const data = await loadCloneJson(sourceData.id);
-  if (!isJsonRecord(data) || !parseGuestPayload(data).ok) {
+  const parsed = parseGuestPayload(data);
+  if (!isJsonRecord(data) || !parsed.ok) {
     throw new InvitationCloneError(
       '저장된 초대장 데이터 형식을 확인해 주세요.',
       422
     );
   }
-  return { files, sourceData, sourceMeta, sourceKakao, data };
+  const normalizedData: Record<string, unknown> = {
+    ...data,
+    bgm: parsed.payload.bgm,
+    blocks: Array.isArray(data.blocks) ? withoutLegacyBgmBlocks(data.blocks) : [],
+  };
+  return { files, sourceData, sourceMeta, sourceKakao, data: normalizedData };
 }
 
 /** Callers validate ownership of the source and destination before copying. */

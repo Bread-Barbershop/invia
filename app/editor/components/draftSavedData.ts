@@ -1,4 +1,9 @@
 import type { EditorDraftSnapshot } from '@/features/editor/draft/editorDraft';
+import {
+  DEFAULT_INVITATION_BGM,
+  normalizeEditorInvitationBgm,
+  withoutLegacyBgmBlocks,
+} from '@/shared/utils/invitationBgm';
 import { hydrateShareUrlState } from '@/shared/utils/shareUrlDefaults';
 
 import type { SavedData } from '../[id]/types/savedata';
@@ -18,10 +23,12 @@ export function toEditorDraftSavedData(draft: EditorDraftSnapshot): SavedData {
       scrollAnimation: draft.bulkData.scrollAnimation,
       invitationEffects: draft.bulkData.invitationEffects,
     },
-    blocks: draft.blocks,
+    blocks: withoutLegacyBgmBlocks(draft.blocks),
     mainPoster: JSON.stringify(draft.mainPoster),
     bgm: {
-      bgmInfo: draft.bgm,
+      bgmInfo:
+        normalizeEditorInvitationBgm(draft.bgm, draft.blocks) ??
+        DEFAULT_INVITATION_BGM,
       bgmFile: draft.audioFile,
     },
     shareUrl: hydrateShareUrlState(draft.shareUrl),

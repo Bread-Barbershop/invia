@@ -5,6 +5,10 @@ import { resolveSectionStyle } from '@/shared/data/sectionStyles';
 import { resolveStylePresetId } from '@/shared/data/stylePresets';
 import type { BulkData } from '@/shared/types/block';
 import type { GuestRenderHints } from '@/shared/types/renderHints';
+import {
+  isLegacyBgmBlock,
+  normalizeInvitationBgm,
+} from '@/shared/utils/invitationBgm';
 import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
 import { normalizeOpeningEventType } from '@/shared/utils/invitationOpenings';
 
@@ -15,7 +19,6 @@ import {
 
 import type {
   BulkJson,
-  GuestBgm,
   GuestBlock,
   GuestMainPosterData,
   GuestPayload,
@@ -57,10 +60,6 @@ function isRecord(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null;
 }
 
-function isNullableString(x: unknown): x is string | null {
-  return x === null || typeof x === 'string';
-}
-
 function isBulkData(x: unknown): x is BulkData {
   if (!isRecord(x)) return false;
 
@@ -99,30 +98,6 @@ function normalizeBulkJson(x: unknown): BulkJson | null {
     // 개별 블록에 남아 있는 legacy 설정은 사용하지 않고 공통 설정만 읽는다.
     scrollAnimation: resolveScrollAnimation(x.scrollAnimation),
     ...(invitationEffects && { invitationEffects }),
-  };
-}
-
-function normalizeGuestBgm(x: unknown): GuestBgm | null {
-  if (!isRecord(x)) return null;
-
-  if (
-    !isNullableString(x.selectedBgmId) ||
-    typeof x.isLoop !== 'boolean' ||
-    typeof x.volume !== 'number' ||
-    !isNullableString(x.userBgmTitle) ||
-    !isNullableString(x.userBgmDuration) ||
-    !isNullableString(x.userBgmFileId)
-  ) {
-    return null;
-  }
-
-  return {
-    selectedBgmId: x.selectedBgmId,
-    isLoop: x.isLoop,
-    volume: x.volume,
-    userBgmTitle: x.userBgmTitle,
-    userBgmDuration: x.userBgmDuration,
-    userBgmFileId: x.userBgmFileId,
   };
 }
 
@@ -168,6 +143,7 @@ function normalizeGuestBlocks(blocks: unknown[]) {
 
   // block 단위 오류는 전체 초대장을 막지 않고 warning으로 남긴 뒤 제외한다.
   blocks.forEach((block, index) => {
+    if (isLegacyBgmBlock(block)) return;
     const result = normalizeGuestBlock(block, index);
     if (result.ok) {
       normalizedBlocks.push(result.block);
@@ -275,7 +251,7 @@ export function parseGuestPayload(input: unknown): GuestPayloadParseResult {
     return { ok: false, reason: 'invalid_main_poster' };
   }
 
-  const bgm = normalizeGuestBgm(input.bgm);
+  const bgm = normalizeInvitationBgm(input.bgm, input.blocks);
   if (!bgm) {
     return { ok: false, reason: 'invalid_bgm' };
   }

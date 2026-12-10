@@ -1,9 +1,10 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import mealMenuStyles from '@/components/organisms/mealMenu/MealMenuPreview.module.css';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import Edit from '@/widgets/editor/leftPanel/components/Edit';
+import { InvitationEffectsControls } from '@/widgets/editor/leftPanel/components/InvitationEffectsControls';
 
 import Preview from './Preview';
 import styles from './Preview.module.css';
@@ -19,6 +20,11 @@ jest.mock('@/components/organisms/bgm/components/EditorBgmOverlay', () => ({
 }));
 jest.mock('@/components/molecules/editor-callout', () => ({
   EditorCallout: () => null,
+}));
+jest.mock('./components/EditorCanvasOpeningPreview', () => ({
+  EditorCanvasOpeningPreview: ({ kind }: { kind: string }) => (
+    <div data-testid="canvas-opening-preview">{kind}</div>
+  ),
 }));
 jest.mock('@/shared/assets/icons/callout.svg', () => () => null);
 
@@ -42,6 +48,41 @@ describe('미리보기 블록 클릭 선택', () => {
 
   afterEach(() => {
     HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
+  });
+
+  it('장면을 바꾸거나 다시 고르면 기존 오프닝 재생을 교체한다', () => {
+    render(
+      <>
+        <InvitationEffectsControls />
+        <Preview />
+      </>
+    );
+    const ribbon = screen.getByRole('button', { name: '리본 풀기' });
+    const cinematic = screen.getByRole('button', { name: '시네마틱 타이틀' });
+
+    fireEvent.click(ribbon);
+    const first = screen.getByTestId('canvas-opening-preview');
+    expect(first).toHaveTextContent('ribbon');
+
+    fireEvent.click(cinematic);
+    expect(first).not.toBeInTheDocument();
+    const second = screen.getByTestId('canvas-opening-preview');
+    expect(second).toHaveTextContent('cinematic');
+
+    fireEvent.click(cinematic);
+    expect(second).not.toBeInTheDocument();
+    expect(screen.getByTestId('canvas-opening-preview')).toHaveTextContent(
+      'cinematic'
+    );
+
+    fireEvent.change(screen.getByRole('textbox', { name: '오프닝 문구' }), {
+      target: { value: '다시 초대해요' },
+    });
+    expect(screen.queryByTestId('canvas-opening-preview')).toBeNull();
+    fireEvent.click(cinematic);
+    expect(screen.getByTestId('canvas-opening-preview')).toHaveTextContent(
+      'cinematic'
+    );
   });
 
   it('빈 미리보기에서 키보드로 포스터를 선택하면 왼쪽에 포스터 편집 패널이 열린다', async () => {
@@ -127,13 +168,30 @@ describe('미리보기 블록 클릭 선택', () => {
   });
 
   it.each([
-    ['라운드 카드', { sectionStyle: 'rounded' }, '[data-section-style="rounded"]'],
+    [
+      '라운드 카드',
+      { sectionStyle: 'rounded' },
+      '[data-section-style="rounded"]',
+    ],
     ['종이 카드', { sectionStyle: 'paper' }, '[data-section-style="paper"]'],
     [
       '테두리 카드',
       { sectionStyle: 'outlined' },
       '[data-section-style="outlined"]',
     ],
+    ['아치 카드', { sectionStyle: 'arch' }, '[data-section-style="arch"]'],
+    [
+      '클래식 프레임',
+      { sectionStyle: 'classic' },
+      '[data-section-style="classic"]',
+    ],
+    [
+      '스티치 카드',
+      { sectionStyle: 'dashed' },
+      '[data-section-style="dashed"]',
+    ],
+    ['티켓 카드', { sectionStyle: 'ticket' }, '[data-section-style="ticket"]'],
+    ['접힌 모서리', { sectionStyle: 'fold' }, '[data-section-style="fold"]'],
     [
       '기존 카드',
       { collectionStyle: 'showcase-2' },
@@ -151,27 +209,31 @@ describe('미리보기 블록 클릭 선택', () => {
       const surface = container.querySelector(
         `[data-preview-block-id="menu"] ${selector}`
       );
-      const spacer = container.querySelector('[data-preview-block-id="spacer"]');
+      const spacer = container.querySelector(
+        '[data-preview-block-id="spacer"]'
+      );
       if (!(surface instanceof HTMLElement) || !(spacer instanceof HTMLElement))
         throw new Error('선택할 미리보기 블록이 없습니다.');
 
-      expect(container.getElementsByClassName(styles.selectedBlock)).toHaveLength(
-        0
-      );
+      expect(
+        container.getElementsByClassName(styles.selectedBlock)
+      ).toHaveLength(0);
       await user.click(surface);
       expect(surface.parentElement).toHaveClass(styles.selectedBlock);
       expect(surface).not.toHaveClass('ring-primary');
-      expect(container.getElementsByClassName(styles.selectedBlock)).toHaveLength(
-        1
-      );
+      expect(
+        container.getElementsByClassName(styles.selectedBlock)
+      ).toHaveLength(1);
 
       await user.click(spacer);
       expect(surface.parentElement).not.toHaveClass(styles.selectedBlock);
-      expect(spacer.getElementsByClassName(styles.selectedBlock)).toHaveLength(1);
-      act(() => editor.selectedBlock(null));
-      expect(container.getElementsByClassName(styles.selectedBlock)).toHaveLength(
-        0
+      expect(spacer.getElementsByClassName(styles.selectedBlock)).toHaveLength(
+        1
       );
+      act(() => editor.selectedBlock(null));
+      expect(
+        container.getElementsByClassName(styles.selectedBlock)
+      ).toHaveLength(0);
     }
   );
 

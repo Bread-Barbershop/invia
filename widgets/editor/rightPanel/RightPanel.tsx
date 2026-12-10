@@ -3,23 +3,49 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useShallow } from 'zustand/shallow';
 
+import Bgm from '@/components/organisms/bgm/Bgm';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import type { GlobalStyleCategory } from '@/shared/types/block';
+
+import { AmbientStylePanel } from '../leftPanel/components/AmbientStylePanel';
+import { AppearanceStylePanel } from '../leftPanel/components/AppearanceStylePanel';
+import { InvitationEffectsControls } from '../leftPanel/components/InvitationEffectsControls';
+import { ScrollAnimationControls } from '../leftPanel/components/ScrollAnimationControls';
 
 import { PosterPanel } from './components/PosterPanel';
 import TypePanel from './components/TypePanel';
 import { useComponentType } from './hooks/useComponentType';
 
 function RightPanel() {
-  const { block, selectedId } = useEditorStore(
+  const { block, selectedId, isEdit, category } = useEditorStore(
     useShallow(state => ({
       block: state.block,
       selectedId: state.selectedId,
+      isEdit: state.isEdit,
+      category: state.globalStyleCategory,
     }))
   );
   const { typeArray } = useComponentType({ block, selectedId });
   const hasTypeArray = Boolean(typeArray && typeArray.length > 0);
   const isPosterSelected = selectedId === 'mainPoster';
   const isVisible = isPosterSelected || hasTypeArray;
+
+  if (isEdit) {
+    return (
+      <aside
+        id="editor-global-style-inspector"
+        aria-label="전체 스타일 상세 설정"
+        className="mr-5 flex h-[810px] max-h-[810px] w-93.75 shrink-0 overflow-hidden rounded-lg border border-stroke-neutral bg-white shadow-edit min-[1540px]:mr-15"
+      >
+        <div
+          key={category}
+          className="min-h-0 w-full overflow-x-hidden overflow-y-auto px-5 pt-1.5 pb-6 [scrollbar-color:#d4d4d8_transparent] [scrollbar-width:thin]"
+        >
+          <GlobalStyleDetails category={category} />
+        </div>
+      </aside>
+    );
+  }
 
   return (
     <div
@@ -58,4 +84,20 @@ function RightPanel() {
     </div>
   );
 }
+
+function GlobalStyleDetails({ category }: { category: GlobalStyleCategory }) {
+  switch (category) {
+    case 'opening':
+      return <InvitationEffectsControls />;
+    case 'ambient':
+      return <AmbientStylePanel />;
+    case 'music':
+      return <Bgm />;
+    case 'scroll':
+      return <ScrollAnimationControls />;
+    default:
+      return <AppearanceStylePanel category={category} />;
+  }
+}
+
 export default RightPanel;

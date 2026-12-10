@@ -1,6 +1,11 @@
 'use client';
 
-import { hexToHsva, hsvaToHex, validHex } from '@uiw/color-convert';
+import {
+  hexToHsva,
+  hsvaToHex,
+  rgbaStringToHsva,
+  validHex,
+} from '@uiw/color-convert';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ColorConverterSection } from './components/ColorConverterSection';
@@ -174,7 +179,9 @@ function resolveColorValue(value?: ColorPickerValue): PickerHsva | undefined {
   if (!value) return undefined;
 
   if (typeof value === 'string') {
-    return validHex(value) ? (hexToHsva(value) as PickerHsva) : undefined;
+    if (validHex(value)) return hexToHsva(value);
+    if (/^rgba?\(/i.test(value.trim())) return rgbaStringToHsva(value);
+    return undefined;
   }
 
   return value;

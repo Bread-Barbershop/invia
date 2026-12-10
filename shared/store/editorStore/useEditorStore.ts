@@ -34,6 +34,7 @@ export const useEditorStore = create<EditorState>()(
           block: [],
           images: [],
           isEdit: false,
+          globalStyleCategory: 'preset',
           selectedId: null,
           activeTab: null,
           drawingConfig: { width: 5, color: { h: 0, s: 0, v: 0, a: 1 } },

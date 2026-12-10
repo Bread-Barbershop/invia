@@ -42,6 +42,45 @@ const basePayload = {
 };
 
 describe('parseGuestPayload', () => {
+  it.each([undefined, null, 'honey-in-blue'])(
+    '초대장 음악 설정 %s의 우선순위에 맞춰 기존 음악 블록을 변환한다',
+    selectedBgmId => {
+      const result = parseGuestPayload({
+        ...basePayload,
+        bgm:
+          selectedBgmId === undefined
+            ? undefined
+            : { ...basePayload.bgm, selectedBgmId },
+        blocks: [
+          {
+            id: 'legacy-music',
+            type: 'wedding',
+            component: 'bgm',
+            props: {
+              selectedBgmId: 'quiet-step-to-forever',
+              isLoop: true,
+              volume: 0.6,
+            },
+          },
+          { id: 'greeting', type: 'wedding', component: 'greeting', props: {} },
+        ],
+      });
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.payload.blocks.map(({ id }) => id)).toEqual(['greeting']);
+      expect(result.payload.bgm).toMatchObject(
+        selectedBgmId === undefined
+          ? {
+              selectedBgmId: 'quiet-step-to-forever',
+              isLoop: true,
+              volume: 0.6,
+            }
+          : { selectedBgmId, isLoop: false, volume: 0.2 }
+      );
+      expect(result.warnings).toEqual([]);
+    }
+  );
+
   it('공식 표지 행사 종류와 공개 우표 오프닝의 수동 영역을 복원한다', () => {
     const openingStampCrop = { x: 0.1, y: 0.2, width: 0.4, height: 0.1 };
     const result = parseGuestPayload({
@@ -210,17 +249,13 @@ describe('parseGuestPayload', () => {
     });
   });
 
-  it('최상위 bgm 구조가 잘못되면 실패한다', () => {
-    expect(
-      parseGuestPayload({
-        ...basePayload,
-        bgm: {
-          selectedBgmId: null,
-        },
-      })
-    ).toEqual({
-      ok: false,
-      reason: 'invalid_bgm',
-    });
-  });
+  it.each([{}, { selectedBgmId: null }])(
+    '최상위 bgm 구조 %j가 불완전하면 실패한다',
+    bgm => {
+      expect(parseGuestPayload({ ...basePayload, bgm })).toEqual({
+        ok: false,
+        reason: 'invalid_bgm',
+      });
+    }
+  );
 });

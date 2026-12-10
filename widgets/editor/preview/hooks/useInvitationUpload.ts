@@ -348,7 +348,13 @@ export const useInvitationUpload = (
       });
       const savedInvitation = await applySaveResult(saveResult, allTasks);
       if (newInvitationDraftKey) await clearEditorDraft(newInvitationDraftKey);
-      if (useBgmStore.getState().userFile === userFile) {
+      const currentBgm = useBgmStore.getState();
+      if (
+        currentBgm.userFile === userFile &&
+        currentBgm.selectedBgmId === selectedBgmId &&
+        currentBgm.isLoop === isLoop &&
+        currentBgm.volume === volume
+      ) {
         useEditorStore.getState().setIsDirty(false);
       }
 
