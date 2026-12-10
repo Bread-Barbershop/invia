@@ -29,6 +29,6 @@ export function applySquareCrop() {
   });
   fireEvent.load(image);
   fireEvent.click(dialog.getByRole('button', { name: '1:1' }));
-  fireEvent.click(dialog.getByRole('button', { name: '자르기 적용' }));
+  fireEvent.click(dialog.getByRole('button', { name: '적용' }));
   return image;
 }
