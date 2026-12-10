@@ -261,6 +261,11 @@ const exampleDetails = new Set([
   '서점 문장 · 2층 낭독방',
   '스무 자리 · 1월 10일까지 회신',
   '지우 · 산문집 『창문 쪽 자리』',
+  'a winter salon concert',
+  '겨울 살롱',
+  '2026. 12. 19 (토) 19:30',
+  '성북동의 집 · 거실',
+  '열두 자리 · 첼로와 피아노',
 ]);
 
 interface PosterLayer {
