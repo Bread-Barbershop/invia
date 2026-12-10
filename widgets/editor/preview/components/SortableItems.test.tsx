@@ -5,17 +5,20 @@ import SortableItems from './SortableItems';
 
 import type { EditorBlock } from '@/shared/types/block';
 
+const mockOnPointerDown = jest.fn();
+const mockUseSortable = jest.fn(() => ({
+  setNodeRef: jest.fn(),
+  attributes: {},
+  listeners: {
+    onPointerDown: mockOnPointerDown,
+  },
+  transform: null,
+  transition: undefined,
+  isDragging: false,
+}));
+
 jest.mock('@dnd-kit/sortable', () => ({
-  useSortable: () => ({
-    setNodeRef: jest.fn(),
-    attributes: {},
-    listeners: {
-      onPointerDown: jest.fn(),
-    },
-    transform: null,
-    transition: undefined,
-    isDragging: false,
-  }),
+  useSortable: () => mockUseSortable(),
 }));
 
 jest.mock('@/shared/data/componentsInfo/componentInfo', () => ({
@@ -51,6 +54,16 @@ describe('SortableItems 컴포넌트', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUseSortable.mockReturnValue({
+      setNodeRef: jest.fn(),
+      attributes: {},
+      listeners: {
+        onPointerDown: mockOnPointerDown,
+      },
+      transform: null,
+      transition: undefined,
+      isDragging: false,
+    });
   });
 
   it('아이템 내용이 정상적으로 렌더링된다', () => {
@@ -127,5 +140,52 @@ describe('SortableItems 컴포넌트', () => {
       expect.anything(),
       'block-1'
     );
+  });
+
+  it('아이템 좌측에 호버 시 노출되는 이동 표시가 렌더링되고 버튼 이름은 유지된다', () => {
+    render(<SortableItems {...defaultProps} />);
+
+    const handle = document.querySelector('[data-order-drag-handle="block-1"]');
+    expect(handle).toBeInTheDocument();
+    expect(handle).toHaveAttribute('aria-hidden', 'true');
+    expect(handle).toHaveClass('left-1', 'group-hover:opacity-100');
+    expect(
+      screen.getByRole('button', { name: '인사말 1' })
+    ).toBeInTheDocument();
+  });
+
+  it('좌측 이동 표시를 클릭하거나 드래그하면 선택과 드래그 리스너가 함께 동작한다', () => {
+    render(<SortableItems {...defaultProps} />);
+
+    const handle = document.querySelector(
+      '[data-order-drag-handle="block-1"]'
+    )!;
+    fireEvent.pointerDown(handle);
+    expect(mockOnPointerDown).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(handle);
+    expect(defaultProps.onSelect).toHaveBeenCalledWith('block-1');
+  });
+
+  it('드래그 중에는 삭제 버튼을 숨기고 좌측 이동 표시를 유지한다', () => {
+    mockUseSortable.mockReturnValue({
+      setNodeRef: jest.fn(),
+      attributes: {},
+      listeners: {
+        onPointerDown: mockOnPointerDown,
+      },
+      transform: null,
+      transition: undefined,
+      isDragging: true,
+    });
+
+    render(<SortableItems {...defaultProps} />);
+
+    expect(
+      screen.queryByRole('button', { name: /삭제하기/ })
+    ).not.toBeInTheDocument();
+    expect(
+      document.querySelector('[data-order-drag-handle="block-1"]')
+    ).toHaveClass('opacity-100');
   });
 });

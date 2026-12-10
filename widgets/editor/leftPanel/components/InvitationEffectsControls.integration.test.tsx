@@ -192,11 +192,17 @@ it('오프닝 카테고리로 유형을 찾고 문구와 글꼴, 재방문 동�
   });
 });
 
-it('시그니처 조합을 적용한 뒤 연출을 접었다 펼쳐도 배경 효과의 표시 시점과 속도를 조정할 수 있다', () => {
+it('시그니처 조합과 배경 효과 미리보기 없이도 연출을 접었다 펼치며 배경 효과의 표시 시점과 속도를 조정할 수 있다', () => {
   useEditorStore.getState().reset();
   render(<InvitationEffectsControls />);
-  fireEvent.click(screen.getByRole('combobox', { name: '시그니처 조합' }));
-  fireEvent.click(screen.getByRole('option', { name: '몽글몽글' }));
+  expect(
+    screen.queryByRole('combobox', { name: '시그니처 조합' })
+  ).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('combobox', { name: '오프닝' }));
+  fireEvent.click(screen.getByRole('option', { name: '드림 블러' }));
+  fireEvent.click(screen.getByRole('combobox', { name: '배경 효과' }));
+  fireEvent.click(screen.getByRole('option', { name: '빛망울' }));
 
   expect(screen.getByRole('combobox', { name: '오프닝' })).toHaveTextContent(
     '드림 블러'
@@ -204,6 +210,12 @@ it('시그니처 조합을 적용한 뒤 연출을 접었다 펼쳐도 배경 �
   expect(screen.getByRole('combobox', { name: '배경 효과' })).toHaveTextContent(
     '빛망울'
   );
+  expect(
+    screen.queryByRole('button', { name: '배경 효과 미리보기' })
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: '미리보기 멈춤' })
+  ).not.toBeInTheDocument();
 
   const toggle = screen.getByRole('button', { name: '초대장 연출' });
   fireEvent.click(toggle);
@@ -217,10 +229,9 @@ it('시그니처 조합을 적용한 뒤 연출을 접었다 펼쳐도 배경 �
   });
 
   expect(useEditorStore.getState().invitationEffects).toMatchObject({
-    motionPreset: 'softFocus',
     opening: 'dreamBlur',
     ambientEffect: 'bokeh',
     ambientPhase: 'body',
-    ambientMotion: { density: 0.65, speed: 1.25 },
+    ambientMotion: { speed: 1.25 },
   });
 });
