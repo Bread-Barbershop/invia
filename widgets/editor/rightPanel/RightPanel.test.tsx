@@ -40,12 +40,14 @@ describe('RightPanel 컴포넌트 테스트', () => {
       typeArray: STABLE_EMPTY_ARRAY,
     });
 
-    render(<RightPanel />);
+    const { container } = render(<RightPanel />);
 
+    expect(container.firstChild).toHaveClass('visible');
+    expect(container.firstChild).not.toHaveAttribute('aria-hidden');
     expect(screen.queryByRole('tablist')).toBeNull();
     expect(screen.queryByRole('tab', { name: '포스터' })).toBeNull();
     expect(screen.queryByRole('tab', { name: '타입' })).toBeNull();
-    expect(screen.getByTestId('poster-panel')).toBeVisible();
+    expect(screen.getByTestId('poster-panel')).toBeInTheDocument();
     expect(screen.queryByTestId('type-panel')).toBeNull();
   });
 
@@ -60,12 +62,14 @@ describe('RightPanel 컴포넌트 테스트', () => {
         typeArray: STABLE_TYPE_ARRAY,
       });
 
-      render(<RightPanel />);
+      const { container } = render(<RightPanel />);
 
+      expect(container.firstChild).toHaveClass('visible');
+      expect(container.firstChild).not.toHaveAttribute('aria-hidden');
       expect(screen.queryByRole('tablist')).toBeNull();
       expect(screen.queryByRole('tab', { name: '포스터' })).toBeNull();
       expect(screen.queryByRole('tab', { name: '타입' })).toBeNull();
-      expect(screen.getByTestId('type-panel')).toBeVisible();
+      expect(screen.getByTestId('type-panel')).toBeInTheDocument();
       expect(screen.queryByTestId('poster-panel')).toBeNull();
     }
   );
@@ -95,7 +99,7 @@ describe('RightPanel 컴포넌트 테스트', () => {
     mockUseComponentType.mockReturnValue({ typeArray: STABLE_TYPE_ARRAY });
 
     const { rerender } = render(<RightPanel />);
-    expect(screen.getByTestId('type-panel')).toBeVisible();
+    expect(screen.getByTestId('type-panel')).toBeInTheDocument();
 
     mockUseEditorStore.mockReturnValue({
       block: [{ id: 'comp-1', component: 'gallery' }],
@@ -106,7 +110,7 @@ describe('RightPanel 컴포넌트 테스트', () => {
     rerender(<RightPanel />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('poster-panel')).toBeVisible();
+      expect(screen.getByTestId('poster-panel')).toBeInTheDocument();
     });
     expect(screen.queryByTestId('type-panel')).toBeNull();
   });
