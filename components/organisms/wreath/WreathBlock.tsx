@@ -40,9 +40,9 @@ export function WreathBlock({ blockInfo, id }: { blockInfo: EditorBlock<'wreath'
   return (
     <LeftEditorWrapper ariaLabel="축하 화환" className="gap-3">
       <NavigationBar>축하 화환 편집</NavigationBar>
-      <div className="flex flex-col gap-3 py-2">
+      <div className="flex w-full min-w-0 flex-col gap-3 py-2">
         <label className="flex flex-col gap-1 text-sm">제목
-          <input className="h-10 rounded-md border border-border-divider px-3" maxLength={60}
+          <input className="h-10 w-full min-w-0 rounded-md border border-border-divider px-3" maxLength={60}
             value={props.title} onChange={e => updateBlock(id, { title: e.target.value })} />
         </label>
         <FormSelector
@@ -53,7 +53,7 @@ export function WreathBlock({ blockInfo, id }: { blockInfo: EditorBlock<'wreath'
           onChange={mode => updateBlock(id, { mode })}
         />
         <label className="flex flex-col gap-1 text-sm">{props.mode === 'order' ? '주문 안내 문구' : '사양 안내 문구'}
-          <textarea className="min-h-24 rounded-md border border-border-divider p-3 text-sm" maxLength={500}
+          <textarea className="min-h-24 w-full min-w-0 rounded-md border border-border-divider p-3 text-sm" maxLength={500}
             value={props.mode === 'order' ? props.orderMessage : props.declineMessage}
             onChange={e => updateBlock(id, props.mode === 'order'
               ? { orderMessage: e.target.value } : { declineMessage: e.target.value })} />
@@ -63,7 +63,7 @@ export function WreathBlock({ blockInfo, id }: { blockInfo: EditorBlock<'wreath'
             onClick={loadEventInfo}>초대장 행사 정보 불러오기</button>
           {FIELDS.map(([key, label]) => (
             <label key={key} className="flex flex-col gap-1 text-sm">{label}
-              <input className="h-10 min-w-0 rounded-md border border-border-divider px-3" maxLength={250}
+              <input className="h-10 w-full min-w-0 rounded-md border border-border-divider px-3" maxLength={250}
                 value={props[key]} onChange={e => updateBlock(id, { [key]: e.target.value })} />
             </label>
           ))}

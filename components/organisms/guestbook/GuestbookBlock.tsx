@@ -32,7 +32,7 @@ export function GuestbookBlock({
   return (
     <LeftEditorWrapper ariaLabel="디지털 방명록" className="gap-3">
       <NavigationBar>디지털 방명록 편집</NavigationBar>
-      <div className="flex flex-col gap-4 py-2">
+      <div className="flex w-full min-w-0 flex-col gap-4 py-2">
         {FIELDS.map(([key, label, limit]) => {
           const inputId = `guestbook-${id}-${key}`;
           const isFormUrl = key === 'formUrl';
