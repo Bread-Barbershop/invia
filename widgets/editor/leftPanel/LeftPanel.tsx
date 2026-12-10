@@ -2,47 +2,82 @@
 
 import { useShallow } from 'zustand/shallow';
 
+import SectionArrow from '@/shared/assets/icons/sectionArrow.svg';
+import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import type { EditorBlock } from '@/shared/types/block';
+import { getBlockDisplayName } from '@/shared/utils/blockManagement';
 
 import BulkEdit from './components/BulkEdit';
 import Edit from './components/Edit';
+import { InvitationReplayButton } from './components/InvitationReplayButton';
 import { StylePanelSection } from './components/StylePanelSection';
 
+/** 전체 스타일이 열려 있을 때 아래 전환 버튼에 표시할 편집 대상 문구를 만든다. */
+function getEditToggleLabel(
+  selectedId: string | null,
+  selectedBlock?: EditorBlock
+): string {
+  if (selectedId === 'mainPoster') return '포스터 편집';
+  if (selectedId === 'shareUrl') return '공유 썸네일 편집';
+
+  if (selectedBlock && isBlockEnabled(selectedBlock.component)) {
+    return `${getBlockDisplayName(selectedBlock.component, selectedBlock.type)} 편집`;
+  }
+
+  return '블록 편집';
+}
+
 function LeftPanel() {
-  const { isEdit, setIsEdit } = useEditorStore(
+  const { isEdit, setIsEdit, selectedId, selectedBlock } = useEditorStore(
     useShallow(state => ({
       isEdit: state.isEdit,
       setIsEdit: state.setIsEdit,
+      selectedId: state.selectedId ?? null,
+      selectedBlock: state.block?.find(item => item.id === state.selectedId),
     }))
   );
+  const editToggleLabel = getEditToggleLabel(selectedId, selectedBlock);
 
   return (
     <div
       className="w-93.75 max-h-[810px] ml-5 min-[1540px]:ml-15 flex flex-col gap-4"
       data-editor-left-panel
     >
-      <StylePanelSection
-        title="전체 스타일"
-        expanded={isEdit}
-        onToggle={() => setIsEdit(!isEdit)}
-      >
-        <div className="max-h-158 overflow-hidden rounded-b-lg">
-          <BulkEdit />
+      <div className="flex w-full flex-col gap-2">
+        <div className="flex w-full justify-end">
+          <InvitationReplayButton />
         </div>
-      </StylePanelSection>
+        <StylePanelSection
+          title="전체 스타일"
+          expanded={isEdit}
+          onToggle={() => setIsEdit(!isEdit)}
+        >
+          <div className="max-h-158 overflow-hidden rounded-b-lg">
+            <BulkEdit />
+          </div>
+        </StylePanelSection>
+      </div>
 
       <div
-        className={`flex flex-col bg-white rounded-lg shadow-edit border border-black/5 transition-default ${
-          isEdit ? 'h-11' : ''
-        }`}
+        className={
+          isEdit
+            ? 'h-11 rounded-lg shadow-edit transition-default'
+            : 'flex flex-col bg-white rounded-lg shadow-edit border border-black/5 transition-default'
+        }
       >
         {isEdit ? (
           <button
             type="button"
-            className="flex-center relative w-full h-full rounded-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            title={editToggleLabel}
+            className="flex-center relative h-full w-full cursor-pointer rounded-lg border border-primary/25 bg-bg-sub px-12 text-sm font-semibold text-primary transition-default hover:bg-btn-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             onClick={() => setIsEdit(false)}
           >
-            상세 편집
+            <span className="truncate">{editToggleLabel}</span>
+            <SectionArrow
+              aria-hidden="true"
+              className="absolute right-6 h-[7px] w-[14px]"
+            />
           </button>
         ) : (
           <div

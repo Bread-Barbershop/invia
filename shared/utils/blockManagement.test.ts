@@ -134,6 +134,11 @@ describe('블록 관리 유틸', () => {
       expect(getBlockDisplayName('transportation')).toBe('교통 / 주차');
     });
 
+    it('초대장 유형을 주면 그 유형에 맞는 블록 이름을 우선 돌려준다', () => {
+      expect(getBlockDisplayName('notice', 'exhibition')).toBe('관람 안내');
+      expect(getBlockDisplayName('notice', 'wedding')).toBe('공지사항');
+    });
+
     it('알 수 없는 컴포넌트는 일반 명칭으로 돌려준다', () => {
       expect(getBlockDisplayName('not-a-block')).toBe('블록');
     });

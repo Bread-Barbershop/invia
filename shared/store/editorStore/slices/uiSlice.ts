@@ -51,5 +51,6 @@ export const createUISlice: StateCreator<
       shapeConfig: { ...state.shapeConfig, ...config },
     })),
   isDirty: false,
-  setIsDirty: (isDirty: boolean) => set({ isDirty }),
+  setIsDirty: (isDirty: boolean) =>
+    set({ isDirty, hasUnreplayedChanges: isDirty }),
 });

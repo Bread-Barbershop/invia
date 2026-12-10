@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import {
   collectPosterSignals,
@@ -132,39 +133,167 @@ describe('이 초대장에 어울리는 표지', () => {
     });
   });
 
-  it('추천 표지 목록을 마우스로 눌러 드래그하면 가로 스크롤되고 표지는 적용되지 않는다', () => {
-    setBlocks([
-      block('greeting', 'wedding', {
-        title: '겨울 정원에서',
-        messageHtml: '<p>작은 온실에서 가족과 저녁을 나눕니다.</p>',
-      }),
-      block('gallery', 'wedding'),
-      block('place', 'wedding'),
-    ]);
+  describe('가로 그랩 드래그 스크롤', () => {
+    const setupOverflowingStrip = (clientWidth = 240, scrollWidth = 420) => {
+      const clientWidthSpy = jest
+        .spyOn(Element.prototype, 'clientWidth', 'get')
+        .mockReturnValue(clientWidth);
+      const scrollWidthSpy = jest
+        .spyOn(Element.prototype, 'scrollWidth', 'get')
+        .mockReturnValue(scrollWidth);
 
-    render(
-      <PosterRecommendationStrip onSelectTemplate={mockSelectTemplate} />
-    );
+      const renderStrip = () =>
+        render(
+          <PosterRecommendationStrip onSelectTemplate={mockSelectTemplate} />
+        );
 
-    const list = screen.getByRole('list', { name: '추천 표지 목록' });
-    Object.defineProperties(list, {
-      clientWidth: { configurable: true, value: 260 },
-      scrollWidth: { configurable: true, value: 420 },
-      scrollLeft: { configurable: true, writable: true, value: 0 },
+      return {
+        renderStrip,
+        restore: () => {
+          clientWidthSpy.mockRestore();
+          scrollWidthSpy.mockRestore();
+        },
+      };
+    };
+
+    it('목록이 넘치면 그랩 커서와 네이티브 드래그 방지 속성을 적용한다', () => {
+      const { renderStrip, restore } = setupOverflowingStrip(240, 420);
+      try {
+        setBlocks([
+          block('greeting', 'wedding', { title: '가을 햇살 아래에서' }),
+          block('gallery', 'wedding'),
+        ]);
+        renderStrip();
+
+        const list = screen.getByRole('list', { name: '추천 표지 목록' });
+        const firstButton = screen.getAllByRole('button', {
+          name: /표지 바로 적용$/,
+        })[0];
+
+        expect(list).toHaveClass(
+          'cursor-grab',
+          'active:cursor-grabbing',
+          'select-none'
+        );
+        expect(firstButton).toHaveClass('cursor-inherit');
+        expect(firstButton).toHaveAttribute('draggable', 'false');
+      } finally {
+        restore();
+      }
     });
-    const firstCard = screen.getAllByRole('button', {
-      name: /표지 바로 적용$/,
-    })[0];
 
-    fireEvent.mouseDown(firstCard, { button: 0, clientX: 200 });
-    fireEvent.mouseMove(window, { clientX: 110 });
-    fireEvent.mouseUp(window);
-    fireEvent.click(firstCard);
+    it('목록이 넘치지 않으면 그랩 커서를 붙이지 않는다', () => {
+      const { renderStrip, restore } = setupOverflowingStrip(420, 320);
+      try {
+        setBlocks([
+          block('greeting', 'wedding', { title: '가을 햇살 아래에서' }),
+          block('gallery', 'wedding'),
+        ]);
+        renderStrip();
 
-    expect(list.scrollLeft).toBe(90);
-    expect(mockSelectTemplate).not.toHaveBeenCalled();
+        const list = screen.getByRole('list', { name: '추천 표지 목록' });
+        const firstButton = screen.getAllByRole('button', {
+          name: /표지 바로 적용$/,
+        })[0];
 
-    fireEvent.click(firstCard);
-    expect(mockSelectTemplate).toHaveBeenCalledTimes(1);
+        expect(list).not.toHaveClass('cursor-grab');
+        expect(firstButton).toHaveClass('cursor-pointer');
+      } finally {
+        restore();
+      }
+    });
+
+    it('블록이 뒤늦게 생겨 추천 목록이 열려도 넘침을 감지해 드래그할 수 있다', async () => {
+      const user = userEvent.setup();
+      const { renderStrip, restore } = setupOverflowingStrip(240, 420);
+      try {
+        const { rerender } = renderStrip();
+        expect(
+          screen.queryByRole('list', { name: '추천 표지 목록' })
+        ).not.toBeInTheDocument();
+
+        setBlocks([
+          block('greeting', 'birthday', { title: '민혁이의 생일 파티' }),
+          block('gallery', 'birthday'),
+        ]);
+        rerender(
+          <PosterRecommendationStrip onSelectTemplate={mockSelectTemplate} />
+        );
+
+        const list = screen.getByRole('list', { name: '추천 표지 목록' });
+        const firstButton = screen.getAllByRole('button', {
+          name: /표지 바로 적용$/,
+        })[0];
+        firstButton.setPointerCapture = jest.fn();
+
+        expect(list).toHaveClass('cursor-grab');
+
+        await user.pointer([
+          { target: firstButton, keys: '[MouseLeft>]', coords: { clientX: 150 } },
+          { target: firstButton, coords: { clientX: 60 } },
+          { target: firstButton, keys: '[/MouseLeft]' },
+        ]);
+
+        expect(list.scrollLeft).toBe(90);
+        expect(mockSelectTemplate).not.toHaveBeenCalled();
+      } finally {
+        restore();
+      }
+    });
+
+    it('마우스 드래그는 목록만 스크롤하고 다음 클릭은 표지를 선택한다', async () => {
+      const user = userEvent.setup();
+      const { renderStrip, restore } = setupOverflowingStrip(240, 420);
+      try {
+        setBlocks([
+          block('greeting', 'wedding', { title: '겨울 정원에서' }),
+          block('gallery', 'wedding'),
+        ]);
+        renderStrip();
+
+        const list = screen.getByRole('list', { name: '추천 표지 목록' });
+        const firstButton = screen.getAllByRole('button', {
+          name: /표지 바로 적용$/,
+        })[0];
+        firstButton.setPointerCapture = jest.fn();
+
+        await user.pointer([
+          { target: firstButton, keys: '[MouseLeft>]', coords: { clientX: 160 } },
+          { target: firstButton, coords: { clientX: 70 } },
+          { target: firstButton, keys: '[/MouseLeft]' },
+        ]);
+
+        expect(list.scrollLeft).toBe(90);
+        expect(mockSelectTemplate).not.toHaveBeenCalled();
+
+        await user.click(firstButton);
+        expect(mockSelectTemplate).toHaveBeenCalledTimes(1);
+      } finally {
+        restore();
+      }
+    });
+
+    it('추천 표지 목록 위에서 세로 마우스 휠을 굴리면 가로로 스크롤된다', () => {
+      const { renderStrip, restore } = setupOverflowingStrip(240, 420);
+      try {
+        setBlocks([
+          block('greeting', 'wedding', { title: '겨울 정원에서' }),
+          block('gallery', 'wedding'),
+        ]);
+        renderStrip();
+
+        const list = screen.getByRole('list', { name: '추천 표지 목록' });
+        const wheelEvent = new WheelEvent('wheel', {
+          deltaY: 80,
+          cancelable: true,
+        });
+        list.dispatchEvent(wheelEvent);
+
+        expect(list.scrollLeft).toBe(80);
+        expect(wheelEvent.defaultPrevented).toBe(true);
+      } finally {
+        restore();
+      }
+    });
   });
 });

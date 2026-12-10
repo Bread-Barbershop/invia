@@ -9,6 +9,7 @@ import { INVITATION_OPENINGS } from '@/shared/utils/invitationOpenings';
 
 import BodyEdit from './BodyEdit';
 import BulkEdit from './BulkEdit';
+import { InvitationReplayButton } from './InvitationReplayButton';
 import TitleEdit from './TitleEdit';
 
 jest.mock('@/shared/assets/icons/color.svg', () => ({
@@ -88,8 +89,8 @@ describe('일괄 편집 즉시 반영', () => {
     ).not.toBeInTheDocument();
     expect(screen.queryByText('축하 효과')).not.toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: '처음부터 보기' })
-    ).toBeDisabled();
+      screen.queryByRole('button', { name: '처음부터 보기' })
+    ).not.toBeInTheDocument();
 
     expect(effectsToggle).toHaveAttribute('aria-expanded', 'true');
     expect(effectsPanel).toContainElement(category);
@@ -124,7 +125,15 @@ describe('일괄 편집 즉시 반영', () => {
   });
 
   it('리본 오프닝을 꾸미고 같은 설정으로 하객 미리보기를 시작한다', () => {
-    render(<BulkEdit />);
+    render(
+      <>
+        <InvitationReplayButton />
+        <BulkEdit />
+      </>
+    );
+    const replayButton = screen.getByRole('button', { name: '처음부터 보기' });
+    expect(replayButton).toBeDisabled();
+
     fireEvent.click(screen.getByRole('combobox', { name: '오프닝' }));
     fireEvent.click(screen.getByRole('option', { name: '리본 풀기' }));
 
@@ -138,7 +147,9 @@ describe('일괄 편집 즉시 반영', () => {
     fireEvent.change(screen.getByRole('slider', { name: '오프닝 속도' }), {
       target: { value: '1.25' },
     });
-    fireEvent.click(screen.getByRole('button', { name: '처음부터 보기' }));
+    expect(replayButton).toBeEnabled();
+    expect(replayButton).toHaveAttribute('data-replay-pending', 'true');
+    fireEvent.click(replayButton);
 
     const preview = createPreviewSnapshot('data:image/png;base64,test');
     expect(preview.snapshot.payload.bulkData.invitationEffects).toEqual({
@@ -148,6 +159,7 @@ describe('일괄 편집 즉시 반영', () => {
       openingSpeed: 1.25,
     });
     expect(useEditorStore.getState().invitationEffectsReplay).toBe(1);
+    expect(replayButton).not.toHaveAttribute('data-replay-pending');
     preview.dispose();
   });
 

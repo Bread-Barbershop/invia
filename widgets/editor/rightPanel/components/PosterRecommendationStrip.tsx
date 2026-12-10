@@ -8,9 +8,8 @@ import {
   collectPosterSignals,
   recommendPosterTemplates,
 } from '@/shared/data/invitationTemplates/recommend';
-import { useDragScroll } from '@/shared/hooks/useDragScroll';
+import { useHorizontalDragScroll } from '@/shared/hooks/useHorizontalDragScroll';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
-import { cn } from '@/shared/utils/cn';
 import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
 
 /**
@@ -34,11 +33,6 @@ export function PosterRecommendationStrip({
   );
   const headingId = useId();
   const hintId = useId();
-  const {
-    ref: listRef,
-    isDragging,
-    dragScrollProps,
-  } = useDragScroll<HTMLUListElement>();
 
   const recommendations = useMemo(() => {
     const signals = collectPosterSignals({
@@ -48,6 +42,16 @@ export function PosterRecommendationStrip({
     });
     return signals ? recommendPosterTemplates(signals) : [];
   }, [block, stylePresetId, titleColor]);
+  const recommendationIds = recommendations
+    .map(({ template }) => template.id)
+    .join(',');
+  const {
+    containerRef: listRef,
+    canScroll,
+    dragHandlers,
+  } = useHorizontalDragScroll<HTMLUListElement>({
+    syncKey: recommendationIds,
+  });
 
   if (recommendations.length === 0) return null;
 
@@ -77,25 +81,24 @@ export function PosterRecommendationStrip({
       </p>
       <ul
         ref={listRef}
-        {...dragScrollProps}
-        className={cn(
-          'mt-2 flex select-none gap-2 overflow-x-auto pb-1 scrollbar-hide',
-          isDragging ? 'cursor-grabbing' : 'cursor-grab'
-        )}
         aria-label="추천 표지 목록"
+        className={`mt-2 flex gap-2 overflow-x-auto overscroll-x-contain pb-1 select-none scrollbar-hide ${
+          canScroll ? 'cursor-grab active:cursor-grabbing' : ''
+        }`}
+        {...dragHandlers}
       >
         {recommendations.map(({ template, reasons }) => (
           <li key={template.id} className="w-[76px] shrink-0">
             <button
               type="button"
+              draggable={false}
               disabled={isApplying}
               onClick={() => onSelectTemplate(template.id)}
               aria-label={`${template.name} 표지 바로 적용`}
               title={`${template.name} · ${reasons.join(' · ')}`}
-              className={cn(
-                'group flex w-full flex-col text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-50',
-                isDragging ? 'cursor-grabbing' : 'cursor-pointer'
-              )}
+              className={`group flex w-full ${
+                canScroll ? 'cursor-inherit' : 'cursor-pointer'
+              } flex-col text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-50`}
             >
               <span className="block h-[165px] w-full overflow-hidden rounded-md border border-black/10 shadow-sm transition-shadow group-hover:shadow-md">
                 <InvitationTemplatePoster template={template} sizes="76px" />

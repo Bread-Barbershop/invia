@@ -41,16 +41,23 @@ export const createBulkSlice: StateCreator<EditorState, [], [], BulkSlice> = (
   isZoom: false,
   scrollAnimation: DEFAULT_SCROLL_ANIMATION,
   invitationEffectsReplay: 0,
+  hasUnreplayedChanges: false,
   replayInvitationEffects: () =>
     set(state => ({
       invitationEffectsReplay: state.invitationEffectsReplay + 1,
+      hasUnreplayedChanges: false,
     })),
   setInvitationEffects: invitationEffects =>
-    set({ invitationEffects, invitationEffectsReplay: 0 }),
+    set({
+      invitationEffects,
+      invitationEffectsReplay: 0,
+      hasUnreplayedChanges: false,
+    }),
   updateInvitationEffects: settings =>
     set(state => ({
       invitationEffects: { ...state.invitationEffects, ...settings },
       invitationEffectsReplay: 0,
+      hasUnreplayedChanges: true,
     })),
   setBackgroundColor: (color: string) => set({ backgroundColor: color }),
   selectBackgroundColor: backgroundColor =>
@@ -90,5 +97,6 @@ export const createBulkSlice: StateCreator<EditorState, [], [], BulkSlice> = (
         ...state.scrollAnimation,
         ...settings,
       }),
+      hasUnreplayedChanges: true,
     })),
 });

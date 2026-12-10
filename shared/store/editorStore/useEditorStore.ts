@@ -57,6 +57,7 @@ export const useEditorStore = create<EditorState>()(
           scrollAnimation: DEFAULT_SCROLL_ANIMATION,
           invitationEffects: undefined,
           invitationEffectsReplay: 0,
+          hasUnreplayedChanges: false,
           shareUrl: createDefaultShareUrlState(),
           hashFiles: [],
           cleanUpFiles: [],
