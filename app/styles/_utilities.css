@@ -239,27 +239,6 @@
       opacity: 1;
     }
 
-    /* 갤러리 효과 메뉴만 사이트의 글꼴과 정보 위계를 적용한다. */
-    .showcase-effect-select::picker(select) {
-      font-family: var(--font-pretendard);
-      font-size: 13px;
-      font-weight: 400;
-      line-height: 1.5;
-      letter-spacing: -0.02em;
-    }
-
-    .showcase-effect-select optgroup {
-      color: #707070;
-      font-size: 11px;
-      font-weight: 600;
-    }
-
-    .showcase-effect-select option {
-      color: var(--color-text-plain);
-      font-size: 13px;
-      font-weight: 400;
-    }
-
     @starting-style {
       .animated-select:open::picker(select) {
         opacity: 0;

@@ -32,6 +32,31 @@ describe('공통 드롭다운', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('고정 라벨 트리거도 공통 목록에서 키보드로 선택한다', () => {
+    const onSelect = jest.fn();
+    render(
+      <Selector
+        compactLabel="효과"
+        options={options}
+        selected={options[0]}
+        onSelect={onSelect}
+      />
+    );
+    const trigger = screen.getByRole('combobox', { name: '효과' });
+    expect(trigger).toHaveTextContent('효과');
+    fireEvent.click(trigger);
+    const menu = screen.getByRole('listbox', { name: '효과' });
+    expect(within(menu).getByRole('option', { name: '10' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+    fireEvent.keyDown(trigger, { key: 'Enter' });
+    expect(onSelect).toHaveBeenCalledWith(options[2]);
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveTextContent('효과');
+  });
+
   it('마지막 항목에서 직접입력을 열고 입력값을 전달한다', () => {
     const onInputChange = jest.fn();
     render(
