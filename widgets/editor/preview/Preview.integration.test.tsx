@@ -75,7 +75,7 @@ describe('미리보기 블록 클릭 선택', () => {
       'cinematic'
     );
 
-    fireEvent.change(screen.getByRole('textbox', { name: '오프닝 문구' }), {
+    fireEvent.change(screen.getByRole('combobox', { name: '오프닝 문구' }), {
       target: { value: '다시 초대해요' },
     });
     expect(screen.queryByTestId('canvas-opening-preview')).toBeNull();

@@ -218,7 +218,7 @@ it('비활성화했던 장면은 없음으로 표시하고 장면을 다시 선�
 
   fireEvent.click(screen.getByRole('button', { name: '시네마틱 타이틀' }));
 
-  expect(screen.getByRole('textbox', { name: '오프닝 문구' })).toHaveValue(
+  expect(screen.getByRole('combobox', { name: '오프닝 문구' })).toHaveValue(
     '다시 초대해요'
   );
   expect(useEditorStore.getState().invitationEffects).toMatchObject({
@@ -260,33 +260,95 @@ it('비활성화한 장면에서 없음을 고르면 저장된 오프닝을 없�
   expect(useEditorStore.getState().invitationEffectsReplay).toBe(0);
 });
 
-it('오프닝 카테고리로 유형을 찾고 문구와 글꼴, 재방문 동작을 설정한다', () => {
+it('오프닝 장면을 고르고 한 문구 필드에서 행사별 프리셋을 적용한다', () => {
   useEditorStore.getState().reset();
   useEditorStore.getState().addBlock('wedding', 'greeting', 'greeting');
-  const { container } = render(<InvitationEffectsControls />);
+  render(<InvitationEffectsControls />);
   fireEvent.click(screen.getByRole('combobox', { name: '오프닝 카테고리' }));
   fireEvent.click(screen.getByRole('option', { name: '타이포그래피' }));
   expect(
     screen.queryByRole('button', { name: '풍선이 날아올라요' })
   ).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: '타자기로 쓴 편지' }));
-  fireEvent.click(screen.getByRole('combobox', { name: '문구 프리셋' }));
+  const phrase = screen.getByRole('combobox', { name: '오프닝 문구' });
+  fireEvent.click(phrase);
+  const list = within(screen.getByRole('listbox', { name: '오프닝 문구' }));
+  const groups = list.getAllByRole('group');
+  expect(groups[0]).toHaveAccessibleName('결혼식 · 추천');
   fireEvent.click(
-    screen.getByRole('option', { name: '우리의 가장 아름다운 시작' })
+    within(groups[0]).getByRole('option', { name: '우리의 가장 아름다운 시작' })
   );
-  fireEvent.click(screen.getByText('오프닝 세부 설정'));
-  expect(screen.queryByLabelText('재생 시작')).toBeNull();
-  fireEvent.click(screen.getByRole('combobox', { name: '글꼴' }));
-  fireEvent.click(screen.getByRole('option', { name: '나눔 스퀘어' }));
-  fireEvent.click(screen.getByRole('checkbox', { name: '재방문 시 생략' }));
-  expect(container.querySelector('select')).toBeNull();
+  expect(phrase).toHaveValue('우리의 가장 아름다운 시작');
+  expect(screen.queryByLabelText('문구 프리셋')).toBeNull();
   expect(useEditorStore.getState().invitationEffects).toMatchObject({
     opening: 'typewriter',
     openingMessage: '우리의 가장 아름다운 시작',
-    openingCustomization: {
-      skipOnRevisit: true,
-      textStyle: { fontFamily: '나눔 스퀘어' },
-    },
+  });
+});
+
+it.each(['타자기로 쓴 편지', '리본 풀기'])(
+  '%s 장면의 세부 설정을 열려 있는 세 체크박스로 표시한다',
+  name => {
+    useEditorStore.getState().reset();
+    render(<InvitationEffectsControls />);
+    fireEvent.click(screen.getByRole('button', { name }));
+
+    const settings = screen.getByRole('region', { name: '오프닝 세부 설정' });
+    const controls = within(settings);
+    expect(
+      controls.getByRole('heading', { name: '오프닝 세부 설정' })
+    ).toBeVisible();
+    expect(controls.getAllByRole('checkbox')).toHaveLength(3);
+    expect(controls.getByRole('checkbox', { name: '이름 표시' })).toBeChecked();
+    expect(controls.getByRole('checkbox', { name: '날짜 표시' })).toBeChecked();
+    expect(
+      controls.getByRole('checkbox', { name: '재방문 시 생략' })
+    ).not.toBeChecked();
+    expect(
+      settings.querySelectorAll('input, button, select, textarea')
+    ).toHaveLength(3);
+  }
+);
+
+it('이름·날짜·재방문 체크박스를 바꿔도 저장된 오프닝 연출 설정을 보존한다', () => {
+  const editor = useEditorStore.getState();
+  const savedCustomization = {
+    showNames: false,
+    showDate: true,
+    skipOnRevisit: false,
+    subtitle: '함께하는 날',
+    textStyle: { fontFamily: 'Allura', fontSize: 42 },
+    duration: 4,
+    transition: 'zoom',
+    backgroundColor: '#fedcba',
+    photoSource: 'gallery',
+    photoSelection: { blockId: 'saved-photo', index: 1 },
+  } as const;
+  editor.reset();
+  editor.setInvitationEffects({
+    opening: 'cinematic',
+    openingCustomization: savedCustomization,
+  });
+  render(<InvitationEffectsControls />);
+  const controls = within(
+    screen.getByRole('region', { name: '오프닝 세부 설정' })
+  );
+  const names = controls.getByRole('checkbox', { name: '이름 표시' });
+  const date = controls.getByRole('checkbox', { name: '날짜 표시' });
+  const revisit = controls.getByRole('checkbox', { name: '재방문 시 생략' });
+  expect(names).not.toBeChecked();
+
+  fireEvent.click(names);
+  fireEvent.click(date);
+  fireEvent.click(revisit);
+
+  expect(
+    useEditorStore.getState().invitationEffects?.openingCustomization
+  ).toEqual({
+    ...savedCustomization,
+    showNames: true,
+    showDate: false,
+    skipOnRevisit: true,
   });
 });
 

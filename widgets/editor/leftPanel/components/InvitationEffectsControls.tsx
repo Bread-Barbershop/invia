@@ -13,7 +13,6 @@ import { openingPosterPhotoCrop } from '@/shared/utils/invitationOpeningPoster';
 import {
   INVITATION_OPENINGS,
   isAdvancedOpening,
-  OPENING_MESSAGE_MAX_LENGTH,
   OPENING_GROUPS,
   OPENING_SPEED_MAX,
   OPENING_SPEED_MIN,
@@ -23,10 +22,8 @@ import {
 } from '@/shared/utils/invitationOpenings';
 import { useOptionalFabricActionsContext } from '@/widgets/mainPoster/context/FabricContext';
 
-import {
-  OpeningCustomizationControls,
-  OpeningPhraseSelect,
-} from './OpeningCustomizationControls';
+import { OpeningCustomizationControls } from './OpeningCustomizationControls';
+import { OpeningPhraseCombobox } from './OpeningPhraseCombobox';
 import { OpeningScenePicker } from './OpeningScenePicker';
 import { OpeningStampCropDialog } from './OpeningStampCropDialog';
 
@@ -191,21 +188,13 @@ export function InvitationEffectsControls() {
                 updateInvitationEffects({ openingColor })
               }
             />
-            <label className={field}>
-              오프닝 문구
-              <input
-                type="text"
-                maxLength={OPENING_MESSAGE_MAX_LENGTH}
-                value={settings?.openingMessage ?? ''}
-                placeholder="오프닝에 표시할 문구를 입력해 주세요"
-                onChange={event =>
-                  updateInvitationEffects({
-                    openingMessage: event.target.value,
-                  })
-                }
-                className="h-9 w-full min-w-0 rounded-lg border border-border-divider bg-bg-base px-3 text-sm text-text-primary"
-              />
-            </label>
+            <OpeningPhraseCombobox
+              blocks={blocks}
+              value={settings?.openingMessage ?? ''}
+              onChange={openingMessage =>
+                updateInvitationEffects({ openingMessage })
+              }
+            />
             <label className={field}>
               <span className="flex justify-between">
                 오프닝 속도
@@ -247,16 +236,7 @@ export function InvitationEffectsControls() {
                 </button>
               </div>
             )}
-            <OpeningPhraseSelect
-              blocks={blocks}
-              phrase={settings?.openingMessage}
-              onApply={openingMessage =>
-                updateInvitationEffects({ openingMessage })
-              }
-            />
             <OpeningCustomizationControls
-              opening={opening}
-              blocks={blocks}
               configuration={settings?.openingCustomization}
               onChange={openingCustomization =>
                 updateInvitationEffects({ openingCustomization })
