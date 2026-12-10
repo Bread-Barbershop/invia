@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useRef } from 'react';
+
+import { useHorizontalDragScroll } from '@/shared/hooks/useHorizontalDragScroll';
 
 import { GALLERY_CATEGORIES } from './galleryCategories';
 
@@ -10,24 +12,15 @@ function GalleryCategoryTabs() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const selectedCategory = searchParams.get('category') || 'all';
-  const railRef = useRef<HTMLDivElement>(null);
   const selectedLink = useRef<HTMLAnchorElement>(null);
-  const [canScroll, setCanScroll] = useState(false);
-  const dragStart = useRef<{
-    pointerId: number;
-    x: number;
-    scrollLeft: number;
-  } | null>(null);
-  const didDrag = useRef(false);
-
-  useEffect(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-
-    // 공유 링크로 진입하거나 폴드를 접어도 선택한 분류를 바로 볼 수 있게 한다.
-    const revealSelection = () => {
-      const overflows = rail.scrollWidth > rail.clientWidth;
-      setCanScroll(overflows);
+  const {
+    containerRef: railRef,
+    canScroll,
+    dragHandlers,
+  } = useHorizontalDragScroll<HTMLDivElement>({
+    syncKey: selectedCategory,
+    onOverflowSync: (rail, overflows) => {
+      // 공유 링크로 진입하거나 폴드를 접어도 선택한 분류를 바로 볼 수 있게 한다.
       const link = selectedLink.current;
       if (!link || !overflows) return;
       const left = link.offsetLeft;
@@ -35,47 +28,8 @@ function GalleryCategoryTabs() {
       if (left < rail.scrollLeft) rail.scrollLeft = left;
       else if (right > rail.scrollLeft + rail.clientWidth)
         rail.scrollLeft = right - rail.clientWidth;
-    };
-    revealSelection();
-    const observer =
-      typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(revealSelection)
-        : null;
-    observer?.observe(rail);
-    return () => observer?.disconnect();
-  }, [selectedCategory]);
-
-  const startDrag = (event: PointerEvent<HTMLDivElement>) => {
-    didDrag.current = false;
-    if (
-      !canScroll ||
-      event.pointerType !== 'mouse' ||
-      event.button !== 0 ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.altKey
-    )
-      return;
-
-    dragStart.current = {
-      pointerId: event.pointerId,
-      x: event.clientX,
-      scrollLeft: event.currentTarget.scrollLeft,
-    };
-    // 눌렀던 요소에서 포인터를 캡처해야 짧게 클릭했을 때 링크가 그대로 동작한다.
-    if (event.target instanceof Element)
-      event.target.setPointerCapture(event.pointerId);
-  };
-
-  const moveDrag = (event: PointerEvent<HTMLDivElement>) => {
-    const start = dragStart.current;
-    if (!start || start.pointerId !== event.pointerId) return;
-    const distance = event.clientX - start.x;
-    if (!didDrag.current && Math.abs(distance) < 5) return;
-    didDrag.current = true;
-    event.currentTarget.scrollLeft = start.scrollLeft - distance;
-  };
+    },
+  });
 
   return (
     <div className="min-w-0">
@@ -84,17 +38,7 @@ function GalleryCategoryTabs() {
         role="group"
         aria-label="디자인 종류"
         className={`relative -mx-5 flex flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain px-5 py-3 select-none scrollbar-hide xl:-mx-2 xl:-my-3 xl:gap-3 xl:px-2 ${canScroll ? 'cursor-grab active:cursor-grabbing' : ''}`}
-        onPointerDown={startDrag}
-        onPointerMove={moveDrag}
-        onLostPointerCapture={() => {
-          dragStart.current = null;
-        }}
-        onClickCapture={event => {
-          if (didDrag.current && event.detail > 0) {
-            event.preventDefault();
-            event.stopPropagation();
-          }
-        }}
+        {...dragHandlers}
       >
         {GALLERY_CATEGORIES.map(category => {
           const selected = category.value === selectedCategory;
