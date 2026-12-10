@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -16,15 +17,18 @@ interface UseHorizontalDragScrollOptions<T extends HTMLElement> {
   syncKey?: unknown;
   /** 오버플로우 계산 직후 추가 스크롤 조정이 필요할 때 호출 */
   onOverflowSync?: (container: T, canScroll: boolean) => void;
+  /** 세로 마우스 휠 입력을 가로 스크롤로 전환할지 여부 */
+  wheelToHorizontal?: boolean;
 }
 
 /**
- * 가로 스크롤 영역(`overflow-x-auto`)에 데스크톱 마우스 그랩 드래그 스크롤을 붙인다.
+ * 가로 스크롤 영역(`overflow-x-auto`)에 데스크톱 마우스 그랩 드래그와 휠 가로 스크롤을 붙인다.
  * 짧은 클릭이나 키보드 활성화(`event.detail === 0`), 터치 스크롤은 기존 동작을 유지한다.
  */
 export function useHorizontalDragScroll<T extends HTMLElement>({
   syncKey,
   onOverflowSync,
+  wheelToHorizontal = true,
 }: UseHorizontalDragScrollOptions<T> = {}) {
   const containerRef = useRef<T | null>(null);
   const [canScroll, setCanScroll] = useState(false);
@@ -34,11 +38,25 @@ export function useHorizontalDragScroll<T extends HTMLElement>({
     scrollLeft: number;
   } | null>(null);
   const didDrag = useRef(false);
+  const resetDragTimerRef = useRef<number | null>(null);
   const onOverflowSyncRef = useRef(onOverflowSync);
+
+  const clearResetDragTimer = useCallback(() => {
+    if (resetDragTimerRef.current !== null) {
+      window.clearTimeout(resetDragTimerRef.current);
+      resetDragTimerRef.current = null;
+    }
+  }, []);
 
   useEffect(() => {
     onOverflowSyncRef.current = onOverflowSync;
   });
+
+  useEffect(() => {
+    return () => {
+      clearResetDragTimer();
+    };
+  }, [clearResetDragTimer]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -64,7 +82,39 @@ export function useHorizontalDragScroll<T extends HTMLElement>({
     };
   }, [syncKey]);
 
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !wheelToHorizontal) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      if (
+        event.ctrlKey ||
+        event.metaKey ||
+        Math.abs(event.deltaY) <= Math.abs(event.deltaX)
+      ) {
+        return;
+      }
+
+      const canMove =
+        event.deltaY < 0
+          ? container.scrollLeft > 0
+          : container.scrollLeft + container.clientWidth <
+            container.scrollWidth - 1;
+
+      if (canMove) {
+        event.preventDefault();
+        container.scrollLeft += event.deltaY;
+      }
+    };
+
+    container.addEventListener('wheel', handleWheel, { passive: false });
+    return () => {
+      container.removeEventListener('wheel', handleWheel);
+    };
+  }, [syncKey, wheelToHorizontal]);
+
   const onPointerDown = (event: PointerEvent<T>) => {
+    clearResetDragTimer();
     didDrag.current = false;
     if (
       !canScroll ||
@@ -109,14 +159,23 @@ export function useHorizontalDragScroll<T extends HTMLElement>({
   };
 
   const clearDrag = (event: PointerEvent<T>) => {
-    if (dragStart.current?.pointerId === event.pointerId) {
-      dragStart.current = null;
+    if (dragStart.current?.pointerId !== event.pointerId) return;
+
+    dragStart.current = null;
+    if (didDrag.current) {
+      clearResetDragTimer();
+      // 컨테이너 밖에서 드래그가 끝나 click 이벤트가 오지 않더라도 다음 일반 클릭이 막히지 않게 해제한다.
+      resetDragTimerRef.current = window.setTimeout(() => {
+        didDrag.current = false;
+        resetDragTimerRef.current = null;
+      }, 0);
     }
   };
 
   const onClickCapture = (event: MouseEvent<T>) => {
     if (didDrag.current && event.detail > 0) {
       didDrag.current = false;
+      clearResetDragTimer();
       event.preventDefault();
       event.stopPropagation();
     }

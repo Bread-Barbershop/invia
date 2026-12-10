@@ -272,5 +272,28 @@ describe('이 초대장에 어울리는 표지', () => {
         restore();
       }
     });
+
+    it('추천 표지 목록 위에서 세로 마우스 휠을 굴리면 가로로 스크롤된다', () => {
+      const { renderStrip, restore } = setupOverflowingStrip(240, 420);
+      try {
+        setBlocks([
+          block('greeting', 'wedding', { title: '겨울 정원에서' }),
+          block('gallery', 'wedding'),
+        ]);
+        renderStrip();
+
+        const list = screen.getByRole('list', { name: '추천 표지 목록' });
+        const wheelEvent = new WheelEvent('wheel', {
+          deltaY: 80,
+          cancelable: true,
+        });
+        list.dispatchEvent(wheelEvent);
+
+        expect(list.scrollLeft).toBe(80);
+        expect(wheelEvent.defaultPrevented).toBe(true);
+      } finally {
+        restore();
+      }
+    });
   });
 });

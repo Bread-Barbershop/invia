@@ -7,15 +7,18 @@ function DragScrollHarness({
   onItemClick,
   syncKey,
   onOverflowSync,
+  wheelToHorizontal,
 }: {
   onItemClick: jest.Mock;
   syncKey?: unknown;
   onOverflowSync?: jest.Mock;
+  wheelToHorizontal?: boolean;
 }) {
   const { containerRef, canScroll, dragHandlers } =
     useHorizontalDragScroll<HTMLDivElement>({
       syncKey,
       onOverflowSync,
+      wheelToHorizontal,
     });
 
   return (
@@ -49,6 +52,7 @@ describe('useHorizontalDragScroll', () => {
   });
 
   afterEach(() => {
+    jest.useRealTimers();
     clientWidthSpy.mockRestore();
     scrollWidthSpy.mockRestore();
   });
@@ -105,11 +109,45 @@ describe('useHorizontalDragScroll', () => {
       { target: button, keys: '[MouseLeft>]', coords: { clientX: 150 } },
       { target: button, coords: { clientX: 70 } },
     ]);
-    fireEvent.pointerCancel(button, { pointerId: 1 });
+    fireEvent(
+      button,
+      Object.assign(new Event('pointercancel', { bubbles: true }), {
+        pointerId: 1,
+      })
+    );
     expect(rail.scrollLeft).toBe(80);
 
     button.focus();
     await user.keyboard('{Enter}');
+    expect(onItemClick).toHaveBeenCalledWith('first');
+  });
+
+  it('드래그 후 click 없이 종료되더라도 다음 틱 이후 클릭을 막지 않는다', async () => {
+    jest.useFakeTimers();
+    const user = userEvent.setup({
+      advanceTimers: jest.advanceTimersByTime,
+    });
+    const onItemClick = jest.fn();
+    render(<DragScrollHarness onItemClick={onItemClick} />);
+
+    const rail = screen.getByTestId('rail');
+    const button = screen.getByRole('button', { name: '첫 번째 항목' });
+    button.setPointerCapture = jest.fn();
+
+    await user.pointer([
+      { target: button, keys: '[MouseLeft>]', coords: { clientX: 150 } },
+      { target: button, coords: { clientX: 70 } },
+    ]);
+    fireEvent(
+      button,
+      Object.assign(new Event('pointercancel', { bubbles: true }), {
+        pointerId: 1,
+      })
+    );
+    expect(rail.scrollLeft).toBe(80);
+
+    jest.runAllTimers();
+    fireEvent.click(button, { detail: 1 });
     expect(onItemClick).toHaveBeenCalledWith('first');
   });
 
@@ -144,6 +182,52 @@ describe('useHorizontalDragScroll', () => {
 
     expect(notCanceled).toBe(false);
     expect(dragEvent.defaultPrevented).toBe(true);
+  });
+
+  it('세로 마우스 휠 입력을 가로 스크롤로 전환하고 확대·경계 휠은 유지한다', () => {
+    render(<DragScrollHarness onItemClick={jest.fn()} />);
+    const rail = screen.getByTestId('rail');
+
+    const scrollRight = new WheelEvent('wheel', {
+      deltaY: 60,
+      cancelable: true,
+    });
+    rail.dispatchEvent(scrollRight);
+    expect(rail.scrollLeft).toBe(60);
+    expect(scrollRight.defaultPrevented).toBe(true);
+
+    const zoomWheel = new WheelEvent('wheel', {
+      deltaY: 40,
+      ctrlKey: true,
+      cancelable: true,
+    });
+    rail.dispatchEvent(zoomWheel);
+    expect(rail.scrollLeft).toBe(60);
+    expect(zoomWheel.defaultPrevented).toBe(false);
+
+    rail.scrollLeft = 200;
+    const atEndWheel = new WheelEvent('wheel', {
+      deltaY: 40,
+      cancelable: true,
+    });
+    rail.dispatchEvent(atEndWheel);
+    expect(atEndWheel.defaultPrevented).toBe(false);
+  });
+
+  it('wheelToHorizontal이 false이면 세로 휠을 가로 스크롤로 바꾸지 않는다', () => {
+    render(
+      <DragScrollHarness onItemClick={jest.fn()} wheelToHorizontal={false} />
+    );
+    const rail = screen.getByTestId('rail');
+
+    const wheelEvent = new WheelEvent('wheel', {
+      deltaY: 60,
+      cancelable: true,
+    });
+    rail.dispatchEvent(wheelEvent);
+
+    expect(rail.scrollLeft).toBe(0);
+    expect(wheelEvent.defaultPrevented).toBe(false);
   });
 
   it('syncKey가 바뀔 때 onOverflowSync 콜백에 최신 요소와 넘침 여부를 전달한다', () => {
