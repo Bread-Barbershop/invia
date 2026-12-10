@@ -25,7 +25,7 @@ import {
 } from './gallerySearchParams';
 
 const ACTION_CLASS =
-  'grid min-h-11 cursor-pointer grid-cols-[28px_1fr_28px] items-center rounded-lg p-2 text-center text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2';
+  'flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-center text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 md:grid md:grid-cols-[28px_1fr_28px] md:gap-0';
 const ACTION_STYLE = {
   boxShadow: '0 8px 24px 0 rgb(0 0 0 / 6%), 0 2px 10px 0 rgb(0 0 0 / 8%)',
 };
@@ -104,7 +104,7 @@ function GalleryTemplateCards({
   return (
     <section
       aria-label="초대장 디자인"
-      className="grid w-full max-w-[1836px] grid-cols-[repeat(auto-fit,min(240px,100%))] justify-center gap-x-[26px] gap-y-6 md:justify-start md:gap-y-10"
+      className="grid w-full max-w-[1836px] grid-cols-2 items-start gap-x-3 gap-y-5 min-[560px]:grid-cols-3 md:grid-cols-[repeat(auto-fit,min(240px,100%))] md:gap-x-[26px] md:gap-y-10"
     >
       {templates.map(template => {
         const isSelected = selectedId === template.id;
@@ -113,28 +113,34 @@ function GalleryTemplateCards({
           <article
             key={template.id}
             data-gallery-template-card
-            className="group relative aspect-[375/812] overflow-hidden rounded-2xl bg-white/72 shadow-edit backdrop-blur-sm motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1"
+            className="group relative min-w-0 overflow-hidden rounded-xl bg-white/80 shadow-edit md:rounded-2xl md:motion-safe:transition-transform md:motion-safe:duration-200 md:motion-safe:hover:-translate-y-1"
           >
             <button
               type="button"
               aria-label={template.name}
               aria-pressed={isSelected}
-              className="absolute inset-0 w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2"
+              className="block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:-outline-offset-2"
               onClick={event => {
                 setSelectedId(template.id);
                 event.currentTarget.scrollIntoView({
-                  block: 'center',
+                  block: window.innerWidth >= 768 ? 'center' : 'nearest',
                   inline: 'nearest',
                 });
               }}
             >
-              <span className="block h-full motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]">
-                <InvitationTemplatePoster template={template} sizes="240px" />
+              <span className="block aspect-[375/812] md:motion-safe:transition-transform md:motion-safe:duration-300 md:motion-safe:group-hover:scale-[1.02]">
+                <InvitationTemplatePoster
+                  template={template}
+                  sizes="(min-width: 768px) 240px, (min-width: 560px) calc((100vw - 64px) / 3), calc((100vw - 52px) / 2)"
+                />
+              </span>
+              <span className="block px-3 py-2.5 text-sm/5 font-semibold break-keep text-text-plain md:hidden">
+                {template.name}
               </span>
             </button>
 
             {isSelected ? (
-              <div className="pointer-events-none absolute inset-0 flex flex-col justify-end gap-2 bg-black/16 px-5 py-8">
+              <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[375/812] flex-col justify-end gap-1.5 bg-black/16 p-2 md:gap-2 md:px-5 md:py-8">
                 <button
                   type="button"
                   aria-haspopup="dialog"
@@ -148,20 +154,24 @@ function GalleryTemplateCards({
                     openPreview(template.id);
                   }}
                 >
-                  <Eye className="size-5" aria-hidden="true" />
-                  디자인 미리보기
+                  <Eye className="size-4 md:size-5" aria-hidden="true" />
+                  <span>
+                    <span className="max-md:sr-only">디자인 </span>미리보기
+                  </span>
                 </button>
                 <Link
                   href={`/editor?template=${encodeURIComponent(template.id)}`}
                   className={`pointer-events-auto bg-white text-text-plain hover:bg-[#FAFAFB] ${ACTION_CLASS}`}
                   style={ACTION_STYLE}
                 >
-                  <Pencil className="size-5" aria-hidden="true" />이 디자인으로
-                  만들기
+                  <Pencil className="size-4 md:size-5" aria-hidden="true" />
+                  <span>
+                    <span className="max-md:sr-only">이 디자인으로 </span>만들기
+                  </span>
                 </Link>
               </div>
             ) : (
-              <div className="pointer-events-none absolute inset-0 transition-colors duration-200 group-hover:bg-black/6" />
+              <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[375/812] transition-colors duration-200 md:group-hover:bg-black/6" />
             )}
           </article>
         );

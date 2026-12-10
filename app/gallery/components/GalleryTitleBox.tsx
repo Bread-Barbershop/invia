@@ -10,7 +10,7 @@ function GalleryTitleBox() {
       <h1 className="break-keep text-[32px]/[1.12] font-[850] tracking-[-0.045em] text-[#111] md:text-[64px] md:leading-none md:font-black md:tracking-normal md:text-inherit">
         초대장 갤러리
       </h1>
-      <p className="break-keep text-[15px]/[21px] font-[450] text-[#474747] md:mt-4 md:break-normal md:text-2xl md:font-medium md:text-inherit">
+      <p className="mt-4 hidden text-2xl font-medium md:block">
         다양한 디자인을 둘러보고 원하는 초대장으로 시작할 수 있어요.
       </p>
     </section>
