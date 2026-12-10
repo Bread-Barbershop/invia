@@ -109,7 +109,12 @@ describe('useHorizontalDragScroll', () => {
       { target: button, keys: '[MouseLeft>]', coords: { clientX: 150 } },
       { target: button, coords: { clientX: 70 } },
     ]);
-    fireEvent.pointerCancel(button, { pointerId: 1 });
+    fireEvent(
+      button,
+      Object.assign(new Event('pointercancel', { bubbles: true }), {
+        pointerId: 1,
+      })
+    );
     expect(rail.scrollLeft).toBe(80);
 
     button.focus();
@@ -133,7 +138,12 @@ describe('useHorizontalDragScroll', () => {
       { target: button, keys: '[MouseLeft>]', coords: { clientX: 150 } },
       { target: button, coords: { clientX: 70 } },
     ]);
-    fireEvent.pointerCancel(button, { pointerId: 1 });
+    fireEvent(
+      button,
+      Object.assign(new Event('pointercancel', { bubbles: true }), {
+        pointerId: 1,
+      })
+    );
     expect(rail.scrollLeft).toBe(80);
 
     jest.runAllTimers();
