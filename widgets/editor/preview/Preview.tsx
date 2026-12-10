@@ -318,7 +318,7 @@ function Preview({
                       }}
                     >
                       <ScrollFadeIn
-                        key={`${scrollAnimation.animationDurationMs}-${scrollAnimation.animationEasing}-${animationType}-${scrollAnimation.triggerMode}`}
+                        key={`${invitationEffectsReplay}-${scrollAnimation.animationDurationMs}-${scrollAnimation.animationEasing}-${animationType}-${scrollAnimation.triggerMode}`}
                         {...scrollAnimation}
                         animationType={activeDragId ? 'none' : animationType}
                         className={

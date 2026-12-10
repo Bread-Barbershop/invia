@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, Crop, Play, RotateCcw } from 'lucide-react';
+import { ChevronDown, Crop, Play } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useShallow } from 'zustand/shallow';
 
@@ -336,15 +336,6 @@ export function InvitationEffectsControls() {
             />
           )}
           <ScrollAnimationControls embedded />
-          <button
-            type="button"
-            className="inline-flex min-h-8 w-fit items-center gap-1.5 self-end rounded-md px-1 text-xs text-text-secondary enabled:hover:text-text-primary disabled:opacity-40"
-            onClick={replayInvitationEffects}
-            disabled={activeOpening === 'direct' && !ambient.length}
-          >
-            <RotateCcw size={14} aria-hidden="true" />
-            처음부터 보기
-          </button>
         </div>
       </CollapsiblePanel>
       {opening === 'birthdayPost' && stampEditor && (

@@ -6,6 +6,7 @@ import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 
 import BulkEdit from './components/BulkEdit';
 import Edit from './components/Edit';
+import { InvitationReplayButton } from './components/InvitationReplayButton';
 import { StylePanelSection } from './components/StylePanelSection';
 
 function LeftPanel() {
@@ -21,15 +22,20 @@ function LeftPanel() {
       className="w-93.75 max-h-[810px] ml-5 min-[1540px]:ml-15 flex flex-col gap-4"
       data-editor-left-panel
     >
-      <StylePanelSection
-        title="전체 스타일"
-        expanded={isEdit}
-        onToggle={() => setIsEdit(!isEdit)}
-      >
-        <div className="max-h-158 overflow-hidden rounded-b-lg">
-          <BulkEdit />
+      <div className="flex w-full flex-col gap-2">
+        <div className="flex w-full justify-end">
+          <InvitationReplayButton />
         </div>
-      </StylePanelSection>
+        <StylePanelSection
+          title="전체 스타일"
+          expanded={isEdit}
+          onToggle={() => setIsEdit(!isEdit)}
+        >
+          <div className="max-h-158 overflow-hidden rounded-b-lg">
+            <BulkEdit />
+          </div>
+        </StylePanelSection>
+      </div>
 
       <div
         className={`flex flex-col bg-white rounded-lg shadow-edit border border-black/5 transition-default ${

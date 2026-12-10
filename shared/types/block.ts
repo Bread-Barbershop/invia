@@ -175,6 +175,7 @@ export interface BulkSlice {
   ) => void;
   updateInvitationEffects: (settings: InvitationEffectsSettings) => void;
   invitationEffectsReplay: number;
+  hasUnreplayedChanges: boolean;
   replayInvitationEffects: () => void;
   setBackgroundColor: (color: string) => void;
   selectBackgroundColor: (color: string) => void;
