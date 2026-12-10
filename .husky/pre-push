@@ -1,7 +1,1 @@
-echo "Running ESLint before push..."
-npm run lint
-if [ $? -ne 0 ]; then
-  echo "❌ Lint failed! Push aborted."
-  exit 1
-fi
-echo "✅ Lint passed. Proceeding with push."
+node .husky/lint-push.mjs "$1"
