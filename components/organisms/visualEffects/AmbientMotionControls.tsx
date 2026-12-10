@@ -1,7 +1,6 @@
 'use client';
 
-import { Pause, Play, Plus, X } from 'lucide-react';
-import { useState } from 'react';
+import { Plus, X } from 'lucide-react';
 
 import { FormSelector } from '@/components/molecules/selector/FormSelector';
 import {
@@ -15,7 +14,6 @@ import {
 import type { InvitationEffectsSettings } from '@/shared/utils/invitationEffects';
 
 import { ambientPreset } from './ambientPresets';
-import { ParticleLayer } from './ParticleLayer';
 
 const base = 'flex flex-col gap-1.5 text-xs font-medium text-text-secondary';
 const basic = [
@@ -99,10 +97,7 @@ export function AmbientMotionControls({
   phase: AmbientPhase;
   onChange: (settings: Partial<InvitationEffectsSettings>) => void;
 }) {
-  const [playing, setPlaying] = useState(false);
-  const [hovering, setHovering] = useState(false);
   const tuning = settings?.ambientMotion;
-  const active = playing || hovering;
   const preset = ambientPreset(effect);
   const palette = tuning?.palette ?? preset.palette;
   const customPalette = tuning?.palette;
@@ -112,39 +107,6 @@ export function AmbientMotionControls({
 
   return (
     <div className="flex flex-col gap-3">
-      <div
-        className="relative flex min-h-16 items-center justify-center overflow-hidden rounded-md border border-border-divider bg-[#faf6f0]"
-        onPointerEnter={event => {
-          if (event.pointerType === 'mouse') setHovering(true);
-        }}
-        onPointerLeave={() => setHovering(false)}
-      >
-        {active && (
-          <ParticleLayer
-            effect={effect}
-            easing="ease-in-out"
-            speed={1}
-            tuning={tuning}
-            inline
-          />
-        )}
-        <button
-          type="button"
-          className="relative flex min-h-9 items-center gap-1.5 rounded-full border border-border-divider bg-white/95 px-3 text-xs font-medium text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          aria-pressed={playing}
-          onClick={() => {
-            setHovering(false);
-            setPlaying(!active);
-          }}
-        >
-          {active ? (
-            <Pause size={13} aria-hidden />
-          ) : (
-            <Play size={13} aria-hidden />
-          )}
-          {active ? '미리보기 멈춤' : '배경 효과 미리보기'}
-        </button>
-      </div>
       <label className="flex items-center gap-2 text-sm text-text-primary">
         <input
           type="checkbox"

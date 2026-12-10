@@ -70,7 +70,6 @@ describe('일괄 편집 즉시 반영', () => {
     const effectsPanel = document.getElementById(
       effectsToggle.getAttribute('aria-controls')!
     );
-    const preset = screen.getByRole('combobox', { name: '시그니처 조합' });
     const category = screen.getByRole('combobox', { name: '오프닝 카테고리' });
     const opening = screen.getByRole('combobox', { name: '오프닝' });
     const ambient = screen.getByRole('combobox', { name: '배경 효과' });
@@ -84,13 +83,15 @@ describe('일괄 편집 즉시 반영', () => {
     expect(ambient).toBeVisible();
     expect(scroll).toBeVisible();
     expect(opening).toHaveTextContent(INVITATION_OPENINGS.direct.label);
+    expect(
+      screen.queryByRole('combobox', { name: '시그니처 조합' })
+    ).not.toBeInTheDocument();
     expect(screen.queryByText('축하 효과')).not.toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: '처음부터 보기' })
     ).toBeDisabled();
 
     expect(effectsToggle).toHaveAttribute('aria-expanded', 'true');
-    expect(effectsPanel).toContainElement(preset);
     expect(effectsPanel).toContainElement(category);
     expect(effectsPanel).toContainElement(opening);
     expect(effectsPanel).toContainElement(ambient);
@@ -101,16 +102,12 @@ describe('일괄 편집 즉시 반영', () => {
     expect(effectsToggle).toHaveAttribute('aria-expanded', 'false');
     expect(effectsPanel).toHaveAttribute('aria-hidden', 'true');
     expect(effectsPanel).toHaveAttribute('inert');
-    expect(
-      screen.queryByRole('combobox', { name: '시그니처 조합' })
-    ).toBeNull();
+    expect(screen.queryByRole('combobox', { name: '오프닝' })).toBeNull();
 
     await user.keyboard('{Enter}');
     expect(effectsToggle).toHaveAttribute('aria-expanded', 'true');
     expect(effectsPanel).not.toHaveAttribute('inert');
-    expect(screen.getByRole('combobox', { name: '시그니처 조합' })).toBe(
-      preset
-    );
+    expect(screen.getByRole('combobox', { name: '오프닝' })).toBe(opening);
   });
 
   it('별도 블록을 추가하지 않고 오프닝을 하객 미리보기에 전달한다', () => {

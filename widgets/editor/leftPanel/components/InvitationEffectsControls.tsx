@@ -18,17 +18,12 @@ import {
   AMBIENT_EFFECT_OPTIONS,
   resolveInvitationEffects,
 } from '@/shared/utils/invitationEffects';
-import {
-  applyInvitationMotionPreset,
-  INVITATION_MOTION_PRESETS,
-} from '@/shared/utils/invitationMotionPresets';
 import { openingPosterPhotoCrop } from '@/shared/utils/invitationOpeningPoster';
 import {
   DEFAULT_OPENING_SPEED,
   INVITATION_OPENING_OPTIONS,
   INVITATION_OPENINGS,
   isAdvancedOpening,
-  normalizeOpeningEventType,
   OPENING_MESSAGE_MAX_LENGTH,
   OPENING_GROUPS,
   OPENING_SPEED_MAX,
@@ -50,11 +45,6 @@ const LEGACY_AMBIENT_OPTIONS = [
   { value: 'blocks', label: '기존 효과 조합', disabled: true },
   ...AMBIENT_EFFECT_OPTIONS,
 ] as const;
-
-const SIGNATURE_OPTIONS = [
-  { value: '', label: '직접 설정' },
-  ...INVITATION_MOTION_PRESETS.map(({ id, label }) => ({ value: id, label })),
-];
 
 export function InvitationEffectsControls() {
   const fabric = useOptionalFabricActionsContext();
@@ -148,27 +138,6 @@ export function InvitationEffectsControls() {
       </button>
       <CollapsiblePanel id={panelId} open={expanded}>
         <div className="flex flex-col gap-4 pb-4">
-          <FormSelector
-            label="시그니처 조합"
-            className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary"
-            options={SIGNATURE_OPTIONS}
-            value={settings?.motionPreset ?? ''}
-            onChange={value => {
-              if (!value) {
-                updateInvitationEffects({ motionPreset: undefined });
-                return;
-              }
-              const eventType = blocks
-                .map(block => normalizeOpeningEventType(block.type))
-                .find(Boolean);
-              const preset = applyInvitationMotionPreset(
-                value,
-                settings,
-                eventType
-              );
-              if (preset) updateInvitationEffects(preset);
-            }}
-          />
           <FormSelector
             label="오프닝 카테고리"
             className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary"
