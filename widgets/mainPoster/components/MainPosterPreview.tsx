@@ -669,7 +669,7 @@ export const MainPosterPreview = () => {
             isCanvasLoading && 'pointer-events-none cursor-progress'
           )}
         >
-          <canvas ref={canvasRef} className="w-full h-full" />
+          <canvas ref={canvasRef} data-opening-poster className="w-full h-full" />
         </div>
         {(isPreparingPhoto || photoPreparationError) && (
           <div className="pointer-events-none absolute inset-x-2 top-2 z-20 flex justify-center">

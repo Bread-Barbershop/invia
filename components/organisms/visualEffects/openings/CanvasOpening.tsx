@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 import type { ResolvedInvitationEffects } from '@/shared/utils/invitationEffects';
 import { normalizeOpeningEventType } from '@/shared/utils/invitationOpenings';
@@ -15,6 +15,7 @@ import styles from './CanvasOpening.module.css';
 import { mountOpeningPlayer, type OpeningOptions } from './openingPlayer';
 
 type CanvasOpeningProps = OpeningOptions & {
+  contentRef?: RefObject<HTMLElement | null>;
   onReady?: () => void;
   onComplete: () => void;
   openingAtmosphere?: ResolvedInvitationEffects;
@@ -32,6 +33,7 @@ function openingCrop(x?: number, y?: number, width?: number, height?: number) {
 }
 
 export function CanvasOpening({
+  contentRef,
   kind,
   color,
   message,
@@ -108,10 +110,12 @@ export function CanvasOpening({
         stampCrop: openingCrop(stampX, stampY, stampWidth, stampHeight),
       },
       () => callbacks.current.onReady?.(),
-      () => callbacks.current.onComplete()
+      () => callbacks.current.onComplete(),
+      contentRef?.current
     );
     return mounted.dispose;
   }, [
+    contentRef,
     kind,
     color,
     message,
