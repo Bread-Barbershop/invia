@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { X } from 'lucide-react';
+import { GripVertical, X } from 'lucide-react';
 import React from 'react';
 
 import { componentCls } from '@/shared/data/componentsInfo/componentInfo';
@@ -89,10 +89,23 @@ const SortableItems = React.memo(
           onKeyDown={handleKeyDown}
           onClick={() => onSelect(id)}
           className={cn(
-            'flex-center py-2 cursor-pointer rounded-sm w-24 transition-colors duration-200 select-none relative',
-            isSelected ? 'bg-[#DBE8FC]' : ''
+            'group/order-item flex-center py-2 cursor-pointer rounded-sm w-24 transition-colors duration-200 select-none relative',
+            isSelected ? 'bg-[#DBE8FC]' : '',
+            isDragging && 'cursor-grabbing'
           )}
         >
+          <span
+            aria-hidden="true"
+            data-order-drag-handle={id}
+            title="꾹 눌러서 순서 변경"
+            className={cn(
+              'absolute left-1 top-1/2 -translate-y-1/2 z-10 flex size-4 items-center justify-center rounded-sm text-neutral-400 opacity-0 transition-all duration-200 cursor-grab active:cursor-grabbing group-hover:opacity-100 group-focus-visible/order-item:opacity-100 hover:text-neutral-600',
+              isSelected ? 'bg-[#DBE8FC]/90 text-neutral-500' : 'bg-bg-base/90',
+              isDragging && 'opacity-100 cursor-grabbing text-neutral-600'
+            )}
+          >
+            <GripVertical size={14} aria-hidden="true" />
+          </span>
           <BlockLabel component={blockInfo.component}>
             <ItemContent contents={componentName?.contents} />
           </BlockLabel>
