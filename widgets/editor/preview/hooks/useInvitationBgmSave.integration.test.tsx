@@ -106,15 +106,14 @@ describe('편집기에서 사용자 배경음악 저장', () => {
     expect(container.querySelector('audio')?.src).toContain('id=audio-1&');
   });
 
-  it('같은 파일명의 다른 곡은 한 번 업로드하고 삭제하면 파일 참조도 지운다', async () => {
-    act(() => useEditorStore.getState().addBlock('wedding', 'bgm', 'bgm'));
+  it('같은 파일명의 다른 곡은 한 번 업로드하고 전역 음악을 삭제하면 파일 참조를 지운다', async () => {
     selectTrack('opening');
     const save = openEditor();
     await save();
     selectTrack('ending');
     expect((await save()).userBgmFileId).toBe('audio-2');
     expect((await save()).userBgmFileId).toBe('audio-2');
-    act(() => useEditorStore.getState().deleteBlock('bgm'));
+    act(() => useBgmStore.getState().clearUserFile());
     expect(await save()).toMatchObject({
       selectedBgmId: null,
       userBgmFileId: null,
@@ -122,13 +121,31 @@ describe('편집기에서 사용자 배경음악 저장', () => {
       userBgmDuration: null,
     });
     expect(upload).toHaveBeenCalledTimes(2);
-    act(() => useEditorStore.getState().addBlock('wedding', 'bgm', 'new-bgm'));
     expect(useBgmStore.getState()).toMatchObject({
       selectedBgmId: null,
       userFile: null,
     });
     selectTrack('new song');
     expect((await save()).userBgmFileId).toBe('audio-3');
+  });
+
+  it('기존 음악 블록을 저장에서 제외하고 초대장 음악과 일반 블록은 보존한다', async () => {
+    act(() => {
+      useEditorStore.setState({
+        block: [
+          { id: 'old', type: 'wedding', component: 'bgm', props: {} },
+          { id: 'body', type: 'wedding', component: 'greeting', props: {} },
+        ],
+      });
+      useBgmStore.getState().setSelectedBgmId('honey-in-blue');
+    });
+    expect(await openEditor()()).toMatchObject({
+      selectedBgmId: 'honey-in-blue',
+    });
+    const [file] = update.mock.lastCall!;
+    const payload = await readInvitationPayload(file);
+    expect(payload.blocks.map(({ id }) => id)).toEqual(['body']);
+    expect(upload).not.toHaveBeenCalled();
   });
 
   it('하객 그룹 편집기를 다시 열고 저장하면 복원한 음원을 추가 업로드 없이 사용한다', async () => {

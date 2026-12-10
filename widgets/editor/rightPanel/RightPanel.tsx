@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useShallow } from 'zustand/shallow';
 
+import Bgm from '@/components/organisms/bgm/Bgm';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { GlobalStyleCategory } from '@/shared/types/block';
 
@@ -90,6 +91,8 @@ function GlobalStyleDetails({ category }: { category: GlobalStyleCategory }) {
       return <InvitationEffectsControls />;
     case 'ambient':
       return <AmbientStylePanel />;
+    case 'music':
+      return <Bgm />;
     case 'scroll':
       return <ScrollAnimationControls />;
     default:

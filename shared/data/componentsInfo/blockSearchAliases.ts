@@ -86,17 +86,6 @@ export const BLOCK_SEARCH_ALIASES: Partial<Record<string, string[]>> = {
     'phone',
     'tel',
   ],
-  bgm: [
-    '음악',
-    '노래',
-    '브금',
-    '음원',
-    '오디오',
-    '사운드',
-    'music',
-    'bgm',
-    'song',
-  ],
   account: [
     '축의금',
     '마음전하실곳',

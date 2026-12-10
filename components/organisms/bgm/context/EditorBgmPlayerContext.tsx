@@ -10,8 +10,7 @@ import { useShallow } from 'zustand/shallow';
 
 import { BGM_LIST } from '../data/bgmList';
 import { useBgmPlayer } from '../hooks/useBgmPlayer';
-import { USER_BGM_ID } from '../hooks/useUserBgmUpload';
-import { useBgmStore } from '../store/useBgmStore';
+import { USER_BGM_ID, useBgmStore } from '../store/useBgmStore';
 
 type EditorBgmPlayerValue = ReturnType<typeof useBgmPlayer> & {
   hasSelectedBgm: boolean;

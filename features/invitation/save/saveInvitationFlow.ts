@@ -11,6 +11,7 @@ import type {
   MainPosterData,
   UploadTask,
 } from '@/shared/types/invitationSave';
+import { withoutLegacyBgmBlocks } from '@/shared/utils/invitationBgm';
 import {
   readShareTitleInputs,
   resolveInvitationShareTitles,
@@ -608,7 +609,7 @@ async function commit(params: {
   const replacedShareUrl = replaceFiles(normalizedShareUrl) as ShareUrlState;
 
   // block props 내부의 File도 같은 기준으로 치환해 data.json에 직렬화 가능한 값만 남긴다.
-  const newData = data.map(item => ({
+  const newData = withoutLegacyBgmBlocks(data).map(item => ({
     ...item,
     props: replaceFiles(item.props) as typeof item.props,
   }));

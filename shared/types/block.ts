@@ -114,6 +114,7 @@ export type GlobalStyleCategory =
   | 'cardStyle'
   | 'opening'
   | 'ambient'
+  | 'music'
   | 'scroll';
 
 export interface UISlice {

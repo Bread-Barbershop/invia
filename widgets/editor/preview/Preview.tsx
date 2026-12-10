@@ -230,7 +230,7 @@ function Preview({
           ref={previewScrollContainerRef}
           className="overflow-y-auto h-full w-full box-border scrollbar-hide"
         >
-          {block.length === 0 && !selectedId && (
+          {visibleBlocks.length === 0 && !selectedId && (
             <EmptyCanvasGuide
               onChoosePoster={() => {
                 selectedBlock('mainPoster');

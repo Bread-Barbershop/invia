@@ -14,7 +14,6 @@ import userEvent from '@testing-library/user-event';
 import { useInitData } from '@/app/editor/[id]/hooks/useInitData';
 import type { SavedData } from '@/app/editor/[id]/types/savedata';
 import GuestRenderer from '@/app/guest/[id]/components/GuestRenderer';
-import { EditorBgmPlayerProvider } from '@/components/organisms/bgm/context/EditorBgmPlayerContext';
 import calendarStyles from '@/components/organisms/calendar/calendarPreview.module.css';
 import InvitationChapter from '@/components/organisms/invitation-chapter/InvitationChapter';
 import {
@@ -222,19 +221,13 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
 
   it('포스터, 공유 썸네일, 초대장 전체 효과와 비활성 방명록에는 개별 설정을 표시하지 않는다', () => {
     const editor = useEditorStore.getState();
-    editor.addBlock('wedding', 'bgm', 'music');
     editor.addBlock('wedding', 'visualEffects', 'effects');
     editor.addBlock('wedding', 'guestbook', 'guestbook');
-    render(
-      <EditorBgmPlayerProvider>
-        <Edit />
-      </EditorBgmPlayerProvider>
-    );
+    render(<Edit />);
 
     for (const [id, copy] of [
       ['mainPoster', '포스터 편집 패널'],
       ['shareUrl', '공유 썸네일'],
-      ['music', '배경 음악 편집 페이지'],
       ['effects', '배경 · 오프닝 효과'],
       [
         'guestbook',
@@ -251,6 +244,19 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
         screen.queryByRole('combobox', { name: '블록 등장 효과' })
       ).toBeNull();
     }
+  });
+
+  it('이전 배경음악 블록이 선택돼 있어도 블록 편집기를 표시하지 않는다', () => {
+    useEditorStore.setState({
+      block: [
+        { id: 'legacy-bgm', type: 'wedding', component: 'bgm', props: {} },
+      ],
+      selectedId: 'legacy-bgm',
+    });
+    render(<Edit />);
+
+    expect(screen.getByText('가운데에서 포스터를 선택해 주세요')).toBeVisible();
+    expect(screen.queryByRole('region', { name: '배경 음악' })).toBeNull();
   });
 
   it('새 블록에 초대장 스타일을 적용하고 개별 변경과 상속 복원을 저장 전 미리보기에 반영한다', async () => {

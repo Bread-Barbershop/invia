@@ -88,6 +88,35 @@ describe('다시 편집할 때 저장된 사용자 음원 복원', () => {
     expect(mockFetchAudio).not.toHaveBeenCalled();
   });
 
+  it('초대장 음악 설정이 없는 구형 저장본에서 음악을 읽고 본문에서 뺀다', async () => {
+    const data = savedAudioResponse(mappedAudio.id);
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        ...data,
+        config: {
+          blocks: [
+            {
+              id: 'old-music',
+              type: 'wedding',
+              component: 'bgm',
+              props: { ...data.config.bgm, isLoop: true },
+            },
+          ],
+        },
+      }),
+    });
+    const { result } = renderHook(() => useSavedData('invitation', 'aud_family'));
+
+    await waitFor(() => expect(result.current.savedData?.bgm.bgmFile?.name).toBe(mappedAudio.name));
+    expect(result.current.savedData?.blocks).toEqual([]);
+    expect(result.current.savedData?.bgm.bgmInfo).toMatchObject({
+      selectedBgmId: 'user-bgm',
+      userBgmFileId: mappedAudio.id,
+      isLoop: true,
+    });
+  });
+
   it('사용자 음원을 지운 후 다시 열면 폴더에 남아 있는 이전 곡을 복원하지 않는다', async () => {
     const data = savedAudioResponse(null);
     mockFetch.mockResolvedValue({

@@ -9,6 +9,10 @@ import { BODY_BULK_DATA, TITLE_BULK_DATA } from '@/shared/data/sample/bulkData';
 import type { EditorBlock, PersistedEditorBlock } from '@/shared/types/block';
 import type { BgmData } from '@/shared/types/invitationSave';
 import { parseStrictDate } from '@/shared/utils/dateValidation';
+import {
+  normalizeInvitationBgm,
+  withoutLegacyBgmBlocks,
+} from '@/shared/utils/invitationBgm';
 import { hydrateShareUrlState } from '@/shared/utils/shareUrlDefaults';
 
 import { SavedData } from '../types/savedata';
@@ -47,7 +51,7 @@ const normalizePersistedBlocks = (blocks: unknown): PersistedEditorBlock[] => {
 
 const loadSavedAudioFile = async (
   audioFiles: { id: string; name: string; mimeType: string }[] | null,
-  bgm: Partial<BgmData>,
+  bgm: BgmData,
   signal: AbortSignal
 ) => {
   // Older invitations may omit the ID. A cleared selection has explicit null metadata.
@@ -102,16 +106,15 @@ export const useSavedData = (
 
         const data = await res.json();
 
-        if (
-          !data?.config ||
-          !Array.isArray(data.config.blocks) ||
-          !data.config.bgm
-        ) {
+        if (!data?.config || !Array.isArray(data.config.blocks)) {
           throw new Error('저장 데이터 형식이 올바르지 않습니다.');
         }
+        const bgm = normalizeInvitationBgm(data.config.bgm, data.config.blocks);
+        if (!bgm) throw new Error('저장 데이터 형식이 올바르지 않습니다.');
 
-        // shareUrl 제외한 블록 데이터 정규화
-        const updatedBlocks = normalizePersistedBlocks(data.config.blocks);
+        const updatedBlocks = withoutLegacyBgmBlocks(
+          normalizePersistedBlocks(data.config.blocks)
+        );
         const updatedBulkData = data.config.bulkData ?? {
           backgroundColor: '#FFFFFF',
           titleData: TITLE_BULK_DATA,
@@ -161,7 +164,7 @@ export const useSavedData = (
 
         const audio = await loadSavedAudioFile(
           data.audios.files ?? null,
-          data.config.bgm,
+          bgm,
           controller.signal
         );
         if (controller.signal.aborted) return;
@@ -175,7 +178,7 @@ export const useSavedData = (
           blocks: updatedBlocksWithImages,
           mainPoster: data.config.mainPoster,
           bgm: {
-            bgmInfo: data.config.bgm,
+            bgmInfo: bgm,
             bgmFile: audio?.file ?? null,
           },
           shareUrl: updatedShareUrl,

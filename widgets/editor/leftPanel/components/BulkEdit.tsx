@@ -6,6 +6,9 @@ import { useId } from 'react';
 import { useShallow } from 'zustand/shallow';
 
 import { SCROLL_ANIMATION_OPTIONS } from '@/components/molecules/scroll-fade-in/animationConfig';
+import { BGM_LIST } from '@/components/organisms/bgm/data/bgmList';
+import { USER_BGM_ID } from '@/components/organisms/bgm/hooks/useUserBgmUpload';
+import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
 import { BACKGROUND_COLORS } from '@/shared/data/backgroundColors';
 import { BACKGROUND_TEXTURE_OPTIONS } from '@/shared/data/backgroundTextures';
 import { BODY_BULK_DATA, TITLE_BULK_DATA } from '@/shared/data/sample/bulkData';
@@ -23,6 +26,17 @@ import { INVITATION_OPENINGS } from '@/shared/utils/invitationOpenings';
 
 function BulkEdit() {
   const summaryId = useId();
+  const musicLabel = useBgmStore(state => {
+    if (state.selectedBgmId === USER_BGM_ID) {
+      return state.userFileSrc && state.userFileName
+        ? state.userFileName
+        : '없음';
+    }
+
+    return (
+      BGM_LIST.find(({ id }) => id === state.selectedBgmId)?.title ?? '없음'
+    );
+  });
   const {
     category,
     setCategory,
@@ -114,6 +128,7 @@ function BulkEdit() {
       summary: INVITATION_OPENINGS[opening].label,
     },
     { id: 'ambient', label: '배경 효과', summary: ambientLabel },
+    { id: 'music', label: '배경 음악', summary: musicLabel },
     {
       id: 'scroll',
       label: '스크롤 애니메이션',
