@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       # 1. main 직행 방지: 오직 dev 브랜치에서 온 PR만 main으로 머지 허용
       - name: Enforce Source Branch for Main
@@ -27,7 +29,7 @@ jobs:
         run: |
           echo "❌ [오류] main 브랜치로는 직접 PR을 보낼 수 없습니다!"
           echo "팀 원칙상 모든 기능은 'dev'를 거쳐야 하며, 오직 'dev' 브랜치에서만 main으로 머지될 수 있습니다."
-          echo "현재 시도한 출발 브랜치: ${{ github.head_ref }}"
+          echo "현재 시도한 출발 브랜치: $GITHUB_HEAD_REF"
           exit 1
 
       # 2. Node.js 환경 세팅 및 npm 캐시
@@ -58,9 +60,32 @@ jobs:
       - name: Build Next.js & Type Check
         run: npm run build
 
-      # 7. Jest 단위/통합 테스트: 하나라도 실패하면 CI 실패 처리
+      # 7. dev는 변경 파일의 관련 테스트, main은 전체 테스트
       - name: Run Jest Tests
-        run: npm test -- --ci --maxWorkers=2
+        env:
+          TARGET_REF: ${{ github.event.merge_group.base_ref || github.base_ref || github.ref_name }}
+          BASE_SHA: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          if [[ "${TARGET_REF#refs/heads/}" == main ]]; then
+            exec npm test -- --ci --maxWorkers=2
+          fi
+
+          # 수동 실행은 마지막 커밋, 새 브랜치 push는 빈 트리와 비교한다.
+          base=${BASE_SHA:-HEAD^}
+          if [[ "$base" =~ ^0+$ ]]; then
+            base=$(git hash-object -w -t tree /dev/null)
+          elif ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$base"
+          fi
+
+          git diff --name-only --no-renames -z "$base" HEAD -- > "$RUNNER_TEMP/jest-changes"
+          mapfile -d '' -t files < "$RUNNER_TEMP/jest-changes"
+          if (( ${#files[@]} == 0 )); then
+            echo "No changed files to test."
+            exit 0
+          fi
+          npm test -- --ci --maxWorkers=2 --findRelatedTests --passWithNoTests -- "${files[@]}"
 
       # 8. CI 실패 시 디스코드 알림 전송 (github-script로 안전한 JSON 직렬화)
       - name: Discord Notification on Failure
