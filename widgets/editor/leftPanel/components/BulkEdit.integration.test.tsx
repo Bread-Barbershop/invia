@@ -176,7 +176,7 @@ describe('일괄 편집 즉시 반영', () => {
       screen.getByRole('group', { name: '리본 색상' })
     );
     fireEvent.click(ribbonColors.getByRole('button', { name: '세이지' }));
-    fireEvent.change(screen.getByRole('textbox', { name: '오프닝 문구' }), {
+    fireEvent.change(screen.getByRole('combobox', { name: '오프닝 문구' }), {
       target: { value: '함께 축하해 주세요' },
     });
     fireEvent.change(screen.getByRole('slider', { name: '오프닝 속도' }), {
