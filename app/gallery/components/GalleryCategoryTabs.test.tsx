@@ -20,7 +20,7 @@ function renderTabs(query = '') {
 }
 
 describe('갤러리 분류 칩', () => {
-  it('모든 분류를 줄바꿈 가능한 칩으로 보여 준다', () => {
+  it('모든 분류를 해당 갤러리 주소에 연결한다', () => {
     const group = renderTabs();
 
     [
@@ -43,12 +43,10 @@ describe('갤러리 분류 칩', () => {
     expect(group).toBeInTheDocument();
   });
 
-  it('화면 폭에 맞춰 모든 칩을 줄바꿈하고 가로 스크롤을 만들지 않는다', () => {
+  it('좁은 화면에서는 한 줄을 스크롤하고 데스크톱에서는 칩을 줄바꿈한다', () => {
     const group = renderTabs();
 
-    expect(group).toHaveClass('flex', 'flex-wrap');
-    expect(group).toHaveClass('gap-2', 'min-[480px]:gap-3');
-    expect(group).not.toHaveClass('overflow-x-auto', 'snap-x', 'flex-nowrap');
+    expect(group).toHaveClass('flex-nowrap', 'overflow-x-auto', 'xl:flex-wrap');
   });
 
   it('칩은 최소 44픽셀 높이의 흰색 그림자 버튼으로 보인다', () => {
@@ -59,8 +57,7 @@ describe('갤러리 분류 칩', () => {
     expect(chip).toHaveClass(
       'min-h-11',
       'min-w-11',
-      'max-[360px]:min-w-[25%]',
-      'min-[360px]:max-md:min-w-[17%]'
+      'shrink-0'
     );
     expect(pill).toHaveClass(
       'min-h-11',
