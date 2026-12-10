@@ -48,7 +48,7 @@ export async function prepareTemplateEditorData(
       }),
     },
     mainPoster: JSON.stringify(prepared.posterJson),
-    bgm: { bgmInfo: null, bgmFile: null },
+    bgm: { bgmInfo: prepared.bgm, bgmFile: null },
     shareUrl: createDefaultShareUrlState(),
     imageFolderId: '',
     audioFolderId: '',
