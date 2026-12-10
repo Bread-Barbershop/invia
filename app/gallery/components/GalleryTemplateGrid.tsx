@@ -134,13 +134,10 @@ function GalleryTemplateCards({
                   sizes="(min-width: 1280px) 240px, (min-width: 800px) calc((100vw - 76px) / 4), (min-width: 560px) calc((100vw - 64px) / 3), calc((100vw - 52px) / 2)"
                 />
               </span>
-              <span className="block px-3 py-2.5 text-sm/5 font-semibold break-keep text-text-plain xl:hidden">
-                {template.name}
-              </span>
             </button>
 
             {isSelected ? (
-              <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[375/812] flex-col justify-end gap-1.5 bg-black/16 p-2 xl:gap-2 xl:px-5 xl:py-8">
+              <div className="pointer-events-none absolute inset-0 flex flex-col justify-end gap-1.5 bg-black/16 p-2 xl:gap-2 xl:px-5 xl:py-8">
                 <button
                   type="button"
                   aria-haspopup="dialog"
@@ -171,7 +168,7 @@ function GalleryTemplateCards({
                 </Link>
               </div>
             ) : (
-              <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[375/812] transition-colors duration-200 xl:group-hover:bg-black/6" />
+              <div className="pointer-events-none absolute inset-0 transition-colors duration-200 xl:group-hover:bg-black/6" />
             )}
           </article>
         );
