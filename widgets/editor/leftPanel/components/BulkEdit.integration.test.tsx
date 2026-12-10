@@ -451,4 +451,18 @@ describe('일괄 편집 즉시 반영', () => {
 
     expect(useEditorStore.getState().titleData.fontSize).toBe('21px');
   });
+
+  it('초대장 연출 섹션은 위쪽 구분선만 두고 카드 하단 구분선이나 여분 패딩 없이 마감한다', () => {
+    render(<BulkEdit />);
+
+    const effectsToggle = screen.getByRole('button', { name: '초대장 연출' });
+    const effectsSection = effectsToggle.parentElement!;
+
+    expect(effectsSection).toHaveClass('border-t', 'border-border-divider');
+    expect(effectsSection).not.toHaveClass('border-b');
+    expect(effectsToggle).toHaveClass('focus-visible:outline-primary');
+    expect(
+      screen.getByRole('region', { name: '전체 스타일 편집' })
+    ).toHaveClass('pb-0');
+  });
 });

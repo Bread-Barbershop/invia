@@ -25,7 +25,7 @@ function BulkEdit() {
     <div className="w-full bg-white rounded-b-lg shadow-edit border border-t-0 border-black/5 transition-default">
       <LeftEditorWrapper
         ariaLabel="전체 스타일 편집"
-        className="overflow-x-hidden max-h-158"
+        className="overflow-x-hidden max-h-158 pb-0"
       >
         <StylePresetPicker />
         {stylePresetId ? (
@@ -52,12 +52,14 @@ function BulkEdit() {
               />
               <BackgroundTextureEdit />
             </section>
-            <SectionStyleSelect
-              label="기본 카드 스타일"
-              sectionHeading
-              value={sectionStyle}
-              onChange={setSectionStyle}
-            />
+            <div className="w-full pb-2">
+              <SectionStyleSelect
+                label="기본 카드 스타일"
+                sectionHeading
+                value={sectionStyle}
+                onChange={setSectionStyle}
+              />
+            </div>
           </>
         )}
         <InvitationEffectsControls />
