@@ -13,7 +13,7 @@ import { extractFileGroups } from '@/shared/utils/extractFileGroups';
 import { getFileKey } from '@/shared/utils/fileUtils';
 import {
   DEFAULT_INVITATION_BGM,
-  normalizeInvitationBgm,
+  normalizeEditorInvitationBgm,
   withoutLegacyBgmBlocks,
 } from '@/shared/utils/invitationBgm';
 import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
@@ -187,7 +187,7 @@ export const useInitData = ({
     resetBgm();
 
     const bgmInfo =
-      normalizeInvitationBgm(bgm?.bgmInfo ?? undefined, blocks) ??
+      normalizeEditorInvitationBgm(bgm?.bgmInfo ?? undefined, blocks) ??
       DEFAULT_INVITATION_BGM;
     if (bgm?.bgmFile) {
       setUserFile(

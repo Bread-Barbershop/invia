@@ -249,17 +249,13 @@ describe('parseGuestPayload', () => {
     });
   });
 
-  it('최상위 bgm 구조가 잘못되면 실패한다', () => {
-    expect(
-      parseGuestPayload({
-        ...basePayload,
-        bgm: {
-          selectedBgmId: null,
-        },
-      })
-    ).toEqual({
-      ok: false,
-      reason: 'invalid_bgm',
-    });
-  });
+  it.each([{}, { selectedBgmId: null }])(
+    '최상위 bgm 구조 %j가 불완전하면 실패한다',
+    bgm => {
+      expect(parseGuestPayload({ ...basePayload, bgm })).toEqual({
+        ok: false,
+        reason: 'invalid_bgm',
+      });
+    }
+  );
 });

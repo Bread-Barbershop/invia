@@ -95,3 +95,32 @@ export function normalizeInvitationBgm(
     userBgmFileId,
   };
 }
+
+export function normalizeEditorInvitationBgm(
+  value: unknown,
+  blocks: readonly unknown[] = []
+): BgmData | null {
+  if (!isJsonRecord(value)) return normalizeInvitationBgm(value, blocks);
+
+  // Older editor saves could have an empty or partial music settings object.
+  const fallback =
+    value.selectedBgmId === undefined
+      ? legacyBgm(blocks)
+      : DEFAULT_INVITATION_BGM;
+  const {
+    selectedBgmId = fallback.selectedBgmId,
+    isLoop = fallback.isLoop,
+    volume = fallback.volume,
+    userBgmTitle = fallback.userBgmTitle,
+    userBgmDuration = fallback.userBgmDuration,
+    userBgmFileId = fallback.userBgmFileId,
+  } = value;
+  return normalizeInvitationBgm({
+    selectedBgmId,
+    isLoop,
+    volume,
+    userBgmTitle,
+    userBgmDuration,
+    userBgmFileId,
+  });
+}

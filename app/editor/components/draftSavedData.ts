@@ -1,7 +1,7 @@
 import type { EditorDraftSnapshot } from '@/features/editor/draft/editorDraft';
 import {
   DEFAULT_INVITATION_BGM,
-  normalizeInvitationBgm,
+  normalizeEditorInvitationBgm,
   withoutLegacyBgmBlocks,
 } from '@/shared/utils/invitationBgm';
 import { hydrateShareUrlState } from '@/shared/utils/shareUrlDefaults';
@@ -27,7 +27,7 @@ export function toEditorDraftSavedData(draft: EditorDraftSnapshot): SavedData {
     mainPoster: JSON.stringify(draft.mainPoster),
     bgm: {
       bgmInfo:
-        normalizeInvitationBgm(draft.bgm, draft.blocks) ??
+        normalizeEditorInvitationBgm(draft.bgm, draft.blocks) ??
         DEFAULT_INVITATION_BGM,
       bgmFile: draft.audioFile,
     },

@@ -10,7 +10,7 @@ import type { EditorBlock, PersistedEditorBlock } from '@/shared/types/block';
 import type { BgmData } from '@/shared/types/invitationSave';
 import { parseStrictDate } from '@/shared/utils/dateValidation';
 import {
-  normalizeInvitationBgm,
+  normalizeEditorInvitationBgm,
   withoutLegacyBgmBlocks,
 } from '@/shared/utils/invitationBgm';
 import { hydrateShareUrlState } from '@/shared/utils/shareUrlDefaults';
@@ -109,7 +109,10 @@ export const useSavedData = (
         if (!data?.config || !Array.isArray(data.config.blocks)) {
           throw new Error('저장 데이터 형식이 올바르지 않습니다.');
         }
-        const bgm = normalizeInvitationBgm(data.config.bgm, data.config.blocks);
+        const bgm = normalizeEditorInvitationBgm(
+          data.config.bgm,
+          data.config.blocks
+        );
         if (!bgm) throw new Error('저장 데이터 형식이 올바르지 않습니다.');
 
         const updatedBlocks = withoutLegacyBgmBlocks(

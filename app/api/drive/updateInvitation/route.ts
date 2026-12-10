@@ -9,7 +9,7 @@ import { BODY_BULK_DATA, TITLE_BULK_DATA } from '@/shared/data/sample/bulkData';
 import { PersistedEditorBlock } from '@/shared/types/block';
 import {
   DEFAULT_INVITATION_BGM,
-  normalizeInvitationBgm,
+  normalizeEditorInvitationBgm,
   withoutLegacyBgmBlocks,
 } from '@/shared/utils/invitationBgm';
 
@@ -105,7 +105,7 @@ export async function GET(
       throw new Error('저장된 초대장 데이터를 불러오지 못했습니다.');
     }
     const blocks = normalizePersistedBlocks(fileContent.blocks);
-    const bgm = normalizeInvitationBgm(fileContent.bgm, blocks);
+    const bgm = normalizeEditorInvitationBgm(fileContent.bgm, blocks);
     if (!bgm) {
       throw new Error('저장된 초대장 데이터를 불러오지 못했습니다.');
     }

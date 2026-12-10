@@ -88,13 +88,56 @@ describe('다시 편집할 때 저장된 사용자 음원 복원', () => {
     expect(mockFetchAudio).not.toHaveBeenCalled();
   });
 
-  it('초대장 음악 설정이 없는 구형 저장본에서 음악을 읽고 본문에서 뺀다', async () => {
+  it.each([
+    [undefined, true, 0.2],
+    [{}, true, 0.2],
+    [{ isLoop: false, volume: 0.6 }, false, 0.6],
+  ])(
+    '구형 초대장 음악 설정 %j를 기존 블록과 합쳐 복원한다',
+    async (bgm, isLoop, volume) => {
+      const data = savedAudioResponse(mappedAudio.id);
+      mockFetch.mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          ...data,
+          config: {
+            bgm,
+            blocks: [
+              {
+                id: 'old-music',
+                type: 'wedding',
+                component: 'bgm',
+                props: { ...data.config.bgm, isLoop: true },
+              },
+            ],
+          },
+        }),
+      });
+      const { result } = renderHook(() =>
+        useSavedData('invitation', 'aud_family')
+      );
+
+      await waitFor(() =>
+        expect(result.current.savedData?.bgm.bgmFile?.name).toBe(mappedAudio.name)
+      );
+      expect(result.current.savedData?.blocks).toEqual([]);
+      expect(result.current.savedData?.bgm.bgmInfo).toMatchObject({
+        selectedBgmId: 'user-bgm',
+        userBgmFileId: mappedAudio.id,
+        isLoop,
+        volume,
+      });
+    }
+  );
+
+  it('구형 저장본의 명시적인 음악 없음은 음악 블록보다 우선한다', async () => {
     const data = savedAudioResponse(mappedAudio.id);
     mockFetch.mockResolvedValue({
       ok: true,
       json: async () => ({
         ...data,
         config: {
+          bgm: { selectedBgmId: null, volume: 0.65 },
           blocks: [
             {
               id: 'old-music',
@@ -108,13 +151,19 @@ describe('다시 편집할 때 저장된 사용자 음원 복원', () => {
     });
     const { result } = renderHook(() => useSavedData('invitation', 'aud_family'));
 
-    await waitFor(() => expect(result.current.savedData?.bgm.bgmFile?.name).toBe(mappedAudio.name));
+    await waitFor(() =>
+      expect(result.current.savedData?.bgm).toMatchObject({
+        bgmFile: null,
+        bgmInfo: {
+          selectedBgmId: null,
+          isLoop: false,
+          volume: 0.65,
+          userBgmFileId: null,
+        },
+      })
+    );
     expect(result.current.savedData?.blocks).toEqual([]);
-    expect(result.current.savedData?.bgm.bgmInfo).toMatchObject({
-      selectedBgmId: 'user-bgm',
-      userBgmFileId: mappedAudio.id,
-      isLoop: true,
-    });
+    expect(mockFetchAudio).not.toHaveBeenCalled();
   });
 
   it('사용자 음원을 지운 후 다시 열면 폴더에 남아 있는 이전 곡을 복원하지 않는다', async () => {
