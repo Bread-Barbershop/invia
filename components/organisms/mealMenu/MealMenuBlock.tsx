@@ -22,9 +22,10 @@ import {
   type MenuDish,
 } from './mealMenuContent';
 
-const fieldClass = 'flex min-w-0 flex-col gap-1 text-sm text-text-secondary';
+const fieldClass =
+  'flex w-full min-w-0 flex-col gap-1 text-sm text-text-secondary';
 const inputClass =
-  'w-full rounded-md border border-border-divider bg-white px-2.5 py-2 text-sm text-text-primary focus:border-primary';
+  'w-full min-w-0 rounded-md border border-border-divider bg-white px-2.5 py-2 text-sm text-text-primary focus:border-primary';
 const addClass =
   'w-full rounded-md border border-border-divider px-3 py-2 text-sm text-primary hover:bg-neutral-50 disabled:opacity-40';
 const STYLE_OPTIONS = MEAL_MENU_STYLES.map(({ id, name }) => ({
@@ -69,7 +70,7 @@ export function MealMenuBlock({
   return (
     <LeftEditorWrapper ariaLabel="식사 메뉴 편집" className="gap-3">
       <NavigationBar>식사 메뉴 편집</NavigationBar>
-      <div className="flex w-full flex-col gap-4 pb-4">
+      <div className="flex w-full min-w-0 flex-col gap-4 pb-4">
         <FormSelector
           label="디자인"
           className={fieldClass}
@@ -129,7 +130,7 @@ export function MealMenuBlock({
                     {courseLabel}
                   </h4>
                 }
-                className="flex flex-col gap-3 rounded-lg border border-border-divider p-3"
+                className="flex w-full min-w-0 flex-col gap-3 rounded-lg border border-border-divider p-3"
                 onMove={moveCourse}
                 onRemove={() =>
                   update({
@@ -168,7 +169,7 @@ export function MealMenuBlock({
                             {dishLabel}
                           </span>
                         }
-                        className="flex flex-col gap-2 border-t border-border-divider pt-2"
+                        className="flex w-full min-w-0 flex-col gap-2 border-t border-border-divider pt-2"
                         onMove={moveDish}
                         onRemove={() =>
                           replaceCourse(courseIndex, {

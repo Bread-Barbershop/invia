@@ -57,7 +57,7 @@ export default function Bgm() {
       />
 
       {/* 라디오 박스 */}
-      <div className="flex flex-col gap-1">
+      <div className="flex w-full min-w-0 flex-col gap-1">
         {BGM_LIST.map(bgm => (
           <div
             key={bgm.id}
@@ -135,10 +135,10 @@ export default function Bgm() {
       </div>
 
       {/* 구분선 */}
-      <hr className="border-t border-gray-200" />
+      <hr className="w-full border-t border-gray-200" />
 
       {/* 추가기능 */}
-      <div className="flex gap-2">
+      <div className="flex w-full gap-2">
         <Label className="font-semibold text-[14px]">추가기능</Label>
         <Checkbox
           className="gap-1 pl-1 font-medium"

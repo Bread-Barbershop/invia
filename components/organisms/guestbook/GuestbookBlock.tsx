@@ -40,13 +40,13 @@ export function GuestbookBlock({
             <label
               key={key}
               htmlFor={inputId}
-              className="flex flex-col gap-1 text-sm"
+              className="flex w-full min-w-0 flex-col gap-1 text-sm"
             >
               {label}
               <input
                 id={inputId}
                 className={cn(
-                  'h-10 min-w-0 rounded-md border border-border-divider px-3',
+                  'h-10 w-full min-w-0 rounded-md border border-border-divider px-3',
                   isFormUrl &&
                     formUrlError &&
                     'border-red-500 focus:border-red-500'

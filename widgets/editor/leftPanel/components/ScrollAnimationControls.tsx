@@ -51,7 +51,7 @@ export function ScrollAnimationControls({ embedded = false } = {}) {
   const effectSelector = (
     <FormSelector
       label={embedded ? '스크롤 애니메이션' : '효과'}
-      className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary"
+      className="flex w-full min-w-0 flex-col gap-1.5 text-xs font-medium text-text-secondary"
       options={SCROLL_ANIMATION_OPTIONS}
       value={animation.animationType}
       onChange={animationType => updateScrollAnimation({ animationType })}
@@ -85,7 +85,7 @@ export function ScrollAnimationControls({ embedded = false } = {}) {
           {!embedded && effectSelector}
           {hasEffect && (
             <>
-              <label className="flex flex-col gap-2 text-xs">
+              <label className="flex w-full min-w-0 flex-col gap-2 text-xs">
                 <span className="flex justify-between">
                   등장 시간{' '}
                   <output>
@@ -99,6 +99,7 @@ export function ScrollAnimationControls({ embedded = false } = {}) {
                   step={100}
                   value={animation.animationDurationMs}
                   aria-label="등장 시간"
+                  className="w-full cursor-pointer accent-primary"
                   onChange={event =>
                     updateScrollAnimation({
                       animationDurationMs: Number(event.target.value),
@@ -112,7 +113,7 @@ export function ScrollAnimationControls({ embedded = false } = {}) {
               </label>
               <FormSelector
                 label="부드러움"
-                className="flex flex-col gap-1 text-xs"
+                className="flex w-full min-w-0 flex-col gap-1 text-xs"
                 options={MOTION_EASING_OPTIONS}
                 value={animation.animationEasing}
                 onChange={animationEasing =>
@@ -124,7 +125,7 @@ export function ScrollAnimationControls({ embedded = false } = {}) {
               </p>
               <FormSelector
                 label="스크롤 재생 조건"
-                className="flex flex-col gap-1 text-xs"
+                className="flex w-full min-w-0 flex-col gap-1 text-xs"
                 options={TRIGGER_OPTIONS}
                 value={animation.triggerMode}
                 onChange={triggerMode => updateScrollAnimation({ triggerMode })}
