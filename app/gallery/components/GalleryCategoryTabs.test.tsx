@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { useSearchParams, type ReadonlyURLSearchParams } from 'next/navigation';
 
 import GalleryCategoryTabs from './GalleryCategoryTabs';
@@ -43,10 +44,42 @@ describe('갤러리 분류 칩', () => {
     expect(group).toBeInTheDocument();
   });
 
-  it('좁은 화면에서는 한 줄을 스크롤하고 데스크톱에서는 칩을 줄바꿈한다', () => {
+  it('모바일과 데스크톱 모두 한 줄에서 분류를 가로로 탐색한다', () => {
     const group = renderTabs();
 
-    expect(group).toHaveClass('flex-nowrap', 'overflow-x-auto', 'xl:flex-wrap');
+    expect(group).toHaveClass('flex-nowrap', 'overflow-x-auto');
+    expect(group).not.toHaveClass('xl:flex-wrap', 'xl:overflow-visible');
+  });
+
+  it('마우스 드래그는 목록만 옮기고 다음 클릭은 분류를 선택한다', async () => {
+    const user = userEvent.setup();
+    const width = jest
+      .spyOn(Element.prototype, 'clientWidth', 'get')
+      .mockReturnValue(300);
+    const contentWidth = jest
+      .spyOn(Element.prototype, 'scrollWidth', 'get')
+      .mockReturnValue(600);
+    try {
+      const group = renderTabs();
+      const link = screen.getByRole('link', { name: '결혼식' });
+      link.setPointerCapture = jest.fn();
+      const select = jest.fn((event: Event) => event.preventDefault());
+      link.addEventListener('click', select);
+
+      await user.pointer([
+        { target: link, keys: '[MouseLeft>]', coords: { clientX: 150 } },
+        { target: link, coords: { clientX: 60 } },
+        { target: link, keys: '[/MouseLeft]' },
+      ]);
+      expect(group.scrollLeft).toBe(90);
+      expect(select).not.toHaveBeenCalled();
+
+      await user.click(link);
+      expect(select).toHaveBeenCalledTimes(1);
+    } finally {
+      width.mockRestore();
+      contentWidth.mockRestore();
+    }
   });
 
   it('칩은 최소 44픽셀 높이의 흰색 그림자 버튼으로 보인다', () => {
@@ -54,11 +87,7 @@ describe('갤러리 분류 칩', () => {
 
     const chip = screen.getByRole('link', { name: '전시·팝업' });
     const pill = chip.querySelector('span');
-    expect(chip).toHaveClass(
-      'min-h-11',
-      'min-w-11',
-      'shrink-0'
-    );
+    expect(chip).toHaveClass('min-h-11', 'min-w-11', 'shrink-0');
     expect(pill).toHaveClass(
       'min-h-11',
       'whitespace-nowrap',

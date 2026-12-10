@@ -51,7 +51,7 @@ export default async function GalleryPage({
             className="pointer-events-none absolute inset-y-0 -inset-x-5 bg-[#fcfcfc]/[.97] xl:-inset-x-10 xl:-top-60 xl:-bottom-6 xl:bg-transparent xl:bg-fixed xl:bg-cover xl:bg-center xl:bg-no-repeat xl:[background-image:var(--gallery-background)]"
             style={curtainStyle}
           />
-          <div className="relative z-10 flex w-full min-w-0 flex-col xl:w-auto xl:flex-row xl:flex-wrap xl:items-center xl:gap-4">
+          <div className="relative z-10 flex w-full min-w-0 flex-col xl:flex-row xl:items-center xl:gap-4">
             <Suspense fallback={null}>
               <GalleryCategoryTabs />
             </Suspense>
