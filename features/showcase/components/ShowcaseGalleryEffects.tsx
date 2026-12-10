@@ -80,7 +80,7 @@ function EffectSelect({
       {label}
       <ChevronDown size={14} aria-hidden="true" />
       <select
-        className="animated-select absolute inset-0 h-full w-full cursor-pointer text-[16px] opacity-0 disabled:cursor-default min-[800px]:text-[12px] [&::picker(select)]:min-w-50 [&::picker(select)]:p-1"
+        className="animated-select showcase-effect-select absolute inset-0 h-full w-full cursor-pointer font-pretendard text-[16px] font-normal opacity-0 disabled:cursor-default min-[800px]:text-[12px] [&::picker(select)]:min-w-50 [&::picker(select)]:p-1"
         value={value}
         disabled={disabled}
         onChange={event => onChange(event.currentTarget.value)}
