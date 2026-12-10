@@ -47,21 +47,21 @@ export function TimelineBlock({
   return (
     <LeftEditorWrapper ariaLabel="식순 및 타임라인" className="gap-3">
       <NavigationBar>식순 / 타임라인 편집</NavigationBar>
-      <div className="flex w-full flex-col gap-3 py-2">
-        <label className="flex flex-col gap-1 text-sm text-text-primary">
+      <div className="flex w-full min-w-0 flex-col gap-3 py-2">
+        <label className="flex w-full min-w-0 flex-col gap-1 text-sm text-text-primary">
           제목
           <input
             value={blockInfo.props.title || ''}
             maxLength={40}
             onChange={event => updateBlock(id, { title: event.target.value })}
-            className="h-10 rounded-md border border-border-divider px-3 outline-none focus:border-primary"
+            className="h-10 w-full min-w-0 rounded-md border border-border-divider px-3 outline-none focus:border-primary"
           />
         </label>
         <button
           type="button"
           aria-haspopup="dialog"
           onClick={() => setShowPresetConfirm(true)}
-          className="rounded-md border border-border-divider px-3 py-2 text-xs text-text-primary hover:bg-[#FAFAFB]"
+          className="w-full rounded-md border border-border-divider px-3 py-2 text-xs text-text-primary hover:bg-[#FAFAFB]"
         >
           {blockInfo.type === 'wedding'
             ? '결혼식'
@@ -117,7 +117,7 @@ export function TimelineBlock({
                 })
               }
               onMove={moveItem}
-              className="flex flex-col gap-2 rounded-lg border border-border-divider p-3"
+              className="flex w-full min-w-0 flex-col gap-2 rounded-lg border border-border-divider p-3"
             >
               {(
                 [
@@ -127,7 +127,7 @@ export function TimelineBlock({
                 ] as const
               ).map(input => (
                 <label
-                  className="flex flex-col gap-1 text-xs text-text-secondary"
+                  className="flex w-full min-w-0 flex-col gap-1 text-xs text-text-secondary"
                   key={input.field}
                 >
                   {input.label}
@@ -137,7 +137,7 @@ export function TimelineBlock({
                     onChange={event =>
                       changeItem(item.id, input.field, event.target.value)
                     }
-                    className="h-9 w-full rounded-md border border-border-divider px-2 text-sm text-text-primary outline-none focus:border-primary"
+                    className="h-9 w-full min-w-0 rounded-md border border-border-divider px-2 text-sm text-text-primary outline-none focus:border-primary"
                   />
                 </label>
               ))}
@@ -150,7 +150,7 @@ export function TimelineBlock({
           onClick={() =>
             updateBlock(id, { items: [...items, createTimelineItem()] })
           }
-          className="rounded-md border border-border-divider px-3 py-2 text-sm text-text-primary hover:bg-[#FAFAFB] disabled:opacity-40"
+          className="w-full rounded-md border border-border-divider px-3 py-2 text-sm text-text-primary hover:bg-[#FAFAFB] disabled:opacity-40"
         >
           + 순서 추가
         </button>

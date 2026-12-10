@@ -15,7 +15,8 @@ import type { InvitationEffectsSettings } from '@/shared/utils/invitationEffects
 
 import { ambientPreset } from './ambientPresets';
 
-const base = 'flex flex-col gap-1.5 text-xs font-medium text-text-secondary';
+const base =
+  'flex w-full min-w-0 flex-col gap-1.5 text-xs font-medium text-text-secondary';
 const basic = [
   ['speed', '속도'],
   ['density', '밀도'],
@@ -106,7 +107,7 @@ export function AmbientMotionControls({
   const enabled = settings?.ambientEnabled !== false;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex w-full min-w-0 flex-col gap-3">
       <label className="flex items-center gap-2 text-sm text-text-primary">
         <input
           type="checkbox"

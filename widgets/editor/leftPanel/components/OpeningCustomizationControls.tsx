@@ -25,9 +25,9 @@ import { useOptionalFabricActionsContext } from '@/widgets/mainPoster/context/Fa
 import { OpeningStampCropDialog } from './OpeningStampCropDialog';
 
 const field =
-  'flex min-w-0 flex-col gap-1.5 text-xs font-medium text-text-secondary';
+  'flex w-full min-w-0 flex-col gap-1.5 text-xs font-medium text-text-secondary';
 const input =
-  'h-9 min-w-0 rounded-lg border border-border-divider bg-white px-2 text-sm text-text-primary';
+  'h-9 w-full min-w-0 rounded-lg border border-border-divider bg-white px-2 text-sm text-text-primary';
 const fullPhoto: OpeningPosterCrop = { x: 0, y: 0, width: 1, height: 1 };
 const eventLabels: Record<InvitationType, string> = {
   wedding: '결혼식',
@@ -209,7 +209,7 @@ export function OpeningCustomizationControls({
   ] as const;
 
   return (
-    <details className="rounded-lg border border-border-divider px-3">
+    <details className="w-full min-w-0 rounded-lg border border-border-divider px-3">
       <summary className="min-h-10 cursor-pointer py-2 text-xs font-semibold text-text-primary">
         오프닝 세부 설정
       </summary>

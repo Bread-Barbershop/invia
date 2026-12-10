@@ -41,7 +41,7 @@ export function VisualEffectsBlock({
       <div className="flex w-full min-w-0 flex-col gap-4 py-2 text-sm">
         <FormSelector
           label="배경 효과"
-          className="flex flex-col gap-1"
+          className="flex w-full min-w-0 flex-col gap-1"
           options={AMBIENT_EFFECT_OPTIONS}
           value={selectedEffect}
           onChange={nextEffect => {
@@ -61,7 +61,7 @@ export function VisualEffectsBlock({
             onChange={ambientScope => updateInvitationEffects({ ambientScope })}
           />
         )}
-        <label className="flex flex-col gap-2">
+        <label className="flex w-full min-w-0 flex-col gap-2">
           <span className="flex justify-between">
             재생 속도{' '}
             <output>
@@ -80,6 +80,7 @@ export function VisualEffectsBlock({
             max={2}
             step={0.25}
             aria-label="재생 속도"
+            className="w-full cursor-pointer accent-primary"
             value={boundedMotionNumber(blockInfo.props.effectSpeed, 0.5, 2, 1)}
             onChange={event =>
               updateBlock(id, { effectSpeed: Number(event.target.value) })
@@ -92,7 +93,7 @@ export function VisualEffectsBlock({
         </label>
         <FormSelector
           label="부드러움"
-          className="flex flex-col gap-1"
+          className="flex w-full min-w-0 flex-col gap-1"
           options={MOTION_EASING_OPTIONS}
           value={resolveMotionEasing(blockInfo.props.motionEasing)}
           onChange={motionEasing => updateBlock(id, { motionEasing })}

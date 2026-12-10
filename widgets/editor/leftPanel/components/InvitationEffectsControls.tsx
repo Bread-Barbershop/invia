@@ -137,10 +137,10 @@ export function InvitationEffectsControls() {
         />
       </button>
       <CollapsiblePanel id={panelId} open={expanded}>
-        <div className="flex flex-col gap-4 pb-4">
+        <div className="flex w-full min-w-0 flex-col gap-4 pb-4">
           <FormSelector
             label="오프닝 카테고리"
-            className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary"
+            className="flex w-full min-w-0 flex-col gap-1.5 text-xs font-medium text-text-secondary"
             options={[
               { value: 'all', label: '전체' },
               ...OPENING_GROUPS.map(item => ({
@@ -153,7 +153,7 @@ export function InvitationEffectsControls() {
           />
           <FormSelector
             label="오프닝"
-            className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary"
+            className="flex w-full min-w-0 flex-col gap-1.5 text-xs font-medium text-text-secondary"
             options={openingChoices}
             value={opening}
             onChange={chooseOpening}
@@ -230,7 +230,7 @@ export function InvitationEffectsControls() {
                   )}
                 </div>
               </fieldset>
-              <label className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary">
+              <label className="flex w-full min-w-0 flex-col gap-1.5 text-xs font-medium text-text-secondary">
                 오프닝 문구
                 <input
                   type="text"
@@ -241,10 +241,10 @@ export function InvitationEffectsControls() {
                       openingMessage: event.target.value,
                     })
                   }
-                  className="h-9 min-w-0 rounded-lg border border-border-divider bg-white px-3 text-sm text-text-primary"
+                  className="h-9 w-full min-w-0 rounded-lg border border-border-divider bg-white px-3 text-sm text-text-primary"
                 />
               </label>
-              <label className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary">
+              <label className="flex w-full min-w-0 flex-col gap-1.5 text-xs font-medium text-text-secondary">
                 <span className="flex justify-between">
                   오프닝 속도
                   <span aria-hidden="true">{speed}×</span>
@@ -256,6 +256,7 @@ export function InvitationEffectsControls() {
                   step={0.05}
                   value={speed}
                   aria-valuetext={`${speed}배속`}
+                  className="w-full cursor-pointer accent-text-primary"
                   onChange={event =>
                     updateInvitationEffects({
                       openingSpeed: Number(event.target.value),

@@ -67,17 +67,17 @@ export function EventGuideBlock({
   return (
     <LeftEditorWrapper ariaLabel="이벤트 안내" className="gap-3">
       <NavigationBar>이벤트 안내 편집</NavigationBar>
-      <div className="flex w-full flex-col gap-3 py-2">
-        <label className="flex flex-col gap-1 text-sm text-text-primary">
+      <div className="flex w-full min-w-0 flex-col gap-3 py-2">
+        <label className="flex w-full min-w-0 flex-col gap-1 text-sm text-text-primary">
           제목
           <input
             value={blockInfo.props.title || ''}
             maxLength={EVENT_GUIDE_LIMITS.title}
             onChange={event => updateBlock(id, { title: event.target.value })}
-            className="h-10 rounded-md border border-border-divider px-3 outline-none focus:border-primary"
+            className="h-10 w-full min-w-0 rounded-md border border-border-divider px-3 outline-none focus:border-primary"
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm text-text-primary">
+        <label className="flex w-full min-w-0 flex-col gap-1 text-sm text-text-primary">
           안내 문구
           <textarea
             value={blockInfo.props.intro ?? ''}
@@ -85,14 +85,14 @@ export function EventGuideBlock({
             rows={2}
             onChange={event => updateBlock(id, { intro: event.target.value })}
             placeholder="이벤트에 대한 짧은 소개를 적어 주세요."
-            className="resize-y rounded-md border border-border-divider p-3 text-sm outline-none focus:border-primary"
+            className="w-full min-w-0 resize-y rounded-md border border-border-divider p-3 text-sm outline-none focus:border-primary"
           />
         </label>
         <button
           type="button"
           aria-haspopup="dialog"
           onClick={() => setShowPresetConfirm(true)}
-          className="rounded-md border border-border-divider px-3 py-2 text-xs text-text-primary hover:bg-[#FAFAFB]"
+          className="w-full rounded-md border border-border-divider px-3 py-2 text-xs text-text-primary hover:bg-[#FAFAFB]"
         >
           {typeLabel} 이벤트 예시 적용
         </button>
@@ -113,7 +113,7 @@ export function EventGuideBlock({
           <section
             key={item.id}
             aria-labelledby={`${id}-event-${item.id}`}
-            className="flex flex-col gap-2 rounded-lg border border-border-divider p-3"
+            className="flex w-full min-w-0 flex-col gap-2 rounded-lg border border-border-divider p-3"
           >
             <div className="flex items-center justify-between">
               <h4
@@ -135,7 +135,7 @@ export function EventGuideBlock({
                 <X size={14} />
               </button>
             </div>
-            <label className="flex flex-col gap-1 text-xs text-text-secondary">
+            <label className="flex w-full min-w-0 flex-col gap-1 text-xs text-text-secondary">
               이름
               <input
                 value={item.title}
@@ -144,10 +144,10 @@ export function EventGuideBlock({
                   changeItem(item.id, 'title', event.target.value)
                 }
                 placeholder="예: 돌잡이"
-                className="h-9 w-full rounded-md border border-border-divider px-2 text-sm text-text-primary outline-none focus:border-primary"
+                className="h-9 w-full min-w-0 rounded-md border border-border-divider px-2 text-sm text-text-primary outline-none focus:border-primary"
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs text-text-secondary">
+            <label className="flex w-full min-w-0 flex-col gap-1 text-xs text-text-secondary">
               설명
               <textarea
                 value={item.description}
@@ -156,11 +156,11 @@ export function EventGuideBlock({
                 onChange={event =>
                   changeItem(item.id, 'description', event.target.value)
                 }
-                className="resize-y rounded-md border border-border-divider p-2 text-sm text-text-primary outline-none focus:border-primary"
+                className="w-full min-w-0 resize-y rounded-md border border-border-divider p-2 text-sm text-text-primary outline-none focus:border-primary"
               />
             </label>
-            <div className="grid grid-cols-2 gap-2">
-              <label className="flex flex-col gap-1 text-xs text-text-secondary">
+            <div className="grid w-full min-w-0 grid-cols-2 gap-2">
+              <label className="flex w-full min-w-0 flex-col gap-1 text-xs text-text-secondary">
                 시간
                 <input
                   value={item.time}
@@ -169,10 +169,10 @@ export function EventGuideBlock({
                     changeItem(item.id, 'time', event.target.value)
                   }
                   placeholder="예: 12:00"
-                  className="h-9 w-full rounded-md border border-border-divider px-2 text-sm text-text-primary outline-none focus:border-primary"
+                  className="h-9 w-full min-w-0 rounded-md border border-border-divider px-2 text-sm text-text-primary outline-none focus:border-primary"
                 />
               </label>
-              <label className="flex flex-col gap-1 text-xs text-text-secondary">
+              <label className="flex w-full min-w-0 flex-col gap-1 text-xs text-text-secondary">
                 장소
                 <input
                   value={item.place}
@@ -181,7 +181,7 @@ export function EventGuideBlock({
                     changeItem(item.id, 'place', event.target.value)
                   }
                   placeholder="예: 포토존"
-                  className="h-9 w-full rounded-md border border-border-divider px-2 text-sm text-text-primary outline-none focus:border-primary"
+                  className="h-9 w-full min-w-0 rounded-md border border-border-divider px-2 text-sm text-text-primary outline-none focus:border-primary"
                 />
               </label>
             </div>
@@ -193,7 +193,7 @@ export function EventGuideBlock({
           onClick={() =>
             updateBlock(id, { items: [...items, createEventGuideItem()] })
           }
-          className="rounded-md border border-border-divider px-3 py-2 text-sm text-text-primary hover:bg-[#FAFAFB] disabled:opacity-40"
+          className="w-full rounded-md border border-border-divider px-3 py-2 text-sm text-text-primary hover:bg-[#FAFAFB] disabled:opacity-40"
         >
           + 이벤트 추가
         </button>

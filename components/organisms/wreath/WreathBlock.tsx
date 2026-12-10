@@ -41,28 +41,28 @@ export function WreathBlock({ blockInfo, id }: { blockInfo: EditorBlock<'wreath'
     <LeftEditorWrapper ariaLabel="축하 화환" className="gap-3">
       <NavigationBar>축하 화환 편집</NavigationBar>
       <div className="flex w-full min-w-0 flex-col gap-3 py-2">
-        <label className="flex flex-col gap-1 text-sm">제목
+        <label className="flex w-full min-w-0 flex-col gap-1 text-sm">제목
           <input className="h-10 w-full min-w-0 rounded-md border border-border-divider px-3" maxLength={60}
             value={props.title} onChange={e => updateBlock(id, { title: e.target.value })} />
         </label>
         <FormSelector
           label="안내 방식"
-          className="flex flex-col gap-1 text-sm"
+          className="flex w-full min-w-0 flex-col gap-1 text-sm"
           options={MODE_OPTIONS}
           value={props.mode ?? 'decline'}
           onChange={mode => updateBlock(id, { mode })}
         />
-        <label className="flex flex-col gap-1 text-sm">{props.mode === 'order' ? '주문 안내 문구' : '사양 안내 문구'}
+        <label className="flex w-full min-w-0 flex-col gap-1 text-sm">{props.mode === 'order' ? '주문 안내 문구' : '사양 안내 문구'}
           <textarea className="min-h-24 w-full min-w-0 rounded-md border border-border-divider p-3 text-sm" maxLength={500}
             value={props.mode === 'order' ? props.orderMessage : props.declineMessage}
             onChange={e => updateBlock(id, props.mode === 'order'
               ? { orderMessage: e.target.value } : { declineMessage: e.target.value })} />
         </label>
         {props.mode === 'order' && <>
-          <button type="button" className="rounded-md border border-border-divider py-2 text-sm text-primary"
+          <button type="button" className="w-full rounded-md border border-border-divider py-2 text-sm text-primary"
             onClick={loadEventInfo}>초대장 행사 정보 불러오기</button>
           {FIELDS.map(([key, label]) => (
-            <label key={key} className="flex flex-col gap-1 text-sm">{label}
+            <label key={key} className="flex w-full min-w-0 flex-col gap-1 text-sm">{label}
               <input className="h-10 w-full min-w-0 rounded-md border border-border-divider px-3" maxLength={250}
                 value={props[key]} onChange={e => updateBlock(id, { [key]: e.target.value })} />
             </label>
