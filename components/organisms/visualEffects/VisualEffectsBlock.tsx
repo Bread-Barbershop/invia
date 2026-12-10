@@ -38,7 +38,7 @@ export function VisualEffectsBlock({
   return (
     <LeftEditorWrapper ariaLabel="배경 및 오프닝 효과" className="gap-3">
       <NavigationBar>배경 · 오프닝 효과</NavigationBar>
-      <div className="flex flex-col gap-4 py-2 text-sm">
+      <div className="flex w-full min-w-0 flex-col gap-4 py-2 text-sm">
         <FormSelector
           label="배경 효과"
           className="flex flex-col gap-1"
