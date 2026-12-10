@@ -131,4 +131,40 @@ describe('이 초대장에 어울리는 표지', () => {
       ).toBe('birthday');
     });
   });
+
+  it('추천 표지 목록을 마우스로 눌러 드래그하면 가로 스크롤되고 표지는 적용되지 않는다', () => {
+    setBlocks([
+      block('greeting', 'wedding', {
+        title: '겨울 정원에서',
+        messageHtml: '<p>작은 온실에서 가족과 저녁을 나눕니다.</p>',
+      }),
+      block('gallery', 'wedding'),
+      block('place', 'wedding'),
+    ]);
+
+    render(
+      <PosterRecommendationStrip onSelectTemplate={mockSelectTemplate} />
+    );
+
+    const list = screen.getByRole('list', { name: '추천 표지 목록' });
+    Object.defineProperties(list, {
+      clientWidth: { configurable: true, value: 260 },
+      scrollWidth: { configurable: true, value: 420 },
+      scrollLeft: { configurable: true, writable: true, value: 0 },
+    });
+    const firstCard = screen.getAllByRole('button', {
+      name: /표지 바로 적용$/,
+    })[0];
+
+    fireEvent.mouseDown(firstCard, { button: 0, clientX: 200 });
+    fireEvent.mouseMove(window, { clientX: 110 });
+    fireEvent.mouseUp(window);
+    fireEvent.click(firstCard);
+
+    expect(list.scrollLeft).toBe(90);
+    expect(mockSelectTemplate).not.toHaveBeenCalled();
+
+    fireEvent.click(firstCard);
+    expect(mockSelectTemplate).toHaveBeenCalledTimes(1);
+  });
 });

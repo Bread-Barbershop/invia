@@ -8,7 +8,9 @@ import {
   collectPosterSignals,
   recommendPosterTemplates,
 } from '@/shared/data/invitationTemplates/recommend';
+import { useDragScroll } from '@/shared/hooks/useDragScroll';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { cn } from '@/shared/utils/cn';
 import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
 
 /**
@@ -32,6 +34,11 @@ export function PosterRecommendationStrip({
   );
   const headingId = useId();
   const hintId = useId();
+  const {
+    ref: listRef,
+    isDragging,
+    dragScrollProps,
+  } = useDragScroll<HTMLUListElement>();
 
   const recommendations = useMemo(() => {
     const signals = collectPosterSignals({
@@ -69,7 +76,12 @@ export function PosterRecommendationStrip({
         바뀝니다.
       </p>
       <ul
-        className="mt-2 flex gap-2 overflow-x-auto pb-1 scrollbar-hide"
+        ref={listRef}
+        {...dragScrollProps}
+        className={cn(
+          'mt-2 flex select-none gap-2 overflow-x-auto pb-1 scrollbar-hide',
+          isDragging ? 'cursor-grabbing' : 'cursor-grab'
+        )}
         aria-label="추천 표지 목록"
       >
         {recommendations.map(({ template, reasons }) => (
@@ -80,7 +92,10 @@ export function PosterRecommendationStrip({
               onClick={() => onSelectTemplate(template.id)}
               aria-label={`${template.name} 표지 바로 적용`}
               title={`${template.name} · ${reasons.join(' · ')}`}
-              className="group flex w-full cursor-pointer flex-col text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-50"
+              className={cn(
+                'group flex w-full flex-col text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-50',
+                isDragging ? 'cursor-grabbing' : 'cursor-pointer'
+              )}
             >
               <span className="block h-[165px] w-full overflow-hidden rounded-md border border-black/10 shadow-sm transition-shadow group-hover:shadow-md">
                 <InvitationTemplatePoster template={template} sizes="76px" />
