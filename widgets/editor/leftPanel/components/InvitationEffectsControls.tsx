@@ -115,7 +115,7 @@ export function InvitationEffectsControls() {
   }
 
   return (
-    <div className="w-full border-b border-border-divider">
+    <div className="w-full border-t border-border-divider">
       <button
         type="button"
         aria-expanded={expanded}
@@ -123,7 +123,7 @@ export function InvitationEffectsControls() {
         onClick={() => setExpanded(open => !open)}
         className={cn(
           navigationBarClassName,
-          'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2'
+          'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
         )}
       >
         <span className={navigationBarHeadingClassName}>초대장 연출</span>
