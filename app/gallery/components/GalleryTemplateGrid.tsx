@@ -25,7 +25,7 @@ import {
 } from './gallerySearchParams';
 
 const ACTION_CLASS =
-  'grid min-h-11 cursor-pointer grid-cols-[28px_1fr_28px] items-center rounded-lg p-2 text-center text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2';
+  'flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-center text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 xl:grid xl:grid-cols-[28px_1fr_28px] xl:gap-0';
 const ACTION_STYLE = {
   boxShadow: '0 8px 24px 0 rgb(0 0 0 / 6%), 0 2px 10px 0 rgb(0 0 0 / 8%)',
 };
@@ -50,11 +50,11 @@ export default function GalleryTemplateGrid() {
   const countLabel = galleryResultCountLabel(filters, templates.length);
 
   return (
-    <div className="mt-2 flex flex-col gap-3 md:mt-10 md:gap-5">
+    <div className="mt-2 flex flex-col gap-3 xl:mt-10 xl:gap-5">
       <p
         role="status"
         aria-live="polite"
-        className="text-sm font-[550] tabular-nums text-[#494949] md:text-lg"
+        className="text-sm font-[550] tabular-nums text-[#494949] xl:text-lg"
       >
         {countLabel}
       </p>
@@ -104,7 +104,7 @@ function GalleryTemplateCards({
   return (
     <section
       aria-label="초대장 디자인"
-      className="grid w-full max-w-[1836px] grid-cols-[repeat(auto-fit,min(240px,100%))] justify-center gap-x-[26px] gap-y-6 md:justify-start md:gap-y-10"
+      className="grid w-full max-w-[1836px] grid-cols-2 items-start gap-x-3 gap-y-5 min-[560px]:grid-cols-3 min-[800px]:grid-cols-4 xl:grid-cols-[repeat(auto-fit,min(240px,100%))] xl:gap-x-[26px] xl:gap-y-10"
     >
       {templates.map(template => {
         const isSelected = selectedId === template.id;
@@ -113,28 +113,31 @@ function GalleryTemplateCards({
           <article
             key={template.id}
             data-gallery-template-card
-            className="group relative aspect-[375/812] overflow-hidden rounded-2xl bg-white/72 shadow-edit backdrop-blur-sm motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1"
+            className="group relative min-w-0 overflow-hidden rounded-xl bg-white/80 shadow-edit xl:rounded-2xl xl:motion-safe:transition-transform xl:motion-safe:duration-200 xl:motion-safe:hover:-translate-y-1"
           >
             <button
               type="button"
               aria-label={template.name}
               aria-pressed={isSelected}
-              className="absolute inset-0 w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2"
+              className="block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:-outline-offset-2"
               onClick={event => {
                 setSelectedId(template.id);
                 event.currentTarget.scrollIntoView({
-                  block: 'center',
+                  block: window.innerWidth >= 1280 ? 'center' : 'nearest',
                   inline: 'nearest',
                 });
               }}
             >
-              <span className="block h-full motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]">
-                <InvitationTemplatePoster template={template} sizes="240px" />
+              <span className="block aspect-[375/812] xl:motion-safe:transition-transform xl:motion-safe:duration-300 xl:motion-safe:group-hover:scale-[1.02]">
+                <InvitationTemplatePoster
+                  template={template}
+                  sizes="(min-width: 1280px) 240px, (min-width: 800px) calc((100vw - 76px) / 4), (min-width: 560px) calc((100vw - 64px) / 3), calc((100vw - 52px) / 2)"
+                />
               </span>
             </button>
 
             {isSelected ? (
-              <div className="pointer-events-none absolute inset-0 flex flex-col justify-end gap-2 bg-black/16 px-5 py-8">
+              <div className="pointer-events-none absolute inset-0 flex flex-col justify-end gap-1.5 bg-black/16 p-2 xl:gap-2 xl:px-5 xl:py-8">
                 <button
                   type="button"
                   aria-haspopup="dialog"
@@ -148,20 +151,24 @@ function GalleryTemplateCards({
                     openPreview(template.id);
                   }}
                 >
-                  <Eye className="size-5" aria-hidden="true" />
-                  디자인 미리보기
+                  <Eye className="size-4 xl:size-5" aria-hidden="true" />
+                  <span>
+                    <span className="max-xl:sr-only">디자인 </span>미리보기
+                  </span>
                 </button>
                 <Link
                   href={`/editor?template=${encodeURIComponent(template.id)}`}
                   className={`pointer-events-auto bg-white text-text-plain hover:bg-[#FAFAFB] ${ACTION_CLASS}`}
                   style={ACTION_STYLE}
                 >
-                  <Pencil className="size-5" aria-hidden="true" />이 디자인으로
-                  만들기
+                  <Pencil className="size-4 xl:size-5" aria-hidden="true" />
+                  <span>
+                    <span className="max-xl:sr-only">이 디자인으로 </span>만들기
+                  </span>
                 </Link>
               </div>
             ) : (
-              <div className="pointer-events-none absolute inset-0 transition-colors duration-200 group-hover:bg-black/6" />
+              <div className="pointer-events-none absolute inset-0 transition-colors duration-200 xl:group-hover:bg-black/6" />
             )}
           </article>
         );
