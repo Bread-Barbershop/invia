@@ -148,7 +148,12 @@ describe('SortableItems 컴포넌트', () => {
     const handle = document.querySelector('[data-order-drag-handle="block-1"]');
     expect(handle).toBeInTheDocument();
     expect(handle).toHaveAttribute('aria-hidden', 'true');
-    expect(handle).toHaveClass('left-1', 'group-hover:opacity-100');
+    expect(handle).toHaveAttribute('title', '끌어서 순서 변경');
+    expect(handle).toHaveClass(
+      'left-1',
+      'touch-none',
+      'group-hover:opacity-100'
+    );
     expect(
       screen.getByRole('button', { name: '인사말 1' })
     ).toBeInTheDocument();

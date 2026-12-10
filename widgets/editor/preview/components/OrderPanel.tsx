@@ -55,6 +55,25 @@ const CONTEXT_MENU_HEIGHT = 132;
  */
 const ANNOUNCEMENT_CLEAR_DELAY_MS = 6000;
 
+const ORDER_DRAG_ACTIVATION_CONSTRAINT = { delay: 300, tolerance: 5 };
+
+function isOrderDragHandleTarget(target: EventTarget | null) {
+  const element =
+    target instanceof Element
+      ? target
+      : target instanceof Node
+        ? target.parentElement
+        : null;
+  return Boolean(element?.closest('[data-order-drag-handle]'));
+}
+
+// 아이템 본체는 클릭 선택·목록 스크롤과 구분하려고 꾹 누름을 유지하고, 그랩 핸들만 누르자마자 끌 수 있게 한다.
+const ORDER_SENSOR_OPTIONS = {
+  activationConstraint: ORDER_DRAG_ACTIVATION_CONSTRAINT,
+  bypassActivationConstraint: ({ event }: { event: Event }) =>
+    isOrderDragHandleTarget(event.target),
+};
+
 /*todo : 
 max-h넘어가면 아래 방향 추가
      
@@ -118,12 +137,8 @@ function OrderPanel() {
   );
   const containerRef = useRef<HTMLDivElement>(null);
   const sensors = useSensors(
-    useSensor(MouseSensor, {
-      activationConstraint: { delay: 300, tolerance: 5 }, // 500ms 롱프레스
-    }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: 300, tolerance: 5 },
-    })
+    useSensor(MouseSensor, ORDER_SENSOR_OPTIONS),
+    useSensor(TouchSensor, ORDER_SENSOR_OPTIONS)
   );
   const [contextMenu, setContextMenu] = useState<{
     x: number;
@@ -403,6 +418,7 @@ function OrderPanel() {
     <DndContext
       sensors={sensors}
       onDragEnd={handleDragEnd}
+      onDragCancel={() => setIsDrag(false)}
       onDragStart={handlePageSelect}
     >
       <div
@@ -418,7 +434,10 @@ function OrderPanel() {
               axis: 'y',
               containScroll: 'trimSnaps',
               dragFree: true,
-              watchDrag: !isDrag,
+              // 그랩 핸들을 잡는 순간에는 Embla가 mousedown/touchstart로 목록 스크롤을 먼저 가로채지 않게 막는다.
+              watchDrag: isDrag
+                ? false
+                : (_emblaApi, event) => !isOrderDragHandleTarget(event.target),
             }}
             parentClassName="flex-col mb-2 max-h-[min(376px,calc(100dvh-532px))]"
             onReset={() => {
