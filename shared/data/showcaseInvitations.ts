@@ -8,6 +8,7 @@ import { familyCelebrationCollection } from './showcaseFamilyCelebrationCollecti
 import { firstBirthdayCollection } from './showcaseFirstBirthdayCollection';
 import { homePartyCollection } from './showcaseHomePartyCollection';
 import { SHOWCASE_PHOTOS } from './showcaseImages';
+import { kitchenExhibitionCollection } from './showcaseKitchenExhibitionCollection';
 import { newTemplateCollection } from './showcaseNewTemplateCollection';
 import { petBirthdayCollection } from './showcasePetBirthdayCollection';
 import { seminarCollection } from './showcaseSeminarCollection';
@@ -3032,6 +3033,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   ...yearEndCollection,
   ...petBirthdayCollection,
   ...bookLaunchCollection,
+  ...kitchenExhibitionCollection,
 ];
 
 export function getShowcaseInvitation(id: string) {

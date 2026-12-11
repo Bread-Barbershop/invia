@@ -271,4 +271,12 @@ export const SHOWCASE_PHOTOS = {
   bookLamp: '/images/showcase/book-lamp.webp',
   bookManuscript: '/images/showcase/book-manuscript.webp',
   bookTea: '/images/showcase/book-tea.webp',
+  // 겨울 부엌 사진전 — 표지와 본문 사진
+  kitchenCover: '/images/showcase/kitchen-cover.webp',
+  kitchenWall: '/images/showcase/kitchen-wall.webp',
+  kitchenStove: '/images/showcase/kitchen-stove.webp',
+  kitchenSteam: '/images/showcase/kitchen-steam.webp',
+  kitchenTable: '/images/showcase/kitchen-table.webp',
+  kitchenHands: '/images/showcase/kitchen-hands.webp',
+  kitchenPortrait: '/images/showcase/kitchen-portrait.webp',
 } as const;
