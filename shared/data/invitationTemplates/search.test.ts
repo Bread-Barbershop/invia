@@ -103,6 +103,7 @@ describe('표지·템플릿 검색', () => {
     expect(results.map(template => template.id)).toEqual([
       'showcase-60',
       'showcase-61',
+      'showcase-73',
     ]);
   });
 

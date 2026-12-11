@@ -138,7 +138,7 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     expect(getInvitationTemplates('bridalShower')).toHaveLength(5);
     expect(getInvitationTemplates('homeParty')).toHaveLength(4);
     expect(getInvitationTemplates('exhibition')).toHaveLength(4);
-    expect(getInvitationTemplates('yearEnd')).toHaveLength(3);
+    expect(getInvitationTemplates('yearEnd')).toHaveLength(4);
     expect(new Set(SHOWCASE_INVITATIONS.map(item => item.id)).size).toBe(
       SHOWCASE_INVITATIONS.length
     );
@@ -165,6 +165,7 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
       'showcase-60',
       'showcase-61',
       'showcase-62',
+      'showcase-73',
     ]);
     expect(Object.keys(SHOWCASE_ORIGINAL_TEMPLATES)).toEqual(
       SHOWCASE_INVITATIONS.map(item => item.id)
