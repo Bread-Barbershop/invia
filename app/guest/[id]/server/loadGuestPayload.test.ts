@@ -73,7 +73,10 @@ describe('loadGuestPayload', () => {
 
     expect(result).toEqual({
       status: 'ok',
-      payload: validGuestPayload,
+      payload: {
+        ...validGuestPayload,
+        bulkData: { ...validGuestPayload.bulkData, allowLargeText: true },
+      },
       checklistStorageScope: expect.stringMatching(/^[\w-]{43}$/),
       warnings: [],
     });
