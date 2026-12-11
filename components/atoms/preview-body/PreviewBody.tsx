@@ -25,6 +25,7 @@ export const PreviewBody = ({
 
   return (
     <div
+      data-invitation-rich-text=""
       className={cn(
         'text-sm select-none px-0.5',
         previewTextClassName,
