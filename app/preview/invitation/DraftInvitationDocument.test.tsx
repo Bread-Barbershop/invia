@@ -2,8 +2,10 @@ import { act, render } from '@testing-library/react';
 
 import {
   createPreviewSnapshot,
+  parsePreviewSnapshot,
   PREVIEW_MESSAGE,
 } from '@/features/invitation/preview/previewSnapshot';
+import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 
 import DraftInvitationDocument from './DraftInvitationDocument';
 
@@ -43,6 +45,21 @@ function dispatchSnapshot(snapshot: unknown, seq?: number) {
     window.dispatchEvent(event);
   });
 }
+
+it('미리보기는 저장된 일정만 자동 종료일로 사용한다', () => {
+  const editor = useEditorStore.getState();
+  editor.reset();
+  editor.addBlock('wedding', 'calendar', 'calendar', { date: undefined });
+  editor.setAllowLargeText(false);
+
+  try {
+    expect(parsePreviewSnapshot(createSnapshot())?.payload.bulkData).toMatchObject(
+      { allowLargeText: false, invitationPrivacy: { enabled: true, eventDate: '' } }
+    );
+  } finally {
+    editor.reset();
+  }
+});
 
 describe('DraftInvitationDocument 핸드셰이크', () => {
   beforeEach(() => {

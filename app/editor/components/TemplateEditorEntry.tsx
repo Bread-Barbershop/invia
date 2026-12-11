@@ -16,6 +16,7 @@ import LoginModal from '@/features/session/components/LoginModal';
 import PrivacyNoticeModal from '@/features/session/components/PrivacyNoticeModal';
 import { useAuthGate } from '@/features/session/hooks/useAuthGate';
 import { DEFAULT_BACKGROUND_TEXTURE } from '@/shared/data/backgroundTextures';
+import { DEFAULT_INVITATION_SETTINGS } from '@/shared/data/defaultInvitationSettings';
 import { createInvitationTemplate } from '@/shared/data/invitationTemplates';
 import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog';
 import type { PersistedEditorBlock } from '@/shared/types/block';
@@ -41,7 +42,7 @@ export async function prepareTemplateEditorData(
       sectionStyle: prepared.sectionStyle,
       titleData: prepared.titleData,
       bodyData: prepared.bodyData,
-      isZoom: false,
+      ...DEFAULT_INVITATION_SETTINGS,
       scrollAnimation: prepared.scrollAnimation,
       ...(prepared.invitationEffects && {
         invitationEffects: prepared.invitationEffects,

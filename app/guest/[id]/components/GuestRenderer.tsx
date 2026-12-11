@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import React, { useEffect, useMemo, type Ref } from 'react';
+import React, { useMemo, type Ref } from 'react';
 
 import {
   getBlockEntrance,
@@ -121,33 +121,6 @@ function GuestRenderer({
     [blocks, bulkData, renderHints]
   );
 
-  useEffect(() => {
-    if (bulkData.isZoom) {
-      document.addEventListener(
-        'gesturestart',
-        e => {
-          e.preventDefault();
-        },
-        { passive: false }
-      );
-
-      document.addEventListener(
-        'gesturechange',
-        e => {
-          e.preventDefault();
-        },
-        { passive: false }
-      );
-
-      document.addEventListener(
-        'gestureend',
-        e => {
-          e.preventDefault();
-        },
-        { passive: false }
-      );
-    }
-  }, [bulkData.isZoom]);
   const readingTitle = largeText
     ? { ...titleData, fontSize: readingFontSize(titleData.fontSize, 26) }
     : titleData;

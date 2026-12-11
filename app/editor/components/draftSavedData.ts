@@ -19,6 +19,7 @@ export function toEditorDraftSavedData(draft: EditorDraftSnapshot): SavedData {
       titleData: draft.bulkData.titleData,
       bodyData: draft.bulkData.bodyData,
       isZoom: draft.bulkData.isZoom,
+      allowLargeText: draft.bulkData.allowLargeText,
       invitationPrivacy: draft.bulkData.invitationPrivacy,
       scrollAnimation: draft.bulkData.scrollAnimation,
       invitationEffects: draft.bulkData.invitationEffects,

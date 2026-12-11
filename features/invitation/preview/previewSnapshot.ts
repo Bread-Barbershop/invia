@@ -7,6 +7,7 @@ import {
   getActivePrivacyFields,
   hideCustomShareText,
   hideOpeningPosterArtwork,
+  normalizeInvitationPrivacy,
   redactOpeningCustomization,
 } from '@/features/invitation/privacy/settings';
 import { getSavedAudioFileId } from '@/features/invitation/save/savedAudioFiles';
@@ -65,7 +66,8 @@ function publicPreviewDesign(
 export function parsePreviewSnapshot(input: unknown): PreviewSnapshot | null {
   if (!input || typeof input !== 'object') return null;
   const value = input as Record<string, unknown>;
-  const parsed = parseGuestPayload(value.payload);
+  // The sender already resolved privacy against the editor's original blocks.
+  const parsed = parseGuestPayload(value.payload, { inferPrivacyDate: false });
   if (!parsed.ok || typeof value.previewFolderId !== 'string') return null;
   const audio =
     typeof value.localAudioSrc === 'string' &&
@@ -94,10 +96,11 @@ export function createPreviewSnapshot(
   const editor = useEditorStore.getState();
   const bgm = useBgmStore.getState();
   const effects = editor.invitationEffects;
-  const activeFields = getActivePrivacyFields(
+  const invitationPrivacy = normalizeInvitationPrivacy(
     editor.invitationPrivacy,
-    Date.now()
+    editor.block
   );
+  const activeFields = getActivePrivacyFields(invitationPrivacy, Date.now());
   const hideStampCrop =
     effects?.opening === 'birthdayPost' &&
     effects.openingStampCrop &&
@@ -139,7 +142,8 @@ export function createPreviewSnapshot(
         titleData: { ...editor.titleData },
         bodyData: { ...editor.bodyData },
         isZoom: editor.isZoom,
-        invitationPrivacy: editor.invitationPrivacy,
+        allowLargeText: editor.allowLargeText,
+        invitationPrivacy,
         scrollAnimation: editor.scrollAnimation,
         invitationEffects:
           hideStampCrop ||
