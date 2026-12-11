@@ -11,6 +11,7 @@ import hotelPajamaCover from '@/public/templates/thumbnails/bridalShower_02.webp
 import whiteRibbonCover from '@/public/templates/thumbnails/bridalShower_03.webp';
 import brunchShowerCover from '@/public/templates/thumbnails/bridalShower_04.webp';
 import candleShowerCover from '@/public/templates/thumbnails/bridalShower_05.webp';
+import onsdolShowerCover from '@/public/templates/thumbnails/bridalShower_06.webp';
 import popupOpeningCover from '@/public/templates/thumbnails/exhibition_01.webp';
 import bukchonCeramicCover from '@/public/templates/thumbnails/exhibition_02.webp';
 import hannamSalonCover from '@/public/templates/thumbnails/exhibition_03.webp';
@@ -131,6 +132,7 @@ export const showcaseItems = [
   { id: 'showcase-46', image: hotelPajamaCover },
   { id: 'showcase-47', image: whiteRibbonCover },
   { id: 'showcase-50', image: brunchShowerCover },
+  { id: 'showcase-76', image: onsdolShowerCover },
   { id: 'showcase-51', image: exhibitionCover },
   { id: 'showcase-52', image: brunchCover },
   { id: 'showcase-53', image: jazzNightCover },

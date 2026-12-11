@@ -144,6 +144,8 @@ export const TEMPLATE_MOOD_TAGS: Record<string, readonly string[]> = {
   'showcase-47': ['우아', '파스텔', '로맨틱', '차분'],
   // 유리 온실 브런치
   'showcase-50': ['내추럴', '화사', '따뜻한', '미니멀'],
+  // 서촌 한옥 온돌방의 겨울 저녁
+  'showcase-76': ['전통', '겨울', '따뜻한', '차분'],
 
   // 홈파티 — 서두르지 않는 주말 점심
   'showcase-52': ['내추럴', '따뜻한', '차분', '미니멀'],

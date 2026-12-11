@@ -271,4 +271,11 @@ export const SHOWCASE_PHOTOS = {
   bookLamp: '/images/showcase/book-lamp.webp',
   bookManuscript: '/images/showcase/book-manuscript.webp',
   bookTea: '/images/showcase/book-tea.webp',
+  // 브라이덜 샤워 「온돌방의 저녁」 본문 사진
+  onsdolCover: '/images/showcase/onsdol-cover.webp',
+  onsdolRoom: '/images/showcase/onsdol-room.webp',
+  onsdolFriends: '/images/showcase/onsdol-friends.webp',
+  onsdolTable: '/images/showcase/onsdol-table.webp',
+  onsdolPot: '/images/showcase/onsdol-pot.webp',
+  onsdolCourt: '/images/showcase/onsdol-court.webp',
 } as const;

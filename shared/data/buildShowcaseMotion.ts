@@ -267,6 +267,7 @@ const AMBIENT_OVERRIDES: Record<string, AmbientEffect | 'none'> = {
   // 겨울 실내 모임·전통 첫돌·연말 식탁은 눈 대신 조명 빛망울.
   'showcase-46': 'bokeh',
   'showcase-50': 'bokeh',
+  'showcase-76': 'bokeh',
   'showcase-53': 'bokeh',
   'showcase-49': 'bokeh',
   'showcase-25': 'none',

@@ -512,4 +512,233 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
       },
     ],
   },
+  {
+    name: '온돌방의 저녁',
+    description:
+      '결혼을 앞둔 친구를 위해 서촌 한옥의 온돌방을 하루 빌렸습니다. 편지 한 장과 겨울 전골, 일곱 사람.',
+    tags: ['브라이덜 샤워', '한옥', '겨울', '친구 모임'],
+    palette: ['#17100F', '#B4664F', '#F7EEE0'],
+    eyebrow: 'A WINTER BRIDAL SHOWER',
+    heading: '온돌방의 저녁',
+    date: '2026-12-20',
+    time: '16:00',
+    venue: '통인동 한옥 · 온돌방',
+    venueAddress: '서울 종로구 자하문로7길 18',
+    venueLat: 37.5815,
+    venueLng: 126.9693,
+    font: '고운 바탕',
+    bodyFont: '나눔 스퀘어 네오',
+    sectionStyle: 'paper',
+    id: 'showcase-76',
+    type: 'bridalShower',
+    message: [
+      '12월 20일 일요일 네 시, 서촌 골목 안 한옥의 온돌방을 하루 빌렸습니다. 다음 달 결혼식을 앞둔 가은을 위해 여섯이 모이는 자리예요.',
+      '결혼 준비 이야기는 하고 싶은 만큼만 하면 됩니다. 대신 각자 편지 한 장을 써 와서, 방바닥에 둘러앉아 한 사람씩 읽어 주세요. 손수건은 챙겨 오셔도 좋습니다.',
+      '저녁은 겨울 전골과 나물 몇 가지로 차립니다. 술은 따뜻한 수정과로 대신하고, 마실 것을 가져오셔도 괜찮아요.',
+      '신발은 벗고 들어갑니다. 바닥이 따뜻하니 두꺼운 양말만 챙겨 오세요. 문은 네 시부터 열어 둡니다.',
+    ],
+    sections: [
+      {
+        component: 'greeting',
+        paragraphLayout: 'letter',
+      },
+      {
+        component: 'picture',
+        title: '문을 열면',
+        image: SHOWCASE_PHOTOS.onsdolRoom,
+        caption:
+          '대청마루를 지나 오른쪽 문. 저녁이면 방바닥에 요를 펴 두고, 창호지로 불빛만 남겨 둡니다.',
+      },
+      {
+        component: 'calendar',
+        title: '일시',
+        template: 'calendarType4',
+      },
+      {
+        component: 'countdown',
+        title: '방이 데워지는 동안',
+        onDayMessage: '오늘 저녁, 방을 데워 두었습니다.',
+        afterMessage: '함께 앉아 주셔서 고맙습니다.',
+      },
+      {
+        component: 'timeline',
+        title: '저녁의 순서',
+        items: [
+          {
+            time: '16:00',
+            title: '도착과 수정과',
+            description:
+              '대청마루에서 잠깐 앉아 따뜻한 수정과 한 잔을 드세요. 신발은 문 앞에 가지런히 두시면 됩니다.',
+          },
+          {
+            time: '16:30',
+            title: '편지 낭독',
+            description:
+              '방바닥에 둘러앉아 한 사람씩 편지를 읽습니다. 순서는 그 자리에서 정해요.',
+          },
+          {
+            time: '17:40',
+            title: '전골과 나물',
+            description:
+              '국물이 끓기 시작하면 자리를 조금 옮겨 앉습니다. 그릇은 각자 하나씩 씁니다.',
+          },
+          {
+            time: '19:00',
+            title: '마당에서 사진',
+            description:
+              '잠깐 바깥으로 나가 한 장씩 찍고, 돌아와서 가은에게 소원 한 줄을 적어 줍니다.',
+          },
+          {
+            time: '20:00',
+            title: '약과와 유자차',
+            description:
+              '방을 정리하며 마지막 잔을 나눕니다. 여덟 시 반이면 문을 닫습니다.',
+          },
+        ],
+      },
+      {
+        component: 'gallery',
+        title: '우리가 모이던 날들',
+        template: 'galleryType5',
+        ratio: '4:3',
+        images: [
+          SHOWCASE_PHOTOS.onsdolFriends,
+          SHOWCASE_PHOTOS.onsdolTable,
+          SHOWCASE_PHOTOS.onsdolPot,
+          SHOWCASE_PHOTOS.onsdolCourt,
+        ],
+      },
+      {
+        component: 'mealMenu',
+        title: '저녁상',
+        subtitle: 'Winter Table',
+        style: 'bistro',
+        courses: [
+          {
+            name: '먼저',
+            dishes: [
+              {
+                name: '곶감과 호두',
+                description: '방에 들어와 앉으면서 한 알씩 집어 드세요.',
+              },
+            ],
+          },
+          {
+            name: '저녁',
+            dishes: [
+              {
+                name: '버섯 전골',
+                description: '표고와 느타리, 두부. 국물은 다시마로만 냅니다.',
+              },
+              {
+                name: '겨울 나물 세 가지',
+                description: '시래기, 무말랭이, 도라지',
+              },
+            ],
+          },
+          {
+            name: '마무리',
+            dishes: [
+              {
+                name: '약과와 수정과',
+                description: '수정과는 따뜻하게 데워서 드립니다.',
+              },
+            ],
+          },
+        ],
+        note: '술은 따뜻한 수정과로 대신합니다. 다른 것을 가져오셔도 괜찮아요.',
+      },
+      {
+        component: 'dressCode',
+        title: '온돌방 차림',
+        colors: ['#F7EEE0', '#7A4A3C', '#2B211D'],
+        guidelines: [
+          '바닥에 앉으니 바지가 편합니다. 긴 치맛자락은 방석 위로 올려 앉으세요.',
+          '온돌은 따뜻하지만 문을 열면 금세 식습니다. 두꺼운 양말을 하나 챙겨 오세요.',
+        ],
+      },
+      {
+        component: 'place',
+        title: '오시는 곳',
+        detail: '· 골목 안쪽 두 번째 대문, 문패 옆 종을 눌러 주세요',
+      },
+      {
+        component: 'transportation',
+        title: '오시는 길',
+        subwayLine: '3호선',
+        subwayStation: '경복궁역',
+        subwayExit: '2번 출구',
+        subwayWalk:
+          '자하문로를 따라 서촌 골목으로 12분. 저녁에는 길이 어두우니 천천히 오세요.',
+        busRoutes: '통인시장 정류장 · 1020, 7212',
+        parkingHours: '골목 안에는 세울 곳이 없습니다.',
+        alternativeParking: '자하문로 공영주차장 (도보 4분, 유료)',
+      },
+      {
+        component: 'notice',
+        title: '알아두실 점',
+        heading: '일곱 사람, 한 방',
+        message: [
+          {
+            label: '자리',
+            body: '자리는 일곱 개입니다. 방이 넓지 않아 한 사람씩 앉고, 요는 겹쳐 펴 두었습니다.',
+          },
+          {
+            label: '사진',
+            body: '편지를 읽는 동안에는 찍지 않으셔도 좋습니다. 마당에 나가서는 얼마든지 찍어 주세요.',
+          },
+          {
+            label: '시간',
+            body: '여덟 시 반에 방을 정리합니다. 늦으실 것 같으면 미리 알려 주세요.',
+          },
+        ],
+        preset: 'shooting',
+        image: SHOWCASE_PHOTOS.onsdolPot,
+      },
+      {
+        component: 'checklist',
+        title: '오시기 전에',
+        description: '하루만 빌리는 방이라 미리 여쭙습니다.',
+        items: [
+          {
+            label: '참석 여부',
+            note: '12월 17일까지 알려 주시면 자리를 잡아 두겠습니다.',
+          },
+          {
+            label: '편지 한 장',
+            note: '가은에게 전하고 싶은 말을 미리 써 오세요. 봉투와 펜은 준비해 둡니다.',
+          },
+          {
+            label: '주차',
+            note: '골목에는 세울 곳이 없습니다. 아래 오시는 길을 봐 주세요.',
+          },
+        ],
+      },
+      {
+        component: 'faq',
+        title: '자주 묻는 질문',
+        items: [
+          {
+            question: '혼자 가도 어색하지 않을까요?',
+            answer:
+              '혼자 오시는 분이 셋입니다. 편지 순서도 그 자리에서 정하니, 앉는 자리부터 편하게 고르세요.',
+          },
+          {
+            question: '편지는 꼭 써 와야 하나요?',
+            answer:
+              '꼭은 아닙니다. 다만 말로 하기 어려운 이야기가 편지에 담기더라고요. 짧아도 괜찮습니다.',
+          },
+          {
+            question: '무엇을 가져가면 좋을까요?',
+            answer:
+              '편지 한 장과 두꺼운 양말이면 충분합니다. 방에서 신을 수 있는 실내화는 저희가 준비합니다.',
+          },
+        ],
+      },
+      {
+        component: 'closingComment',
+        message: '문 열어 두겠습니다. 조금 늦으셔도 괜찮습니다.',
+      },
+    ],
+  },
 ];
