@@ -9,10 +9,9 @@ import { BODY_BULK_DATA, TITLE_BULK_DATA } from '@/shared/data/sample/bulkData';
 import type { EditorBlock, PersistedEditorBlock } from '@/shared/types/block';
 import type { BgmData } from '@/shared/types/invitationSave';
 import { parseStrictDate } from '@/shared/utils/dateValidation';
-import {
-  normalizeEditorInvitationBgm,
-  withoutLegacyBgmBlocks,
-} from '@/shared/utils/invitationBgm';
+import { normalizeEditorInvitationBgm } from '@/shared/utils/invitationBgm';
+import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
+import { withoutLegacyInvitationSettingsBlocks } from '@/shared/utils/invitationSettingsBlocks';
 import { hydrateShareUrlState } from '@/shared/utils/shareUrlDefaults';
 
 import { SavedData } from '../types/savedata';
@@ -115,7 +114,7 @@ export const useSavedData = (
         );
         if (!bgm) throw new Error('저장 데이터 형식이 올바르지 않습니다.');
 
-        const updatedBlocks = withoutLegacyBgmBlocks(
+        const updatedBlocks = withoutLegacyInvitationSettingsBlocks(
           normalizePersistedBlocks(data.config.blocks)
         );
         const updatedBulkData = data.config.bulkData ?? {
@@ -127,6 +126,10 @@ export const useSavedData = (
         };
         updatedBulkData.scrollAnimation = resolveScrollAnimation(
           updatedBulkData.scrollAnimation
+        );
+        updatedBulkData.invitationEffects = normalizeInvitationEffects(
+          updatedBulkData.invitationEffects,
+          data.config.blocks
         );
 
         // 이미지 파일 다운로드 및 ID -> File 객체 맵핑 생성

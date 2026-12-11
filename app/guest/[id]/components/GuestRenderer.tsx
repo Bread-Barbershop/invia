@@ -149,11 +149,7 @@ function GuestRenderer({
           />
         )}
         {blocks.map(block => {
-          if (
-            block.component === 'visualEffects' ||
-            !isBlockEnabled(block.component)
-          )
-            return null;
+          if (!isBlockEnabled(block.component)) return null;
           if (isGuestPage && !hasGuestBlockContent(block)) return null;
           const registryItem =
             blockRegistry[block.component as keyof typeof blockRegistry];

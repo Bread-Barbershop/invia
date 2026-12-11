@@ -120,7 +120,10 @@ export function AmbientStylePanel() {
   const blockEffects =
     previous === 'blocks'
       ? ambient
-      : resolveInvitationEffects({ ambientEffect: 'blocks' }, blocks).ambient;
+      : resolveInvitationEffects(
+          { ...settings, ambientEffect: 'blocks', ambientEnabled: undefined },
+          blocks
+        ).ambient;
 
   useLayoutEffect(() => {
     const gallery = galleryRef.current;

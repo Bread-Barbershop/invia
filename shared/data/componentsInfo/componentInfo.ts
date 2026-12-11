@@ -38,7 +38,6 @@ export const weddingComponents: ListType[] = withSearchAliases([
   { contents: '피로연 · 애프터파티', component: 'afterParty', isType: false },
   { contents: '갤러리', component: 'gallery', isType: true },
   { contents: '연락처', component: 'phone', isType: false },
-  { contents: '배경 · 오프닝 효과', component: 'visualEffects', isType: false },
   { contents: '계좌번호', component: 'account', isType: false },
   { contents: '축하 화환', component: 'wreath', isType: false },
   // { contents: '방명록', component: null, isType: false },
@@ -72,7 +71,6 @@ export const firstBirthdayComponents: ListType[] = withSearchAliases([
   { contents: '갤러리', component: 'gallery', isType: true },
   { contents: '연락처', component: 'phone', isType: false },
   { contents: '계좌번호', component: 'account', isType: false },
-  { contents: '배경 · 오프닝 효과', component: 'visualEffects', isType: false },
   // { contents: '모청스냅', component: null, isType: false },
   { contents: '이벤트 안내', component: 'eventGuide', isType: false },
   // { contents: '방명록', component: null, isType: false },
@@ -98,7 +96,6 @@ export const bridalShowerComponents: ListType[] = withSearchAliases([
   { contents: '갤러리', component: 'gallery', isType: true },
   { contents: '연락처', component: 'phone', isType: false },
   { contents: '계좌번호', component: 'account', isType: false },
-  { contents: '배경 · 오프닝 효과', component: 'visualEffects', isType: false },
   { contents: '인터뷰', component: 'interview', isType: false },
   { contents: '공지사항', component: 'notice', isType: false },
   { contents: '자주 묻는 질문', component: 'faq', isType: false },
@@ -124,7 +121,6 @@ export const homePartyComponents: ListType[] = withSearchAliases([
   { contents: '애프터파티', component: 'afterParty', isType: false },
   { contents: '갤러리', component: 'gallery', isType: true },
   { contents: '연락처', component: 'phone', isType: false },
-  { contents: '배경 · 오프닝 효과', component: 'visualEffects', isType: false },
   { contents: '인터뷰', component: 'interview', isType: false },
   { contents: '공지사항', component: 'notice', isType: false },
   { contents: '자주 묻는 질문', component: 'faq', isType: false },
@@ -150,7 +146,6 @@ export const yearEndComponents: ListType[] = withSearchAliases([
   { contents: '애프터파티', component: 'afterParty', isType: false },
   { contents: '갤러리', component: 'gallery', isType: true },
   { contents: '연락처', component: 'phone', isType: false },
-  { contents: '배경 · 오프닝 효과', component: 'visualEffects', isType: false },
   { contents: '인터뷰', component: 'interview', isType: false },
   { contents: '공지사항', component: 'notice', isType: false },
   { contents: '자주 묻는 질문', component: 'faq', isType: false },
@@ -176,7 +171,6 @@ export const birthdayComponents: ListType[] = withSearchAliases([
   { contents: '피로연 · 애프터파티', component: 'afterParty', isType: false },
   { contents: '갤러리', component: 'gallery', isType: true },
   { contents: '연락처', component: 'phone', isType: false },
-  { contents: '배경 · 오프닝 효과', component: 'visualEffects', isType: false },
   { contents: '공지사항', component: 'notice', isType: false },
   { contents: '동영상', component: 'video', isType: false },
   { contents: '사진', component: 'picture', isType: false },
@@ -233,7 +227,6 @@ export const exhibitionComponents: ListType[] = withSearchAliases([
   { contents: '드레스 코드', component: 'dressCode', isType: false },
   { contents: '참석 여부', component: 'rsvp', isType: false },
   { contents: '연락처', component: 'phone', isType: false },
-  { contents: '배경 · 오프닝 효과', component: 'visualEffects', isType: false },
   { contents: '동영상', component: 'video', isType: false },
   { contents: '세로 구분선', component: 'divider', isType: false },
   { contents: '여백', component: 'spacer', isType: false },
@@ -263,7 +256,6 @@ export const etcComponents: ListType[] = withSearchAliases([
 export const layoutComponents: ListType[] = withSearchAliases([
   { contents: '세로 구분선', component: 'divider', isType: false },
   { contents: '여백', component: 'spacer', isType: false },
-  { contents: '배경 · 오프닝 효과', component: 'visualEffects', isType: false },
 ]);
 
 export const componentCls: SampleDataType[] = [

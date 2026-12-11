@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
 import { INVITATION_STAMP_PHOTO_ASPECT } from '@/shared/utils/invitationOpenings';
 
 import { InvitationEffectsControls } from './InvitationEffectsControls';
@@ -178,9 +179,11 @@ it('선택한 카테고리의 정지 이미지에서 장면을 선택하고 다�
 it('기존 봉투 효과의 선택 상태를 표시하고 손편지 목록에서 다시 선택할 수 있다', () => {
   const editor = useEditorStore.getState();
   editor.reset();
-  editor.addBlock('wedding', 'visualEffects', 'legacy-envelope', {
-    showEnvelopeIntro: true,
-  });
+  editor.setInvitationEffects(
+    normalizeInvitationEffects(undefined, [
+      { component: 'visualEffects', props: { showEnvelopeIntro: true } },
+    ])
+  );
   render(<InvitationEffectsControls />);
   const envelope = { name: '편지봉투 열기' };
   expect(screen.getByRole('button', envelope)).toHaveAttribute(

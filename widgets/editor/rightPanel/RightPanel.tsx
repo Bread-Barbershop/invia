@@ -3,7 +3,10 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useShallow } from 'zustand/shallow';
 
+import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationBar';
 import Bgm from '@/components/organisms/bgm/Bgm';
+import { resolveMealMenuStyle } from '@/components/organisms/mealMenu/mealMenuContent';
+import { MealMenuDesignCards } from '@/components/organisms/mealMenu/MealMenuDesignCards';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { GlobalStyleCategory } from '@/shared/types/block';
 import { cn } from '@/shared/utils/cn';
@@ -18,18 +21,22 @@ import TypePanel from './components/TypePanel';
 import { useComponentType } from './hooks/useComponentType';
 
 function RightPanel() {
-  const { block, selectedId, isEdit, category } = useEditorStore(
+  const { block, selectedId, isEdit, category, updateBlock } = useEditorStore(
     useShallow(state => ({
       block: state.block,
       selectedId: state.selectedId,
       isEdit: state.isEdit,
       category: state.globalStyleCategory,
+      updateBlock: state.updateBlock,
     }))
   );
   const { typeArray } = useComponentType({ block, selectedId });
-  const hasTypeArray = Boolean(typeArray && typeArray.length > 0);
+  const mealMenu = block.find(
+    item => item.id === selectedId && item.component === 'mealMenu'
+  );
+  const hasBlockDesign = Boolean(typeArray?.length || mealMenu);
   const isPosterSelected = selectedId === 'mainPoster';
-  const isVisible = isPosterSelected || hasTypeArray;
+  const isVisible = isPosterSelected || hasBlockDesign;
 
   if (isEdit) {
     return (
@@ -59,7 +66,7 @@ function RightPanel() {
       <div className="w-93.75 min-h-0 h-full flex-1 bg-white rounded-lg shadow-edit flex-center flex-col px-5">
         <div className="w-full flex-1 min-h-0 flex flex-col">
           <AnimatePresence mode="wait">
-            {hasTypeArray ? (
+            {hasBlockDesign ? (
               <motion.div
                 key="type"
                 initial={{ opacity: 0 }}
@@ -68,7 +75,35 @@ function RightPanel() {
                 transition={{ duration: 0.2, ease: 'easeOut' }}
                 className="w-full h-full min-h-0 flex flex-col pt-5"
               >
-                <TypePanel typeArray={typeArray} selectedId={selectedId} />
+                {mealMenu ? (
+                  <section
+                    aria-label="식사 메뉴 디자인"
+                    className="flex min-h-0 flex-1 flex-col"
+                  >
+                    <NavigationBar className="shrink-0">
+                      식사 메뉴 디자인
+                    </NavigationBar>
+                    <MealMenuDesignCards
+                      thumbnail
+                      className="min-h-0 flex-1 overflow-y-auto p-1.5 pb-5 [scrollbar-width:thin]"
+                      selectedStyle={
+                        resolveMealMenuStyle(
+                          'menuStyle' in mealMenu.props
+                            ? mealMenu.props.menuStyle
+                            : undefined
+                        ).id
+                      }
+                      onChoose={({ id, hasArtwork }) =>
+                        updateBlock<'mealMenu'>(mealMenu.id, {
+                          menuStyle: id,
+                          showCornerArt: hasArtwork,
+                        })
+                      }
+                    />
+                  </section>
+                ) : (
+                  <TypePanel typeArray={typeArray} selectedId={selectedId} />
+                )}
               </motion.div>
             ) : isPosterSelected ? (
               <motion.div

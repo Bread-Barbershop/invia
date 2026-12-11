@@ -12,13 +12,14 @@ import {
 } from '@/features/invitation/privacy/settings';
 import { getSavedAudioFileId } from '@/features/invitation/save/savedAudioFiles';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
-import { withoutLegacyBgmBlocks } from '@/shared/utils/invitationBgm';
+import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
 import {
   normalizeOpeningPosterDesign,
   projectOpeningPosterDesign,
   type OpeningPosterDesign,
 } from '@/shared/utils/invitationOpeningPoster';
 import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
+import { withoutLegacyInvitationSettingsBlocks } from '@/shared/utils/invitationSettingsBlocks';
 
 export const INVITATION_PREVIEW_PATH = '/preview/invitation';
 export const PREVIEW_MESSAGE = {
@@ -95,7 +96,10 @@ export function createPreviewSnapshot(
 ) {
   const editor = useEditorStore.getState();
   const bgm = useBgmStore.getState();
-  const effects = editor.invitationEffects;
+  const effects = normalizeInvitationEffects(
+    editor.invitationEffects,
+    editor.block
+  );
   const invitationPrivacy = normalizeInvitationPrivacy(
     editor.invitationPrivacy,
     editor.block
@@ -133,7 +137,7 @@ export function createPreviewSnapshot(
 
   try {
     const parsed = parseGuestPayload({
-      blocks: resolveFiles(withoutLegacyBgmBlocks(editor.block)),
+      blocks: resolveFiles(withoutLegacyInvitationSettingsBlocks(editor.block)),
       bulkData: {
         backgroundColor: editor.backgroundColor,
         backgroundTexture: editor.backgroundTexture,

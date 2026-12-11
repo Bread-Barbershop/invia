@@ -3,6 +3,7 @@
  */
 
 import { parseGuestPayload } from '@/app/guest/[id]/validation/parseGuestPayload';
+import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
 
 const bulkData = {
   backgroundColor: '#ffffff',
@@ -42,6 +43,46 @@ const basePayload = {
 };
 
 describe('parseGuestPayload', () => {
+  it('기존 효과 블록을 본문에서 빼고 입자 조합과 봉투 움직임을 공통 설정으로 유지한다', () => {
+    const blocks = [
+      {
+        id: 'petals',
+        type: 'wedding',
+        component: 'visualEffects',
+        props: {
+          effect: 'petals',
+          effectSpeed: 0.5,
+          motionEasing: 'soft',
+          showEnvelopeIntro: true,
+        },
+      },
+      {
+        id: 'snow',
+        type: 'wedding',
+        component: 'visualEffects',
+        props: { effect: 'snow', effectSpeed: 2 },
+      },
+      { id: 'greeting', type: 'wedding', component: 'greeting', props: {} },
+    ];
+    const result = parseGuestPayload({ ...basePayload, blocks });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.warnings).toEqual([]);
+    expect(result.payload.blocks.map(({ id }) => id)).toEqual(['greeting']);
+    const effects = resolveInvitationEffects(
+      result.payload.bulkData.invitationEffects,
+      result.payload.blocks
+    );
+    expect(effects).toMatchObject({
+      opening: 'envelope',
+      openingMotion: { speed: 0.5, easing: 'ease-in-out' },
+      ambientScope: 'screen',
+      ambient: [{ effect: 'petals', speed: 0.5 }, { effect: 'snow', speed: 2 }],
+    });
+    expect(parseGuestPayload(result.payload)).toEqual(result);
+  });
+
   it.each([undefined, null, 'honey-in-blue'])(
     '초대장 음악 설정 %s의 우선순위에 맞춰 기존 음악 블록을 변환한다',
     selectedBgmId => {

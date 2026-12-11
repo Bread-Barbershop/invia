@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { resolveDashboardTitle } from '@/app/dashboard/server/resolveDashboardTitle';
 import type { InviteListItem } from '@/app/dashboard/types';
 import { parseGuestPayload } from '@/app/guest/[id]/validation/parseGuestPayload';
-import { withoutLegacyBgmBlocks } from '@/shared/utils/invitationBgm';
+import { withoutLegacyInvitationSettingsBlocks } from '@/shared/utils/invitationSettingsBlocks';
 import {
   previewDriveFileUrl,
   publicDriveFileUrl,
@@ -351,10 +351,23 @@ async function readCloneSource(sourceFolderId: string) {
       422
     );
   }
+  const bulkData = isJsonRecord(data.bulkData) ? data.bulkData : {};
+  const savedEffects = isJsonRecord(bulkData.invitationEffects)
+    ? bulkData.invitationEffects
+    : {};
+  const legacyEffects = parsed.payload.bulkData.invitationEffects?.legacyEffects;
   const normalizedData: Record<string, unknown> = {
     ...data,
+    ...(legacyEffects && {
+      bulkData: {
+        ...bulkData,
+        invitationEffects: { ...savedEffects, legacyEffects },
+      },
+    }),
     bgm: parsed.payload.bgm,
-    blocks: Array.isArray(data.blocks) ? withoutLegacyBgmBlocks(data.blocks) : [],
+    blocks: Array.isArray(data.blocks)
+      ? withoutLegacyInvitationSettingsBlocks(data.blocks)
+      : [],
   };
   return { files, sourceData, sourceMeta, sourceKakao, data: normalizedData };
 }

@@ -15,9 +15,9 @@ import { getFileKey } from '@/shared/utils/fileUtils';
 import {
   DEFAULT_INVITATION_BGM,
   normalizeEditorInvitationBgm,
-  withoutLegacyBgmBlocks,
 } from '@/shared/utils/invitationBgm';
 import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
+import { withoutLegacyInvitationSettingsBlocks } from '@/shared/utils/invitationSettingsBlocks';
 import { hydrateShareUrlState } from '@/shared/utils/shareUrlDefaults';
 
 import { SavedData } from '../types/savedata';
@@ -113,7 +113,7 @@ export const useInitData = ({
     clearCleanUpFiles();
 
     if (blocks) {
-      const contentBlocks = withoutLegacyBgmBlocks(blocks);
+      const contentBlocks = withoutLegacyInvitationSettingsBlocks(blocks);
       setBlock(contentBlocks);
 
       const imageMap = extractFileGroups(contentBlocks, invitationImage ?? []);
@@ -216,7 +216,9 @@ export const useInitData = ({
         ? normalizeInvitationPrivacy(bulkData.invitationPrivacy)
         : DEFAULT_INVITATION_SETTINGS.invitationPrivacy
     );
-    setInvitationEffects(normalizeInvitationEffects(bulkData?.invitationEffects));
+    setInvitationEffects(
+      normalizeInvitationEffects(bulkData?.invitationEffects, blocks)
+    );
     if (bulkData) {
       setBodyData(bulkData.bodyData);
       setTitleData(bulkData.titleData);
@@ -225,6 +227,7 @@ export const useInitData = ({
       setScrollAnimation(resolveScrollAnimation(bulkData.scrollAnimation));
     }
   }, [
+    blocks,
     bulkData,
     setBodyData,
     setTitleData,

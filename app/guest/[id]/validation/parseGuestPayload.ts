@@ -5,12 +5,10 @@ import { resolveSectionStyle } from '@/shared/data/sectionStyles';
 import { resolveStylePresetId } from '@/shared/data/stylePresets';
 import type { BulkData } from '@/shared/types/block';
 import type { GuestRenderHints } from '@/shared/types/renderHints';
-import {
-  isLegacyBgmBlock,
-  normalizeInvitationBgm,
-} from '@/shared/utils/invitationBgm';
+import { normalizeInvitationBgm } from '@/shared/utils/invitationBgm';
 import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
 import { normalizeOpeningEventType } from '@/shared/utils/invitationOpenings';
+import { isLegacyInvitationSettingsBlock } from '@/shared/utils/invitationSettingsBlocks';
 
 import {
   normalizeGuestBlock,
@@ -72,19 +70,26 @@ function isBulkData(x: unknown): x is BulkData {
   );
 }
 
-function normalizeBulkJson(x: unknown, blocks?: unknown[]): BulkJson | null {
+function normalizeBulkJson(
+  x: unknown,
+  blocks: unknown[],
+  inferPrivacyDate: boolean
+): BulkJson | null {
   if (!isRecord(x)) return null;
   if (typeof x.backgroundColor !== 'string') return null;
   if (!isBulkData(x.titleData)) return null;
   if (!isBulkData(x.bodyData)) return null;
   const invitationPrivacy = normalizeInvitationPrivacy(
     x.invitationPrivacy,
-    blocks
+    inferPrivacyDate ? blocks : undefined
   );
 
   const sectionStyle = resolveSectionStyle(x.sectionStyle);
   const stylePresetId = resolveStylePresetId(x.stylePresetId);
-  const invitationEffects = normalizeInvitationEffects(x.invitationEffects);
+  const invitationEffects = normalizeInvitationEffects(
+    x.invitationEffects,
+    blocks
+  );
 
   return {
     backgroundColor: x.backgroundColor,
@@ -147,7 +152,7 @@ function normalizeGuestBlocks(blocks: unknown[]) {
 
   // block 단위 오류는 전체 초대장을 막지 않고 warning으로 남긴 뒤 제외한다.
   blocks.forEach((block, index) => {
-    if (isLegacyBgmBlock(block)) return;
+    if (isLegacyInvitationSettingsBlock(block)) return;
     const result = normalizeGuestBlock(block, index);
     if (result.ok) {
       normalizedBlocks.push(result.block);
@@ -265,7 +270,8 @@ export function parseGuestPayload(
 
   const bulkData = normalizeBulkJson(
     input.bulkData,
-    inferPrivacyDate ? input.blocks : undefined
+    input.blocks,
+    inferPrivacyDate
   );
   if (!bulkData) {
     return { ok: false, reason: 'invalid_bulk_data' };

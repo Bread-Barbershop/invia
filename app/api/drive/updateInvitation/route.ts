@@ -10,8 +10,9 @@ import { PersistedEditorBlock } from '@/shared/types/block';
 import {
   DEFAULT_INVITATION_BGM,
   normalizeEditorInvitationBgm,
-  withoutLegacyBgmBlocks,
 } from '@/shared/utils/invitationBgm';
+import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
+import { withoutLegacyInvitationSettingsBlocks } from '@/shared/utils/invitationSettingsBlocks';
 
 import {
   downloadFiles,
@@ -109,9 +110,16 @@ export async function GET(
     if (!bgm) {
       throw new Error('저장된 초대장 데이터를 불러오지 못했습니다.');
     }
+    const bulkData = fileContent.bulkData;
+    const invitationEffects = normalizeInvitationEffects(
+      bulkData?.invitationEffects,
+      blocks
+    );
     responseData.config = {
-      bulkData: fileContent.bulkData,
-      blocks: withoutLegacyBgmBlocks(blocks),
+      bulkData: invitationEffects
+        ? { ...(bulkData ?? responseData.config.bulkData), invitationEffects }
+        : bulkData,
+      blocks: withoutLegacyInvitationSettingsBlocks(blocks),
       mainPoster: fileContent.mainPoster,
       bgm,
       invitationImage: fileContent.invitationImage,

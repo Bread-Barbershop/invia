@@ -17,10 +17,6 @@ export function isLegacyBgmBlock(
   return isJsonRecord(value) && value.component === 'bgm';
 }
 
-export function withoutLegacyBgmBlocks<T>(blocks: readonly T[]): T[] {
-  return blocks.filter(block => !isLegacyBgmBlock(block));
-}
-
 function isNullableString(value: unknown): value is string | null {
   return value === null || typeof value === 'string';
 }

@@ -7,6 +7,7 @@ import { MealMenuBlock } from '@/components/organisms/mealMenu/MealMenuBlock';
 import { MealMenuPreview } from '@/components/organisms/mealMenu/MealMenuPreview';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { EditorBlock } from '@/shared/types/block';
+import RightPanel from '@/widgets/editor/rightPanel/RightPanel';
 
 import AddPageButton from './AddPageButton';
 
@@ -26,6 +27,7 @@ function MenuEditor() {
     <>
       <MealMenuBlock blockInfo={block} id={block.id} />
       <MealMenuPreview blockInfo={block} />
+      <RightPanel />
     </>
   );
 }
@@ -50,7 +52,12 @@ describe('식사 메뉴 블록', () => {
   });
 
   it('기타의 식사 메뉴를 누르면 디자인 여덟 가지를 보고 원하는 디자인의 블록을 추가할 수 있다', () => {
-    render(<AddPageButton />);
+    render(
+      <>
+        <AddPageButton />
+        <RightPanel />
+      </>
+    );
     const addPage = screen.getByRole('button', { name: '+페이지 추가' });
     fireEvent.click(addPage);
     fireEvent.change(screen.getByPlaceholderText('블록 검색'), {
@@ -85,12 +92,20 @@ describe('식사 메뉴 블록', () => {
       props: { menuStyle: 'artDeco' },
     });
     expect(addPage).toHaveAttribute('aria-expanded', 'false');
+    const right = within(
+      screen.getByRole('region', { name: '식사 메뉴 디자인' })
+    );
+    expect(right.getAllByRole('button')).toHaveLength(8);
+    expect(
+      right.getByRole('button', { name: '아르데코 선택' })
+    ).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('요리와 코스를 옮긴 뒤 디자인을 바꿔도 서빙 순서가 저장되어 공유 화면에 표시된다', async () => {
     useEditorStore
       .getState()
       .addBlock('etc', 'mealMenu', 'menu', { menuStyle: 'tasting' });
+    useEditorStore.getState().selectedBlock('menu');
     const { unmount } = render(<MenuEditor />);
     fireEvent.click(screen.getAllByRole('button', { name: '+ 요리 추가' })[0]);
     fireEvent.change(screen.getAllByLabelText('요리 이름')[1], {
@@ -109,8 +124,17 @@ describe('식사 메뉴 블록', () => {
     courseHandle.focus();
     await user.keyboard('{ArrowUp}');
     expect(courseHandle).toHaveFocus();
-    fireEvent.click(screen.getByRole('combobox', { name: '디자인' }));
-    fireEvent.click(screen.getByRole('option', { name: '잉크 가든' }));
+    const left = within(screen.getByRole('region', { name: '식사 메뉴 편집' }));
+    expect(
+      left.queryByRole('combobox', { name: '디자인' })
+    ).not.toBeInTheDocument();
+    const right = within(
+      screen.getByRole('region', { name: '식사 메뉴 디자인' })
+    );
+    const design = right.getByRole('button', { name: '잉크 가든 선택' });
+    design.focus();
+    await user.keyboard('{Enter}');
+    expect(design).toHaveAttribute('aria-pressed', 'true');
 
     const expectedOrder = [
       '안심 스테이크',
@@ -165,6 +189,43 @@ describe('식사 메뉴 블록', () => {
     ).toEqual(expectedOrder);
   });
 
+  it('저장된 이전 식사 메뉴를 선택하면 디자인 카드를 표시하고 선택한 블록만 바꾼다', () => {
+    const { addBlock, selectedBlock } = useEditorStore.getState();
+    addBlock('etc', 'mealMenu', 'first-menu', { menuStyle: 'minimal' });
+    addBlock('etc', 'mealMenu', 'legacy-menu', {
+      menuStyle: undefined,
+      showCornerArt: false,
+      note: '알레르기 정보를 알려주세요.',
+    });
+    const [firstMenu, legacyMenu] = useEditorStore.getState().block;
+    selectedBlock('legacy-menu');
+    render(<RightPanel />);
+
+    const right = within(
+      screen.getByRole('region', { name: '식사 메뉴 디자인' })
+    );
+    expect(right.getByRole('button', { name: '클래식 선택' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(useEditorStore.getState().block[1]).toBe(legacyMenu);
+
+    const design = right.getByRole('button', { name: '비스트로 선택' });
+    fireEvent.click(design);
+    expect(design).toHaveAttribute('aria-pressed', 'true');
+    expect(useEditorStore.getState().block).toEqual([
+      firstMenu,
+      {
+        ...legacyMenu,
+        props: {
+          ...legacyMenu.props,
+          menuStyle: 'bistro',
+          showCornerArt: false,
+        },
+      },
+    ]);
+  });
+
   it('추가한 테두리 장식을 편집 화면에서 끌 수 있다', () => {
     useEditorStore
       .getState()
@@ -193,15 +254,21 @@ describe('식사 메뉴 블록', () => {
         menuStyle: 'ribbon',
         showCornerArt: false,
       });
+      useEditorStore.getState().selectedBlock('menu');
       render(<MenuEditor />);
-      const design = screen.getByRole('combobox', { name: '디자인' });
+      const right = within(
+        screen.getByRole('region', { name: '식사 메뉴 디자인' })
+      );
       const artwork = screen.getByRole('checkbox', { name: '테두리 장식' });
       const preview = screen.getByRole('article', { name: '식사 메뉴' });
-      expect(design).toHaveTextContent('리본과 별 (장식 없음)');
+      expect(
+        right.getByRole('button', { name: '리본과 별 선택' })
+      ).toHaveAttribute('aria-pressed', 'true');
       expect(artwork).not.toBeChecked();
 
-      fireEvent.click(design);
-      fireEvent.click(screen.getByRole('option', { name: designName }));
+      fireEvent.click(
+        right.getByRole('button', { name: `${designName} 선택` })
+      );
       expect(artwork).toBeChecked();
       expect(preview).toHaveAttribute('data-menu-style', menuStyle);
       expect(preview).toHaveAttribute('data-corner-art', 'true');
@@ -209,8 +276,7 @@ describe('식사 메뉴 블록', () => {
       fireEvent.click(artwork);
       expect(preview).toHaveAttribute('data-corner-art', 'false');
       expect(preview).toHaveAttribute('data-menu-style', menuStyle);
-      fireEvent.click(design);
-      fireEvent.click(screen.getByRole('option', { name: '미니멀' }));
+      fireEvent.click(right.getByRole('button', { name: '미니멀 선택' }));
       expect(
         screen.queryByRole('checkbox', { name: '테두리 장식' })
       ).not.toBeInTheDocument();
