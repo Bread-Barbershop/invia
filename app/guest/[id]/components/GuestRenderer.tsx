@@ -17,13 +17,10 @@ import {
   InvitationVisualEffects,
   type InvitationOpeningPoster,
 } from '@/components/organisms/visualEffects/VisualEffectsPreview';
-import readingStyles from '@/features/invitation/reading/InvitationReadingMode.module.css';
-import { readingFontSize } from '@/features/invitation/reading/readingFontSize';
+import { InvitationReadingBody } from '@/features/invitation/reading/InvitationReadingMode';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
 import { blockRegistry } from '@/shared/data/registry/registry';
 import { getFontFaces } from '@/shared/fonts/fontRegistry';
-import { InvitationStyleProvider } from '@/shared/hooks/InvitationStyleContext';
-import { cn } from '@/shared/utils/cn';
 import { usesDarkInvitationCards } from '@/shared/utils/invitationBackgroundColor';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
 
@@ -121,103 +118,92 @@ function GuestRenderer({
     [blocks, bulkData, renderHints]
   );
 
-  const readingTitle = largeText
-    ? { ...titleData, fontSize: readingFontSize(titleData.fontSize, 26) }
-    : titleData;
-  const readingBody = largeText
-    ? { ...bodyData, fontSize: readingFontSize(bodyData.fontSize, 20) }
-    : bodyData;
   return (
-    <InvitationStyleProvider
-      titleData={readingTitle}
-      bodyData={readingBody}
+    <InvitationReadingBody
+      titleData={titleData}
+      bodyData={bodyData}
       largeText={largeText}
+      ref={readingBodyRef}
+      data-invitation-dark={darkCards || undefined}
     >
-      <div
-        ref={readingBodyRef}
-        className={cn('flex flex-col', largeText && readingStyles.largeBody)}
-        data-invia-large-text={largeText || undefined}
-        data-invitation-dark={darkCards || undefined}
-      >
-        {fontFaceStyles && <style>{fontFaceStyles}</style>}
-        {effects && (
-          <InvitationVisualEffects
-            effects={effects}
-            backgroundColor={bulkData.backgroundColor}
-            openingVisitKey={checklistStorageScope}
-            {...openingPoster}
-          />
-        )}
-        {blocks.map(block => {
-          if (!isBlockEnabled(block.component)) return null;
-          if (isGuestPage && !hasGuestBlockContent(block)) return null;
-          const registryItem =
-            blockRegistry[block.component as keyof typeof blockRegistry];
+      {fontFaceStyles && <style>{fontFaceStyles}</style>}
+      {effects && (
+        <InvitationVisualEffects
+          effects={effects}
+          backgroundColor={bulkData.backgroundColor}
+          openingVisitKey={checklistStorageScope}
+          {...openingPoster}
+        />
+      )}
+      {blocks.map(block => {
+        if (!isBlockEnabled(block.component)) return null;
+        if (isGuestPage && !hasGuestBlockContent(block)) return null;
+        const registryItem =
+          blockRegistry[block.component as keyof typeof blockRegistry];
 
-          if (!registryItem || !registryItem.viewComponent) return null;
+        if (!registryItem || !registryItem.viewComponent) return null;
 
-          const View = registryItem.viewComponent as React.ComponentType<{
-            blockInfo: GuestRendererBlock;
-            className?: string;
-            isGuestPage?: boolean;
-            hideActions?: boolean;
-            checklistStorageScope?: string;
-          }>;
+        const View = registryItem.viewComponent as React.ComponentType<{
+          blockInfo: GuestRendererBlock;
+          className?: string;
+          isGuestPage?: boolean;
+          hideActions?: boolean;
+          checklistStorageScope?: string;
+        }>;
 
-          const hideActions =
-            block.component === 'account'
-              ? activePrivacyFields?.includes('account')
-              : ['phone', 'place'].includes(block.component) &&
-                activePrivacyFields?.includes('phone');
-          const view = block.privacyPlaceholder ? (
-            <GuestPrivacyNotice kind={block.privacyPlaceholder} />
-          ) : (
-            <>
-              {block.privacyMediaHidden && <GuestPrivacyNotice kind="photo" />}
-              <View
-                blockInfo={block}
-                className=""
-                {...(hideActions ? { hideActions: true } : {})}
-                {...(isGuestPage &&
-                block.component === 'checklist' &&
-                checklistStorageScope
-                  ? { checklistStorageScope }
-                  : {})}
-                {...(isGuestPage &&
-                GUEST_PAGE_PROP_COMPONENTS.has(block.component)
-                  ? { isGuestPage: true }
-                  : {})}
-              />
-            </>
-          );
-          return (
-            <ScrollFadeIn
-              key={block.id}
-              className="w-full"
-              {...scrollAnimation}
-              animationType={
-                getBlockEntrance(block.component, block.props) ??
-                scrollAnimation.animationType
-              }
-            >
-              {renderBlock ? (
-                renderBlock(block, view)
-              ) : (
-                <InvitationChapter
-                  component={block.component}
-                  collectionStyle={getCollectionStyle(block.props)}
-                  sectionStyle={getBlockSectionStyle(block.props)}
-                  defaultStyle={bulkData.sectionStyle}
-                  titleColor={getBlockTitleColor(block.props)}
-                >
-                  {view}
-                </InvitationChapter>
-              )}
-            </ScrollFadeIn>
-          );
-        })}
-      </div>
-    </InvitationStyleProvider>
+        const hideActions =
+          block.component === 'account'
+            ? activePrivacyFields?.includes('account')
+            : ['phone', 'place'].includes(block.component) &&
+              activePrivacyFields?.includes('phone');
+        const view = block.privacyPlaceholder ? (
+          <GuestPrivacyNotice kind={block.privacyPlaceholder} />
+        ) : (
+          <>
+            {block.privacyMediaHidden && <GuestPrivacyNotice kind="photo" />}
+            <View
+              blockInfo={block}
+              className=""
+              {...(hideActions ? { hideActions: true } : {})}
+              {...(isGuestPage &&
+              block.component === 'checklist' &&
+              checklistStorageScope
+                ? { checklistStorageScope }
+                : {})}
+              {...(isGuestPage &&
+              GUEST_PAGE_PROP_COMPONENTS.has(block.component)
+                ? { isGuestPage: true }
+                : {})}
+            />
+          </>
+        );
+        return (
+          <ScrollFadeIn
+            key={block.id}
+            className="w-full"
+            {...scrollAnimation}
+            animationType={
+              getBlockEntrance(block.component, block.props) ??
+              scrollAnimation.animationType
+            }
+          >
+            {renderBlock ? (
+              renderBlock(block, view)
+            ) : (
+              <InvitationChapter
+                component={block.component}
+                collectionStyle={getCollectionStyle(block.props)}
+                sectionStyle={getBlockSectionStyle(block.props)}
+                defaultStyle={bulkData.sectionStyle}
+                titleColor={getBlockTitleColor(block.props)}
+              >
+                {view}
+              </InvitationChapter>
+            )}
+          </ScrollFadeIn>
+        );
+      })}
+    </InvitationReadingBody>
   );
 }
 
