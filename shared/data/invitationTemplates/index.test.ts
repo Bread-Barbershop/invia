@@ -130,9 +130,9 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     expect(INVITATION_TEMPLATES.map(item => item.id)).toEqual(
       SHOWCASE_INVITATIONS.map(item => item.id)
     );
-    expect(getInvitationTemplates('all')).toHaveLength(69);
+    expect(getInvitationTemplates('all')).toHaveLength(70);
     expect(getInvitationTemplates('wedding')).toHaveLength(16);
-    expect(getInvitationTemplates('seminar')).toHaveLength(14);
+    expect(getInvitationTemplates('seminar')).toHaveLength(15);
     expect(getInvitationTemplates('birthday')).toHaveLength(12);
     expect(getInvitationTemplates('firstBirthday')).toHaveLength(11);
     expect(getInvitationTemplates('bridalShower')).toHaveLength(5);
