@@ -1,6 +1,15 @@
 // 홈 쇼케이스 본문 사진 — 저장소 용량을 늘리지 않도록 Google Drive에서 바로 불러온다.
 // 파일은 Drive의 invia-showcase-images 폴더(링크 공개)에 있고, 앱의 Image 컴포넌트가 그대로 렌더링한다.
 export const SHOWCASE_PHOTOS = {
+  // 홈파티 · 겨울 살롱 (showcase-75)
+  salonCover: '/images/showcase/salon-cover.webp',
+  salonKeys: '/images/showcase/salon-keys.webp',
+  salonPiano: '/images/showcase/salon-piano.webp',
+  salonTable: '/images/showcase/salon-table.webp',
+  salonString: '/images/showcase/salon-string.webp',
+  salonPlayer: '/images/showcase/salon-player.webp',
+  salonBread: '/images/showcase/salon-bread.webp',
+  salonPortrait: '/images/showcase/salon-portrait.webp',
   alpineCabin: 'https://lh3.googleusercontent.com/d/1kk2vAHujHeGFsipUNqoxsfN7r8uuPV0B',
   alpineCouple: 'https://lh3.googleusercontent.com/d/1jQv6xvrz5er39s4uCCPu5WEQ9V8up7J7',
   alpineFlowers: 'https://lh3.googleusercontent.com/d/1mgIx-az3LOOkgTuqGnFT8J6AgMZ6jhhr',
