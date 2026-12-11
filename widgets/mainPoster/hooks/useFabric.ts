@@ -4,6 +4,11 @@ import { useCallback, useRef, useState } from 'react';
 
 import { useConfirm } from '@/shared/hooks/useConfirm';
 
+import {
+  configurePosterSticker,
+  isPosterSticker,
+  posterStickerInstanceId,
+} from '../stickers/fabricSticker';
 import { ActiveObject } from '../types/fabric';
 import { containsFrameTarget, isFrameTarget } from '../utils/imageSlot';
 import { POSTER_BACKGROUND_VERSION } from '../utils/legacyPosterBackground';
@@ -80,6 +85,7 @@ export const useFabric = () => {
         'filters',
         'id',
         'name',
+        'stickerId',
         'isLocked',
         'fontSize',
         'fontFamily',
@@ -185,7 +191,11 @@ export const useFabric = () => {
 
           try {
             canvas.discardActiveObject();
-            deleteObjects(canvas, activeObjects);
+            if (activeObjects.some(isPosterSticker)) {
+              canvas.remove(...activeObjects);
+            } else {
+              deleteObjects(canvas, activeObjects);
+            }
           } finally {
             isDeleting.current = false;
           }
@@ -250,7 +260,7 @@ export const useFabric = () => {
       return;
     }
 
-    const cloned = await activeObject.clone();
+    const cloned = await activeObject.clone(['stickerId']);
     setClipboard(cloned);
   }, [canvas]);
 
@@ -258,7 +268,7 @@ export const useFabric = () => {
     if (!clipboard || !canvas) return;
     isUpdating.current = true;
 
-    const cloned = await clipboard.clone();
+    const cloned = await clipboard.clone(['stickerId']);
     if (!cloned) return;
 
     const dx = 10;
@@ -271,6 +281,10 @@ export const useFabric = () => {
       const pasted: FabricObject[] = [];
 
       cloned.forEachObject(obj => {
+        if (isPosterSticker(obj)) {
+          obj.set('id', posterStickerInstanceId());
+          configurePosterSticker(obj);
+        }
         obj.set({
           left: (obj.left ?? 0) + dx,
           top: (obj.top ?? 0) + dy,
@@ -294,6 +308,10 @@ export const useFabric = () => {
     }
 
     // 단일 객체
+    if (isPosterSticker(cloned)) {
+      cloned.set('id', posterStickerInstanceId());
+      configurePosterSticker(cloned);
+    }
     cloned.set({
       left: (cloned.left ?? 0) + dx,
       top: (cloned.top ?? 0) + dy,
@@ -407,6 +425,10 @@ export const useFabric = () => {
       }
 
       canvas?.requestRenderAll();
+      if (isPosterSticker(activeObject)) {
+        setActiveInfo(info => ({ ...info, isLocked: true }));
+        canvas.fire('object:modified', { target: activeObject });
+      }
       saveHistory();
     },
     [canvas, saveHistory]
@@ -445,6 +467,10 @@ export const useFabric = () => {
       }
 
       canvas?.requestRenderAll();
+      if (isPosterSticker(activeObject)) {
+        setActiveInfo(info => ({ ...info, isLocked: false }));
+        canvas.fire('object:modified', { target: activeObject });
+      }
       saveHistory();
     },
     [canvas, saveHistory]
@@ -530,7 +556,7 @@ export const useFabric = () => {
       ];
 
       const handleHistory = () => {
-        if (isRestoringCanvasState.current) return;
+        if (isRestoringCanvasState.current || isDeleting.current) return;
         saveHistory();
       };
 
@@ -558,6 +584,7 @@ export const useFabric = () => {
         evented: !isBackground,
         selectable: !isBackground,
       });
+      if (isPosterSticker(obj)) configurePosterSticker(obj);
     });
   }, []);
 
@@ -672,6 +699,7 @@ export const useFabric = () => {
       'filters',
       'id',
       'name',
+      'stickerId',
       'isLocked',
       'lockMovementX',
       'lockMovementY',

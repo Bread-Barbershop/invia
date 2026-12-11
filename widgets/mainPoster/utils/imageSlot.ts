@@ -7,6 +7,7 @@ import {
   isPointInsideSlotFrameBounds,
 } from '../slot/frameGeometry';
 import { getSlotMeta as readSlotMeta } from '../slot/objectFields';
+import { isPosterSticker } from '../stickers/fabricSticker';
 import { FabricObjectWithLock } from '../types/fabric';
 
 import type { ImageSlotMeta } from '../slot/types';
@@ -134,6 +135,8 @@ export const isBackgroundImage = (target: unknown): target is FabricImage => {
 };
 
 export const getImagePanelMode = (target: unknown): ImagePanelMode => {
+  if (isPosterSticker(target)) return null;
+
   if (isBackgroundImage(target)) {
     return 'background-image';
   }
