@@ -3113,9 +3113,12 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         template: 'galleryType4',
         ratio: '4:3',
         images: [
-          SHOWCASE_PHOTOS.gardenCover,
+          SHOWCASE_PHOTOS.gardenWalk,
+          SHOWCASE_PHOTOS.gardenBouquet,
           SHOWCASE_PHOTOS.gardenAisle,
+          SHOWCASE_PHOTOS.gardenWall,
           SHOWCASE_PHOTOS.gardenRings,
+          SHOWCASE_PHOTOS.gardenSunlight,
         ],
       },
       {

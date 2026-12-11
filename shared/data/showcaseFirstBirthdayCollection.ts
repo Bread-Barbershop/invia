@@ -1330,8 +1330,11 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
         ratio: '4:3',
         images: [
           SHOWCASE_PHOTOS.ieunDoljabi,
+          SHOWCASE_PHOTOS.ieunGaze,
           SHOWCASE_PHOTOS.ieunTable,
+          SHOWCASE_PHOTOS.ieunHands,
           SHOWCASE_PHOTOS.ieunWindow,
+          SHOWCASE_PHOTOS.ieunSofa,
         ],
       },
       {

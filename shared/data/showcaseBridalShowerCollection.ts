@@ -602,8 +602,11 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
         ratio: '4:3',
         images: [
           SHOWCASE_PHOTOS.champagneToast,
+          SHOWCASE_PHOTOS.champagneLounge,
           SHOWCASE_PHOTOS.champagneTable,
+          SHOWCASE_PHOTOS.champagneWindow,
           SHOWCASE_PHOTOS.champagneVanity,
+          SHOWCASE_PHOTOS.champagneCake,
         ],
       },
       {
