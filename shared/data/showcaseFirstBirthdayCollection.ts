@@ -1250,4 +1250,212 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
       },
     ],
   },
+  {
+    name: '이든이의 첫 봄',
+    description:
+      '연희동 마당집에서 여는 이든이의 첫돌. 세이지와 크림, 엄마 품에 안긴 채 시작하는 작은 잔치.',
+    tags: ['돌잔치', '첫돌', '가족', '봄'],
+    palette: ['#F4F1E6', '#7C8B6F', '#3A3B31'],
+    eyebrow: 'FIRST BIRTHDAY',
+    heading: '이든이의 첫 봄',
+    date: '2028-06-10',
+    time: '11:30',
+    venue: '연희동 마당집 · 마당과 거실',
+    venueAddress: '서울 서대문구 연희로11길 24',
+    venueLat: 37.5698,
+    venueLng: 126.929,
+    font: '고운 바탕',
+    bodyFont: '나눔 스퀘어 네오',
+    sectionStyle: 'paper',
+    id: 'showcase-78',
+    type: 'firstBirthday',
+    message: [
+      '6월 10일 토요일 오전 열한 시 반, 이든이의 첫돌을 맞아 연희동 집 마당에 작은 상을 차립니다.',
+      '마당에는 돗자리를 펴고, 거실에는 밥상을 놓습니다. 열두 시쯤 돌잡이를 하고 그 뒤로는 천천히 먹고 이야기하는 시간이에요.',
+      '이든이는 사람 많은 걸 좋아합니다. 오시면 한 번씩 안아 주세요. 낯을 가려도 잠깐이면 웃어요.',
+      '6월 초라 마당에 해가 좀 있습니다. 모자 하나 챙기시면 좋습니다.',
+    ],
+    sections: [
+      {
+        component: 'greeting',
+        paragraphLayout: 'letter',
+      },
+      {
+        component: 'myChild',
+        title: '오늘 한 살이 된 이든이',
+        name: '이든',
+        birthday: '2027.06.10',
+        message:
+          '밤에만 자던 아이가 이제 낮잠도 잡니다. 오늘은 그 작은 손으로 무엇을 집을지 봐 주세요.',
+        image: SHOWCASE_PHOTOS.ieunWindow,
+      },
+      {
+        component: 'calendar',
+        title: '첫돌 잔칫날',
+        template: 'calendarType1',
+      },
+      {
+        component: 'timeline',
+        title: '마당의 잔치 순서',
+        items: [
+          {
+            time: '11:30',
+            title: '도착과 차 한 잔',
+            description: '마당에 앉아 두었다가, 상을 차리면 함께 들어옵니다.',
+          },
+          {
+            time: '12:00',
+            title: '돌잡이',
+            description:
+              '붓, 실타래, 쌀, 마이크를 놓아 둡니다. 무엇을 먼저 잡는지 다 같이 지켜봐 주세요.',
+          },
+          {
+            time: '12:40',
+            title: '점심',
+            description: '거실 밥상과 마당 상에 나눠 앉습니다.',
+          },
+          {
+            time: '14:00',
+            title: '사진과 산책',
+            description:
+              '마당에서 한 장 찍고, 가까운 사람들끼리 연희동 골목을 걷습니다.',
+          },
+        ],
+      },
+      {
+        component: 'gallery',
+        title: '이든이의 열두 달',
+        subTitle: 'FIRST YEAR',
+        template: 'galleryType3',
+        ratio: '4:3',
+        images: [
+          SHOWCASE_PHOTOS.ieunDoljabi,
+          SHOWCASE_PHOTOS.ieunTable,
+          SHOWCASE_PHOTOS.ieunWindow,
+        ],
+      },
+      {
+        component: 'mealMenu',
+        title: '점심상',
+        subtitle: 'At Our Table',
+        style: 'minimal',
+        courses: [
+          {
+            name: '상에 올라가는 것',
+            dishes: [
+              { name: '미역국', description: '이든이 몫은 따로, 싱겁게 끓입니다.' },
+              {
+                name: '잡채와 계란말이',
+                description: '아이가 손으로 집어도 되는 것들로 골랐습니다.',
+              },
+            ],
+          },
+          {
+            name: '마당에서',
+            dishes: [
+              { name: '숯불에 구운 버섯과 채소' },
+              { name: '수박과 복숭아' },
+            ],
+          },
+          {
+            name: '디저트',
+            dishes: [
+              {
+                name: '백설기와 케이크',
+                description: '백설기는 이든이네 할머니가 새벽에 찌셨습니다.',
+              },
+            ],
+          },
+        ],
+        note: '아이 먹거리는 따로 빼 두었습니다. 알레르기가 있으면 미리 알려 주세요.',
+      },
+      {
+        component: 'myFamily',
+        title: '이든이네 가족',
+        members: [
+          { relation: '엄마', name: '서연' },
+          { relation: '아빠', name: '도현' },
+          { relation: '할머니', name: '정자' },
+          { relation: '외할머니', name: '미숙' },
+        ],
+        message:
+          '네 사람이 번갈아 안고, 하루 종일 웃었습니다. 오늘은 그 표정들을 사진으로 남기려 합니다.',
+      },
+      {
+        component: 'notice',
+        title: '알아두실 점',
+        heading: '아이와 마당, 그리고 사진',
+        preset: 'shooting',
+        message: [
+          {
+            label: '사진',
+            body: '마음껏 찍어 주세요. 사진은 나중에 한 번에 모아 보내 드립니다.',
+          },
+          {
+            label: '아이',
+            body: '돌잡이 뒤에는 이든이가 낮잠을 자러 들어갑니다. 그때부터는 어른들 시간이에요.',
+          },
+          {
+            label: '마당',
+            body: '잔디에 앉으실 분은 편한 바지를 권합니다. 돗자리는 저희가 준비합니다.',
+          },
+        ],
+        image: SHOWCASE_PHOTOS.ieunTable,
+      },
+      {
+        component: 'place',
+        title: '오시는 곳',
+        detail: '· 대문 옆 작은 문으로 들어오시면 됩니다',
+      },
+      {
+        component: 'transportation',
+        title: '오시는 길',
+        subwayLine: '3호선',
+        subwayStation: '홍제역',
+        subwayExit: '4번 출구',
+        subwayWalk:
+          '홍제역 4번 출구에서 연희로를 따라 12분. 아이와 함께라면 버스를 권합니다.',
+        busRoutes: '연희동성당 정류장 · 7017, 7713',
+        parkingHours: '골목 안에는 세울 곳이 없습니다.',
+        alternativeParking: '연희동 공영주차장 (도보 6분, 유료)',
+      },
+      {
+        component: 'account',
+        title: '마음 전하실 곳',
+        message:
+          '선물은 사양합니다. 오셔서 한 잔 드시는 것으로 충분해요. 그래도 마음을 전하고 싶으시다면 계좌만 적어 둡니다.',
+        groups: [
+          {
+            name: '이든이 부모',
+            accounts: [
+              { name: '서연', bank: '국민은행', account: '012-24-0391-774' },
+            ],
+          },
+        ],
+      },
+      {
+        component: 'checklist',
+        title: '오시기 전에',
+        description: '상과 자리를 세려고 미리 여쭙습니다.',
+        items: [
+          {
+            label: '참석 여부',
+            note: '5월 31일까지 알려 주세요. 어른 수만 세면 됩니다.',
+          },
+          {
+            label: '아이 용품',
+            note: '아이와 함께 오시면 기저귀와 물병을 챙겨 주세요. 방 하나는 비워 둡니다.',
+          },
+          {
+            label: '주차',
+            note: '골목에는 세울 곳이 없습니다. 아래 오시는 길을 봐 주세요.',
+          },
+        ],
+      },
+      {
+        component: 'closingComment',
+        message: '이든이가 잠들기 전에 오세요. 열한 시 반이면 막 깨어 있을 거예요. — 서연 · 도현',
+      },
+    ],
+  },
 ];

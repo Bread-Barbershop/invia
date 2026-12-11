@@ -19,6 +19,21 @@ export const SHOWCASE_PHOTOS = {
   baekilHanok: '/images/showcase/baekil-hanok.webp',
   baekilBooties: '/images/showcase/baekil-booties.webp',
   baekilTea: '/images/showcase/baekil-tea.webp',
+  // 브라이덜 샤워 「자정까지, 샴페인」
+  champagneCover: '/images/showcase/champagne-cover.webp',
+  champagneToast: '/images/showcase/champagne-toast.webp',
+  champagneTable: '/images/showcase/champagne-table.webp',
+  champagneVanity: '/images/showcase/champagne-vanity.webp',
+  // 돌잔치 「이든이의 첫 봄」
+  ieunCover: '/images/showcase/ieun-cover.webp',
+  ieunDoljabi: '/images/showcase/ieun-doljabi.webp',
+  ieunTable: '/images/showcase/ieun-table.webp',
+  ieunWindow: '/images/showcase/ieun-window.webp',
+  // 모바일 청첩장 「정원에서, 오후 네 시」
+  gardenCover: '/images/showcase/garden-cover.webp',
+  gardenWalk: '/images/showcase/garden-walk.webp',
+  gardenAisle: '/images/showcase/garden-aisle.webp',
+  gardenRings: '/images/showcase/garden-rings.webp',
   b1GardenBench:
     'https://lh3.googleusercontent.com/d/1WjACLAl2YXLZcVihF9XNRoypCQv3mYjh',
   b1GardenBride:

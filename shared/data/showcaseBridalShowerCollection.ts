@@ -512,4 +512,230 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
       },
     ],
   },
+  {
+    name: '자정까지, 샴페인',
+    description:
+      '한남동 스위트룸에서 여는 검은 드레스와 샴페인의 밤. 결혼을 앞둔 서연을 위한 열두 자리.',
+    tags: ['브라이덜 샤워', '나이트 파티', '샴페인', '친구 모임'],
+    palette: ['#1A0F13', '#C9A227', '#F6EDE2'],
+    eyebrow: 'A CHAMPAGNE NIGHT',
+    heading: '자정까지, 샴페인',
+    date: '2027-03-13',
+    time: '19:30',
+    venue: '한남동 아틀리에 스위트 · 12층',
+    venueAddress: '서울 용산구 이태원로54길 12',
+    venueLat: 37.5345,
+    venueLng: 127.0012,
+    font: '고운 바탕',
+    bodyFont: '나눔 스퀘어 네오',
+    sectionStyle: 'plain',
+    id: 'showcase-77',
+    type: 'bridalShower',
+    message: [
+      '3월 13일 토요일 저녁 일곱 시 반, 한남동 호텔 열두 층 스위트룸을 하루 빌렸습니다. 5월에 결혼하는 서연을 위해 친구 열둘이 모이는 자리예요.',
+      '드레스 코드는 검정과 골드입니다. 짧은 드레스도 검정 니트도 좋으니, 한 가지만 반짝여 주세요. 신발은 편한 것으로 오셔도 됩니다.',
+      '샴페인은 첫 잔부터 마지막 잔까지 계속 채워 둡니다. 술이 약하시면 무알코올로 따로 준비해 두었어요. 늦게 오셔도 자리는 남겨 두었습니다.',
+      '열두 시에 케이크를 자르고, 그 전에 서연에게 한 줄씩 말해 주세요. 편지는 쓰지 않으셔도 됩니다. 그 자리에서 말로 해 주세요.',
+    ],
+    sections: [
+      {
+        component: 'greeting',
+        paragraphLayout: 'letter',
+      },
+      {
+        component: 'picture',
+        title: '열두 층, 문을 열면',
+        image: SHOWCASE_PHOTOS.champagneVanity,
+        caption:
+          '화장대 불은 켜 두었습니다. 드레스 고칠 곳이 있으면 이 방에서 하세요.',
+      },
+      {
+        component: 'calendar',
+        title: '날짜',
+        template: 'calendarType5',
+      },
+      {
+        component: 'countdown',
+        title: '건배까지',
+        eventDateTime: '2027-03-13T19:30',
+        onDayMessage: '오늘 밤입니다. 열두 층에서 기다릴게요.',
+        afterMessage: '함께 건배해 주셔서 고맙습니다.',
+      },
+      {
+        component: 'timeline',
+        title: '밤의 순서',
+        items: [
+          {
+            time: '19:30',
+            title: '도착과 첫 잔',
+            description:
+              '문 앞에서 이름을 말하지 않으셔도 됩니다. 초인종을 누르면 바로 열어 드려요.',
+          },
+          {
+            time: '20:30',
+            title: '저녁',
+            description: '한 상으로 차립니다. 자리는 그때그때 비는 곳에 앉으세요.',
+          },
+          {
+            time: '21:30',
+            title: '조용한 퀴즈와 사진',
+            description:
+              '서연에 대해 얼마나 아는지, 종이 한 장으로 확인합니다. 틀려도 벌은 없어요.',
+          },
+          {
+            time: '22:30',
+            title: '케이크',
+            description: '초는 열두 개 대신 하나만 꽂습니다. 끄는 사람은 서연이에요.',
+          },
+          {
+            time: '23:30',
+            title: '마지막 건배',
+            description:
+              '자정 전에 한 번 더 잔을 채우고, 열두 시 반에 헤어집니다.',
+          },
+        ],
+      },
+      {
+        component: 'gallery',
+        title: '그날의 방',
+        template: 'galleryType5',
+        ratio: '4:3',
+        images: [
+          SHOWCASE_PHOTOS.champagneToast,
+          SHOWCASE_PHOTOS.champagneTable,
+          SHOWCASE_PHOTOS.champagneVanity,
+        ],
+      },
+      {
+        component: 'mealMenu',
+        title: '저녁상',
+        subtitle: 'Late Dinner',
+        style: 'bistro',
+        courses: [
+          {
+            name: '먼저',
+            dishes: [
+              {
+                name: '캐비어와 사워크림',
+                description: '블리니 위에 올려 한 입씩.',
+              },
+            ],
+          },
+          {
+            name: '저녁',
+            dishes: [
+              {
+                name: '트러플 크림 파스타',
+                description: '한 접시씩 따뜻하게 서빙합니다.',
+              },
+              {
+                name: '구운 채소와 부라타',
+                description: '식기 옆에 두고 천천히 집어 드세요.',
+              },
+            ],
+          },
+          {
+            name: '마무리',
+            dishes: [
+              {
+                name: '초콜릿 케이크',
+                description: '자정 직전에 자릅니다.',
+              },
+            ],
+          },
+        ],
+        note: '무알코올 샴페인과 탄산수를 따로 준비합니다. 다른 마실 것을 가져오셔도 좋습니다.',
+      },
+      {
+        component: 'dressCode',
+        title: '드레스 코드',
+        colors: ['#1A0F13', '#C9A227', '#F6EDE2'],
+        guidelines: [
+          '검정과 골드. 짧은 드레스도, 검정 니트와 슬랙스도 좋습니다.',
+          '한 가지만 반짝여 주세요. 귀걸이 하나, 작은 클러치 하나면 충분합니다.',
+        ],
+      },
+      {
+        component: 'place',
+        title: '오시는 곳',
+        detail: '· 12층, 엘리베이터에서 오른쪽 끝 문',
+      },
+      {
+        component: 'transportation',
+        title: '오시는 길',
+        subwayLine: '6호선',
+        subwayStation: '한강진역',
+        subwayExit: '2번 출구',
+        subwayWalk:
+          '한강진역 2번 출구에서 이태원로를 따라 8분. 밤에는 골목이 어두우니 천천히 오세요.',
+        busRoutes: '한남동 주민센터 정류장 · 110, 140',
+        parkingHours: '호텔 주차는 발렛만 됩니다(유료).',
+        alternativeParking:
+          '대신 지하철이나 택시를 권합니다. 열두 시가 넘으면 대리운전을 불러 드릴게요.',
+      },
+      {
+        component: 'notice',
+        title: '알아두실 점',
+        heading: '열두 자리, 한밤의 방',
+        preset: 'shooting',
+        message: [
+          {
+            label: '사진',
+            body: '찍고 싶은 만큼 찍으세요. 서연이 싫어하는 각도만 피하면 됩니다.',
+          },
+          {
+            label: '시간',
+            body: '열두 시 반에 방을 정리합니다. 다음 날 일정이 있으면 먼저 가셔도 괜찮습니다.',
+          },
+          {
+            label: '조용히',
+            body: '옆 방이 있어 목소리를 조금만 낮춰 주세요. 문은 닫아 두겠습니다.',
+          },
+        ],
+        image: SHOWCASE_PHOTOS.champagneTable,
+      },
+      {
+        component: 'checklist',
+        title: '오시기 전에',
+        description: '자리를 미리 잡아 두려고 여쭙습니다.',
+        items: [
+          {
+            label: '참석 여부',
+            note: '3월 6일까지 알려 주세요. 열두 자리가 차면 마감합니다.',
+          },
+          {
+            label: '드레스 코드',
+            note: '검정과 골드. 신발은 편한 것으로 오세요.',
+          },
+          {
+            label: '선물',
+            note: '준비하지 않으셔도 됩니다. 편지도 괜찮아요.',
+          },
+        ],
+      },
+      {
+        component: 'faq',
+        title: '자주 묻는 질문',
+        items: [
+          {
+            question: '혼자 가도 괜찮을까요?',
+            answer:
+              '혼자 오시는 분이 넷입니다. 앉는 자리는 그 자리에서 정하니 편하게 오세요.',
+          },
+          {
+            question: '늦게 도착하면 어떻게 하나요?',
+            answer: '열두 시까지는 문을 열어 둡니다. 많이 늦으시면 미리 알려 주세요.',
+          },
+          {
+            question: '주차는 되나요?',
+            answer: '호텔 발렛만 됩니다. 대신 지하철이나 택시를 권합니다.',
+          },
+        ],
+      },
+      {
+        component: 'closingComment',
+        message: '문 열어 두고 기다릴게요. 늦어도 괜찮습니다. — 서연의 친구들',
+      },
+    ],
+  },
 ];

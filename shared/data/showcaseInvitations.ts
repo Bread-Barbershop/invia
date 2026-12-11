@@ -3020,6 +3020,233 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
       },
     ],
   },
+  {
+    type: 'wedding',
+    id: 'showcase-79',
+    name: '정원에서, 오후 네 시',
+    description:
+      '서울숲 정원 하우스에서 여는 서른 자리의 야외 예식. 아이보리와 올리브의 필름 무드.',
+    tags: ['야외 예식', '가든 웨딩', '스몰 웨딩', '필름'],
+    palette: ['#F6F2E9', '#6F7F5E', '#33372F'],
+    font: '고운 바탕',
+    bodyFont: '나눔 스퀘어 네오',
+    sectionStyle: 'paper',
+    eyebrow: 'OUR WEDDING',
+    heading: '정원에서, 오후 네 시',
+    date: '2027-05-22',
+    time: '16:00',
+    venue: '서울숲 가든하우스 · 야외 정원',
+    venueAddress: '서울 성동구 뚝섬로 273',
+    venueLat: 37.5445,
+    venueLng: 127.0372,
+    message: [
+      '도현과 서연이 5월 22일 토요일 오후 네 시, 서울숲 옆 정원에서 예식을 올립니다.',
+      '긴 의자 서른 개를 놓고, 두 사람이 서로의 이름을 부르는 짧은 예식을 하려고 합니다. 반지도, 서약도 준비한 만큼만 하겠습니다.',
+      '예식이 끝나면 마당에 상을 펴고 저녁을 나눕니다. 해가 질 때까지 천천히 앉아 계세요.',
+      '도현 · 서연',
+    ],
+    sections: [
+      {
+        component: 'greeting',
+        paragraphLayout: 'letter',
+      },
+      {
+        component: 'coupleIntroduction',
+        title: '두 사람',
+        groom: '도현',
+        bride: '서연',
+        story:
+          '도현은 나무를 다듬고, 서연은 그 나무로 만든 가구에 천을 덮습니다. 처음 만난 날도 가구 공방이었고, 두 번째 만난 날도 같은 자리였습니다. 오늘은 그 공방 마당에 의자를 놓습니다.',
+      },
+      {
+        component: 'picture',
+        title: '정원에 도착한 날',
+        image: SHOWCASE_PHOTOS.gardenWalk,
+        caption:
+          '예식장을 보러 온 날, 마당 끝까지 걸어 보고 바로 정했습니다. 나무가 많아 오후에도 그늘이 지더라고요.',
+      },
+      {
+        component: 'interview',
+        title: '한 가지만 물었습니다',
+        question: '프러포즈는 어땠나요?',
+        answer:
+          '특별한 건 없었어요. 같이 쓰던 작업대를 정리하다가 도현이 반지를 톱밥 사이에서 꺼냈습니다. 두 사람 다 웃음이 나서 한참 말을 못 했어요.',
+        image: SHOWCASE_PHOTOS.gardenRings,
+      },
+      {
+        component: 'calendar',
+        title: '예식 일시',
+        template: 'calendarType6',
+      },
+      {
+        component: 'timeline',
+        title: '그날의 순서',
+        items: [
+          {
+            time: '15:30',
+            title: '하객 맞이',
+            description:
+              '정원 입구에서 레몬수와 차를 드립니다. 자리는 따로 없으니 편한 곳에 앉으세요.',
+          },
+          {
+            time: '16:00',
+            title: '예식',
+            description: '두 사람이 마주 서서 서로의 이름을 부릅니다. 이십 분쯤 걸립니다.',
+          },
+          {
+            time: '16:40',
+            title: '축하주와 사진',
+            description: '마당에서 잔을 들고, 가족 사진부터 차례로 찍습니다.',
+          },
+          {
+            time: '18:00',
+            title: '저녁',
+            description:
+              '긴 테이블에 앉아 저녁을 먹습니다. 해가 지면 조명을 켜고 조금 더 앉아 있습니다.',
+          },
+        ],
+      },
+      {
+        component: 'gallery',
+        title: '정원의 오후',
+        subTitle: 'AN AFTERNOON IN THE GARDEN',
+        template: 'galleryType4',
+        ratio: '4:3',
+        images: [
+          SHOWCASE_PHOTOS.gardenCover,
+          SHOWCASE_PHOTOS.gardenAisle,
+          SHOWCASE_PHOTOS.gardenRings,
+        ],
+      },
+      {
+        component: 'mealMenu',
+        title: '저녁상',
+        subtitle: 'Garden Dinner',
+        style: 'garden',
+        courses: [
+          {
+            name: '먼저',
+            dishes: [
+              {
+                name: '제철 채소와 올리브 오일',
+                description: '마당에서 기른 허브를 조금 얹어 냅니다.',
+              },
+            ],
+          },
+          {
+            name: '저녁',
+            dishes: [
+              { name: '구운 생선과 감자' },
+              { name: '버섯 리조또', description: '채식으로 준비한 접시입니다.' },
+            ],
+          },
+          {
+            name: '마무리',
+            dishes: [
+              {
+                name: '레몬 케이크와 딸기',
+                description: '두 사람이 함께 자릅니다.',
+              },
+            ],
+          },
+        ],
+        note: '술은 마당 한쪽에 두고 각자 따라 마십니다. 못 드시는 분을 위해 무알코올도 준비합니다.',
+      },
+      {
+        component: 'dressCode',
+        title: '드레스 코드',
+        colors: ['#F6F2E9', '#6F7F5E', '#D9C9A8'],
+        guidelines: [
+          '아이보리, 올리브, 베이지 중 아무거나 편하게. 정해진 색은 없습니다.',
+          '잔디에 서실 일이 있으니 굽이 낮은 신발을 권합니다.',
+        ],
+      },
+      {
+        component: 'place',
+        title: '오시는 곳',
+        detail: '· 정원 안쪽, 나무 사이로 난 길을 따라 들어오세요',
+      },
+      {
+        component: 'transportation',
+        title: '오시는 길',
+        subwayLine: '수인분당선',
+        subwayStation: '서울숲역',
+        subwayExit: '3번 출구',
+        subwayWalk:
+          '서울숲역 3번 출구에서 뚝섬로를 따라 10분. 정문이 아니라 뒤쪽 작은 문으로 들어오시면 됩니다.',
+        busRoutes: '서울숲 정류장 · 2014, 2413',
+        parkingHours: '가든하우스 주차장에 열 대까지 무료로 세울 수 있습니다.',
+        alternativeParking:
+          '주말에는 서울숲 공영주차장이 일찍 차니, 가능하면 지하철을 권합니다.',
+      },
+      {
+        component: 'account',
+        title: '마음 전하실 곳',
+        message:
+          '축의금은 받지 않으려 했습니다. 그래도 마음을 전하고 싶어 하시는 분들이 있어 계좌만 적어 둡니다. 오셔서 함께해 주시는 것만으로 충분합니다.',
+        groups: [
+          {
+            name: '신랑 측',
+            accounts: [
+              { name: '도현', bank: '신한은행', account: '110-482-915472' },
+            ],
+          },
+          {
+            name: '신부 측',
+            accounts: [
+              { name: '서연', bank: '국민은행', account: '012-24-0391-774' },
+            ],
+          },
+        ],
+      },
+      {
+        component: 'notice',
+        title: '알아두실 점',
+        heading: '야외 예식이라',
+        preset: 'clothes',
+        message: [
+          {
+            label: '날씨',
+            body: '비가 오면 마당 옆 유리 온실로 자리를 옮깁니다. 당일 아침에 다시 알려 드릴게요.',
+          },
+          {
+            label: '자리',
+            body: '의자는 서른 개입니다. 앉을 자리는 따로 정해 두지 않았습니다.',
+          },
+          {
+            label: '사진',
+            body: '예식 중에는 조용히 한두 장만, 그 뒤로는 얼마든지 찍어 주세요.',
+          },
+        ],
+        image: SHOWCASE_PHOTOS.gardenAisle,
+      },
+      {
+        component: 'faq',
+        title: '자주 묻는 질문',
+        items: [
+          {
+            question: '아이와 함께 가도 되나요?',
+            answer:
+              '괜찮습니다. 마당에 아이들이 앉을 자리를 조금 낮게 준비해 두었습니다. 뛰어놀아도 됩니다.',
+          },
+          {
+            question: '몇 시까지 앉아 있어도 되나요?',
+            answer:
+              '아홉 시까지는 마당을 씁니다. 그 뒤에는 조용히 정리하니 편한 시간에 일어나세요.',
+          },
+          {
+            question: '주차 등록은 어떻게 하나요?',
+            answer:
+              '따로 하지 않으셔도 됩니다. 주차장 입구에서 이름만 말하면 안내해 드립니다.',
+          },
+        ],
+      },
+      {
+        component: 'closingComment',
+        message: '5월 22일, 정원에서 기다리겠습니다. 도현 · 서연',
+      },
+    ],
+  },
   ...firstBirthdayCollection,
   ...birthdayCollection,
   ...seminarCollection,

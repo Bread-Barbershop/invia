@@ -11,6 +11,7 @@ import hotelPajamaCover from '@/public/templates/thumbnails/bridalShower_02.webp
 import whiteRibbonCover from '@/public/templates/thumbnails/bridalShower_03.webp';
 import brunchShowerCover from '@/public/templates/thumbnails/bridalShower_04.webp';
 import candleShowerCover from '@/public/templates/thumbnails/bridalShower_05.webp';
+import champagneNightCover from '@/public/templates/thumbnails/bridalShower_06.webp';
 import popupOpeningCover from '@/public/templates/thumbnails/exhibition_01.webp';
 import bukchonCeramicCover from '@/public/templates/thumbnails/exhibition_02.webp';
 import hannamSalonCover from '@/public/templates/thumbnails/exhibition_03.webp';
@@ -24,6 +25,7 @@ import dinoCover from '@/public/templates/thumbnails/firstBirthday_08.webp';
 import postCover from '@/public/templates/thumbnails/firstBirthday_09.webp';
 import winterFirstBirthdayCover from '@/public/templates/thumbnails/firstBirthday_10.webp';
 import hundredDaysCover from '@/public/templates/thumbnails/firstBirthday_11.webp';
+import ieunSpringCover from '@/public/templates/thumbnails/firstBirthday_12.webp';
 import brunchCover from '@/public/templates/thumbnails/homeParty_01.webp';
 import jazzNightCover from '@/public/templates/thumbnails/homeParty_02.webp';
 import newHomeDinnerCover from '@/public/templates/thumbnails/homeParty_03.webp';
@@ -39,6 +41,7 @@ import letterCover from '@/public/templates/thumbnails/seminar_13.webp';
 import bookLaunchCover from '@/public/templates/thumbnails/seminar_14.webp';
 import winterGardenCover from '@/public/templates/thumbnails/wedding_16.webp';
 import bookshopWeddingCover from '@/public/templates/thumbnails/wedding_17.webp';
+import gardenWeddingCover from '@/public/templates/thumbnails/wedding_18.webp';
 import lastBottleCover from '@/public/templates/thumbnails/yearEnd_01.webp';
 import bye2026Cover from '@/public/templates/thumbnails/yearEnd_02.webp';
 import firstBrunchCover from '@/public/templates/thumbnails/yearEnd_03.webp';
@@ -101,6 +104,7 @@ export const showcaseItems = [
   { id: 'showcase-24', image: showcase24, alt: 'Showcase image 24' },
   { id: 'showcase-58', image: winterGardenCover },
   { id: 'showcase-64', image: kindergartenCover },
+  { id: 'showcase-79', image: gardenWeddingCover },
   { id: 'showcase-25', image: hanbokCover },
   { id: 'showcase-26', image: orchardCover },
   { id: 'showcase-27', image: seaCover },
@@ -110,6 +114,7 @@ export const showcaseItems = [
   { id: 'showcase-31', image: postCover },
   { id: 'showcase-48', image: winterFirstBirthdayCover },
   { id: 'showcase-63', image: hundredDaysCover },
+  { id: 'showcase-78', image: ieunSpringCover },
   { id: 'showcase-32', image: vinylCover },
   { id: 'showcase-33', image: citrusCover },
   { id: 'showcase-34', image: cinemaCover },
@@ -131,6 +136,7 @@ export const showcaseItems = [
   { id: 'showcase-46', image: hotelPajamaCover },
   { id: 'showcase-47', image: whiteRibbonCover },
   { id: 'showcase-50', image: brunchShowerCover },
+  { id: 'showcase-77', image: champagneNightCover },
   { id: 'showcase-51', image: exhibitionCover },
   { id: 'showcase-52', image: brunchCover },
   { id: 'showcase-53', image: jazzNightCover },
