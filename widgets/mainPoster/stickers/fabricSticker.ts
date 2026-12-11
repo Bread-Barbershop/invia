@@ -64,7 +64,8 @@ function getStickerSource({ id, column, row }: PosterStickerDefinition) {
 export function isPosterSticker(target: unknown): target is PosterSticker {
   return (
     target instanceof FabricImage &&
-    typeof (target as Partial<PosterSticker>).stickerId === 'string'
+    'stickerId' in target &&
+    typeof target.stickerId === 'string'
   );
 }
 
@@ -113,8 +114,8 @@ export function configurePosterSticker(sticker: PosterSticker) {
 
 export async function createPosterSticker(definition: PosterStickerDefinition) {
   const source = await getStickerSource(definition);
-  const image = await FabricImage.fromURL(source);
-  image.set({
+  const sticker = await FabricImage.fromURL(source);
+  sticker.set({
     id: posterStickerInstanceId(),
     stickerId: definition.id,
     name: definition.name,
@@ -122,7 +123,9 @@ export async function createPosterSticker(definition: PosterStickerDefinition) {
     originY: 'center',
     strokeWidth: 0,
   });
-  const sticker = image as PosterSticker;
+  if (!isPosterSticker(sticker)) {
+    throw new Error('Could not assign the poster sticker ID');
+  }
   const scale = stickerScale(sticker, 100);
   sticker.set({ scaleX: scale, scaleY: scale });
   configurePosterSticker(sticker);
