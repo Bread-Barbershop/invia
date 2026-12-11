@@ -26,7 +26,7 @@ export function OpeningCustomizationControls({
     >
       <h4
         id={headingId}
-        className="flex min-h-10 items-center text-xs font-semibold text-text-primary"
+        className="flex min-h-10 items-center text-xs font-semibold text-text-secondary"
       >
         오프닝 세부 설정
       </h4>
