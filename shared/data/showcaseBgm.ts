@@ -82,6 +82,7 @@ export const SHOWCASE_BGM: Readonly<Record<string, string>> = {
   'showcase-46': 'slow-burn-tonight', // 시티 호텔 파자마 파티
   'showcase-47': 'where-the-vows-bloom', // 화이트 리본 티파티
   'showcase-50': 'before-the-first-light', // 포레 온실 브런치 샤워
+  'showcase-76': 'in-the-arms-of-a-violin', // 온돌방의 저녁
   'showcase-70': 'quiet-step-to-forever', // 캔들라이트 브라이덜 샤워
 
   // 전시·마켓

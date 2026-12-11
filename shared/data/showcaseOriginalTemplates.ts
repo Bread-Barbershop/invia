@@ -253,6 +253,11 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
     'Prata',
   ]),
   'showcase-50': original('bridalShower_04', ['Pretendard', '고운 바탕']),
+  'showcase-76': original('bridalShower_06', [
+    '나눔 스퀘어 네오',
+    'Hahmlet',
+    '고운 바탕',
+  ]),
   'showcase-51': original('seminar_10', ['Pretendard', 'Noto Serif KR']),
   'showcase-52': original('homeParty_01', [
     'Cormorant Garamond',
