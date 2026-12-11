@@ -83,6 +83,11 @@ export const SHOWCASE_BGM: Readonly<Record<string, string>> = {
   'showcase-47': 'where-the-vows-bloom', // 화이트 리본 티파티
   'showcase-50': 'before-the-first-light', // 포레 온실 브런치 샤워
   'showcase-70': 'quiet-step-to-forever', // 캔들라이트 브라이덜 샤워
+  'showcase-77': 'slow-burn-tonight', // 자정까지, 샴페인
+
+  // 첫돌·웨딩
+  'showcase-78': 'little-star-parade', // 이든이의 첫 봄
+  'showcase-79': 'where-the-vows-bloom', // 정원에서, 오후 네 시
 
   // 전시·마켓
   'showcase-55': 'slow-afternoon-light', // 연무장길 오프닝 나이트
