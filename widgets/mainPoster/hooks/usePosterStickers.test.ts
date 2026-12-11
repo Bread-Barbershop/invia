@@ -10,7 +10,7 @@ import {
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 
 import { useFabricContext } from '../context/FabricContext';
-import { STICKER_SHEET } from '../stickers/catalog';
+import { STICKER_SHEETS } from '../stickers/catalog';
 import { getImagePanelMode } from '../utils/imageSlot';
 
 import { useFabric } from './useFabric';
@@ -20,6 +20,7 @@ jest.mock('../context/FabricContext', () => ({ useFabricContext: jest.fn() }));
 
 const sprite = 'data:image/webp;base64,YXJ0';
 const drawImage = jest.fn();
+const loadedSources: string[] = [];
 
 class MemoryCanvas extends Observable<CanvasEvents> {
   width = 375;
@@ -100,6 +101,7 @@ describe('포스터 스티커 캔버스', () => {
   beforeEach(() => {
     useEditorStore.getState().reset();
     useEditorStore.setState({ selectedId: 'mainPoster', activeTab: 'sticker' });
+    loadedSources.length = 0;
     const setSource = Object.getOwnPropertyDescriptor(
       HTMLImageElement.prototype,
       'src'
@@ -108,7 +110,10 @@ describe('포스터 스티커 캔버스', () => {
       .spyOn(HTMLImageElement.prototype, 'src', 'set')
       .mockImplementation(function (this: HTMLImageElement, url) {
         setSource?.call(this, url);
-        const width = url === STICKER_SHEET ? 1254 : 314;
+        loadedSources.push(url);
+        const width = Object.values<string>(STICKER_SHEETS).includes(url)
+          ? 1254
+          : 314;
         Object.defineProperties(this, {
           naturalWidth: { value: width, configurable: true },
           naturalHeight: { value: width, configurable: true },
@@ -170,6 +175,31 @@ describe('포스터 스티커 캔버스', () => {
       });
       expect(object).not.toHaveProperty('slot');
     }
+  });
+
+  it('새 시트 스티커는 해당 스프라이트 시트에서 잘라 추가한다', async () => {
+    const { stickers } = setup();
+
+    await act(() => stickers.current.add('navy-star'));
+
+    expect(loadedSources).toContain(STICKER_SHEETS.deep);
+    expect(drawImage).toHaveBeenCalledWith(
+      expect.any(HTMLImageElement),
+      627,
+      0,
+      314,
+      314,
+      0,
+      0,
+      314,
+      314
+    );
+    expect(stickers.current.selected).toEqual({
+      id: 'navy-star',
+      size: 100,
+      rotation: 0,
+      locked: false,
+    });
   });
 
   it('슬라이더 조작을 한 번만 기록하고 스티커 잠금, 삭제 및 되돌리기를 동기화한다', async () => {

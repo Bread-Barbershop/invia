@@ -45,19 +45,37 @@ describe('포스터 스티커 패널', () => {
       .mockReturnValue({ selected: null, ...actions });
   });
 
-  it('분류와 검색어로 16개 스티커를 찾고 선택한 스티커를 추가한다', async () => {
+  it('분류와 검색어로 스티커를 찾고 선택한 스티커를 추가한다', async () => {
     const user = userEvent.setup();
     render(<StickerPanel />);
     const cards = within(screen.getByRole('group', { name: '추가할 스티커' }));
-    expect(cards.getAllByRole('button')).toHaveLength(16);
+    expect(cards.getAllByRole('button')).toHaveLength(80);
 
-    await user.click(screen.getByRole('button', { name: '꽃·자연' }));
-    expect(cards.getAllByRole('button')).toHaveLength(5);
+    await user.click(screen.getByRole('button', { name: '수채화' }));
+    expect(cards.getAllByRole('button')).toHaveLength(31);
     const search = screen.getByRole('searchbox', { name: '스티커 검색' });
-    await user.type(search, '나비');
-    expect(cards.getAllByRole('button')).toHaveLength(1);
-    await user.click(cards.getByRole('button', { name: '파란 나비 추가' }));
-    expect(actions.add).toHaveBeenCalledWith('blue-butterfly');
+    await user.type(search, '라벤더');
+    expect(cards.getAllByRole('button')).toHaveLength(2);
+    await user.click(cards.getByRole('button', { name: '라벤더 스템 추가' }));
+    expect(actions.add).toHaveBeenCalledWith('lavender-stems');
+  });
+
+  it('색·질감 카테고리 칩으로 스티커 묶음을 전환한다', async () => {
+    const user = userEvent.setup();
+    render(<StickerPanel />);
+    const cards = within(screen.getByRole('group', { name: '추가할 스티커' }));
+    const counts = [
+      ['딥 포인트', 22],
+      ['파스텔·소프트', 36],
+      ['골드·빈티지', 19],
+      ['비비드', 18],
+      ['전체', 80],
+    ] as const;
+
+    for (const [category, count] of counts) {
+      await user.click(screen.getByRole('button', { name: category }));
+      expect(cards.getAllByRole('button')).toHaveLength(count);
+    }
   });
 
   it('슬라이더는 드래그나 키보드 입력을 마칠 때 변경 사항을 한 번 기록한다', () => {

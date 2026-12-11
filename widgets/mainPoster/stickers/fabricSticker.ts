@@ -5,7 +5,6 @@ import {
   STICKER_GRID_SIZE,
   STICKER_MAX_SIZE,
   STICKER_MIN_SIZE,
-  STICKER_SHEET,
   type STICKERS,
 } from './catalog';
 
@@ -14,18 +13,30 @@ import type { FabricImageWithLock } from '../types/fabric';
 type PosterStickerDefinition = (typeof STICKERS)[number];
 export type PosterSticker = FabricImageWithLock & { stickerId: string };
 
-let sheetRequest: Promise<HTMLImageElement> | undefined;
+const sheetRequests = new Map<string, Promise<HTMLImageElement>>();
 const stickerSources = new Map<string, Promise<string>>();
 
-function getStickerSource({ id, column, row }: PosterStickerDefinition) {
+function loadSheet(url: string) {
+  const cached = sheetRequests.get(url);
+  if (cached) return cached;
+  const request = util.loadImage(url).catch(error => {
+    sheetRequests.delete(url);
+    throw error;
+  });
+  sheetRequests.set(url, request);
+  return request;
+}
+
+function getStickerSource({
+  id,
+  imageUrl,
+  column,
+  row,
+}: PosterStickerDefinition) {
   const cached = stickerSources.get(id);
   if (cached) return cached;
 
-  sheetRequest ??= util.loadImage(STICKER_SHEET).catch(error => {
-    sheetRequest = undefined;
-    throw error;
-  });
-  const source = sheetRequest
+  const source = loadSheet(imageUrl)
     .then(sheet => {
       const gridWidth = sheet.naturalWidth / STICKER_GRID_SIZE;
       const gridHeight = sheet.naturalHeight / STICKER_GRID_SIZE;

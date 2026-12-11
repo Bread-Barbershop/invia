@@ -12,7 +12,6 @@ import {
   STICKER_GRID_SIZE,
   STICKER_MAX_SIZE,
   STICKER_MIN_SIZE,
-  STICKER_SHEET,
 } from '../../stickers/catalog';
 
 import styles from './StickerPanel.module.css';
@@ -48,7 +47,7 @@ function StickerSprite({
       aria-hidden="true"
       className={cn('aspect-square shrink-0 bg-no-repeat', className)}
       style={{
-        backgroundImage: `url(${STICKER_SHEET})`,
+        backgroundImage: `url(${sticker.imageUrl})`,
         backgroundPosition: `${sticker.column * step}% ${sticker.row * step}%`,
         backgroundSize: `${dimension}% ${dimension}%`,
       }}
@@ -191,7 +190,7 @@ export function StickerPanel() {
       <div
         role="group"
         aria-label="스티커 분류"
-        className="mt-2.5 mb-3 flex flex-wrap gap-1.5"
+        className={cn(styles.categories, 'mt-2.5 mb-3')}
       >
         {STICKER_CATEGORIES.map(item => (
           <button
@@ -200,7 +199,7 @@ export function StickerPanel() {
             aria-pressed={item === category}
             onClick={() => setCategory(item)}
             className={cn(
-              'min-h-6 cursor-pointer rounded-full border px-2.5 text-[11px] font-medium focus-visible:outline-2 focus-visible:outline-primary',
+              'min-h-6 shrink-0 cursor-pointer rounded-full border px-2.5 text-[11px] font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-primary',
               item === category
                 ? 'border-primary/15 bg-primary/10 text-primary'
                 : 'border-border-divider bg-white text-text-secondary hover:border-primary/40'
