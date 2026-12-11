@@ -18,18 +18,7 @@ export const createUISlice: StateCreator<
       selectedId: id,
     }),
   activeTab: null,
-  setActiveTab: (
-    tab:
-      | 'text'
-      | 'image'
-      | 'template'
-      | 'slot'
-      | 'graphic'
-      | 'background'
-      | 'shape'
-      | null
-  ) =>
-    set({ activeTab: tab }),
+  setActiveTab: tab => set({ activeTab: tab }),
   drawingConfig: {
     width: 5,
     color: {

@@ -31,6 +31,7 @@ describe('캔버스 키보드 단축키', () => {
   beforeEach(() => {
     window.innerWidth = 1440;
     mockHandleDeleteShape.mockClear();
+    mockUndo.mockClear();
     act(() => useEditorStore.getState().reset());
     act(() => {
       const state = useEditorStore.getState();
@@ -122,5 +123,28 @@ describe('캔버스 키보드 단축키', () => {
     trigger.remove();
 
     expect(mockUndo).not.toHaveBeenCalled();
+  });
+
+  it('스티커 삭제 후 선택이 없어도 카탈로그에서 되돌릴 수 있고 검색 입력은 그대로 편집한다', () => {
+    useEditorStore.setState({ selectedId: 'mainPoster', activeTab: 'sticker' });
+    const canvas = {
+      getActiveObjects: () => [],
+      getActiveObject: () => undefined,
+    } as unknown as Canvas;
+    const gallery = document.createElement('div');
+    const search = document.createElement('input');
+    document.body.append(gallery, search);
+    renderHook(() => useKeyboardEvents(canvas, { current: false }));
+
+    try {
+      fireEvent.keyDown(gallery, { key: 'z', code: 'KeyZ', ctrlKey: true });
+      expect(mockUndo).toHaveBeenCalledTimes(1);
+
+      fireEvent.keyDown(search, { key: 'z', code: 'KeyZ', ctrlKey: true });
+      expect(mockUndo).toHaveBeenCalledTimes(1);
+    } finally {
+      gallery.remove();
+      search.remove();
+    }
   });
 });

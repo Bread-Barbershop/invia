@@ -8,6 +8,7 @@ import { UtilityButton } from '@/components/atoms/button';
 // import { Label } from '@/components/atoms/label/Label';
 import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationBar';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { cn } from '@/shared/utils/cn';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 
 import { BackgroundColorPanel } from './background/BackgroundColorPanel';
@@ -16,6 +17,7 @@ import { ImagePanel } from './image/ImagePanel';
 import { RichTextPanel } from './richtext/RichTextPanel';
 import { ShapePanel } from './shape/ShapePanel';
 import { SlotPanel } from './slot/SlotPanel';
+import { StickerPanel } from './sticker/StickerPanel';
 
 export const MainPoster = () => {
   const { activeTab, setActiveTab } = useEditorStore(
@@ -28,7 +30,7 @@ export const MainPoster = () => {
   // const isAdmin = searchParams.get('type') === 'admin';
   // const { canvas, exportCanvasPreview, exportIntersectedJSON, createTextBox } =
   //   useFabricContext();
-  const { canvas, createTextBox } = useFabricContext();
+  const { canvas, createTextBox, toggleDrawingMode } = useFabricContext();
 
   if (!canvas) return null;
 
@@ -59,6 +61,14 @@ export const MainPoster = () => {
       value: '그리기',
       onClick: () => {
         setActiveTab('graphic');
+      },
+    },
+    {
+      id: 'sticker',
+      value: '스티커',
+      onClick: () => {
+        if (canvas.isDrawingMode) toggleDrawingMode(canvas, { enable: false });
+        setActiveTab('sticker');
       },
     },
   ];
@@ -142,7 +152,15 @@ export const MainPoster = () => {
               <button
                 key={item.id}
                 type="button"
-                className={`w-[54px] h-8 font-medium text-sm ${isActive ? 'border-b text-text-primary' : 'text-text-secondary'} transition-colors`}
+                aria-pressed={isActive}
+                className={cn(
+                  'h-8 w-[54px] text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary',
+                  !isActive && 'text-text-secondary',
+                  isActive &&
+                    (item.id === 'sticker'
+                      ? 'rounded-md bg-primary/10 font-semibold text-primary'
+                      : 'border-b text-text-primary')
+                )}
                 onClick={item.onClick}
               >
                 <p>{item.value}</p>
@@ -162,11 +180,16 @@ export const MainPoster = () => {
             className="w-full"
           >
             {activeTab === 'text' && <RichTextPanel />}
-            {(activeTab === 'image' || activeTab === 'template') && <ImagePanel />}
+            {(activeTab === 'image' || activeTab === 'template') && (
+              <ImagePanel />
+            )}
             {activeTab === 'slot' && <SlotPanel />}
             {activeTab === 'graphic' && <GraphicPanel />}
             {activeTab === 'shape' && <ShapePanel />}
-            {(activeTab === 'background' || !activeTab) && <BackgroundColorPanel />}
+            {activeTab === 'sticker' && <StickerPanel />}
+            {(activeTab === 'background' || !activeTab) && (
+              <BackgroundColorPanel />
+            )}
           </motion.div>
         </AnimatePresence>
       </div>
