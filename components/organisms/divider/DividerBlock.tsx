@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import SmallColorPicker from '@/components/molecules/color-picker/SmallColorPicker';
 import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationBar';
@@ -15,6 +15,7 @@ import { normalizeDividerSettings } from './dividerSettings';
 export function DividerBlock({ blockInfo, id }: { blockInfo: EditorBlock<'divider'>; id: string }) {
   const updateBlock = useEditorStore(state => state.updateBlock);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const colorButton = useRef<HTMLButtonElement>(null);
   const { height, thickness, color, topSpacing, bottomSpacing } =
     normalizeDividerSettings(blockInfo.props);
 
@@ -75,6 +76,7 @@ export function DividerBlock({ blockInfo, id }: { blockInfo: EditorBlock<'divide
         <div className="flex items-center justify-between text-sm text-text-primary">
           <span>선 색상</span>
           <button
+            ref={colorButton}
             type="button"
             aria-label="선 색상 선택"
             aria-expanded={pickerOpen}
@@ -88,6 +90,7 @@ export function DividerBlock({ blockInfo, id }: { blockInfo: EditorBlock<'divide
         {pickerOpen && (
           <SmallColorPicker
             title="선 색상"
+            triggerRef={colorButton}
             value={color}
             onChange={({ hex }) => updateBlock(id, { color: hex })}
             onClose={() => setPickerOpen(false)}

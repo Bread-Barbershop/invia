@@ -104,4 +104,15 @@ describe('이벤트 안내 편집', () => {
     const saved = savedBlock();
     expect(saved.props.items.map(item => item.title)).toContain('돌잡이');
   });
+
+  it('제목·소개와 이벤트 항목 입력창이 왼쪽 패널 가로 너비를 가득 채운다', () => {
+    openEditor();
+
+    expect(screen.getByLabelText('제목')).toHaveClass('w-full', 'min-w-0');
+    expect(screen.getByLabelText('안내 문구')).toHaveClass('w-full', 'min-w-0');
+    expect(screen.getAllByLabelText('이름')[0]).toHaveClass('w-full', 'min-w-0');
+    expect(screen.getAllByLabelText('설명')[0]).toHaveClass('w-full', 'min-w-0');
+    expect(screen.getAllByLabelText('시간')[0]).toHaveClass('w-full', 'min-w-0');
+    expect(screen.getAllByLabelText('장소')[0]).toHaveClass('w-full', 'min-w-0');
+  });
 });

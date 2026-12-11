@@ -3,6 +3,7 @@ import { devtools, subscribeWithSelector } from 'zustand/middleware';
 
 import { DEFAULT_SCROLL_ANIMATION } from '@/components/molecules/scroll-fade-in/animationConfig';
 import { DEFAULT_BACKGROUND_TEXTURE } from '@/shared/data/backgroundTextures';
+import { DEFAULT_INVITATION_SETTINGS } from '@/shared/data/defaultInvitationSettings';
 import {
   BODY_BULK_DATA,
   DEFAULT_BACKGROUND_COLOR,
@@ -34,6 +35,7 @@ export const useEditorStore = create<EditorState>()(
           block: [],
           images: [],
           isEdit: false,
+          globalStyleCategory: 'preset',
           selectedId: null,
           activeTab: null,
           drawingConfig: { width: 5, color: { h: 0, s: 0, v: 0, a: 1 } },
@@ -52,11 +54,11 @@ export const useEditorStore = create<EditorState>()(
           stylePresetId: undefined,
           titleData: TITLE_BULK_DATA,
           bodyData: BODY_BULK_DATA,
-          isZoom: false,
-          invitationPrivacy: undefined,
+          ...DEFAULT_INVITATION_SETTINGS,
           scrollAnimation: DEFAULT_SCROLL_ANIMATION,
           invitationEffects: undefined,
           invitationEffectsReplay: 0,
+          hasUnreplayedChanges: false,
           shareUrl: createDefaultShareUrlState(),
           hashFiles: [],
           cleanUpFiles: [],
@@ -81,6 +83,7 @@ export const selectUploadData = (state: EditorState) => ({
   titleData: state.titleData,
   bodyData: state.bodyData,
   isZoom: state.isZoom,
+  allowLargeText: state.allowLargeText,
   invitationPrivacy: state.invitationPrivacy,
   scrollAnimation: state.scrollAnimation,
   invitationEffects: state.invitationEffects,

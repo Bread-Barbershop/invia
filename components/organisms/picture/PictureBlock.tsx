@@ -144,16 +144,21 @@ function PictureBlock({ blockInfo, id }: Props) {
               ['imageOffsetY', '세로 위치', 0, 100, 1],
               ['imageBrightness', '밝기', 50, 150, 1],
             ] as const).map(([key, label, min, max, step]) => (
-              <label key={key} className="flex flex-col gap-1">
+              <label key={key} className="flex w-full min-w-0 flex-col gap-1">
                 {label} ({blockInfo.props[key] ?? (key === 'imageScale' ? 1 : key === 'imageBrightness' ? 100 : key.startsWith('imageOffset') ? 50 : 0)})
-                <input type="range" min={min} max={max} step={step}
+                <input
+                  type="range"
+                  min={min}
+                  max={max}
+                  step={step}
+                  className="w-full cursor-pointer accent-primary"
                   value={blockInfo.props[key] ?? (key === 'imageScale' ? 1 : key === 'imageBrightness' ? 100 : key.startsWith('imageOffset') ? 50 : 0)}
                   onChange={e => updateBlock(id, { [key]: Number(e.target.value) })} />
               </label>
             ))}
             <FormSelector
               label="필터"
-              className="flex flex-col gap-1"
+              className="flex w-full min-w-0 flex-col gap-1"
               options={FILTER_OPTIONS}
               value={blockInfo.props.imageFilter ?? 'none'}
               onChange={imageFilter => updateBlock(id, { imageFilter })}

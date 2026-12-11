@@ -44,12 +44,22 @@ function seasonOf(date: string): Season {
 
 // 행사 종류 × 카드 스타일. 같은 종류라도 종이 카드는 천천히 잦아들고,
 // 라운드·아웃라인 카드는 조금 더 또렷하게 열리도록 결을 나눈다.
-// 새 카테고리가 추가되어도 빌드가 깨지지 않도록 표에 없는 종류는
+// 표에 없는 행사 종류와 카드 스타일은
 // 아래 기본값으로 부드럽게 올라오게 한다.
+const SHOWCASE_SCROLL_STYLES = [
+  'plain',
+  'paper',
+  'rounded',
+  'outlined',
+] as const satisfies readonly SectionStyle[];
+
 const SCROLL_BY_TYPE_AND_STYLE: Partial<
   Record<
     ShowcaseInvitation['type'],
-    Record<SectionStyle, Omit<ScrollAnimationSettings, 'triggerMode'>>
+    Record<
+      (typeof SHOWCASE_SCROLL_STYLES)[number],
+      Omit<ScrollAnimationSettings, 'triggerMode'>
+    >
   >
 > = {
   wedding: {
@@ -308,12 +318,16 @@ function blockEntranceFor(
 export function buildShowcaseMotion(
   design: ShowcaseInvitation
 ): ShowcaseMotion {
+  const scrollStyle = SHOWCASE_SCROLL_STYLES.find(
+    style => style === design.sectionStyle
+  );
   const base =
-    SCROLL_BY_TYPE_AND_STYLE[design.type]?.[design.sectionStyle] ??
-    FALLBACK_MOTION;
+    scrollStyle && SCROLL_BY_TYPE_AND_STYLE[design.type]?.[scrollStyle];
   const scrollAnimation: ScrollAnimationSettings = {
-    ...base,
-    triggerMode: REPEAT_ENTRANCE_IDS.has(design.id) ? 'down-repeat' : 'down-only',
+    ...(base ?? FALLBACK_MOTION),
+    triggerMode: REPEAT_ENTRANCE_IDS.has(design.id)
+      ? 'down-repeat'
+      : 'down-only',
   };
 
   const ambient =

@@ -107,9 +107,21 @@ export interface ShapeConfig {
   fillColor: PickerHsva;
 }
 
+export type GlobalStyleCategory =
+  | 'preset'
+  | 'font'
+  | 'background'
+  | 'cardStyle'
+  | 'opening'
+  | 'ambient'
+  | 'music'
+  | 'scroll';
+
 export interface UISlice {
   isEdit: boolean;
   setIsEdit: (isEdit: boolean) => void;
+  globalStyleCategory: GlobalStyleCategory;
+  setGlobalStyleCategory: (category: GlobalStyleCategory) => void;
   selectedId: string | null;
   selectedBlock: (id: string | null) => void;
   activeTab:
@@ -167,6 +179,7 @@ export interface BulkSlice {
   backgroundTexture: BackgroundTextureSettings;
   setBackgroundTexture: (settings?: BackgroundTextureSettings) => void;
   isZoom: boolean;
+  allowLargeText: boolean;
   invitationPrivacy?: InvitationPrivacy;
   scrollAnimation: ScrollAnimationSettings;
   invitationEffects?: InvitationEffectsSettings;
@@ -175,12 +188,14 @@ export interface BulkSlice {
   ) => void;
   updateInvitationEffects: (settings: InvitationEffectsSettings) => void;
   invitationEffectsReplay: number;
+  hasUnreplayedChanges: boolean;
   replayInvitationEffects: () => void;
   setBackgroundColor: (color: string) => void;
   selectBackgroundColor: (color: string) => void;
   setTitleData: (data: BulkData) => void;
   setBodyData: (data: BulkData) => void;
   setIsZoom: (isZoom: boolean) => void;
+  setAllowLargeText: (allowLargeText: boolean) => void;
   setInvitationPrivacy: (settings: InvitationPrivacy | undefined) => void;
   setScrollAnimation: (settings: ScrollAnimationSettings) => void;
   updateScrollAnimation: (settings: Partial<ScrollAnimationSettings>) => void;

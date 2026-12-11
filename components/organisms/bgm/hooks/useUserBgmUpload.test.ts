@@ -1,6 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
 
-import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useToastStore } from '@/shared/store/useToastStore';
 
 import { useBgmStore } from '../store/useBgmStore';
@@ -59,45 +58,99 @@ describe('사용자 배경음악 업로드', () => {
     expect(alertSpy).not.toHaveBeenCalled();
     alertSpy.mockRestore();
   });
-  it('메타데이터를 읽는 중 마지막 BGM 블록을 삭제하고 다시 추가해도 이전 파일을 복원하지 않는다', async () => {
+  describe('음원 메타데이터 대기 중 변경', () => {
     const originalCreate = URL.createObjectURL;
     const originalRevoke = URL.revokeObjectURL;
-    URL.createObjectURL = jest.fn(() => 'blob:pending');
-    URL.revokeObjectURL = jest.fn();
-    let resolveDuration = (duration: number): void => {
-      throw new Error(`메타데이터 대기 상태가 초기화되지 않았습니다: ${duration}`);
-    };
-    jest.mocked(getAudioDurationFromUrl).mockReturnValueOnce(
-      new Promise(resolve => {
-        resolveDuration = resolve;
-      })
-    );
-    const file = new File(['audio'], 'old.mp3', { type: 'audio/mpeg' });
-    const input = document.createElement('input');
-    Object.defineProperty(input, 'files', { value: [file] });
-    useEditorStore.getState().addBlock('wedding', 'bgm', 'old');
-    const { result } = renderHook(useUserBgmUpload);
 
-    let upload!: Promise<boolean>;
-    act(() => {
-      upload = result.current.uploadUserBgm({ target: input } as never);
-      useEditorStore.getState().deleteBlock('old');
-      useEditorStore.getState().addBlock('wedding', 'bgm', 'new');
-    });
-    await act(async () => resolveDuration(60));
-
-    expect(await upload).toBe(false);
-    expect(useBgmStore.getState()).toMatchObject({
-      selectedBgmId: null,
-      userFile: null,
-      userFileSrc: null,
-    });
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:pending');
-    act(() => {
-      useEditorStore.getState().reset();
+    beforeEach(() => {
+      URL.createObjectURL = jest.fn(file => `blob:${(file as File).name}`);
+      URL.revokeObjectURL = jest.fn();
       useBgmStore.getState().reset();
     });
-    URL.createObjectURL = originalCreate;
-    URL.revokeObjectURL = originalRevoke;
+
+    afterEach(() => {
+      act(() => useBgmStore.getState().reset());
+      URL.createObjectURL = originalCreate;
+      URL.revokeObjectURL = originalRevoke;
+    });
+
+    function inputFor(fileName: string) {
+      const file = new File(['audio'], fileName, { type: 'audio/mpeg' });
+      const input = document.createElement('input');
+      Object.defineProperty(input, 'files', { value: [file] });
+      return { target: input } as never;
+    }
+
+    function delayMetadata() {
+      let resolveDuration = (duration: number): void => {
+        throw new Error(`메타데이터 대기 상태가 초기화되지 않았습니다: ${duration}`);
+      };
+      jest.mocked(getAudioDurationFromUrl).mockReturnValueOnce(
+        new Promise(resolve => {
+          resolveDuration = resolve;
+        })
+      );
+      return resolveDuration;
+    }
+
+    it('이전 저장 음원의 재생 시간이 비어도 다시 선택할 수 있다', () => {
+      const file = new File(['audio'], 'saved.mp3', { type: 'audio/mpeg' });
+      useBgmStore.getState().setUserFile(file, file.name, '');
+      const { result } = renderHook(useUserBgmUpload);
+
+      expect(result.current.userBgm).toEqual({
+        id: 'user-bgm',
+        title: 'saved.mp3',
+        src: 'blob:saved.mp3',
+        duration: '00:00',
+      });
+    });
+
+    it.each([
+      ['없음 선택', () => useBgmStore.getState().setSelectedBgmId(null)],
+      ['다른 초대장으로 전환', () => useBgmStore.getState().reset()],
+    ] as const)('%s 후 이전 음원을 복원하지 않는다', async (_, invalidate) => {
+      const resolveDuration = delayMetadata();
+      useBgmStore.getState().setSelectedBgmId('quiet-step-to-forever');
+      const { result } = renderHook(useUserBgmUpload);
+
+      let upload!: Promise<boolean>;
+      act(() => {
+        upload = result.current.uploadUserBgm(inputFor('old.mp3'));
+        invalidate();
+      });
+      await act(async () => resolveDuration(60));
+
+      expect(await upload).toBe(false);
+      expect(useBgmStore.getState()).toMatchObject({
+        selectedBgmId: null,
+        userFile: null,
+        userFileSrc: null,
+      });
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:old.mp3');
+    });
+
+    it('여러 파일 중 가장 최근에 고른 파일로만 배경음악을 교체한다', async () => {
+      const resolveOld = delayMetadata();
+      const resolveNew = delayMetadata();
+      const { result } = renderHook(useUserBgmUpload);
+
+      let oldUpload!: Promise<boolean>;
+      let newUpload!: Promise<boolean>;
+      act(() => {
+        oldUpload = result.current.uploadUserBgm(inputFor('old.mp3'));
+        newUpload = result.current.uploadUserBgm(inputFor('new.mp3'));
+      });
+      await act(async () => resolveNew(72));
+      await act(async () => resolveOld(60));
+
+      expect(await oldUpload).toBe(false);
+      expect(await newUpload).toBe(true);
+      expect(useBgmStore.getState()).toMatchObject({
+        selectedBgmId: 'user-bgm',
+        userFileName: 'new.mp3',
+        userDuration: '01:12',
+      });
+    });
   });
 });

@@ -1,4 +1,25 @@
+import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
+
 import { useEditorStore } from '../useEditorStore';
+
+it('기존 음악 페이지를 추가하거나 삭제해도 초대장 음악을 유지한다', () => {
+  const editor = useEditorStore.getState();
+  const bgm = useBgmStore.getState();
+  editor.reset();
+  bgm.setSelectedBgmId('honey-in-blue');
+  const legacy = { id: 'old-music', type: 'wedding', component: 'bgm', props: {} } as const;
+
+  editor.addBlock('wedding', 'bgm', legacy.id);
+  editor.setBlock([legacy]);
+  expect(useEditorStore.getState().block).toEqual([]);
+
+  useEditorStore.setState({ block: [legacy] });
+  expect(editor.duplicateBlock(legacy.id)).toBeNull();
+  editor.deleteBlock(legacy.id);
+  expect(useEditorStore.getState().block).toEqual([]);
+  expect(useBgmStore.getState().selectedBgmId).toBe('honey-in-blue');
+  bgm.reset();
+});
 
 describe('duplicateBlock', () => {
   beforeEach(() => {

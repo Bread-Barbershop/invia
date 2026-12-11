@@ -45,6 +45,7 @@ jest.mock('@/shared/data/registry/registry', () => ({
     picture: {
       viewComponent: (props: Record<string, unknown>) => mockPictureView(props),
     },
+    bgm: { viewComponent: () => <div data-testid="legacy-bgm-view" /> },
     guestbook: { viewComponent: () => mockGuestbookView() },
     visualEffects: { viewComponent: () => <div data-testid="effect-block" /> },
   },
@@ -211,6 +212,20 @@ describe('GuestRenderer', () => {
     expect(screen.queryByText('축하 메시지 작성하기')).not.toBeInTheDocument();
     expect(screen.getByTestId('picture-view')).toBeInTheDocument();
     expect(JSON.stringify(blocks)).toBe(before);
+  });
+
+  it('이전 배경음악 블록은 하객 본문에 콘텐츠나 여백을 만들지 않는다', () => {
+    render(
+      <GuestRenderer
+        blocks={[
+          { id: 'legacy-bgm', type: 'wedding', component: 'bgm', props: {} },
+        ]}
+        bulkData={bulkData}
+      />
+    );
+
+    expect(screen.queryByTestId('legacy-bgm-view')).toBeNull();
+    expect(screen.queryByTestId('scroll-animation')).toBeNull();
   });
 
   it('오래된 효과 블록이 중복되어도 봉투와 배경 컨페티를 하나씩 표시한다', () => {
@@ -413,8 +428,9 @@ describe('GuestRenderer', () => {
     expect(chapter).toHaveAttribute('data-design', 'showcase-11');
     expect(screen.getAllByTestId('picture-view')).toHaveLength(3);
     const wrappers = screen.getAllByTestId('scroll-animation');
-    expect(wrappers.map(wrapper => wrapper.getAttribute('data-animation-type')))
-      .toEqual(['fade-down', 'fade-down', 'focus-in']);
+    expect(
+      wrappers.map(wrapper => wrapper.getAttribute('data-animation-type'))
+    ).toEqual(['fade-down', 'fade-down', 'focus-in']);
     wrappers.forEach(wrapper => {
       expect(wrapper).toHaveAttribute('data-trigger-mode', 'down-repeat');
       expect(wrapper).toHaveAttribute('data-duration-ms', '1300');

@@ -7,6 +7,12 @@ import {
 import { DEFAULT_SCROLL_ANIMATION } from '@/components/molecules/scroll-fade-in/animationConfig';
 import { BODY_BULK_DATA, TITLE_BULK_DATA } from '@/shared/data/sample/bulkData';
 import { PersistedEditorBlock } from '@/shared/types/block';
+import {
+  DEFAULT_INVITATION_BGM,
+  normalizeEditorInvitationBgm,
+} from '@/shared/utils/invitationBgm';
+import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
+import { withoutLegacyInvitationSettingsBlocks } from '@/shared/utils/invitationSettingsBlocks';
 
 import {
   downloadFiles,
@@ -50,14 +56,7 @@ export async function GET(
       },
       blocks: [], // singular
       mainPoster: '',
-      bgm: {
-        selectedBgmId: null,
-        isLoop: false,
-        volume: 0.2,
-        userBgmTitle: null,
-        userBgmDuration: null,
-        userBgmFileId: null,
-      },
+      bgm: DEFAULT_INVITATION_BGM,
       invitationImage: [],
     }, // data.json 내용
     images: {}, // 이미지 파일 목록 (ID, Name 등)
@@ -102,16 +101,27 @@ export async function GET(
     if (
       !fileContent ||
       typeof fileContent !== 'object' ||
-      Array.isArray(fileContent) ||
-      !fileContent.bgm
+      Array.isArray(fileContent)
     ) {
       throw new Error('저장된 초대장 데이터를 불러오지 못했습니다.');
     }
+    const blocks = normalizePersistedBlocks(fileContent.blocks);
+    const bgm = normalizeEditorInvitationBgm(fileContent.bgm, blocks);
+    if (!bgm) {
+      throw new Error('저장된 초대장 데이터를 불러오지 못했습니다.');
+    }
+    const bulkData = fileContent.bulkData;
+    const invitationEffects = normalizeInvitationEffects(
+      bulkData?.invitationEffects,
+      blocks
+    );
     responseData.config = {
-      bulkData: fileContent.bulkData,
-      blocks: normalizePersistedBlocks(fileContent.blocks),
+      bulkData: invitationEffects
+        ? { ...(bulkData ?? responseData.config.bulkData), invitationEffects }
+        : bulkData,
+      blocks: withoutLegacyInvitationSettingsBlocks(blocks),
       mainPoster: fileContent.mainPoster,
-      bgm: fileContent.bgm,
+      bgm,
       invitationImage: fileContent.invitationImage,
       shareUrl: fileContent.shareUrl,
     };
@@ -163,14 +173,7 @@ export async function GET(
           },
           blocks: [] as PersistedEditorBlock[],
           mainPoster: '',
-          bgm: {
-            selectedBgmId: null,
-            isLoop: false,
-            volume: 0.2,
-            userBgmTitle: null,
-            userBgmDuration: null,
-            userBgmFileId: null,
-          },
+          bgm: DEFAULT_INVITATION_BGM,
           invitationImage: [],
         },
         images: {},

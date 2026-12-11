@@ -1,7 +1,6 @@
 'use client';
 
 import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationBar';
-import { FormSelector } from '@/components/molecules/selector/FormSelector';
 import { SortableEditorRow } from '@/features/DndKit/Sort/SortableEditorRow';
 import SortableWrapper from '@/features/DndKit/Sort/SortableWrapper';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
@@ -14,7 +13,6 @@ import {
   createMenuDish,
   MAX_COURSE_DISHES,
   MAX_MENU_COURSES,
-  MEAL_MENU_STYLES,
   MENU_TEXT_LIMITS,
   menuText,
   normalizeMenuCourses,
@@ -22,15 +20,12 @@ import {
   type MenuDish,
 } from './mealMenuContent';
 
-const fieldClass = 'flex min-w-0 flex-col gap-1 text-sm text-text-secondary';
+const fieldClass =
+  'flex w-full min-w-0 flex-col gap-1 text-sm text-text-secondary';
 const inputClass =
-  'w-full rounded-md border border-border-divider bg-white px-2.5 py-2 text-sm text-text-primary focus:border-primary';
+  'w-full min-w-0 rounded-md border border-border-divider bg-white px-2.5 py-2 text-sm text-text-primary focus:border-primary';
 const addClass =
   'w-full rounded-md border border-border-divider px-3 py-2 text-sm text-primary hover:bg-neutral-50 disabled:opacity-40';
-const STYLE_OPTIONS = MEAL_MENU_STYLES.map(({ id, name }) => ({
-  value: id,
-  label: name,
-}));
 
 export function MealMenuBlock({
   blockInfo,
@@ -43,7 +38,6 @@ export function MealMenuBlock({
   const { props } = blockInfo;
   const courses = normalizeMenuCourses(props.courses);
   const menuStyle = resolveMealMenuStyle(props.menuStyle);
-  const artworkHidden = menuStyle.hasArtwork && props.showCornerArt === false;
   const update = (patch: Partial<EditorBlock<'mealMenu'>['props']>) =>
     updateBlock<'mealMenu'>(id, patch);
   const replaceCourse = (
@@ -69,18 +63,7 @@ export function MealMenuBlock({
   return (
     <LeftEditorWrapper ariaLabel="식사 메뉴 편집" className="gap-3">
       <NavigationBar>식사 메뉴 편집</NavigationBar>
-      <div className="flex w-full flex-col gap-4 pb-4">
-        <FormSelector
-          label="디자인"
-          className={fieldClass}
-          options={STYLE_OPTIONS}
-          value={artworkHidden ? null : menuStyle.id}
-          placeholder={`${menuStyle.name} (장식 없음)`}
-          onChange={value => {
-            const style = resolveMealMenuStyle(value);
-            update({ menuStyle: style.id, showCornerArt: style.hasArtwork });
-          }}
-        />
+      <div className="flex w-full min-w-0 flex-col gap-4 pb-4">
         {menuStyle.hasArtwork && (
           <label className="flex items-center gap-2 text-sm text-text-secondary">
             <input
@@ -129,7 +112,7 @@ export function MealMenuBlock({
                     {courseLabel}
                   </h4>
                 }
-                className="flex flex-col gap-3 rounded-lg border border-border-divider p-3"
+                className="flex w-full min-w-0 flex-col gap-3 rounded-lg border border-border-divider p-3"
                 onMove={moveCourse}
                 onRemove={() =>
                   update({
@@ -168,7 +151,7 @@ export function MealMenuBlock({
                             {dishLabel}
                           </span>
                         }
-                        className="flex flex-col gap-2 border-t border-border-divider pt-2"
+                        className="flex w-full min-w-0 flex-col gap-2 border-t border-border-divider pt-2"
                         onMove={moveDish}
                         onRemove={() =>
                           replaceCourse(courseIndex, {

@@ -18,7 +18,7 @@ export function AmbientScopeSelect({
   return (
     <FormSelector
       label="표시 범위"
-      className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary"
+      className="flex w-full min-w-0 flex-col gap-1.5 text-xs font-medium text-text-secondary"
       options={SCOPE_OPTIONS}
       value={value}
       onChange={onChange}

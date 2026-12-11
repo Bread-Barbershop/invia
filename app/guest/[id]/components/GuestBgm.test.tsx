@@ -1,5 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 
+import { BGM_LIST } from '@/components/organisms/bgm/data/bgmList';
+
 import GuestBgm from './GuestBgm';
 
 const bgm = {
@@ -19,6 +21,29 @@ beforeEach(() => {
   jest.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
 });
 afterEach(() => jest.restoreAllMocks());
+
+it('하객이 저장된 전역 배경음악을 켜면 선택된 곡과 반복 및 음량 설정을 사용한다', () => {
+  const track = BGM_LIST.find(item => item.id === libraryBgm.selectedBgmId)!;
+  const { container } = render(<GuestBgm bgm={libraryBgm} />);
+  const audio = container.querySelector('audio')!;
+
+  fireEvent.click(screen.getByRole('button', { name: '배경음악 켜기' }));
+  fireEvent(audio, new Event('canplay'));
+
+  expect(audio).toHaveAttribute('src', track.src);
+  expect(audio.play).toHaveBeenCalledTimes(1);
+  expect(audio.loop).toBe(libraryBgm.isLoop);
+  expect(audio.volume).toBe(libraryBgm.volume);
+});
+
+it('저장된 배경음악이 없으면 켜기 버튼과 음원 주소를 사용하지 않는다', () => {
+  const { container } = render(
+    <GuestBgm bgm={{ ...libraryBgm, selectedBgmId: null }} />
+  );
+
+  expect(screen.queryByRole('button', { name: '배경음악 켜기' })).toBeNull();
+  expect(container.querySelector('audio')).not.toHaveAttribute('src');
+});
 
 describe('미업로드 배경음악 미리보기', () => {
   it('미리보기에서는 로컬 음악을 사용자 조작 후 재생한다', () => {

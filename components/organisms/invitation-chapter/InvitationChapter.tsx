@@ -1,5 +1,6 @@
 import {
   inheritsSectionStyle,
+  isLegacyCollectionStyle,
   resolveSectionStyle,
   supportsSectionStyle,
 } from '@/shared/data/sectionStyles';
@@ -73,10 +74,8 @@ function ChapterSurface({
   }
 
   // Existing saved invitations retain their original collection styling.
-  const supported =
-    typeof collectionStyle === 'string' &&
-    /^showcase-(?:[0-9]|1[0-9]|2[0-4])$/.test(collectionStyle);
-  if (!supported || !inheritsStyle) return <>{children}</>;
+  if (!isLegacyCollectionStyle(collectionStyle) || !inheritsStyle)
+    return <>{children}</>;
   return (
     <section
       className={styles.chapter}

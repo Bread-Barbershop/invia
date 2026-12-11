@@ -8,7 +8,6 @@ describe('블록 검색 별칭과 복합 검색', () => {
     'faq',
     'afterParty',
     'guestbook',
-    'visualEffects',
     'greeting',
     'coupleIntroduction',
     'myFamilyWedding',
@@ -19,7 +18,6 @@ describe('블록 검색 별칭과 복합 검색', () => {
     'gallery',
     'picture',
     'phone',
-    'bgm',
     'account',
     'interview',
     'mealMenu',
@@ -217,7 +215,26 @@ describe('블록 검색 별칭과 복합 검색', () => {
     expect(findComponents('축의금').some(item => item.type === 'account')).toBe(
       true
     );
-    expect(findComponents('BGM').some(item => item.type === 'bgm')).toBe(true);
+  });
+
+  it('전역 배경음악을 블록 목록이나 검색에 표시하지 않는다', () => {
+    expect(
+      componentCls
+        .flatMap(category => category.list)
+        .some(item => item.component === 'bgm')
+    ).toBe(false);
+    for (const query of ['배경음악', '음악', 'BGM']) {
+      expect(findComponents(query)).toEqual([]);
+    }
+  });
+
+  it('공통 스타일의 배경·오프닝 효과는 블록으로 추가할 수 없다', () => {
+    expect(
+      componentCls.flatMap(category => category.list).map(item => item.component)
+    ).not.toContain('visualEffects');
+    for (const query of ['배경 효과', '오프닝', '봉투', 'effect']) {
+      expect(findComponents(query)).toEqual([]);
+    }
   });
 
   it('이전 블록 이름으로도 변경된 블록을 검색한다', () => {
@@ -240,15 +257,15 @@ describe('블록 검색 별칭과 복합 검색', () => {
   });
 
   it('새 이벤트·체크리스트 블록도 이름과 별칭으로 검색한다', () => {
-    expect(findComponents('이벤트').some(item => item.type === 'eventGuide')).toBe(
-      true
-    );
+    expect(
+      findComponents('이벤트').some(item => item.type === 'eventGuide')
+    ).toBe(true);
     expect(
       findComponents('돌잡이').some(item => item.type === 'eventGuide')
     ).toBe(true);
-    expect(findComponents('준비물').some(item => item.type === 'checklist')).toBe(
-      true
-    );
+    expect(
+      findComponents('준비물').some(item => item.type === 'checklist')
+    ).toBe(true);
     expect(
       filterComponentCategories(componentCls, '체크리스트').some(category =>
         category.list.some(

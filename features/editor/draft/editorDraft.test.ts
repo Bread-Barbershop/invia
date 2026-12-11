@@ -86,6 +86,33 @@ it('사진 파일을 잃지 않고 초안 스냅샷을 만든다', () => {
   expect(typeof snapshot.savedAt).toBe('number');
 });
 
+it('초안에 최신 음악 설정과 음원 파일을 저장하고 기존 음악 블록을 제외한다', () => {
+  const audioFile = new File(['audio'], 'song.mp3', { type: 'audio/mpeg' });
+  const legacyMusic = {
+    id: 'old-music',
+    type: 'wedding',
+    component: 'bgm',
+    props: { selectedBgmId: 'honey-in-blue' },
+  } as const;
+  const snapshot = createEditorDraftSnapshot({
+    ...createInput(new File(['photo'], 'photo.png')),
+    blocks: [legacyMusic],
+    bgm: { ...bgm, selectedBgmId: 'user-bgm', userBgmTitle: audioFile.name },
+    audioFile,
+  });
+  expect(snapshot.blocks).toEqual([]);
+  expect(snapshot.bgm.selectedBgmId).toBe('user-bgm');
+  expect(toEditorDraftSavedData(snapshot).bgm.bgmFile).toBe(audioFile);
+
+  const restored = toEditorDraftSavedData({
+    ...snapshot,
+    blocks: [legacyMusic],
+    bgm,
+  });
+  expect(restored.blocks).toEqual([]);
+  expect(restored.bgm.bgmInfo?.selectedBgmId).toBeNull();
+});
+
 it('저장한 초안을 다시 불러오고 지울 수 있다', async () => {
   const file = new File(['photo'], 'photo.png', { type: 'image/png' });
 

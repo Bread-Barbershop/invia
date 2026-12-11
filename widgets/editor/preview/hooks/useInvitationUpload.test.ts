@@ -78,6 +78,35 @@ describe('템플릿 사진을 남겨 편집한 갤러리 저장', () => {
     );
   });
 
+  it('설정을 열지 않아도 자동 종료일로 모든 정보 가림과 확대 방지, 큰 글씨 제공을 저장한다', async () => {
+    useEditorStore.getState().addBlock('wedding', 'calendar', 'calendar', {
+      date: '2027-01-02',
+    });
+    const { result } = renderHook(() => useInvitationUpload());
+
+    await act(async () => {
+      await result.current.handleUpload();
+    });
+
+    expect(mockSave.mock.calls[0][0].bulkData).toMatchObject({
+      isZoom: true,
+      allowLargeText: true,
+      invitationPrivacy: {
+        enabled: true,
+        eventDate: '',
+        fields: [
+          'phone',
+          'account',
+          'name',
+          'birthday',
+          'media',
+          'location',
+          'poster',
+        ],
+      },
+    });
+  });
+
   it('선물 상자 설정을 드라이브 저장에 정규화해 전달한다', async () => {
     useEditorStore.getState().updateInvitationEffects({
       opening: 'gift',

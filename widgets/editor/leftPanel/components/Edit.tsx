@@ -17,16 +17,17 @@ function Edit() {
     useShallow(state => ({
       block: state.block.find(b => b.id === state.selectedId),
       selectedId: state.selectedId,
-      isEmpty: state.block.length === 0,
+      isEmpty: !state.block.some(item => isBlockEnabled(item.component)),
     }))
   );
   if (selectedId === 'mainPoster') return <MainPoster />;
   if (selectedId === 'shareUrl') return <ShareUrl />;
 
-  if (!block || !selectedId)
+  const isLegacyMusicSelected = block?.component === 'bgm';
+  if (!block || !selectedId || isLegacyMusicSelected)
     return (
       <div className="h-203 flex-center font-semibold text-sm">
-        {isEmpty && !selectedId
+        {isEmpty && (!selectedId || isLegacyMusicSelected)
           ? '가운데에서 포스터를 선택해 주세요'
           : '페이지를 추가해주세요'}
       </div>

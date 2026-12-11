@@ -7,16 +7,19 @@ import {
   getActivePrivacyFields,
   hideCustomShareText,
   hideOpeningPosterArtwork,
+  normalizeInvitationPrivacy,
   redactOpeningCustomization,
 } from '@/features/invitation/privacy/settings';
 import { getSavedAudioFileId } from '@/features/invitation/save/savedAudioFiles';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
 import {
   normalizeOpeningPosterDesign,
   projectOpeningPosterDesign,
   type OpeningPosterDesign,
 } from '@/shared/utils/invitationOpeningPoster';
 import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
+import { withoutLegacyInvitationSettingsBlocks } from '@/shared/utils/invitationSettingsBlocks';
 
 export const INVITATION_PREVIEW_PATH = '/preview/invitation';
 export const PREVIEW_MESSAGE = {
@@ -64,7 +67,8 @@ function publicPreviewDesign(
 export function parsePreviewSnapshot(input: unknown): PreviewSnapshot | null {
   if (!input || typeof input !== 'object') return null;
   const value = input as Record<string, unknown>;
-  const parsed = parseGuestPayload(value.payload);
+  // The sender already resolved privacy against the editor's original blocks.
+  const parsed = parseGuestPayload(value.payload, { inferPrivacyDate: false });
   if (!parsed.ok || typeof value.previewFolderId !== 'string') return null;
   const audio =
     typeof value.localAudioSrc === 'string' &&
@@ -92,11 +96,15 @@ export function createPreviewSnapshot(
 ) {
   const editor = useEditorStore.getState();
   const bgm = useBgmStore.getState();
-  const effects = editor.invitationEffects;
-  const activeFields = getActivePrivacyFields(
-    editor.invitationPrivacy,
-    Date.now()
+  const effects = normalizeInvitationEffects(
+    editor.invitationEffects,
+    editor.block
   );
+  const invitationPrivacy = normalizeInvitationPrivacy(
+    editor.invitationPrivacy,
+    editor.block
+  );
+  const activeFields = getActivePrivacyFields(invitationPrivacy, Date.now());
   const hideStampCrop =
     effects?.opening === 'birthdayPost' &&
     effects.openingStampCrop &&
@@ -110,12 +118,15 @@ export function createPreviewSnapshot(
     objectUrls.forEach(url => URL.revokeObjectURL(url));
     objectUrls.clear();
   };
+  const objectUrlFor = (file: Blob) => {
+    const existing = objectUrls.get(file);
+    if (existing) return existing;
+    const url = URL.createObjectURL(file);
+    objectUrls.set(file, url);
+    return url;
+  };
   const resolveFiles = (value: unknown): unknown => {
-    if (value instanceof Blob) {
-      if (!objectUrls.has(value))
-        objectUrls.set(value, URL.createObjectURL(value));
-      return objectUrls.get(value);
-    }
+    if (value instanceof Blob) return objectUrlFor(value);
     if (Array.isArray(value)) return value.map(resolveFiles);
     if (value && typeof value === 'object')
       return Object.fromEntries(
@@ -126,7 +137,7 @@ export function createPreviewSnapshot(
 
   try {
     const parsed = parseGuestPayload({
-      blocks: resolveFiles(editor.block),
+      blocks: resolveFiles(withoutLegacyInvitationSettingsBlocks(editor.block)),
       bulkData: {
         backgroundColor: editor.backgroundColor,
         backgroundTexture: editor.backgroundTexture,
@@ -135,7 +146,8 @@ export function createPreviewSnapshot(
         titleData: { ...editor.titleData },
         bodyData: { ...editor.bodyData },
         isZoom: editor.isZoom,
-        invitationPrivacy: editor.invitationPrivacy,
+        allowLargeText: editor.allowLargeText,
+        invitationPrivacy,
         scrollAnimation: editor.scrollAnimation,
         invitationEffects:
           hideStampCrop ||
@@ -176,7 +188,10 @@ export function createPreviewSnapshot(
       ...(openingDesign && { openingDesign }),
       payload: parsed.payload,
       previewFolderId: editor.invitationFolderId,
-      localAudioSrc: bgm.userFileSrc,
+      localAudioSrc:
+        bgm.selectedBgmId === 'user-bgm' && bgm.userFile
+          ? objectUrlFor(bgm.userFile)
+          : null,
     };
     return { snapshot, dispose };
   } catch (error) {

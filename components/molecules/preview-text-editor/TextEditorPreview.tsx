@@ -4,7 +4,9 @@ import { ChevronDown } from 'lucide-react';
 import {
   CSSProperties,
   useEffect,
+  useId,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -19,6 +21,7 @@ import {
   FontFamilyOption,
   FontWeightOption,
   getDefaultFontFamilyOption,
+  getFallbackWeight,
 } from '@/shared/fonts/fontOptions';
 import { resolveFontFamily } from '@/shared/fonts/fontRegistry';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
@@ -28,9 +31,9 @@ import { cn } from '@/shared/utils/cn';
 import { Selector } from '../selector';
 import {
   createFontWeightOptions,
+  findFontWeightOption,
   FONT_FAMILY_OPTIONS,
   FONT_SIZE_OPTIONS,
-  getDefaultFontWeightOption,
   type FontSizeOption,
 } from '../text-editor/utils/textEditorOptions';
 
@@ -50,6 +53,7 @@ interface TextEditorPreviewProps {
   colorPickerId: BulkColorPickerId;
   activeColorPickerId: BulkColorPickerId | null;
   onActiveColorPickerChange: (id: BulkColorPickerId | null) => void;
+  backgroundOverride?: string;
 }
 
 const DEFAULT_FONT_FAMILY_OPTION = getDefaultFontFamilyOption();
@@ -61,8 +65,12 @@ export function TextEditorPreview({
   colorPickerId,
   activeColorPickerId,
   onActiveColorPickerChange,
+  backgroundOverride,
 }: TextEditorPreviewProps) {
   const textLabel = colorPickerId === 'title' ? '제목' : '본문';
+  const colorLabel = `${textLabel} 글자 색`;
+  const colorDialogId = useId();
+  const colorButton = useRef<HTMLButtonElement>(null);
   const colorPickerOpen = activeColorPickerId === colorPickerId;
   const backgroundColor = useEditorStore(state => state.backgroundColor);
   const [customFontSizeInput, setCustomFontSizeInput] = useState<string | null>(
@@ -89,14 +97,22 @@ export function TextEditorPreview({
     ) ?? DEFAULT_FONT_FAMILY_OPTION;
 
   const fontWeightOptions = useMemo(
-    () => createFontWeightOptions(fontFamilySelected),
+    () =>
+      createFontWeightOptions(fontFamilySelected).map(({ label, value }) => ({
+        label,
+        value,
+        style: { fontWeight: value },
+      })),
     [fontFamilySelected]
   );
 
   const fontWeightSelected = useMemo(
     () =>
       fontWeightOptions.find(option => option.value === value.fontWeight) ??
-      getDefaultFontWeightOption(fontFamilySelected),
+      findFontWeightOption(
+        fontWeightOptions,
+        getFallbackWeight(fontFamilySelected.value)
+      ),
     [fontWeightOptions, fontFamilySelected, value.fontWeight]
   );
 
@@ -176,8 +192,8 @@ export function TextEditorPreview({
   };
 
   return (
-    <div className="w-full space-y-1">
-      <div className="flex flex-col gap-1">
+    <div className="w-full space-y-3">
+      <div className="flex flex-col gap-2">
         <div className="w-full">
           <Selector<FontFamilyOption>
             options={FONT_FAMILY_OPTIONS}
@@ -198,7 +214,7 @@ export function TextEditorPreview({
             }}
           />
         </div>
-        <div className="flex min-h-9 gap-3 items-center justify-between">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(64px,92px)_52px] items-center gap-2">
           <Selector<FontWeightOption>
             options={fontWeightOptions}
             selected={fontWeightSelected}
@@ -206,7 +222,7 @@ export function TextEditorPreview({
             ariaLabel={`${textLabel} 글자 굵기`}
             placeholder="글자 굵기"
             variant="fontWeight"
-            className="w-full"
+            className="w-full min-w-0"
             stepControls={{
               onUp: () => stepFontWeight(1),
               onDown: () => stepFontWeight(-1),
@@ -225,7 +241,7 @@ export function TextEditorPreview({
             ariaLabel={`${textLabel} 글자 크기`}
             placeholder="글자 크기"
             variant="fontSize"
-            className="w-full"
+            className="w-full min-w-0"
             stepControls={{
               onUp: () => stepFontSize(1),
               onDown: () => stepFontSize(-1),
@@ -234,13 +250,15 @@ export function TextEditorPreview({
           />
           <div className="relative">
             <button
+              ref={colorButton}
               type="button"
-              aria-label="글자 색"
-              aria-pressed={colorPickerOpen}
-              onMouseDown={event => event.preventDefault()}
+              aria-label={colorLabel}
+              aria-haspopup="dialog"
+              aria-expanded={colorPickerOpen}
+              aria-controls={colorPickerOpen ? colorDialogId : undefined}
               onClick={handleColorPickerToggle}
               className={cn(
-                'flex h-8 w-[50px] items-center justify-between overflow-hidden rounded-lg bg-white py-1 pl-2 text-text-primary shadow-[inset_0_0_0_1px_#eaeaea] transition-colors hover:bg-[#FAFAFB] active:bg-[#F5F8FF]',
+                'flex h-9 w-[52px] items-center justify-between rounded-lg border border-border-neutral bg-white py-1 pl-2 text-text-primary transition-colors hover:bg-[#FAFAFB] focus-visible:outline-2 focus-visible:outline-primary active:bg-[#F5F8FF]',
                 colorPickerOpen && 'bg-[#F5F8FF]'
               )}
             >
@@ -264,7 +282,13 @@ export function TextEditorPreview({
             {colorPickerOpen && (
               <BulkColorPicker
                 initialHex={value.color}
-                onClose={() => onActiveColorPickerChange(null)}
+                containerRef={colorButton}
+                dialog={{ id: colorDialogId, label: colorLabel }}
+                placementMode="sticky"
+                onClose={reason => {
+                  onActiveColorPickerChange(null);
+                  if (reason !== 'outside') colorButton.current?.focus();
+                }}
                 onChange={handleTextColorSelect}
               />
             )}
@@ -273,8 +297,8 @@ export function TextEditorPreview({
       </div>
 
       <figure
-        className="bg-bg-base border border-border-neutral rounded-lg py-4"
-        style={{ backgroundColor }}
+        className="rounded-lg border border-border-neutral px-3 py-4 transition-colors motion-reduce:transition-none"
+        style={{ backgroundColor: backgroundOverride ?? backgroundColor }}
       >
         {children}
       </figure>

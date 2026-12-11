@@ -73,6 +73,24 @@ describe('쇼케이스 템플릿 모션 배정', () => {
     expect(ANIMATION_VALUES).toContain(scrollAnimation.animationType);
   });
 
+  it.each(['arch', 'classic', 'dashed', 'ticket', 'fold'] as const)(
+    '표에 없는 %s 카드는 기본 등장 모션을 사용한다',
+    sectionStyle => {
+      const { design } = motionOf('showcase-58');
+      const { scrollAnimation } = buildShowcaseMotion({
+        ...design,
+        sectionStyle,
+      });
+
+      expect(scrollAnimation).toEqual({
+        animationType: 'fade-up',
+        animationDurationMs: 800,
+        animationEasing: 'natural',
+        triggerMode: 'down-only',
+      });
+    }
+  );
+
   it('같은 템플릿은 몇 번을 계산해도 같은 모션을 낸다', () => {
     for (const design of SHOWCASE_INVITATIONS)
       expect(buildShowcaseMotion(design)).toEqual(buildShowcaseMotion(design));

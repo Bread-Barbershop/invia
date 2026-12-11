@@ -1,7 +1,9 @@
 import {
   getTodayKstDateString,
+  isValidDateTimeLocal,
   parseStrictDate,
 } from '@/shared/utils/dateValidation';
+import { isJsonRecord } from '@/shared/utils/json';
 import type { OpeningCustomization } from '@/shared/utils/openingCustomization';
 
 export const INVITATION_PRIVACY_FIELDS = [
@@ -51,19 +53,66 @@ export type InvitationPrivacy = {
 };
 
 export const DEFAULT_INVITATION_PRIVACY: InvitationPrivacy = {
-  enabled: false,
+  enabled: true,
   eventDate: '',
-  fields: ['phone', 'account'],
+  fields: INVITATION_PRIVACY_FIELDS.map(({ key }) => key),
 };
 
+export function resolveInvitationPrivacy(
+  privacy: InvitationPrivacy | undefined,
+  blocks: unknown
+): InvitationPrivacy {
+  if (privacy?.eventDate && parseStrictDate(privacy.eventDate)) return privacy;
+
+  return {
+    ...(privacy ?? { ...DEFAULT_INVITATION_PRIVACY, enabled: false }),
+    eventDate: findPrivacyEventDate(blocks),
+  };
+}
+
+function findPrivacyEventDate(blocks: unknown) {
+  if (!Array.isArray(blocks)) return '';
+
+  let countdownDate = '';
+  for (const block of blocks) {
+    if (
+      !isJsonRecord(block) ||
+      typeof block.id !== 'string' ||
+      typeof block.type !== 'string' ||
+      !isJsonRecord(block.props)
+    ) {
+      continue;
+    }
+
+    const { date, eventDateTime } = block.props;
+    if (
+      block.component === 'calendar' &&
+      typeof date === 'string' &&
+      parseStrictDate(date)
+    ) {
+      return date;
+    }
+    if (
+      !countdownDate &&
+      block.component === 'countdown' &&
+      typeof eventDateTime === 'string' &&
+      isValidDateTimeLocal(eventDateTime)
+    ) {
+      countdownDate = eventDateTime.slice(0, 10);
+    }
+  }
+  return countdownDate;
+}
+
 export function normalizeInvitationPrivacy(
-  value: unknown
+  value: unknown,
+  blocks?: unknown
 ): InvitationPrivacy | undefined {
   if (!value || typeof value !== 'object') return undefined;
   const { enabled, eventDate, fields } = value as Partial<InvitationPrivacy>;
   if (typeof enabled !== 'boolean' || !Array.isArray(fields)) return undefined;
 
-  return {
+  const privacy = {
     enabled,
     eventDate:
       typeof eventDate === 'string' && parseStrictDate(eventDate)
@@ -73,6 +122,9 @@ export function normalizeInvitationPrivacy(
       fields.includes(key)
     ),
   };
+  return enabled && blocks !== undefined
+    ? resolveInvitationPrivacy(privacy, blocks)
+    : privacy;
 }
 
 export function getActivePrivacyFields(

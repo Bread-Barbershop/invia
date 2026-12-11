@@ -1,17 +1,25 @@
 import { StateCreator } from 'zustand';
 
-import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
 import { componentCls } from '@/shared/data/componentsInfo/componentInfo';
 import { BlockSlice, EditorState } from '@/shared/types/block';
 import { cloneBlockProps, createBlockId } from '@/shared/utils/blockManagement';
 import { createDefaultProps } from '@/shared/utils/createDefaultProps';
+import {
+  isLegacyVisualEffectsBlock,
+  normalizeInvitationEffects,
+} from '@/shared/utils/invitationEffects';
+import {
+  isLegacyInvitationSettingsBlock,
+  withoutLegacyInvitationSettingsBlocks,
+} from '@/shared/utils/invitationSettingsBlocks';
 
 export const createBlockSlice: StateCreator<EditorState, [], [], BlockSlice> = (
   set,
   get
 ) => ({
   block: [],
-  addBlock: (type, component, id, initialProps) =>
+  addBlock: (type, component, id, initialProps) => {
+    if (isLegacyInvitationSettingsBlock({ component })) return;
     set(state => ({
       block: [
         ...state.block,
@@ -22,7 +30,8 @@ export const createBlockSlice: StateCreator<EditorState, [], [], BlockSlice> = (
           props: { ...createDefaultProps(component, type), ...initialProps },
         },
       ],
-    })),
+    }));
+  },
   updateBlock: (id, props) =>
     set(state => ({
       block: state.block.map(block =>
@@ -45,18 +54,11 @@ export const createBlockSlice: StateCreator<EditorState, [], [], BlockSlice> = (
           : block
       ),
     })),
-  deleteBlock: (id: string) => {
-    const blocks = get().block;
-    const removesLastBgm =
-      blocks.some(block => block.id === id && block.component === 'bgm') &&
-      !blocks.some(block => block.id !== id && block.component === 'bgm');
-
-    if (removesLastBgm) useBgmStore.getState().reset();
-    set({ block: blocks.filter(block => block.id !== id) });
-  },
+  deleteBlock: (id: string) =>
+    set(state => ({ block: state.block.filter(block => block.id !== id) })),
   duplicateBlock: (id: string) => {
     const source = get().block.find(block => block.id === id);
-    if (!source) return null;
+    if (!source || isLegacyInvitationSettingsBlock(source)) return null;
 
     const newId = createBlockId();
     const duplicated = {
@@ -90,14 +92,25 @@ export const createBlockSlice: StateCreator<EditorState, [], [], BlockSlice> = (
     );
     if (!selectedType) return;
 
-    selectedType.list.forEach((item, index) => {
-      const id = crypto.randomUUID();
-      // UISlice의 기능을 get()을 통해 참조 가능
-      if (index === 0) get().selectedBlock(id);
-      if (item.component) {
-        get().addBlock(english, item.component, id);
-      }
-    });
+    selectedType.list
+      .filter(({ component }) => component !== 'bgm')
+      .forEach((item, index) => {
+        const id = crypto.randomUUID();
+        // UISlice의 기능을 get()을 통해 참조 가능
+        if (index === 0) get().selectedBlock(id);
+        if (item.component) {
+          get().addBlock(english, item.component, id);
+        }
+      });
   },
-  setBlock: block => set({ block }),
+  setBlock: block =>
+    set(state => ({
+      block: withoutLegacyInvitationSettingsBlocks(block),
+      ...(block.some(isLegacyVisualEffectsBlock) && {
+        invitationEffects: normalizeInvitationEffects(
+          state.invitationEffects,
+          block
+        ),
+      }),
+    })),
 });

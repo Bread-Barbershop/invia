@@ -15,6 +15,7 @@ import {
 interface DeleteModalProps {
   setIsDeleteModal: (isDeleteModal: boolean) => void;
   onDelete: () => void;
+  onAfterClose?: () => void;
   /** 삭제할 블록 이름. 있으면 어떤 블록을 지우는지 함께 알려 준다. */
   blockName?: string;
 }
@@ -22,7 +23,7 @@ interface DeleteModalProps {
 const emptySubscribe = () => () => {};
 
 const DeleteModal = forwardRef<HTMLDivElement, DeleteModalProps>(
-  ({ setIsDeleteModal, onDelete, blockName }: DeleteModalProps, ref) => {
+  ({ setIsDeleteModal, onDelete, onAfterClose, blockName }, ref) => {
     const closeModal = () => setIsDeleteModal(false);
     const backdropDismiss = useBackdropDismiss<HTMLDivElement>(closeModal);
     const mounted = useSyncExternalStore(
@@ -57,8 +58,9 @@ const DeleteModal = forwardRef<HTMLDivElement, DeleteModalProps>(
         document.removeEventListener('keydown', handleKeyDown);
         enableRestore();
         removeHiddenRoot();
+        onAfterClose?.();
       };
-    }, [setIsDeleteModal, ref]);
+    }, [setIsDeleteModal, onAfterClose, ref]);
 
     if (!mounted || typeof document === 'undefined') return null;
 

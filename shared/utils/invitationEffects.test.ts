@@ -200,6 +200,22 @@ describe('초대장 배경 효과 복원', () => {
     });
   });
 
+  it('호스트가 지정한 오프닝과 배경 효과의 해제 상태를 변환 뒤에도 우선한다', () => {
+    const settings = normalizeInvitationEffects(
+      { opening: 'direct', ambientEffect: 'none' },
+      [
+        {
+          component: 'visualEffects',
+          props: { showEnvelopeIntro: true, effect: 'petals' },
+        },
+      ]
+    );
+    expect(resolveInvitationEffects(settings, [])).toMatchObject({
+      opening: 'direct',
+      ambient: [],
+    });
+  });
+
   it('알 수 없는 저장값은 버리고 유효한 개별 설정을 보존한다', () => {
     expect(
       normalizeInvitationEffects({

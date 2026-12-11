@@ -1,12 +1,11 @@
 'use client';
 
-import { type ChangeEvent } from 'react';
+import { useId, type ChangeEvent } from 'react';
 
 import { Label } from '@/components/atoms/label';
 import { Radio } from '@/components/atoms/radio/Radio';
 import { Checkbox } from '@/components/molecules/checkbox/Checkbox';
 import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationBar';
-import { LeftEditorWrapper } from '@/components/organisms/wrapper/LeftEditorWrapper';
 
 import { PlayToggleButton } from './components/PlayToggleButton';
 import { useEditorBgmPlayer } from './context/EditorBgmPlayerContext';
@@ -14,13 +13,14 @@ import { BGM_LIST } from './data/bgmList';
 import { USER_BGM_ID, useUserBgmUpload } from './hooks/useUserBgmUpload';
 
 export default function Bgm() {
+  const id = useId();
   const { fileInputRef, openFilePicker, uploadUserBgm, userBgm } =
     useUserBgmUpload();
 
   const { isLoop, isPlaying, selectedBgm, selectBgm, setIsLoop, togglePlay } =
     useEditorBgmPlayer();
 
-  const isUserBgmSelected = selectedBgm === USER_BGM_ID;
+  const isUserBgmSelected = selectedBgm === USER_BGM_ID && Boolean(userBgm);
 
   const handlePresetBgmChange = (e: ChangeEvent<HTMLInputElement>) => {
     selectBgm(e.target.value);
@@ -36,28 +36,40 @@ export default function Bgm() {
     openFilePicker();
   };
 
-  // 파일 업로드가 성공하면 사용자 음원 라디오를 선택해 바로 재생 흐름으로 연결한다.
-  const handleUserBgmUpload = async (e: ChangeEvent<HTMLInputElement>) => {
-    const uploaded = await uploadUserBgm(e);
-
-    if (uploaded) {
-      selectBgm(USER_BGM_ID);
-    }
-  };
-
   return (
-    <LeftEditorWrapper className="items-start" ariaLabel="배경 음악">
-      <NavigationBar>배경 음악 편집 페이지</NavigationBar>
+    <section
+      className="flex w-full min-w-0 flex-col gap-1"
+      aria-label="배경 음악 편집"
+    >
+      <NavigationBar>배경 음악</NavigationBar>
       <input
         ref={fileInputRef}
         type="file"
         accept="audio/mpeg,.mp3"
+        aria-label="배경 음악 파일"
         className="hidden"
-        onChange={handleUserBgmUpload}
+        onChange={uploadUserBgm}
       />
 
-      {/* 라디오 박스 */}
-      <div className="flex flex-col gap-1">
+      <div
+        role="radiogroup"
+        aria-label="음악 선택"
+        className="flex w-full min-w-0 flex-col gap-1"
+      >
+        <div className="flex items-center gap-2 px-1 text-text-secondary has-[input:checked]:text-black">
+          <div className="p-1.5">
+            <Radio
+              id={`${id}-none`}
+              name={id}
+              value="none"
+              checked={selectedBgm === null}
+              onChange={() => selectBgm(null)}
+            />
+          </div>
+          <label htmlFor={`${id}-none`} className="cursor-pointer font-medium">
+            없음
+          </label>
+        </div>
         {BGM_LIST.map(bgm => (
           <div
             key={bgm.id}
@@ -65,8 +77,8 @@ export default function Bgm() {
           >
             <div className="p-1.5">
               <Radio
-                id={`bgm-${bgm.id}`}
-                name="bgm"
+                id={`${id}-${bgm.id}`}
+                name={id}
                 value={bgm.id}
                 checked={selectedBgm === bgm.id}
                 onChange={handlePresetBgmChange}
@@ -74,7 +86,7 @@ export default function Bgm() {
             </div>
 
             <label
-              htmlFor={`bgm-${bgm.id}`}
+              htmlFor={`${id}-${bgm.id}`}
               className="truncate font-medium cursor-pointer"
             >
               {bgm.title}
@@ -91,17 +103,18 @@ export default function Bgm() {
         <div className="flex items-center gap-2 text-text-secondary has-[input:checked]:text-black px-1">
           <div className="p-1.5">
             <Radio
-              id={`bgm-${USER_BGM_ID}`}
-              name="bgm"
+              id={`${id}-${USER_BGM_ID}`}
+              name={id}
               value={USER_BGM_ID}
               checked={isUserBgmSelected}
+              aria-label={userBgm ? undefined : '사용자 음악 추가'}
               onChange={handleUserBgmRadioChange}
             />
           </div>
 
           {userBgm ? (
             <label
-              htmlFor={`bgm-${USER_BGM_ID}`}
+              htmlFor={`${id}-${USER_BGM_ID}`}
               className="truncate font-medium cursor-pointer"
             >
               {userBgm.title}
@@ -135,10 +148,10 @@ export default function Bgm() {
       </div>
 
       {/* 구분선 */}
-      <hr className="border-t border-gray-200" />
+      <hr className="w-full border-t border-gray-200" />
 
       {/* 추가기능 */}
-      <div className="flex gap-2">
+      <div className="flex w-full gap-2">
         <Label className="font-semibold text-[14px]">추가기능</Label>
         <Checkbox
           className="gap-1 pl-1 font-medium"
@@ -148,6 +161,6 @@ export default function Bgm() {
           <span className="text-[13px]">반복재생</span>
         </Checkbox>
       </div>
-    </LeftEditorWrapper>
+    </section>
   );
 }
