@@ -8,6 +8,7 @@ import {
   saveEditorDraft,
 } from '@/features/editor/draft/editorDraft';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { DEFAULT_INVITATION_BGM } from '@/shared/utils/invitationBgm';
 import { createDefaultShareUrlState } from '@/shared/utils/shareUrlDefaults';
 
 import EditorCreate from './EditorCreate';
@@ -22,7 +23,9 @@ jest.mock('@/widgets/mainPoster/context/FabricContext', () => ({
 jest.mock('./MainContentsArea', () => ({
   __esModule: true,
   default: ({ savedData }: { savedData: SavedData | null }) => (
-    <p>{savedData?.bulkData.backgroundColor ?? '빈 초대장'}</p>
+    <p data-settings={JSON.stringify(savedData?.bulkData)}>
+      {savedData?.bulkData.backgroundColor ?? '빈 초대장'}
+    </p>
   ),
 }));
 jest.mock('./TemplateEditorEntry', () => ({
@@ -40,6 +43,8 @@ async function saveDraftFor(key: string, backgroundColor: string) {
       bodyData,
       scrollAnimation,
       isZoom: false,
+      allowLargeText: false,
+      invitationPrivacy: { enabled: false, eventDate: '', fields: ['name'] },
     },
     blocks: [],
     images: [],
@@ -60,11 +65,13 @@ async function saveDraftFor(key: string, backgroundColor: string) {
 describe('EditorCreate 초안 복원', () => {
   const sampleKey = 'sample:wedding_14';
   const mockSearchParams = jest.mocked(useSearchParams);
+  const originalFetch = global.fetch;
 
   afterEach(async () => {
     await clearEditorDraft(sampleKey);
     await clearEditorDraft(BLANK_EDITOR_DRAFT_KEY);
     mockSearchParams.mockReset();
+    global.fetch = originalFetch;
   });
 
   it('샘플 주소에서 작업 색상을 복원하고 기본 에디터에는 가져오지 않는다', async () => {
@@ -79,13 +86,64 @@ describe('EditorCreate 초안 복원', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: '이어서 작성' })
     );
-    expect(await screen.findByText(backgroundColor)).toBeInTheDocument();
+    const restored = await screen.findByText(backgroundColor);
+    expect(JSON.parse(restored.getAttribute('data-settings')!)).toMatchObject({
+      isZoom: false,
+      allowLargeText: false,
+      invitationPrivacy: { enabled: false, eventDate: '', fields: ['name'] },
+    });
 
     mockSearchParams.mockReturnValue(
       new URLSearchParams() as ReturnType<typeof useSearchParams>
     );
     rerender(<EditorCreate />);
     expect(await screen.findByText('빈 초대장')).toBeInTheDocument();
+  });
+
+  it('샘플에서 새로 작성하면 기존 공개 샘플의 설정 대신 새 초대장 기본값을 사용한다', async () => {
+    const { titleData, bodyData } = useEditorStore.getInitialState();
+    const files = {
+      '/samples/manifest.json': {
+        samples: [
+          { id: 'wedding_14', dataUrl: '/samples/wedding_14/data.json' },
+        ],
+      },
+      '/samples/wedding_14/data.json': {
+        bulkData: {
+          backgroundColor: '#f8dde3',
+          titleData,
+          bodyData,
+          isZoom: false,
+        },
+        blocks: [],
+        bgm: DEFAULT_INVITATION_BGM,
+        mainPoster: { version: '7.1.0', objects: [] },
+      },
+      '/templates/manifest.json': {
+        templates: [
+          { id: 'wedding_14', jsonUrl: '/templates/wedding_14.json' },
+        ],
+      },
+      '/templates/wedding_14.json': { version: '7.1.0', objects: [] },
+    };
+    global.fetch = jest.fn(async (url: keyof typeof files) => ({
+      ok: true,
+      json: async () => files[url],
+    })) as unknown as typeof fetch;
+    mockSearchParams.mockReturnValue(
+      new URLSearchParams('sample=wedding_14') as ReturnType<
+        typeof useSearchParams
+      >
+    );
+
+    render(<EditorCreate />);
+
+    const editor = await screen.findByText('#f8dde3');
+    expect(JSON.parse(editor.getAttribute('data-settings')!)).toMatchObject({
+      isZoom: true,
+      allowLargeText: true,
+      invitationPrivacy: { enabled: true, eventDate: '' },
+    });
   });
 
   it('초안이 있으면 덮어쓰지 않고 먼저 이어서 쓸지 묻는다', async () => {

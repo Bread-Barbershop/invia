@@ -5,6 +5,7 @@ import { resolveScrollAnimation } from '@/components/molecules/scroll-fade-in/an
 import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
 import { normalizeInvitationPrivacy } from '@/features/invitation/privacy/settings';
 import { collectFontFamilies } from '@/features/invitation/save/createGuestRenderHints';
+import { DEFAULT_INVITATION_SETTINGS } from '@/shared/data/defaultInvitationSettings';
 import { resolveSectionStyle } from '@/shared/data/sectionStyles';
 import { resolveStylePresetId } from '@/shared/data/stylePresets';
 import { preloadFontFamilyWeights } from '@/shared/fonts/fontLoader';
@@ -66,6 +67,7 @@ export const useInitData = ({
     setSectionStyle,
     setStylePresetId,
     setIsZoom,
+    setAllowLargeText,
     setInvitationPrivacy,
     setScrollAnimation,
     setInvitationEffects,
@@ -89,6 +91,7 @@ export const useInitData = ({
       setSectionStyle: state.setSectionStyle,
       setStylePresetId: state.setStylePresetId,
       setIsZoom: state.setIsZoom,
+      setAllowLargeText: state.setAllowLargeText,
       setInvitationPrivacy: state.setInvitationPrivacy,
       setScrollAnimation: state.setScrollAnimation,
       setInvitationEffects: state.setInvitationEffects,
@@ -204,14 +207,21 @@ export const useInitData = ({
   const initBulkData = useCallback(() => {
     setStylePresetId(resolveStylePresetId(bulkData?.stylePresetId));
     setBackgroundTexture(bulkData?.backgroundTexture);
-    setInvitationPrivacy(normalizeInvitationPrivacy(bulkData?.invitationPrivacy));
+    setIsZoom(
+      bulkData ? bulkData.isZoom === true : DEFAULT_INVITATION_SETTINGS.isZoom
+    );
+    setAllowLargeText(bulkData?.allowLargeText !== false);
+    setInvitationPrivacy(
+      bulkData
+        ? normalizeInvitationPrivacy(bulkData.invitationPrivacy)
+        : DEFAULT_INVITATION_SETTINGS.invitationPrivacy
+    );
     setInvitationEffects(normalizeInvitationEffects(bulkData?.invitationEffects));
     if (bulkData) {
       setBodyData(bulkData.bodyData);
       setTitleData(bulkData.titleData);
       setBackgroundColor(bulkData.backgroundColor);
       setSectionStyle(resolveSectionStyle(bulkData.sectionStyle));
-      setIsZoom(bulkData.isZoom);
       setScrollAnimation(resolveScrollAnimation(bulkData.scrollAnimation));
     }
   }, [
@@ -221,6 +231,7 @@ export const useInitData = ({
     setBackgroundColor,
     setBackgroundTexture,
     setIsZoom,
+    setAllowLargeText,
     setInvitationPrivacy,
     setScrollAnimation,
     setInvitationEffects,

@@ -180,7 +180,10 @@ async function loadShareContent(dataJsonFileId?: string | null) {
     ? await downloadFiles(encodeURIComponent(dataJsonFileId))
     : null;
   const fields = getActivePrivacyFields(
-    normalizeInvitationPrivacy(invitation?.bulkData?.invitationPrivacy),
+    normalizeInvitationPrivacy(
+      invitation?.bulkData?.invitationPrivacy,
+      invitation?.blocks
+    ),
     Date.now()
   );
   return {

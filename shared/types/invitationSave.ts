@@ -52,6 +52,7 @@ export type BulkJson = {
   titleData: BulkData;
   bodyData: BulkData;
   isZoom: boolean;
+  allowLargeText?: boolean;
   invitationPrivacy?: InvitationPrivacy;
   scrollAnimation: ScrollAnimationSettings;
   invitationEffects?: InvitationEffectsSettings;

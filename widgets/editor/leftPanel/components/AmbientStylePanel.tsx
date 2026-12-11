@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayoutEffect, useRef, type MouseEventHandler } from 'react';
 import { useShallow } from 'zustand/shallow';
 
 import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationBar';
@@ -57,7 +58,7 @@ function AmbientEffectCard({
   pressed: boolean;
   effects?: readonly ActiveAmbientEffect[];
   background?: string;
-  onClick: () => void;
+  onClick: MouseEventHandler<HTMLButtonElement>;
 }) {
   return (
     <StyleThumbnailCard
@@ -97,6 +98,8 @@ function AmbientEffectCard({
 }
 
 export function AmbientStylePanel() {
+  const galleryRef = useRef<HTMLDivElement>(null);
+  const pickedCardRef = useRef<HTMLButtonElement>(null);
   const { blocks, settings, updateInvitationEffects } = useEditorStore(
     useShallow(state => ({
       blocks: state.block,
@@ -119,8 +122,25 @@ export function AmbientStylePanel() {
       ? ambient
       : resolveInvitationEffects({ ambientEffect: 'blocks' }, blocks).ambient;
 
-  function choose(effect: AmbientChoice) {
+  useLayoutEffect(() => {
+    const gallery = galleryRef.current;
+    const card = pickedCardRef.current;
+    pickedCardRef.current = null;
+    if (!gallery || !card) return;
+
+    const galleryBounds = gallery.getBoundingClientRect();
+    const cardBounds = card.getBoundingClientRect();
+    const focusOutlineSpace = 6;
+    const topOverflow = cardBounds.top - galleryBounds.top - focusOutlineSpace;
+    const bottomOverflow =
+      cardBounds.bottom - galleryBounds.bottom + focusOutlineSpace;
+    if (topOverflow < 0) gallery.scrollTop += topOverflow;
+    else if (bottomOverflow > 0) gallery.scrollTop += bottomOverflow;
+  }, [selected]);
+
+  function choose(effect: AmbientChoice, card: HTMLButtonElement) {
     if (!disabled && effect === selected) return;
+    if (effect !== selected) pickedCardRef.current = card;
     if (effect !== 'none' && effect === previous) {
       updateInvitationEffects({ ambientEnabled: undefined });
     } else {
@@ -134,11 +154,12 @@ export function AmbientStylePanel() {
   }
 
   return (
-    <div className="min-w-0">
-      <NavigationBar>배경 효과</NavigationBar>
-      <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex h-full min-w-0 flex-col">
+      <NavigationBar className="shrink-0">배경 효과</NavigationBar>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
         <div
-          className="flex max-h-64 min-w-0 flex-col gap-3 overflow-y-auto p-1 [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-primary"
+          ref={galleryRef}
+          className="flex min-h-40 min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-1 [scrollbar-gutter:stable] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-primary"
           role="group"
           aria-label="배경 효과 카드"
           tabIndex={0}
@@ -147,14 +168,14 @@ export function AmbientStylePanel() {
             <AmbientEffectCard
               label="없음"
               pressed={selected === 'none'}
-              onClick={() => choose('none')}
+              onClick={event => choose('none', event.currentTarget)}
             />
             {(previous === 'blocks' || blockEffects.length > 1) && (
               <AmbientEffectCard
                 label="기존 효과 조합"
                 pressed={selected === 'blocks'}
                 effects={blockEffects.map(({ effect }) => effect)}
-                onClick={() => choose('blocks')}
+                onClick={event => choose('blocks', event.currentTarget)}
               />
             )}
           </div>
@@ -172,7 +193,9 @@ export function AmbientStylePanel() {
                       pressed={selected === option.value}
                       effects={[option.value]}
                       background={THUMBNAIL_BACKGROUNDS[group]}
-                      onClick={() => choose(option.value)}
+                      onClick={event =>
+                        choose(option.value, event.currentTarget)
+                      }
                     />
                   ) : null
                 )}
@@ -181,7 +204,7 @@ export function AmbientStylePanel() {
           ))}
         </div>
         {selected !== 'none' && (
-          <div className="flex min-w-0 flex-col gap-3 border-t border-border-divider pt-3">
+          <div className="flex min-w-0 shrink-0 flex-col gap-3 border-t border-border-divider pt-3">
             <div className="grid grid-cols-2 gap-2">
               <AmbientScopeSelect
                 value={ambientScope}

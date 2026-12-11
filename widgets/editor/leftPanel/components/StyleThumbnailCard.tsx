@@ -14,7 +14,7 @@ export function StyleThumbnailCard({
   ...events
 }: Pick<
   ComponentProps<'button'>,
-  'children' | 'onClick' | 'onFocus' | 'onMouseEnter'
+  'children' | 'disabled' | 'onClick' | 'onFocus' | 'onMouseEnter'
 > & {
   label: string;
   pressed: boolean;

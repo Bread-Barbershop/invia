@@ -2,6 +2,10 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
 import { parseGuestPayload } from '@/app/guest/[id]/validation/parseGuestPayload';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import {
+  MOTION_EASING_OPTIONS,
+  MOTION_EASINGS,
+} from '@/shared/utils/motionSettings';
 
 import Edit from './Edit';
 import { ScrollAnimationControls } from './ScrollAnimationControls';
@@ -10,6 +14,21 @@ jest.mock('@/shared/assets/icons/sectionArrow.svg', () => () => null);
 jest.mock('@/widgets/mainPoster/components/MainPoster', () => ({
   MainPoster: () => null,
 }));
+
+function mockThumbnailAnimations() {
+  const original = HTMLElement.prototype.animate;
+  const animate = jest.fn<
+    Animation,
+    Parameters<typeof HTMLElement.prototype.animate>
+  >(() => ({ cancel: jest.fn() }) as unknown as Animation);
+  HTMLElement.prototype.animate = animate;
+  return {
+    animate,
+    restore: () => {
+      HTMLElement.prototype.animate = original;
+    },
+  };
+}
 
 describe('일괄 스크롤 애니메이션 편집', () => {
   beforeEach(() => useEditorStore.getState().reset());
@@ -37,23 +56,36 @@ describe('일괄 스크롤 애니메이션 편집', () => {
       'true'
     );
     expect(screen.getByRole('slider', { name: '등장 시간' })).toBeDisabled();
+    const trigger = within(
+      screen.getByRole('group', { name: '스크롤 재생 조건' })
+    );
+    const easing = within(screen.getByRole('group', { name: '부드러움' }));
+    [
+      ...trigger.getAllByRole('button'),
+      ...easing.getAllByRole('button'),
+    ].forEach(button => expect(button).toBeDisabled());
+
     const fromLeft = effects.getByRole('button', { name: '왼쪽에서 등장' });
     fireEvent.click(fromLeft);
     expect(fromLeft).toHaveAttribute('aria-pressed', 'true');
-    const trigger = screen.getByRole('combobox', { name: /스크롤 재생 조건/ });
-    expect(trigger).toHaveTextContent('처음 내릴 때만');
-    fireEvent.click(trigger);
     expect(
-      within(screen.getByRole('listbox'))
-        .getAllByRole('option')
-        .map(option => option.textContent)
-    ).toEqual(['처음 내릴 때만', '내릴 때마다', '올리거나 내릴 때마다']);
-    fireEvent.click(screen.getByRole('option', { name: '내릴 때마다' }));
+      trigger.getByRole('button', { name: '처음 내릴 때만' })
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(trigger.getAllByRole('button')).toHaveLength(3);
+    expect(easing.getByRole('button', { name: '자연스럽게' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(easing.getAllByRole('button')).toHaveLength(3);
+    const repeatDown = trigger.getByRole('button', { name: '내릴 때마다' });
+    const soft = easing.getByRole('button', { name: '아주 부드럽게' });
+    fireEvent.click(repeatDown);
     fireEvent.change(screen.getByRole('slider', { name: '등장 시간' }), {
       target: { value: '1400' },
     });
-    fireEvent.click(screen.getByRole('combobox', { name: '부드러움' }));
-    fireEvent.click(screen.getByRole('option', { name: '아주 부드럽게' }));
+    fireEvent.click(soft);
+    expect(repeatDown).toHaveAttribute('aria-pressed', 'true');
+    expect(soft).toHaveAttribute('aria-pressed', 'true');
 
     act(() => {
       useEditorStore.getState().addBlock('wedding', 'greeting', 'new-block');
@@ -97,10 +129,7 @@ describe('일괄 스크롤 애니메이션 편집', () => {
     '움직임 줄이기 설정이 %s일 때 카드 미리보기에 반영한다',
     reducedMotion => {
       const originalMatchMedia = window.matchMedia;
-      const originalAnimate = HTMLElement.prototype.animate;
-      const animate = jest.fn(
-        () => ({ cancel: jest.fn() }) as unknown as Animation
-      );
+      const { animate, restore } = mockThumbnailAnimations();
       window.matchMedia = jest.fn(
         query =>
           ({
@@ -108,24 +137,123 @@ describe('일괄 스크롤 애니메이션 편집', () => {
               reducedMotion && query === '(prefers-reduced-motion: reduce)',
           }) as MediaQueryList
       );
-      HTMLElement.prototype.animate = animate;
 
       try {
+        useEditorStore
+          .getState()
+          .updateScrollAnimation({ animationType: 'fade-up' });
         render(<ScrollAnimationControls />);
         const fromRight = screen.getByRole('button', {
           name: '오른쪽에서 등장',
         });
         fireEvent.mouseEnter(fromRight);
-        expect(animate).toHaveBeenCalledTimes(reducedMotion ? 0 : 1);
-        expect(useEditorStore.getState().scrollAnimation.animationType).toBe(
-          'none'
+        fireEvent.focus(screen.getByRole('button', { name: '일정하게' }));
+        fireEvent.mouseEnter(
+          screen.getByRole('button', { name: '올리거나 내릴 때마다' })
         );
+        expect(animate).toHaveBeenCalledTimes(reducedMotion ? 0 : 6);
+        expect(useEditorStore.getState().scrollAnimation).toMatchObject({
+          animationType: 'fade-up',
+          animationEasing: 'natural',
+          triggerMode: 'down-only',
+        });
       } finally {
         window.matchMedia = originalMatchMedia;
-        HTMLElement.prototype.animate = originalAnimate;
+        restore();
       }
     }
   );
+
+  it('부드러움 카드의 미리보기는 각 선택지의 실제 움직임 곡선을 사용한다', () => {
+    const { animate, restore } = mockThumbnailAnimations();
+    try {
+      useEditorStore
+        .getState()
+        .updateScrollAnimation({ animationType: 'fade-up' });
+      render(<ScrollAnimationControls />);
+      MOTION_EASING_OPTIONS.forEach(({ value, label }) => {
+        fireEvent.focus(screen.getByRole('button', { name: label }));
+        expect(animate).toHaveBeenLastCalledWith(
+          [{ left: '0%' }, { left: '100%' }],
+          expect.objectContaining({ easing: MOTION_EASINGS[value] })
+        );
+      });
+    } finally {
+      restore();
+    }
+  });
+
+  it.each([
+    ['처음 내릴 때만', [[0, 'translateY(5px)']]],
+    [
+      '내릴 때마다',
+      [
+        [0, 'translateY(5px)'],
+        [1040, 'translateY(5px)'],
+      ],
+    ],
+    [
+      '올리거나 내릴 때마다',
+      [
+        [0, 'translateY(5px)'],
+        [520, 'translateY(-5px)'],
+        [1040, 'translateY(5px)'],
+      ],
+    ],
+  ] as const)('%s 카드에서 해당 방향의 진입만 재생한다', (label, expected) => {
+    const { animate, restore } = mockThumbnailAnimations();
+    try {
+      useEditorStore
+        .getState()
+        .updateScrollAnimation({ animationType: 'fade-up' });
+      render(<ScrollAnimationControls />);
+      fireEvent.mouseEnter(screen.getByRole('button', { name: label }));
+
+      const passes = animate.mock.calls.flatMap(([frames, timing]) => {
+        const transform = Array.isArray(frames)
+          ? frames[0]?.transform
+          : undefined;
+        return transform && typeof timing === 'object'
+          ? [[timing.delay, transform]]
+          : [];
+      });
+      expect(passes).toEqual(expected);
+    } finally {
+      restore();
+    }
+  });
+
+  it('세부 설정 비활성화와 화면 이탈 시 재생 중인 미리보기를 정리한다', () => {
+    const { animate, restore } = mockThumbnailAnimations();
+    try {
+      const effects = useEditorStore.getState().updateScrollAnimation;
+      effects({ animationType: 'fade-up' });
+      const { unmount } = render(<ScrollAnimationControls />);
+      const easing = screen.getByRole('button', { name: '일정하게' });
+      const both = screen.getByRole('button', { name: '올리거나 내릴 때마다' });
+      fireEvent.mouseEnter(easing);
+      fireEvent.click(easing);
+      fireEvent.focus(both);
+      const firstPreviews = animate.mock.results.map(result => result.value);
+
+      act(() => effects({ animationType: 'none' }));
+      firstPreviews.forEach(preview =>
+        expect(preview.cancel).toHaveBeenCalledTimes(1)
+      );
+      expect(easing).toBeDisabled();
+      fireEvent.mouseEnter(easing);
+      fireEvent.focus(both);
+      expect(animate).toHaveBeenCalledTimes(firstPreviews.length);
+
+      act(() => effects({ animationType: 'fade-up' }));
+      fireEvent.focus(easing);
+      const lastPreview = animate.mock.results.at(-1)!.value;
+      unmount();
+      expect(lastPreview.cancel).toHaveBeenCalledTimes(1);
+    } finally {
+      restore();
+    }
+  });
 
   it('저장 JSON을 다시 읽으면 공통 설정을 복원하고 구형 개별 값은 사용하지 않는다', () => {
     act(() =>

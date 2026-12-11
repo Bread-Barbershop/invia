@@ -301,6 +301,8 @@ export const useInvitationUpload = (
         titleData: editorData.titleData,
         bodyData: editorData.bodyData,
         isZoom: editorData.isZoom,
+        allowLargeText: editorData.allowLargeText,
+        // 빈 종료일은 저장된 일정에서 자동으로 계산한다.
         invitationPrivacy: editorData.invitationPrivacy,
         scrollAnimation: editorData.scrollAnimation,
         invitationEffects: normalizeInvitationEffects(

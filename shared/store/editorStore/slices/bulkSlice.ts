@@ -8,6 +8,7 @@ import {
   DEFAULT_BACKGROUND_TEXTURE,
   resolveBackgroundTexture,
 } from '@/shared/data/backgroundTextures';
+import { DEFAULT_INVITATION_SETTINGS } from '@/shared/data/defaultInvitationSettings';
 import {
   BODY_BULK_DATA,
   DEFAULT_BACKGROUND_COLOR,
@@ -38,7 +39,7 @@ export const createBulkSlice: StateCreator<EditorState, [], [], BulkSlice> = (
     }),
   titleData: TITLE_BULK_DATA,
   bodyData: BODY_BULK_DATA,
-  isZoom: false,
+  ...DEFAULT_INVITATION_SETTINGS,
   scrollAnimation: DEFAULT_SCROLL_ANIMATION,
   invitationEffectsReplay: 0,
   hasUnreplayedChanges: false,
@@ -88,6 +89,7 @@ export const createBulkSlice: StateCreator<EditorState, [], [], BulkSlice> = (
   setTitleData: (data: BulkData) => set({ titleData: data }),
   setBodyData: (data: BulkData) => set({ bodyData: data }),
   setIsZoom: (isZoom: boolean) => set({ isZoom }),
+  setAllowLargeText: allowLargeText => set({ allowLargeText }),
   setInvitationPrivacy: invitationPrivacy => set({ invitationPrivacy }),
   setScrollAnimation: settings =>
     set({ scrollAnimation: resolveScrollAnimation(settings) }),

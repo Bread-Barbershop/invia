@@ -164,10 +164,15 @@ describe('선택한 템플릿으로 로그인 후 바로 제작', () => {
     expect(
       blocks.map((block: { component: string }) => block.component)
     ).toEqual(expected.blocks.map(block => block.component));
-    expect(
-      JSON.parse(screen.getByTestId('editor').getAttribute('data-bulk')!)
-        .sectionStyle
-    ).toBe(expected.sectionStyle);
+    const bulk = JSON.parse(
+      screen.getByTestId('editor').getAttribute('data-bulk')!
+    );
+    expect(bulk.sectionStyle).toBe(expected.sectionStyle);
+    expect(bulk).toMatchObject({
+      isZoom: true,
+      allowLargeText: true,
+      invitationPrivacy: { enabled: true, eventDate: '' },
+    });
     expect(
       JSON.parse(screen.getByTestId('editor').getAttribute('data-bgm')!)
     ).toEqual(expected.bgm);

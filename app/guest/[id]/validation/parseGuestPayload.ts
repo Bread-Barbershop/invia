@@ -72,12 +72,15 @@ function isBulkData(x: unknown): x is BulkData {
   );
 }
 
-function normalizeBulkJson(x: unknown): BulkJson | null {
+function normalizeBulkJson(x: unknown, blocks?: unknown[]): BulkJson | null {
   if (!isRecord(x)) return null;
   if (typeof x.backgroundColor !== 'string') return null;
   if (!isBulkData(x.titleData)) return null;
   if (!isBulkData(x.bodyData)) return null;
-  const invitationPrivacy = normalizeInvitationPrivacy(x.invitationPrivacy);
+  const invitationPrivacy = normalizeInvitationPrivacy(
+    x.invitationPrivacy,
+    blocks
+  );
 
   const sectionStyle = resolveSectionStyle(x.sectionStyle);
   const stylePresetId = resolveStylePresetId(x.stylePresetId);
@@ -94,6 +97,7 @@ function normalizeBulkJson(x: unknown): BulkJson | null {
     bodyData: x.bodyData,
     // 구형 data.json에는 isZoom이 없을 수 있으므로 안전한 기본값을 둔다.
     isZoom: typeof x.isZoom === 'boolean' ? x.isZoom : false,
+    allowLargeText: x.allowLargeText !== false,
     ...(invitationPrivacy ? { invitationPrivacy } : {}),
     // 개별 블록에 남아 있는 legacy 설정은 사용하지 않고 공통 설정만 읽는다.
     scrollAnimation: resolveScrollAnimation(x.scrollAnimation),
@@ -237,7 +241,10 @@ function normalizeRenderHints(value: unknown): GuestRenderHints | undefined {
   };
 }
 
-export function parseGuestPayload(input: unknown): GuestPayloadParseResult {
+export function parseGuestPayload(
+  input: unknown,
+  { inferPrivacyDate = true }: { inferPrivacyDate?: boolean } = {}
+): GuestPayloadParseResult {
   if (!isRecord(input)) {
     return { ok: false, reason: 'payload_not_object' };
   }
@@ -256,7 +263,10 @@ export function parseGuestPayload(input: unknown): GuestPayloadParseResult {
     return { ok: false, reason: 'invalid_bgm' };
   }
 
-  const bulkData = normalizeBulkJson(input.bulkData);
+  const bulkData = normalizeBulkJson(
+    input.bulkData,
+    inferPrivacyDate ? input.blocks : undefined
+  );
   if (!bulkData) {
     return { ok: false, reason: 'invalid_bulk_data' };
   }

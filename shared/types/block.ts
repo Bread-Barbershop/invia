@@ -179,6 +179,7 @@ export interface BulkSlice {
   backgroundTexture: BackgroundTextureSettings;
   setBackgroundTexture: (settings?: BackgroundTextureSettings) => void;
   isZoom: boolean;
+  allowLargeText: boolean;
   invitationPrivacy?: InvitationPrivacy;
   scrollAnimation: ScrollAnimationSettings;
   invitationEffects?: InvitationEffectsSettings;
@@ -194,6 +195,7 @@ export interface BulkSlice {
   setTitleData: (data: BulkData) => void;
   setBodyData: (data: BulkData) => void;
   setIsZoom: (isZoom: boolean) => void;
+  setAllowLargeText: (allowLargeText: boolean) => void;
   setInvitationPrivacy: (settings: InvitationPrivacy | undefined) => void;
   setScrollAnimation: (settings: ScrollAnimationSettings) => void;
   updateScrollAnimation: (settings: Partial<ScrollAnimationSettings>) => void;

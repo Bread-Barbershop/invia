@@ -6,6 +6,7 @@ import { useShallow } from 'zustand/shallow';
 import Bgm from '@/components/organisms/bgm/Bgm';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { GlobalStyleCategory } from '@/shared/types/block';
+import { cn } from '@/shared/utils/cn';
 
 import { AmbientStylePanel } from '../leftPanel/components/AmbientStylePanel';
 import { AppearanceStylePanel } from '../leftPanel/components/AppearanceStylePanel';
@@ -35,7 +36,10 @@ function RightPanel() {
       <aside
         id="editor-global-style-inspector"
         aria-label="전체 스타일 상세 설정"
-        className="mr-5 flex h-[810px] max-h-[810px] w-93.75 shrink-0 overflow-hidden rounded-lg border border-stroke-neutral bg-white shadow-edit min-[1540px]:mr-15"
+        className={cn(
+          'mr-5 flex h-[810px] w-93.75 shrink-0 overflow-hidden rounded-lg border border-stroke-neutral bg-white shadow-edit min-[1540px]:mr-15',
+          category === 'ambient' ? 'max-h-[calc(100dvh-6rem)]' : 'max-h-[810px]'
+        )}
       >
         <div
           key={category}
