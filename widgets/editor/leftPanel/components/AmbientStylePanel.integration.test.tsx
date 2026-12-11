@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
@@ -33,6 +34,33 @@ describe('전역 스타일 배경 효과', () => {
     ).toBeVisible();
     expect(screen.queryByRole('combobox', { name: '표시 시점' })).toBeNull();
   });
+
+  it.each(['포인터', '키보드'] as const)(
+    '%s로 고른 효과가 설정을 펼친 뒤에도 카드 목록에 보이도록 스크롤한다',
+    async input => {
+      const user = userEvent.setup();
+      render(<AmbientStylePanel />);
+
+      const gallery = screen.getByRole('group', { name: '배경 효과 카드' });
+      const card = within(gallery).getByRole('button', { name: '크레용 별' });
+      jest
+        .spyOn(gallery, 'getBoundingClientRect')
+        .mockReturnValue(new DOMRect(0, 50, 300, 380));
+      jest
+        .spyOn(card, 'getBoundingClientRect')
+        .mockReturnValue(new DOMRect(0, 500, 70, 68));
+
+      if (input === '키보드') {
+        card.focus();
+        await user.keyboard('[Enter]');
+      } else {
+        await user.click(card);
+      }
+
+      expect(card).toHaveAttribute('aria-pressed', 'true');
+      expect(gallery.scrollTop).toBeGreaterThanOrEqual(138);
+    }
+  );
 
   it('효과를 고르고 표시 범위와 시점, 입자 속도를 조정한다', () => {
     render(<AmbientStylePanel />);
