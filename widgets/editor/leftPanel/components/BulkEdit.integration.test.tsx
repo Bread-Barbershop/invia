@@ -5,6 +5,7 @@ import { createPreviewSnapshot } from '@/features/invitation/preview/previewSnap
 import { BODY_BULK_DATA, TITLE_BULK_DATA } from '@/shared/data/sample/bulkData';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { EditorBlock } from '@/shared/types/block';
+import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
 
 import RightPanel from '../../rightPanel/RightPanel';
 import LeftPanel from '../LeftPanel';
@@ -223,11 +224,15 @@ describe('일괄 편집 즉시 반영', () => {
 
   it('저장된 기존 배경 효과 조합과 표시 범위를 표시한다', () => {
     const store = useEditorStore.getState();
-    store.addBlock('wedding', 'visualEffects', 'old-confetti');
-    store.updateBlock('old-confetti', { effect: 'confetti' });
-    store.addBlock('wedding', 'visualEffects', 'old-petals');
-    store.updateBlock('old-petals', { effect: 'petals' });
-    store.updateInvitationEffects({ confetti: true, ambientEffect: 'blocks' });
+    store.setInvitationEffects(
+      normalizeInvitationEffects(
+        { confetti: true, ambientEffect: 'blocks' },
+        ['confetti', 'petals'].map(effect => ({
+          component: 'visualEffects',
+          props: { effect },
+        }))
+      )
+    );
     openGlobalStyle();
     const ambient = selectCategory('배경 효과');
     expect(category('배경 효과')).toHaveAccessibleDescription('기존 효과 조합');

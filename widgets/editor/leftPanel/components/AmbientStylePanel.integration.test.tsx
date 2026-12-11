@@ -2,7 +2,10 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
-import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
+import {
+  normalizeInvitationEffects,
+  resolveInvitationEffects,
+} from '@/shared/utils/invitationEffects';
 
 import { AmbientStylePanel } from './AmbientStylePanel';
 
@@ -155,12 +158,15 @@ describe('전역 스타일 배경 효과', () => {
 
   it('없음으로 껐다가 이전 블록 효과 조합을 다시 선택한다', () => {
     const state = useEditorStore.getState();
-    state.addBlock('wedding', 'visualEffects', 'petals', { effect: 'petals' });
-    state.addBlock('wedding', 'visualEffects', 'snow', { effect: 'snow' });
-    state.setInvitationEffects({
-      ambientEffect: 'blocks',
-      ambientScope: 'screen',
-    });
+    state.setInvitationEffects(
+      normalizeInvitationEffects(
+        { ambientEffect: 'blocks', ambientScope: 'screen' },
+        ['petals', 'snow'].map(effect => ({
+          component: 'visualEffects',
+          props: { effect },
+        }))
+      )
+    );
     expect(activeAmbient().map(({ effect }) => effect)).toEqual([
       'petals',
       'snow',

@@ -9,7 +9,6 @@ import { MealMenuBlock } from './mealMenu/MealMenuBlock';
 import { TimelineBlock } from './timeline/TimelineBlock';
 import { createTimelineItem } from './timeline/timelineItems';
 import { TransportationBlock } from './transportation/TransportationBlock';
-import { VisualEffectsBlock } from './visualEffects/VisualEffectsBlock';
 import { WreathBlock } from './wreath/WreathBlock';
 
 describe('블록 편집 패널 입력창 가로 폭 통일', () => {
@@ -141,23 +140,4 @@ describe('블록 편집 패널 입력창 가로 폭 통일', () => {
     }
   });
 
-  it('배경·오프닝 효과의 재생 속도 슬라이더가 전체 폭을 채운다', () => {
-    const block: EditorBlock<'visualEffects'> = {
-      id: 'effects-1',
-      component: 'visualEffects',
-      type: 'wedding',
-      props: {
-        title: '배경 효과',
-        effect: 'none',
-        effectSpeed: 1,
-        motionEasing: 'natural',
-        showEnvelopeIntro: false,
-      },
-    };
-    render(<VisualEffectsBlock blockInfo={block} id={block.id} />);
-
-    const slider = screen.getByLabelText('재생 속도');
-    expect(slider).toHaveClass('w-full');
-    expect(slider.closest('label')).toHaveClass('w-full', 'min-w-0');
-  });
 });

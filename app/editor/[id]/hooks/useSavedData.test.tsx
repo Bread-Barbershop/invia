@@ -1,6 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 
 import { getSavedAudioFileId } from '@/features/invitation/save/savedAudioFiles';
+import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
 import { DEFAULT_TITLE } from '@/shared/utils/shareUrlDefaults';
 
 import { fetchAudioFiles } from '../utils/fetchFile';
@@ -44,6 +45,35 @@ describe('다시 편집할 때 저장된 사용자 음원 복원', () => {
     });
     return renderHook(() => useSavedData('audience-invitation', 'aud_family'));
   }
+
+  it('저장된 배경 효과 블록을 제거하고 공통 스타일에서 입자와 오프닝을 복원한다', async () => {
+    const data = savedAudioResponse(null);
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        ...data,
+        config: {
+          ...data.config,
+          blocks: [
+            {
+              id: 'legacy-effects',
+              type: 'wedding',
+              component: 'visualEffects',
+              props: { effect: 'petals', showEnvelopeIntro: true },
+            },
+          ],
+        },
+      }),
+    });
+    const { result } = renderHook(() => useSavedData('invitation', 'aud_family'));
+
+    await waitFor(() => expect(result.current.savedData).not.toBeNull());
+    const { blocks, bulkData } = result.current.savedData!;
+    expect(blocks).toEqual([]);
+    expect(
+      resolveInvitationEffects(bulkData.invitationEffects, blocks)
+    ).toMatchObject({ opening: 'envelope', ambient: [{ effect: 'petals' }] });
+  });
 
   it('폴더의 첫 음원보다 저장된 복사본의 음원을 우선한다', async () => {
     const { result } = openSavedInvitation(mappedAudio.id);

@@ -8,7 +8,6 @@ describe('블록 검색 별칭과 복합 검색', () => {
     'faq',
     'afterParty',
     'guestbook',
-    'visualEffects',
     'greeting',
     'coupleIntroduction',
     'myFamilyWedding',
@@ -225,6 +224,15 @@ describe('블록 검색 별칭과 복합 검색', () => {
         .some(item => item.component === 'bgm')
     ).toBe(false);
     for (const query of ['배경음악', '음악', 'BGM']) {
+      expect(findComponents(query)).toEqual([]);
+    }
+  });
+
+  it('공통 스타일의 배경·오프닝 효과는 블록으로 추가할 수 없다', () => {
+    expect(
+      componentCls.flatMap(category => category.list).map(item => item.component)
+    ).not.toContain('visualEffects');
+    for (const query of ['배경 효과', '오프닝', '봉투', 'effect']) {
       expect(findComponents(query)).toEqual([]);
     }
   });

@@ -9,8 +9,9 @@ import type {
 import {
   DEFAULT_INVITATION_BGM,
   normalizeInvitationBgm,
-  withoutLegacyBgmBlocks,
 } from '@/shared/utils/invitationBgm';
+import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
+import { withoutLegacyInvitationSettingsBlocks } from '@/shared/utils/invitationSettingsBlocks';
 
 const DRAFT_DATABASE_NAME = 'invia-editor-drafts';
 const DRAFT_DATABASE_VERSION = 1;
@@ -267,9 +268,15 @@ export function createEditorDraftSnapshot(
     savedAt,
     revision:
       globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2),
-    bulkData: cloneForDraft(input.bulkData) as EditorDraftBulkData,
+    bulkData: cloneForDraft({
+      ...input.bulkData,
+      invitationEffects: normalizeInvitationEffects(
+        input.bulkData.invitationEffects,
+        input.blocks
+      ),
+    }) as EditorDraftBulkData,
     blocks: cloneForDraft(
-      withoutLegacyBgmBlocks(input.blocks)
+      withoutLegacyInvitationSettingsBlocks(input.blocks)
     ) as PersistedEditorBlock[],
     images: cloneForDraft(input.images) as UploadTask[],
     shareUrl: cloneForDraft(input.shareUrl) as ShareUrlState,

@@ -221,14 +221,12 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
 
   it('포스터, 공유 썸네일, 초대장 전체 효과와 비활성 방명록에는 개별 설정을 표시하지 않는다', () => {
     const editor = useEditorStore.getState();
-    editor.addBlock('wedding', 'visualEffects', 'effects');
     editor.addBlock('wedding', 'guestbook', 'guestbook');
     render(<Edit />);
 
     for (const [id, copy] of [
       ['mainPoster', '포스터 편집 패널'],
       ['shareUrl', '공유 썸네일'],
-      ['effects', '배경 · 오프닝 효과'],
       [
         'guestbook',
         '방명록은 현재 사용할 수 없습니다. 다른 페이지를 선택해 주세요.',

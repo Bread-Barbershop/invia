@@ -2,8 +2,9 @@ import type { EditorDraftSnapshot } from '@/features/editor/draft/editorDraft';
 import {
   DEFAULT_INVITATION_BGM,
   normalizeEditorInvitationBgm,
-  withoutLegacyBgmBlocks,
 } from '@/shared/utils/invitationBgm';
+import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
+import { withoutLegacyInvitationSettingsBlocks } from '@/shared/utils/invitationSettingsBlocks';
 import { hydrateShareUrlState } from '@/shared/utils/shareUrlDefaults';
 
 import type { SavedData } from '../[id]/types/savedata';
@@ -22,9 +23,12 @@ export function toEditorDraftSavedData(draft: EditorDraftSnapshot): SavedData {
       allowLargeText: draft.bulkData.allowLargeText,
       invitationPrivacy: draft.bulkData.invitationPrivacy,
       scrollAnimation: draft.bulkData.scrollAnimation,
-      invitationEffects: draft.bulkData.invitationEffects,
+      invitationEffects: normalizeInvitationEffects(
+        draft.bulkData.invitationEffects,
+        draft.blocks
+      ),
     },
-    blocks: withoutLegacyBgmBlocks(draft.blocks),
+    blocks: withoutLegacyInvitationSettingsBlocks(draft.blocks),
     mainPoster: JSON.stringify(draft.mainPoster),
     bgm: {
       bgmInfo:
