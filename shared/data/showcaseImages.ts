@@ -265,6 +265,13 @@ export const SHOWCASE_PHOTOS = {
   petBrush: '/images/showcase/dog-brush.webp',
   petClose: '/images/showcase/dog-close.webp',
   petNotice: '/images/showcase/dog-close.webp',
+  // 생일 「예순 번째 겨울」 본문 사진
+  yesunCover: '/images/showcase/yesun-cover.webp',
+  yesunDoor: '/images/showcase/yesun-door.webp',
+  yesunSang: '/images/showcase/yesun-sang.webp',
+  yesunBanchan: '/images/showcase/yesun-banchan.webp',
+  yesunTteok: '/images/showcase/yesun-tteok.webp',
+  yesunJeon: '/images/showcase/yesun-jeon.webp',
   // 첫 책 출간 기념 낭독회 본문 사진
   bookTable: '/images/showcase/book-table.webp',
   bookShelves: '/images/showcase/book-shelves.webp',

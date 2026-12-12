@@ -269,6 +269,7 @@ const AMBIENT_OVERRIDES: Record<string, AmbientEffect | 'none'> = {
   'showcase-50': 'bokeh',
   'showcase-53': 'bokeh',
   'showcase-49': 'bokeh',
+  'showcase-80': 'bokeh',
   'showcase-25': 'none',
 };
 
