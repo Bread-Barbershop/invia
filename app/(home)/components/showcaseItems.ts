@@ -6,6 +6,7 @@ import campCover from '@/public/templates/thumbnails/birthday_09.webp';
 import birthdayLetterCover from '@/public/templates/thumbnails/birthday_10.webp';
 import yearEndTableCover from '@/public/templates/thumbnails/birthday_13.webp';
 import dogBirthdayCover from '@/public/templates/thumbnails/birthday_14.webp';
+import yesunCover from '@/public/templates/thumbnails/birthday_15.webp';
 import gardenBrunchCover from '@/public/templates/thumbnails/bridalShower_01.webp';
 import hotelPajamaCover from '@/public/templates/thumbnails/bridalShower_02.webp';
 import whiteRibbonCover from '@/public/templates/thumbnails/bridalShower_03.webp';
@@ -116,6 +117,7 @@ export const showcaseItems = [
   { id: 'showcase-35', image: flowersCover },
   { id: 'showcase-36', image: campCover },
   { id: 'showcase-49', image: yearEndTableCover },
+  { id: 'showcase-80', image: yesunCover },
   { id: 'showcase-37', image: clayCover },
   { id: 'showcase-38', image: prismCover },
   { id: 'showcase-39', image: cityCover },

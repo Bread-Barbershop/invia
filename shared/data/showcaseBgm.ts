@@ -63,6 +63,7 @@ export const SHOWCASE_BGM: Readonly<Record<string, string>> = {
   'showcase-41': 'warm-hands-long-table', // 생신 꽃편지
   'showcase-49': 'december-music-box', // 한 해의 마지막 식탁
   'showcase-68': 'honey-in-blue', // 콩이의 첫 생일
+  'showcase-80': 'quiet-step-to-forever', // 예순 번째 겨울
 
   // 돌잔치·백일
   'showcase-21': 'little-star-parade', // 리틀 파티 북

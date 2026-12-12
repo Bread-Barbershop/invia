@@ -216,6 +216,11 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
     '고운 바탕',
   ]),
   'showcase-49': original('birthday_13', ['고운 바탕']),
+  'showcase-80': original('birthday_15', [
+    '나눔 스퀘어 네오',
+    'Hahmlet',
+    '고운 바탕',
+  ]),
   'showcase-37': original('seminar_06', [
     'SUIT',
     'DM Serif Display',

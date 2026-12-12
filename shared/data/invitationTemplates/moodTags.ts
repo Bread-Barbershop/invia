@@ -115,6 +115,8 @@ export const TEMPLATE_MOOD_TAGS: Record<string, readonly string[]> = {
   'showcase-36': ['내추럴', '귀여운', '감성', '다크'],
   // 촛불과 와인의 송년 저녁
   'showcase-49': ['겨울', '따뜻한', '감성', '럭셔리'],
+  // 북촌 한식당의 예순 번째 생일상
+  'showcase-80': ['전통', '겨울', '따뜻한', '차분'],
   // 꽃을 곁들인 편지
   'showcase-41': ['로맨틱', '감성', '전통', '따뜻한'],
 
