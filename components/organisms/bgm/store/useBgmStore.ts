@@ -2,8 +2,10 @@
 
 import { create } from 'zustand';
 
+export const USER_BGM_ID = 'user-bgm';
+
 interface BgmState {
-  resetGeneration: number;
+  uploadGeneration: number;
   selectedBgmId: string | null;
   isLoop: boolean;
   volume: number;
@@ -18,6 +20,12 @@ interface BgmActions {
   setIsLoop: (isLoop: boolean) => void;
   setVolume: (volume: number) => void;
   setUserFile: (file: File, fileName: string, duration: string) => void;
+  beginUserFileUpload: () => number;
+  finishUserFileUpload: (
+    generation: number,
+    file: File,
+    duration: string
+  ) => boolean;
   clearUserFile: () => void;
   reset: () => void;
 }
@@ -25,7 +33,7 @@ interface BgmActions {
 type Store = BgmState & BgmActions;
 
 const initialState: BgmState = {
-  resetGeneration: 0,
+  uploadGeneration: 0,
   selectedBgmId: null,
   isLoop: false,
   volume: 0.2,
@@ -35,24 +43,57 @@ const initialState: BgmState = {
   userDuration: null,
 };
 
-export const useBgmStore = create<Store>(set => ({
+function replacementFile(
+  currentSrc: string | null,
+  file: File,
+  fileName: string,
+  duration: string
+) {
+  const userFileSrc = URL.createObjectURL(file);
+  if (currentSrc) URL.revokeObjectURL(currentSrc);
+
+  return {
+    userFile: file,
+    userFileSrc,
+    userFileName: fileName,
+    userDuration: duration,
+  };
+}
+
+export const useBgmStore = create<Store>((set, get) => ({
   ...initialState,
 
-  setSelectedBgmId: id => set({ selectedBgmId: id }),
+  setSelectedBgmId: id =>
+    set(state => ({
+      selectedBgmId: id,
+      uploadGeneration: state.uploadGeneration + 1,
+    })),
   setIsLoop: isLoop => set({ isLoop }),
   setVolume: volume => set({ volume }),
 
   setUserFile: (file, fileName, duration) =>
-    set(state => {
-      if (state.userFileSrc) URL.revokeObjectURL(state.userFileSrc);
+    set(state => ({
+      ...replacementFile(state.userFileSrc, file, fileName, duration),
+      uploadGeneration: state.uploadGeneration + 1,
+    })),
 
-      return {
-        userFile: file,
-        userFileSrc: URL.createObjectURL(file),
-        userFileName: fileName,
-        userDuration: duration,
-      };
-    }),
+  beginUserFileUpload: () => {
+    const uploadGeneration = get().uploadGeneration + 1;
+    set({ uploadGeneration });
+    return uploadGeneration;
+  },
+
+  finishUserFileUpload: (generation, file, duration) => {
+    const { uploadGeneration, userFileSrc } = get();
+    if (generation !== uploadGeneration) return false;
+
+    set({
+      ...replacementFile(userFileSrc, file, file.name, duration),
+      selectedBgmId: USER_BGM_ID,
+      uploadGeneration: uploadGeneration + 1,
+    });
+    return true;
+  },
 
   clearUserFile: () =>
     set(state => {
@@ -61,16 +102,17 @@ export const useBgmStore = create<Store>(set => ({
       return {
         userFile: null,
         selectedBgmId:
-          state.selectedBgmId === 'user-bgm' ? null : state.selectedBgmId,
+          state.selectedBgmId === USER_BGM_ID ? null : state.selectedBgmId,
         userFileSrc: null,
         userFileName: null,
         userDuration: null,
+        uploadGeneration: state.uploadGeneration + 1,
       };
     }),
 
   reset: () =>
     set(state => {
       if (state.userFileSrc) URL.revokeObjectURL(state.userFileSrc);
-      return { ...initialState, resetGeneration: state.resetGeneration + 1 };
+      return { ...initialState, uploadGeneration: state.uploadGeneration + 1 };
     }),
 }));

@@ -54,4 +54,26 @@ describe('FAQ 질문 카드', () => {
     ).toHaveTextContent('삭제');
     expect(screen.queryByRole('region', { name: '3번째 질문' })).toBeNull();
   });
+
+  it('제목과 질문·답변 입력창이 왼쪽 패널 가로 너비를 가득 채운다', () => {
+    useEditorStore.setState({
+      block: [
+        {
+          id: 'faq',
+          type: 'wedding',
+          component: 'faq',
+          props: {
+            title: '자주 묻는 질문',
+            items: [{ question: '주차가 가능한가요?', answer: '가능합니다.' }],
+          },
+        },
+      ],
+    });
+    render(<FaqEditor />);
+
+    expect(screen.getByLabelText('제목')).toHaveClass('w-full', 'min-w-0');
+    const card = within(screen.getByRole('region', { name: '1번째 질문' }));
+    expect(card.getByLabelText('질문')).toHaveClass('w-full', 'min-w-0');
+    expect(card.getByLabelText('답변')).toHaveClass('w-full', 'min-w-0');
+  });
 });

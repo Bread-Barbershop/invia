@@ -1,8 +1,9 @@
 'use client';
 
-import { ChevronDown, Play, RotateCcw } from 'lucide-react';
+import { Play, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { Selector } from '@/components/molecules/selector/Selector';
 import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
 import {
   SHOWCASE_CATEGORY_LABELS,
@@ -62,32 +63,45 @@ const OPENING_OCCASIONS = {
   yearEnd: '송년·신년 모임',
 };
 
-function EffectSelect({
+type EffectOption<T extends string> = {
+  label: string;
+  value: T;
+  group?: string;
+};
+
+const galleryAmbientOptions: EffectOption<AmbientEffect | ''>[] = [
+  { value: '', label: '템플릿 기본' },
+  { value: 'none', label: '없음' },
+  ...galleryAmbientGroups.flatMap(group =>
+    AMBIENT_EFFECT_OPTIONS.filter(
+      option => 'group' in option && option.group === group
+    ).map(({ value, label }) => ({ value, label, group }))
+  ),
+];
+
+function EffectSelect<T extends string>({
   label,
   value,
   disabled,
   onChange,
-  children,
+  options,
 }: {
   label: string;
-  value: string;
+  value: T;
   disabled: boolean;
-  onChange: (value: string) => void;
-  children: ReactNode;
+  onChange: (value: T) => void;
+  options: readonly EffectOption<T>[];
 }) {
   return (
-    <label className="relative flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg text-[12px] font-semibold has-[:enabled]:hover:bg-black/5 has-[:focus-visible]:outline-2 has-[:disabled]:text-black/45 min-[800px]:min-h-9">
-      {label}
-      <ChevronDown size={14} aria-hidden="true" />
-      <select
-        className="animated-select absolute inset-0 h-full w-full cursor-pointer text-[16px] opacity-0 disabled:cursor-default min-[800px]:text-[12px] [&::picker(select)]:min-w-50 [&::picker(select)]:p-1"
-        value={value}
-        disabled={disabled}
-        onChange={event => onChange(event.currentTarget.value)}
-      >
-        {children}
-      </select>
-    </label>
+    <Selector
+      ariaLabel={label}
+      compactLabel={label}
+      className="min-w-0 flex-1"
+      options={options}
+      selected={options.find(option => option.value === value) ?? null}
+      disabled={disabled}
+      onSelect={option => onChange(option.value)}
+    />
   );
 }
 
@@ -157,6 +171,24 @@ export default function ShowcaseGalleryEffects({
           ? '결혼식에 초대합니다'
           : (OPENING_OCCASIONS[design.type] ?? '초대합니다')));
   const isOfficialSample = opening === recommendedOpening;
+  const openingOptions: EffectOption<InvitationOpening>[] = [
+    ...(['direct', 'envelope'] as const).map(value => ({
+      value,
+      label: INVITATION_OPENINGS[value].label,
+    })),
+    ...galleryOpeningGroups.flatMap(group =>
+      group.openings.map(value => ({
+        value,
+        group: group.label,
+        label:
+          INVITATION_OPENINGS[value].label +
+          (value === recommendedOpening ||
+          (value === 'memoryCollage' && !!sample.photoUrls?.length)
+            ? ' · 추천'
+            : ''),
+      }))
+    ),
+  ];
 
   useEffect(() => {
     const frame = iframeRef.current;
@@ -197,48 +229,17 @@ export default function ShowcaseGalleryEffects({
             label="오프닝"
             value={opening}
             disabled={previewing}
-            onChange={value => setOpening(value as InvitationOpening)}
-          >
-            {(['direct', 'envelope'] as const).map(value => (
-              <option key={value} value={value}>
-                {INVITATION_OPENINGS[value].label}
-              </option>
-            ))}
-            {galleryOpeningGroups.map(group => (
-              <optgroup key={group.id} label={group.label}>
-                {group.openings.map(value => (
-                  <option key={value} value={value}>
-                    {INVITATION_OPENINGS[value].label}
-                    {value === recommendedOpening ||
-                    (value === 'memoryCollage' && !!sample.photoUrls?.length)
-                      ? ' · 추천'
-                      : ''}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </EffectSelect>
+            onChange={setOpening}
+            options={openingOptions}
+          />
           <span aria-hidden="true" className="h-4 w-px shrink-0 bg-black/15" />
           <EffectSelect
             label="배경"
             value={ambient}
             disabled={previewing}
-            onChange={value => setAmbient(value as AmbientEffect | '')}
-          >
-            <option value="">템플릿 기본</option>
-            <option value="none">없음</option>
-            {galleryAmbientGroups.map(group => (
-              <optgroup key={group} label={group}>
-                {AMBIENT_EFFECT_OPTIONS.filter(
-                  option => 'group' in option && option.group === group
-                ).map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </EffectSelect>
+            onChange={setAmbient}
+            options={galleryAmbientOptions}
+          />
         </div>
         <button
           type="button"

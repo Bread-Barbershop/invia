@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { Info, X } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import React, { forwardRef, useEffect, useState } from 'react';
@@ -318,8 +318,21 @@ const SaveStepView = ({
         </p>
       )}
     </div>
-    <div>
+    <div className="flex w-full flex-col items-center gap-2">
       <SaveLottie variant={isFail ? 'fail' : 'success'} />
+      {!isFail && (
+        <div className="flex w-full items-start gap-2 rounded-lg border border-[#DBE8FC] bg-[#F5F8FF] px-3 py-2.5 text-left">
+          <Info
+            size={14}
+            aria-hidden="true"
+            className="mt-0.5 shrink-0 text-[#1F72EF]"
+          />
+          <p className="text-xs leading-[1.45] text-[#2F4568] break-keep">
+            초대장을 처음 저장하는 경우 초대장이 보여지기까지 최대 5분 정도
+            소요될 수 있습니다.
+          </p>
+        </div>
+      )}
     </div>
     <div className="flex w-full flex-col gap-2">
       {isFail ? (
@@ -335,7 +348,7 @@ const SaveStepView = ({
           {onShare && (
             <button
               type="button"
-              className="flex h-11 w-full cursor-pointer items-center justify-center rounded-lg bg-black text-sm font-semibold text-white hover:bg-[#202020]"
+              className="flex h-11 w-full cursor-pointer items-center justify-center rounded-lg bg-black text-sm font-semibold text-white transition-colors hover:bg-[#202020] active:bg-[#0D0D0D]"
               onClick={onShare}
             >
               링크 공유하기
@@ -344,14 +357,18 @@ const SaveStepView = ({
           <div className="flex w-full items-center gap-2">
             <button
               type="button"
-              className="font-semibold text-sm rounded-[8px] bg-white text-black flex-center h-[44px] flex-1 cursor-pointer transition-colors hover:bg-[#F9F9F9] active:bg-[#EFEFEF]"
+              className="font-semibold text-sm rounded-[8px] border border-[#E5E5E8] bg-white text-[#202020] flex-center h-[44px] flex-1 cursor-pointer transition-colors hover:bg-[#F9F9F9] active:bg-[#EFEFEF]"
               onClick={onClose}
             >
               다시 수정하기
             </button>
             <button
               type="button"
-              className="font-semibold text-sm border border-white/12 rounded-lg bg-black text-white flex-center h-[44px] flex-1 cursor-pointer transition-colors hover:bg-[#202020] active:bg-[#0D0D0D]"
+              className={
+                onShare
+                  ? 'font-semibold text-sm rounded-[8px] bg-transparent text-neutral-500 flex-center h-[44px] flex-1 cursor-pointer transition-colors hover:bg-[#F7F7F7] hover:text-[#202020] active:bg-[#EFEFEF]'
+                  : 'font-semibold text-sm border border-white/12 rounded-lg bg-black text-white flex-center h-[44px] flex-1 cursor-pointer transition-colors hover:bg-[#202020] active:bg-[#0D0D0D]'
+              }
               onClick={onExit}
             >
               여기서 나가기

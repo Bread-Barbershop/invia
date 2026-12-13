@@ -2,8 +2,9 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import { useReadingMode } from './useReadingMode';
 
-function Invitation() {
-  const { largeText, toggleReadingMode, bodyRef } = useReadingMode();
+function Invitation({ allowLargeText }: { allowLargeText?: boolean }) {
+  const { largeText, toggleReadingMode, bodyRef } =
+    useReadingMode(allowLargeText);
 
   return (
     <>
@@ -33,7 +34,7 @@ function setup(reduceMotion = false) {
     configurable: true,
     value: () => ({ matches: reduceMotion }),
   });
-  render(<Invitation />);
+  const view = render(<Invitation />);
   const finishers: (() => void)[] = [];
   const animate = jest.fn(() => {
     let cancel = () => {};
@@ -53,6 +54,8 @@ function setup(reduceMotion = false) {
 
   return {
     animate,
+    setAllowLargeText: (allowed: boolean) =>
+      view.rerender(<Invitation allowLargeText={allowed} />),
     finishAnimations: () =>
       act(async () => finishers.splice(0).forEach(finish => finish())),
   };
@@ -90,5 +93,18 @@ describe('초대장 글씨 크기 전환', () => {
 
     expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true');
     expect(animate).not.toHaveBeenCalled();
+  });
+
+  it('전환 중 큰 글씨 사용을 막으면 기본 글씨를 유지하고 마지막 선택을 기억한다', async () => {
+    const { animate, finishAnimations, setAllowLargeText } = setup();
+
+    fireEvent.click(screen.getByRole('button', { name: '큰 글씨' }));
+    setAllowLargeText(false);
+    await finishAnimations();
+    expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'false');
+    expect(animate).toHaveBeenCalledTimes(1);
+
+    setAllowLargeText(true);
+    expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true');
   });
 });

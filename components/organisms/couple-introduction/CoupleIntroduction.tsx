@@ -271,7 +271,7 @@ function CoupleIntroduction({ blockInfo, id }: Props) {
         </>
       )}
 
-      <div className="flex items-center gap-2">
+      <div className="flex w-full items-center gap-2">
         <Label className="font-semibold">추가기능</Label>
 
         <div className="flex flex-col gap-0.5">

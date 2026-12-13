@@ -22,7 +22,7 @@ import {
 interface Props {
   initialHex?: string;
   initialValue?: ColorPickerValue;
-  onClose?: () => void;
+  onClose?: (reason: 'button' | 'escape' | 'outside') => void;
   containerRef?: RefObject<HTMLElement | null>;
   placementMode?: FloatingPlacementMode;
   dialog?: { id: string; label: string };
@@ -66,9 +66,9 @@ export default function BulkColorPicker({
       const pickerWidth = picker.offsetWidth;
       const pickerHeight = picker.offsetHeight;
       const triggerRect = trigger?.getBoundingClientRect();
-      const panel =
-        trigger?.closest(LEFT_PANEL_SELECTOR) ??
-        document.querySelector(LEFT_PANEL_SELECTOR);
+      const panel = trigger
+        ? trigger.closest(LEFT_PANEL_SELECTOR)
+        : document.querySelector(LEFT_PANEL_SELECTOR);
       const panelRect = panel?.getBoundingClientRect();
       const maxLeft = window.innerWidth - pickerWidth - VIEWPORT_GAP;
 
@@ -107,7 +107,9 @@ export default function BulkColorPicker({
       typeof ResizeObserver === 'undefined'
         ? null
         : new ResizeObserver(updatePosition);
-    const panel = document.querySelector(LEFT_PANEL_SELECTOR);
+    const panel = containerRef?.current
+      ? containerRef.current.closest(LEFT_PANEL_SELECTOR)
+      : document.querySelector(LEFT_PANEL_SELECTOR);
     if (containerRef?.current) resizeObserver?.observe(containerRef.current);
     if (pickerRef.current) resizeObserver?.observe(pickerRef.current);
     if (panel) resizeObserver?.observe(panel);
@@ -147,12 +149,13 @@ export default function BulkColorPicker({
         if (!dialog || event.key !== 'Escape') return;
         event.preventDefault();
         event.stopPropagation();
-        onClose?.();
+        onClose?.('escape');
       }}
     >
       <SmallColorPicker
         defaultValue={initialValue ?? initialHex}
         preserveAlpha={preserveAlpha}
+        triggerRef={containerRef}
         onClose={onClose}
         onChange={({ hsva }) => {
           onChange(

@@ -225,7 +225,7 @@ describe('GuestPage 서버 컴포넌트 테스트', () => {
 
     expect(guestRendererMock).toHaveBeenCalledWith({
       blocks: validGuestPayload.blocks,
-      bulkData: validGuestPayload.bulkData,
+      bulkData: { ...validGuestPayload.bulkData, allowLargeText: true },
       isGuestPage: true,
       checklistStorageScope: expect.stringMatching(/^[\w-]{43}$/),
       readingBodyRef: expect.objectContaining({ current: null }),
@@ -246,6 +246,26 @@ describe('GuestPage 서버 컴포넌트 테스트', () => {
     expect(html).not.toContain('min-w-[375px]');
     expect(html).toContain('aria-pressed="false"');
     expect(html).toContain('큰 글씨');
+  });
+
+  it('큰 글씨를 끈 공개 초대장은 첫 화면부터 전환 버튼을 숨긴다', async () => {
+    const payload = {
+      ...validGuestPayload,
+      bulkData: { ...validGuestPayload.bulkData, allowLargeText: false },
+    };
+    mockFetch.mockResolvedValue({
+      ok: true,
+      text: jest.fn().mockResolvedValue(JSON.stringify(payload)),
+    });
+
+    const pageElement = await GuestPage({
+      params: Promise.resolve({ id: 'guest-default-text-file-id' }),
+    });
+    const html = renderToStaticMarkup(pageElement);
+
+    expect(html).toContain('data-testid="guest-renderer"');
+    expect(html).not.toContain('큰 글씨');
+    expect(html).not.toContain('기본 글씨');
   });
 
   it('payload block props를 정규화한 뒤 GuestRenderer에 전달한다', async () => {
@@ -291,7 +311,7 @@ describe('GuestPage 서버 컴포넌트 테스트', () => {
       ],
       bulkData: {
         ...validGuestPayload.bulkData,
-        isZoom: false,
+        allowLargeText: true,
       },
       isGuestPage: true,
       checklistStorageScope: expect.stringMatching(/^[\w-]{43}$/),
@@ -325,7 +345,7 @@ describe('GuestPage 서버 컴포넌트 테스트', () => {
       blocks: validGuestPayload.blocks,
       bulkData: {
         ...validGuestPayload.bulkData,
-        isZoom: false,
+        allowLargeText: true,
       },
       isGuestPage: true,
       checklistStorageScope: expect.stringMatching(/^[\w-]{43}$/),

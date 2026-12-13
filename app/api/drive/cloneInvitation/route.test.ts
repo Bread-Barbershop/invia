@@ -577,9 +577,16 @@ describe('초대장 복제 API', () => {
       doc => doc.name === 'data.json' && doc.parents.includes(family.folderId)
     )!;
     const familyPhotoId = copies.get(GALLERY)!.id;
+    const familyPrivacy = { enabled: false, eventDate: '', fields: ['location'] };
     familyData.body = {
       ...(familyData.body as typeof sourceData),
-      bulkData: { ...sourceData.bulkData, backgroundColor: '#ff00ee' },
+      bulkData: {
+        ...sourceData.bulkData,
+        backgroundColor: '#ff00ee',
+        isZoom: false,
+        allowLargeText: false,
+        invitationPrivacy: familyPrivacy,
+      },
     };
 
     const friendsResponse = await createAudience(
@@ -603,7 +610,12 @@ describe('초대장 복제 API', () => {
     expect(documents.get(friends.folderId)?.parents).toEqual([SOURCE]);
     expect(friendsData.id).not.toBe(familyData.id);
     expect(friendsData.body).toMatchObject({
-      bulkData: { backgroundColor: '#ff00ee' },
+      bulkData: {
+        backgroundColor: '#ff00ee',
+        isZoom: false,
+        allowLargeText: false,
+        invitationPrivacy: familyPrivacy,
+      },
       invitationImage: [{ file: copies.get(familyPhotoId)?.id }],
       shareUrl: { invitationUrl: `${GUEST_URL}?to=friends` },
     });

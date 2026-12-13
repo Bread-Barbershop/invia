@@ -741,7 +741,10 @@ describe('대시보드 초대장', () => {
     );
     expect(parsePreviewSnapshot(postMessage.mock.calls[0][0].snapshot)).toEqual(
       {
-        payload: savedPayload,
+        payload: {
+          ...savedPayload,
+          bulkData: { ...savedPayload.bulkData, allowLargeText: true },
+        },
         previewFolderId: privateInvite.folderId,
         localAudioSrc: null,
       }

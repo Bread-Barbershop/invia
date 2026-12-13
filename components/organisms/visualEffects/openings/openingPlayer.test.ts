@@ -43,7 +43,8 @@ describe('캔버스 오프닝 자동 재생', () => {
   function setup(
     reducedMotion = false,
     kind: OpeningOptions['kind'] = 'gift',
-    options: Omit<OpeningOptions, 'kind'> = {}
+    options: Omit<OpeningOptions, 'kind'> = {},
+    content?: HTMLElement
   ) {
     const stage = document.createElement('div');
     const canvas = document.createElement('canvas');
@@ -54,10 +55,9 @@ describe('캔버스 오프닝 자동 재생', () => {
       clientWidth: { value: 375 },
       clientHeight: { value: 812 },
     });
-    jest.spyOn(stage, 'getBoundingClientRect').mockReturnValue({
-      width: 187.5,
-      height: 406,
-    } as DOMRect);
+    jest
+      .spyOn(stage, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(20, 50, 187.5, 406));
     jest.spyOn(canvas, 'getContext').mockReturnValue({
       setTransform,
     } as unknown as CanvasRenderingContext2D);
@@ -88,7 +88,8 @@ describe('캔버스 오프닝 자동 재생', () => {
       canvas,
       { kind, ...options },
       onReady,
-      onComplete
+      onComplete,
+      content
     );
     const ready = () => waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
     const paintFrame = (timestamp: number) => {
@@ -97,6 +98,7 @@ describe('캔버스 오프닝 자동 재생', () => {
       tick(timestamp);
     };
     return {
+      canvas,
       player,
       frames,
       onReady,
@@ -222,6 +224,38 @@ describe('캔버스 오프닝 자동 재생', () => {
     expect(mockPolaroidPaint).toHaveBeenCalledWith(
       expect.objectContaining({ time: 0, poster: null })
     );
+    player.dispose();
+  });
+
+  it('프레임이 축소되어도 페이드 시작 시 실제 첫 표지의 위치와 배율에 도착한다', async () => {
+    const content = document.createElement('div');
+    const visiblePoster = document.createElement('canvas');
+    visiblePoster.dataset.openingPoster = '';
+    content.appendChild(visiblePoster);
+    jest
+      .spyOn(visiblePoster, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(30, 65, 234.375, 507.5));
+    const artwork = document.createElement('img');
+    Object.defineProperties(artwork, {
+      naturalWidth: { value: 375 },
+      naturalHeight: { value: 812 },
+    });
+    jest.spyOn(window, 'Image').mockImplementation(() => artwork);
+    const { canvas, ready, paintFrame, player } = setup(
+      false,
+      'polaroid',
+      { posterUrl: '/cover.webp' },
+      content
+    );
+    artwork.dispatchEvent(new Event('load'));
+    await ready();
+    paintFrame(2500);
+    expect(canvas.style.transform).toBe('');
+    paintFrame(3650);
+    expect(canvas.style.transform).toBe(
+      'translate(20px, 30px) scale(1.25, 1.25)'
+    );
+    expect(Number(canvas.style.opacity)).toBeLessThan(1);
     player.dispose();
   });
 

@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { useSearchParams, type ReadonlyURLSearchParams } from 'next/navigation';
 
 import GalleryCategoryTabs from './GalleryCategoryTabs';
@@ -20,7 +21,7 @@ function renderTabs(query = '') {
 }
 
 describe('갤러리 분류 칩', () => {
-  it('모든 분류를 줄바꿈 가능한 칩으로 보여 준다', () => {
+  it('모든 분류를 해당 갤러리 주소에 연결한다', () => {
     const group = renderTabs();
 
     [
@@ -43,12 +44,42 @@ describe('갤러리 분류 칩', () => {
     expect(group).toBeInTheDocument();
   });
 
-  it('화면 폭에 맞춰 모든 칩을 줄바꿈하고 가로 스크롤을 만들지 않는다', () => {
+  it('모바일과 데스크톱 모두 한 줄에서 분류를 가로로 탐색한다', () => {
     const group = renderTabs();
 
-    expect(group).toHaveClass('flex', 'flex-wrap');
-    expect(group).toHaveClass('gap-2', 'min-[480px]:gap-3');
-    expect(group).not.toHaveClass('overflow-x-auto', 'snap-x', 'flex-nowrap');
+    expect(group).toHaveClass('flex-nowrap', 'overflow-x-auto');
+    expect(group).not.toHaveClass('xl:flex-wrap', 'xl:overflow-visible');
+  });
+
+  it('마우스 드래그는 목록만 옮기고 다음 클릭은 분류를 선택한다', async () => {
+    const user = userEvent.setup();
+    const width = jest
+      .spyOn(Element.prototype, 'clientWidth', 'get')
+      .mockReturnValue(300);
+    const contentWidth = jest
+      .spyOn(Element.prototype, 'scrollWidth', 'get')
+      .mockReturnValue(600);
+    try {
+      const group = renderTabs();
+      const link = screen.getByRole('link', { name: '결혼식' });
+      link.setPointerCapture = jest.fn();
+      const select = jest.fn((event: Event) => event.preventDefault());
+      link.addEventListener('click', select);
+
+      await user.pointer([
+        { target: link, keys: '[MouseLeft>]', coords: { clientX: 150 } },
+        { target: link, coords: { clientX: 60 } },
+        { target: link, keys: '[/MouseLeft]' },
+      ]);
+      expect(group.scrollLeft).toBe(90);
+      expect(select).not.toHaveBeenCalled();
+
+      await user.click(link);
+      expect(select).toHaveBeenCalledTimes(1);
+    } finally {
+      width.mockRestore();
+      contentWidth.mockRestore();
+    }
   });
 
   it('칩은 최소 44픽셀 높이의 흰색 그림자 버튼으로 보인다', () => {
@@ -56,12 +87,7 @@ describe('갤러리 분류 칩', () => {
 
     const chip = screen.getByRole('link', { name: '전시·팝업' });
     const pill = chip.querySelector('span');
-    expect(chip).toHaveClass(
-      'min-h-11',
-      'min-w-11',
-      'max-[360px]:min-w-[25%]',
-      'min-[360px]:max-md:min-w-[17%]'
-    );
+    expect(chip).toHaveClass('min-h-11', 'min-w-11', 'shrink-0');
     expect(pill).toHaveClass(
       'min-h-11',
       'whitespace-nowrap',

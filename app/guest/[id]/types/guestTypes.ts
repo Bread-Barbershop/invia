@@ -4,6 +4,7 @@ import type { BackgroundTextureSettings } from '@/shared/data/backgroundTextures
 import type { SectionStyle } from '@/shared/data/sectionStyles';
 import type { StylePresetId } from '@/shared/data/stylePresets';
 import type { BulkData, InvitationType } from '@/shared/types/block';
+import type { BgmData } from '@/shared/types/invitationSave';
 import type { GuestRenderHints } from '@/shared/types/renderHints';
 import type { InvitationEffectsSettings } from '@/shared/utils/invitationEffects';
 
@@ -24,14 +25,7 @@ export type GuestBlock = {
   privacyMediaHidden?: boolean;
 };
 
-export type GuestBgm = {
-  selectedBgmId: string | null;
-  isLoop: boolean;
-  volume: number;
-  userBgmTitle: string | null;
-  userBgmDuration: string | null;
-  userBgmFileId: string | null;
-};
+export type GuestBgm = BgmData;
 
 export type GuestPayload = {
   bulkData: BulkJson;
@@ -65,6 +59,7 @@ export type BulkJson = {
   titleData: BulkData;
   bodyData: BulkData;
   isZoom: boolean;
+  allowLargeText?: boolean;
   invitationPrivacy?: InvitationPrivacy;
   scrollAnimation: ScrollAnimationSettings;
   invitationEffects?: InvitationEffectsSettings;

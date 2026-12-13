@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import { SaveModal } from '@/widgets/editor/preview/components/SaveModal';
@@ -224,6 +224,18 @@ describe('EditorViewportGuard & SaveModal layering', () => {
     expect(
       screen.getByText('소중한 사진을 불러오고 있어요')
     ).toBeInTheDocument();
+  });
+
+  it('모바일 제작 안내의 햄버거 메뉴에 갤러리와 FAQ를 연결한다', () => {
+    window.innerWidth = 390;
+    render(<EditorViewportGuard>{null}</EditorViewportGuard>);
+
+    const toggle = screen.getByRole('button', { name: '메뉴' });
+    const nav = screen.getByRole('navigation', { name: '주 메뉴' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveAttribute('aria-controls', nav.id);
+    expect(within(nav).getByRole('link', { name: 'Gallery' })).toHaveAttribute('href', '/gallery');
+    expect(within(nav).getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/faq');
   });
 
   it('keeps a way out of the notice: gallery and FAQ links stay reachable', () => {

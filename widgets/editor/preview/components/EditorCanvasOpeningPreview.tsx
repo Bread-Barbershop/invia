@@ -7,6 +7,7 @@ import {
   getActivePrivacyFields,
   hideCustomShareText,
   hideOpeningPosterArtwork,
+  normalizeInvitationPrivacy,
   redactOpeningCustomization,
   type InvitationPrivacyField,
 } from '@/features/invitation/privacy/settings';
@@ -47,7 +48,10 @@ export function EditorCanvasOpeningPreview({
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      const activePrivacyFields = getActivePrivacyFields(privacy, Date.now());
+      const activePrivacyFields = getActivePrivacyFields(
+        normalizeInvitationPrivacy(privacy, blocks),
+        Date.now()
+      );
       const url = hideOpeningPosterArtwork(activePrivacyFields)
         ? undefined
         : exportCanvasPreview()?.dataUrl;
@@ -63,7 +67,7 @@ export function EditorCanvasOpeningPreview({
       });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [exportCanvasPreview, exportIntersectedJSON, kind, privacy]);
+  }, [blocks, exportCanvasPreview, exportIntersectedJSON, kind, privacy]);
 
   const customization = effects.advancedOpening?.customization;
   const photoCrop = poster?.url

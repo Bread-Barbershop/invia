@@ -2,30 +2,29 @@ import { useMemo, useRef, type ChangeEvent } from 'react';
 
 import { useToast } from '@/shared/hooks/useToast';
 
-import { useBgmStore } from '../store/useBgmStore';
+import { USER_BGM_ID, useBgmStore } from '../store/useBgmStore';
 import { formatDuration } from '../utils/formatDuration';
 import { getAudioDurationFromUrl } from '../utils/getAudioDurationFromUrl';
 
 import type { BgmItem } from '../data/bgmList';
 
-export const USER_BGM_ID = 'user-bgm';
+export { USER_BGM_ID } from '../store/useBgmStore';
 
 export function useUserBgmUpload() {
-  const { userFile, userFileSrc, userFileName, userDuration, setUserFile } =
-    useBgmStore();
+  const { userFile, userFileSrc, userFileName, userDuration } = useBgmStore();
   const { error } = useToast();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const userBgm: BgmItem | null = useMemo(() => {
-    if (!userFile || !userFileSrc || !userFileName || !userDuration) {
+    if (!userFile || !userFileSrc || !userFileName) {
       return null;
     }
 
     return {
       id: USER_BGM_ID,
       title: userFileName,
-      duration: userDuration,
+      duration: userDuration || '00:00',
       src: userFileSrc,
     };
   }, [userDuration, userFile, userFileName, userFileSrc]);
@@ -54,7 +53,9 @@ export function useUserBgmUpload() {
       return false;
     }
 
-    const resetGeneration = useBgmStore.getState().resetGeneration;
+    const { beginUserFileUpload, finishUserFileUpload } =
+      useBgmStore.getState();
+    const generation = beginUserFileUpload();
     const tempUrl = URL.createObjectURL(file);
     let duration = '00:00';
 
@@ -67,12 +68,7 @@ export function useUserBgmUpload() {
       URL.revokeObjectURL(tempUrl);
     }
 
-    if (useBgmStore.getState().resetGeneration !== resetGeneration)
-      return false;
-
-    setUserFile(file, file.name, duration);
-
-    return true;
+    return finishUserFileUpload(generation, file, duration);
   };
 
   return {

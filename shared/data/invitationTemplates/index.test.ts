@@ -5,6 +5,7 @@ import { normalizeGuestBlock } from '@/app/guest/[id]/validation/normalizeGuestB
 import { parseGuestPayload } from '@/app/guest/[id]/validation/parseGuestPayload';
 import { showcaseItems } from '@/app/(home)/components/showcaseItems';
 import { buildShowcaseInvitation } from '../buildShowcaseInvitation';
+import { buildShowcaseBgmData } from '../showcaseBgm';
 import {
   getShowcaseInvitation,
   SHOWCASE_INVITATIONS,
@@ -129,12 +130,12 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     expect(INVITATION_TEMPLATES.map(item => item.id)).toEqual(
       SHOWCASE_INVITATIONS.map(item => item.id)
     );
-    expect(getInvitationTemplates('all')).toHaveLength(70);
-    expect(getInvitationTemplates('wedding')).toHaveLength(16);
+    expect(getInvitationTemplates('all')).toHaveLength(73);
+    expect(getInvitationTemplates('wedding')).toHaveLength(17);
     expect(getInvitationTemplates('seminar')).toHaveLength(15);
     expect(getInvitationTemplates('birthday')).toHaveLength(12);
-    expect(getInvitationTemplates('firstBirthday')).toHaveLength(11);
-    expect(getInvitationTemplates('bridalShower')).toHaveLength(5);
+    expect(getInvitationTemplates('firstBirthday')).toHaveLength(12);
+    expect(getInvitationTemplates('bridalShower')).toHaveLength(6);
     expect(getInvitationTemplates('homeParty')).toHaveLength(4);
     expect(getInvitationTemplates('exhibition')).toHaveLength(4);
     expect(getInvitationTemplates('yearEnd')).toHaveLength(3);
@@ -153,6 +154,7 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
       'showcase-46',
       'showcase-47',
       'showcase-50',
+      'showcase-77',
     ]);
     expect(getInvitationTemplates('exhibition').map(item => item.id)).toEqual([
       'showcase-67',
@@ -167,6 +169,9 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     ]);
     expect(Object.keys(SHOWCASE_ORIGINAL_TEMPLATES)).toEqual(
       SHOWCASE_INVITATIONS.map(item => item.id)
+    );
+    expect(SHOWCASE_ORIGINAL_TEMPLATES['showcase-74']?.jsonUrl).toBe(
+      '/templates/json/seminar_15.v1.json'
     );
 
     for (const template of INVITATION_TEMPLATES) {
@@ -297,6 +302,8 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
       expect(editor.titleData).toEqual(preview.bulkData.titleData);
       expect(editor.bodyData).toEqual(preview.bulkData.bodyData);
       expect(editor.sectionStyle).toBe(preview.bulkData.sectionStyle);
+      expect(editor.bgm).toEqual(buildShowcaseBgmData(design.id));
+      expect(editor.bgm.selectedBgmId).not.toBeNull();
       expect(resolveSectionStyle(editor.sectionStyle)).toBe(
         editor.sectionStyle
       );

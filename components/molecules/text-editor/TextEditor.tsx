@@ -762,7 +762,7 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
 
     const handleColorChange = (color: string) => {
       setSelectedColor(color);
-      runAtSavedSelection(editor, command => command.setColor(color));
+      runAtSavedSelection(editor, command => command.setColor(color), false);
     };
 
     return (

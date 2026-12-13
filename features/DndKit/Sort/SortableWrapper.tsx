@@ -69,7 +69,7 @@ function SortableWrapper<T extends { id: string }>({
         moveItem(oldIndex, newIndex, activatorEvent);
       }}
     >
-      <ul className={cn(`flex gap-3.5`, className)}>
+      <ul className={cn('flex gap-3.5', vertical && 'w-full min-w-0', className)}>
         <SortableContext
           items={items}
           strategy={vertical ? verticalListSortingStrategy : undefined}

@@ -78,19 +78,19 @@ export function TransportationBlock({
   return (
     <LeftEditorWrapper ariaLabel="교통 / 주차" className="gap-3">
       <NavigationBar>교통 / 주차 편집</NavigationBar>
-      <div className="flex w-full flex-col gap-4 py-2">
-        <label className="flex flex-col gap-1 text-sm text-text-primary">
+      <div className="flex w-full min-w-0 flex-col gap-4 py-2">
+        <label className="flex w-full min-w-0 flex-col gap-1 text-sm text-text-primary">
           제목
           <input
             value={blockInfo.props.title}
             maxLength={FIELD_MAX_LENGTHS.title}
             onChange={event => setField('title', event.target.value)}
-            className="h-10 rounded-md border border-border-divider px-3 outline-none focus:border-primary"
+            className="h-10 w-full min-w-0 rounded-md border border-border-divider px-3 outline-none focus:border-primary"
           />
         </label>
         {GROUPS.map(group => (
           <section
-            className="flex flex-col gap-2 rounded-lg border border-border-divider p-3"
+            className="flex w-full min-w-0 flex-col gap-2 rounded-lg border border-border-divider p-3"
             key={group.name}
           >
             <h4 className="text-sm font-semibold text-text-primary">
@@ -98,7 +98,7 @@ export function TransportationBlock({
             </h4>
             {group.fields.map(field => (
               <label
-                className="flex flex-col gap-1 text-xs text-text-secondary"
+                className="flex w-full min-w-0 flex-col gap-1 text-xs text-text-secondary"
                 key={field.key}
               >
                 {field.label}

@@ -1,6 +1,6 @@
 import { componentCls } from '@/shared/data/componentsInfo/componentInfo';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
-import type { EditorBlock } from '@/shared/types/block';
+import type { EditorBlock, InvitationType } from '@/shared/types/block';
 
 export type BlockMoveDirection = 'up' | 'down';
 
@@ -101,16 +101,25 @@ export function getReorderIndexes(
 
 const blockLabelCache = new Map<string, string>();
 
-/** 순서 목록·스크린리더 안내에 쓸 블록 이름(예: '교통 / 주차'). */
-export function getBlockDisplayName(component: string): string {
-  const cached = blockLabelCache.get(component);
+/** 순서 목록·스크린리더 안내·편집 전환 버튼에 쓸 블록 이름(예: '교통 / 주차'). */
+export function getBlockDisplayName(
+  component: string,
+  type?: InvitationType
+): string {
+  const cacheKey = type ? `${type}::${component}` : component;
+  const cached = blockLabelCache.get(cacheKey);
   if (cached) return cached;
 
-  const matched = componentCls
-    .flatMap(category => category.list)
-    .find(item => item.component === component);
+  const typedCategory = type
+    ? componentCls.find(category => category.english === type)
+    : undefined;
+  const matched =
+    typedCategory?.list.find(item => item.component === component) ??
+    componentCls
+      .flatMap(category => category.list)
+      .find(item => item.component === component);
 
   const label = matched?.contents ?? '블록';
-  blockLabelCache.set(component, label);
+  blockLabelCache.set(cacheKey, label);
   return label;
 }

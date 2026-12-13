@@ -89,4 +89,19 @@ describe('RsvpBlock 입력 접근성', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
+
+  it('모든 입력 필드와 라벨이 왼쪽 패널 가로 너비를 가득 채운다', () => {
+    renderBlock();
+
+    for (const label of [
+      '제목',
+      '참석 안내 문구',
+      '버튼 문구',
+      'Google 설문 응답 링크',
+    ]) {
+      const input = screen.getByLabelText(label);
+      expect(input).toHaveClass('w-full', 'min-w-0');
+      expect(input.closest('label')).toHaveClass('w-full', 'min-w-0');
+    }
+  });
 });

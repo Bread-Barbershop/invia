@@ -28,6 +28,11 @@ import InvitationChapter, {
 } from '@/components/organisms/invitation-chapter/InvitationChapter';
 import { AmbientParticles } from '@/components/organisms/visualEffects/ParticleLayer';
 import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
+import {
+  InvitationReadingBody,
+  ReadingModeToggle,
+} from '@/features/invitation/reading/InvitationReadingMode';
+import { useReadingMode } from '@/features/invitation/reading/useReadingMode';
 import CalloutIcon from '@/shared/assets/icons/callout.svg';
 import { componentCls } from '@/shared/data/componentsInfo/componentInfo';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
@@ -89,6 +94,7 @@ function Preview({
     baseBackgroundTexture,
     titleData,
     bodyData,
+    allowLargeText,
     stylePresetId,
     scrollAnimation,
     invitationEffects,
@@ -105,6 +111,7 @@ function Preview({
       baseBackgroundTexture: state.backgroundTexture,
       titleData: state.titleData,
       bodyData: state.bodyData,
+      allowLargeText: state.allowLargeText,
       stylePresetId: state.stylePresetId,
       scrollAnimation: state.scrollAnimation,
       invitationEffects: state.invitationEffects,
@@ -113,6 +120,8 @@ function Preview({
       moveBlock: state.moveBlock,
     }))
   );
+  const { largeText, toggleReadingMode, bodyRef } =
+    useReadingMode(allowLargeText);
   const effective = effectiveStylePreset(
     {
       backgroundColor: baseBackgroundColor,
@@ -172,7 +181,7 @@ function Preview({
     if (invitationEffectsReplay > 0 && previewScrollContainerRef.current) {
       previewScrollContainerRef.current.scrollTop = 0;
     }
-  }, [invitationEffectsReplay]);
+  }, [invitationEffectsReplay, playingAdvancedOpening]);
 
   const finishDrag = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -195,7 +204,13 @@ function Preview({
       ref={previewContainerRef}
       className={`w-93.75 h-[812px] flex flex-col relative shrink-0`}
     >
-      <EditorBgmOverlay />
+      <EditorBgmOverlay
+        readingToggle={
+          allowLargeText && (
+            <ReadingModeToggle large={largeText} onToggle={toggleReadingMode} />
+          )
+        }
+      />
       {!playingAdvancedOpening && (
         <AmbientParticles
           key={`ambient-${invitationEffectsReplay}`}
@@ -206,7 +221,7 @@ function Preview({
       )}
       {playingAdvancedOpening && (
         <EditorCanvasOpeningPreview
-          key={invitationEffectsReplay}
+          key={`${playingAdvancedOpening}-${invitationEffectsReplay}`}
           effects={effects}
           kind={playingAdvancedOpening}
           contentRef={previewScrollContainerRef}
@@ -230,7 +245,7 @@ function Preview({
           ref={previewScrollContainerRef}
           className="overflow-y-auto h-full w-full box-border scrollbar-hide"
         >
-          {block.length === 0 && !selectedId && (
+          {visibleBlocks.length === 0 && !selectedId && (
             <EmptyCanvasGuide
               onChoosePoster={() => {
                 selectedBlock('mainPoster');
@@ -286,70 +301,77 @@ function Preview({
                 items={visibleBlocks.map(item => item.id)}
                 strategy={verticalListSortingStrategy}
               >
-                {visibleBlocks.map(comp => {
-                  const registryItem = blockRegistry[comp.component];
-                  const selected = selectedId === comp.id;
-                  const animationType =
-                    getBlockEntrance(comp.component, comp.props) ??
-                    scrollAnimation.animationType;
+                <InvitationReadingBody
+                  ref={bodyRef}
+                  titleData={effective.titleData}
+                  bodyData={effective.bodyData}
+                  largeText={largeText}
+                >
+                  {visibleBlocks.map(comp => {
+                    const registryItem = blockRegistry[comp.component];
+                    const selected = selectedId === comp.id;
+                    const animationType =
+                      getBlockEntrance(comp.component, comp.props) ??
+                      scrollAnimation.animationType;
 
-                  if (!registryItem.viewComponent) return null;
+                    if (!registryItem.viewComponent) return null;
 
-                  const View =
-                    registryItem.viewComponent as React.ComponentType<{
-                      blockInfo: typeof comp;
-                      className: string;
-                      titleClassName: string;
-                      enablePhoneLink?: boolean;
-                    }>;
-                  return (
-                    <SortablePreviewBlock
-                      key={comp.id}
-                      id={comp.id}
-                      label={blockLabels.get(comp.component) ?? '블록'}
-                      selected={selected}
-                      backgroundColor={backgroundColor}
-                      registerNode={el => {
-                        blockRefs.current[comp.id] = el;
-                      }}
-                      onSelect={() => {
-                        selectedBlock(comp.id);
-                        setIsEdit(false);
-                      }}
-                    >
-                      <ScrollFadeIn
-                        key={`${scrollAnimation.animationDurationMs}-${scrollAnimation.animationEasing}-${animationType}-${scrollAnimation.triggerMode}`}
-                        {...scrollAnimation}
-                        animationType={activeDragId ? 'none' : animationType}
-                        className={
-                          activeDragId
-                            ? 'transition-none'
-                            : selected
-                              ? styles.selectedBlock
-                              : undefined
-                        }
+                    const View =
+                      registryItem.viewComponent as React.ComponentType<{
+                        blockInfo: typeof comp;
+                        className: string;
+                        titleClassName: string;
+                        enablePhoneLink?: boolean;
+                      }>;
+                    return (
+                      <SortablePreviewBlock
+                        key={comp.id}
+                        id={comp.id}
+                        label={blockLabels.get(comp.component) ?? '블록'}
+                        selected={selected}
+                        backgroundColor={backgroundColor}
+                        registerNode={el => {
+                          blockRefs.current[comp.id] = el;
+                        }}
+                        onSelect={() => {
+                          selectedBlock(comp.id);
+                          setIsEdit(false);
+                        }}
                       >
-                        <InvitationChapter
-                          component={comp.component}
-                          collectionStyle={comp.props.collectionStyle}
-                          sectionStyle={comp.props.sectionStyle}
-                          defaultStyle={sectionStyle}
-                          titleColor={getBlockTitleColor(comp.props)}
+                        <ScrollFadeIn
+                          key={`${invitationEffectsReplay}-${scrollAnimation.animationDurationMs}-${scrollAnimation.animationEasing}-${animationType}-${scrollAnimation.triggerMode}`}
+                          {...scrollAnimation}
+                          animationType={activeDragId ? 'none' : animationType}
+                          className={
+                            activeDragId
+                              ? 'transition-none'
+                              : selected
+                                ? styles.selectedBlock
+                                : undefined
+                          }
                         >
-                          <View
-                            blockInfo={comp}
-                            className=""
-                            titleClassName={previewTitleVariants({
-                              variant: comp.type,
-                            })}
-                            // 편집기에서는 전화번호가 걸리지 않고 블록 선택만 되게 한다.
-                            enablePhoneLink={false}
-                          />
-                        </InvitationChapter>
-                      </ScrollFadeIn>
-                    </SortablePreviewBlock>
-                  );
-                })}
+                          <InvitationChapter
+                            component={comp.component}
+                            collectionStyle={comp.props.collectionStyle}
+                            sectionStyle={comp.props.sectionStyle}
+                            defaultStyle={sectionStyle}
+                            titleColor={getBlockTitleColor(comp.props)}
+                          >
+                            <View
+                              blockInfo={comp}
+                              className=""
+                              titleClassName={previewTitleVariants({
+                                variant: comp.type,
+                              })}
+                              // 편집기에서는 전화번호가 걸리지 않고 블록 선택만 되게 한다.
+                              enablePhoneLink={false}
+                            />
+                          </InvitationChapter>
+                        </ScrollFadeIn>
+                      </SortablePreviewBlock>
+                    );
+                  })}
+                </InvitationReadingBody>
               </SortableContext>
             </DndContext>
           </div>

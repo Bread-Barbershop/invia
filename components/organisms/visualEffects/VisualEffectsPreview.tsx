@@ -10,40 +10,19 @@ import {
 import { createPortal } from 'react-dom';
 
 import { usePrefersReducedMotion } from '@/components/organisms/gallery/hooks/usePrefersReducedMotion';
-import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
-import type { EditorBlock } from '@/shared/types/block';
-import { normalizeAmbientMotion } from '@/shared/utils/invitationAmbient';
 import {
   isDarkInvitationBackground,
   parseInvitationBackgroundColor,
 } from '@/shared/utils/invitationBackgroundColor';
-import {
-  resolveBlockAmbientEffect,
-  type ResolvedInvitationEffects,
-} from '@/shared/utils/invitationEffects';
+import type { ResolvedInvitationEffects } from '@/shared/utils/invitationEffects';
 import type { OpeningPosterCrop } from '@/shared/utils/invitationOpeningPoster';
 import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
-import {
-  boundedMotionNumber,
-  MOTION_EASINGS,
-  resolveMotionEasing,
-} from '@/shared/utils/motionSettings';
 
 import { CanvasOpeningOverlay } from './CanvasOpeningOverlay';
-import { AmbientParticles, ParticleLayer } from './ParticleLayer';
+import { AmbientParticles } from './ParticleLayer';
 import { useOpeningDialog } from './useOpeningDialog';
 
-import type {
-  AnimationEvent,
-  CSSProperties,
-  HTMLAttributes,
-  RefObject,
-} from 'react';
-
-interface Props extends HTMLAttributes<HTMLDivElement> {
-  blockInfo: EditorBlock<'visualEffects'>;
-  titleClassName?: string;
-}
+import type { AnimationEvent, CSSProperties, RefObject } from 'react';
 
 type EffectsScope = 'viewport' | 'frame' | 'editor';
 
@@ -299,38 +278,4 @@ export function InvitationVisualEffects({
     />
   );
   return scope === 'viewport' ? createPortal(layers, document.body) : layers;
-}
-
-export function VisualEffectsPreview({
-  blockInfo,
-  className = '',
-  titleClassName,
-  ...rest
-}: Props) {
-  const settings = useEditorStore(state => state.invitationEffects);
-  const { effect, showEnvelopeIntro } = blockInfo.props;
-  const previewEffect = resolveBlockAmbientEffect(settings, effect);
-  const speed = boundedMotionNumber(blockInfo.props.effectSpeed, 0.5, 2, 1);
-  const easing =
-    MOTION_EASINGS[resolveMotionEasing(blockInfo.props.motionEasing)];
-  void titleClassName;
-  return (
-    <div className={className} {...rest}>
-      <div className="relative flex h-60 w-full items-center justify-center overflow-hidden rounded-lg border border-neutral-100 bg-gradient-to-b from-[#fbfaf8] to-white">
-        <ParticleLayer
-          effect={previewEffect}
-          speed={speed}
-          easing={easing}
-          tuning={normalizeAmbientMotion(settings?.ambientMotion)}
-          inline
-        />
-        <p className="relative z-10 rounded-lg bg-white/80 px-4 py-2 text-xs text-text-secondary">
-          {previewEffect === 'none' ? '배경 효과 없음' : '배경 효과 미리보기'}
-          {settings?.opening === undefined &&
-            showEnvelopeIntro &&
-            ' · 봉투 오프닝 사용'}
-        </p>
-      </div>
-    </div>
-  );
 }

@@ -1,3 +1,5 @@
+import { isJsonRecord } from '@/shared/utils/json';
+
 import { parseGuestPayload } from '../validation/parseGuestPayload';
 
 import type { GuestPayload } from '../types/guestTypes';
@@ -10,5 +12,13 @@ import type { GuestPayload } from '../types/guestTypes';
  * code and tests that only need a pass/fail answer.
  */
 export function isGuestPayload(x: unknown): x is GuestPayload {
-  return parseGuestPayload(x).ok;
+  if (!isJsonRecord(x) || !isJsonRecord(x.bgm)) return false;
+
+  // This checks the original object rather than returning the normalized payload.
+  return (
+    x.bgm.userBgmTitle !== undefined &&
+    x.bgm.userBgmDuration !== undefined &&
+    x.bgm.userBgmFileId !== undefined &&
+    parseGuestPayload(x).ok
+  );
 }

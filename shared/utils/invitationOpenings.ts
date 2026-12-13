@@ -67,18 +67,23 @@ const ivory = { value: '#fff7eb', label: '크림 화이트' };
 const rose = { value: '#a55561', label: '로즈' };
 const sage = { value: '#526b5e', label: '세이지' };
 const violet = { value: '#7a6593', label: '바이올렛' };
+const mistBlue = { value: '#cbd8ea', label: '미스트 블루' };
+const mutedPink = { value: '#e8b9c5', label: '파우더 핑크' };
 
 function designedOpening(
   label: string,
   description: string,
   first: { value: string; label: string },
-  ...colors: { value: string; label: string }[]
+  second: { value: string; label: string },
+  third: { value: string; label: string },
+  fourth: { value: string; label: string },
+  fifth: { value: string; label: string }
 ) {
   return {
     label,
     description,
     colorLabel: '연출 색상',
-    colors: [first, ...colors],
+    colors: [first, second, third, fourth, fifth],
   };
 }
 
@@ -93,6 +98,7 @@ export const INVITATION_OPENINGS = {
       { value: '#c88391', label: '라이트 로즈' },
       { value: '#526b5e', label: '세이지' },
       { value: '#a57a54', label: '샴페인' },
+      ribbonIvory,
     ],
   },
   gift: {
@@ -114,6 +120,7 @@ export const INVITATION_OPENINGS = {
       { value: '#ffffff', label: '퓨어 화이트' },
       { value: '#fde4e1', label: '라이트 로즈' },
       { value: '#244265', label: '네이비' },
+      mistBlue,
     ],
   },
   polaroid: {
@@ -124,6 +131,7 @@ export const INVITATION_OPENINGS = {
       { value: '#59687f', label: '슬레이트 블루' },
       { value: '#725644', label: '세피아' },
       burgundy,
+      sage,
     ],
   },
   dreamBlur: {
@@ -134,6 +142,7 @@ export const INVITATION_OPENINGS = {
       { value: '#ffffff', label: '퓨어 화이트' },
       { value: '#f6e2ba', label: '샴페인' },
       { value: '#e5ebd5', label: '라이트 세이지' },
+      mistBlue,
     ],
   },
   birthdayPost: {
@@ -144,6 +153,7 @@ export const INVITATION_OPENINGS = {
       { value: '#4c6474', label: '빈티지 블루' },
       { value: '#526b5e', label: '세이지' },
       burgundy,
+      ink,
     ],
   },
   typewriter: designedOpening(
@@ -151,105 +161,135 @@ export const INVITATION_OPENINGS = {
     '종이 위에 문장이 한 글자씩 완성돼요.',
     ink,
     burgundy,
-    sage
+    sage,
+    rose,
+    { value: '#59687f', label: '슬레이트 블루' }
   ),
   editorial: designedOpening(
     '에디토리얼 타이포',
     '큰 명조 글자가 한 줄씩 모습을 드러내요.',
     ink,
     rose,
-    sage
+    sage,
+    burgundy,
+    { value: '#59687f', label: '슬레이트 블루' }
   ),
   goldenLettering: designedOpening(
     '금빛 레터링',
     '고요한 금박 광택이 글자를 따라 흐릅니다.',
     antiqueGold,
     { value: '#c48783', label: '로즈골드' },
-    { value: '#b8c3cd', label: '실버' }
+    { value: '#b8c3cd', label: '실버' },
+    ivory,
+    ink
   ),
   verticalLetter: designedOpening(
     '세로 손편지',
     '한지 위에 글줄이 오른쪽부터 풀려요.',
     ink,
     burgundy,
-    sage
+    sage,
+    antiqueGold,
+    { value: '#4c6474', label: '빈티지 블루' }
   ),
   waxSeal: designedOpening(
     '왁스 씰 봉투',
     '봉인이 열리며 포근한 편지지가 올라옵니다.',
     burgundy,
     antiqueGold,
-    rose
+    rose,
+    sage,
+    ink
   ),
   curtain: designedOpening(
     '커튼 열림',
     '얇은 천이 열리면서 사진을 보여줘요.',
     ivory,
     rose,
-    sage
+    sage,
+    ribbonIvory,
+    mistBlue
   ),
   weddingDoor: designedOpening(
     '웨딩홀 문 열기',
     '두 문이 열리며 초대장 표지로 이어집니다.',
     antiqueGold,
     sage,
-    rose
+    rose,
+    ivory,
+    mistBlue
   ),
   storybook: designedOpening(
     '동화책 펼치기',
     '작은 책의 첫 장에서 사진과 이름을 펼쳐요.',
     sage,
     violet,
-    rose
+    rose,
+    antiqueGold,
+    ivory
   ),
   filmProjector: designedOpening(
     '필름 영사기',
     '영사기의 따뜻한 빛 속에서 사진이 나타나요.',
     { value: '#eee0c8', label: '필름 아이보리' },
     antiqueGold,
-    rose
+    rose,
+    mistBlue,
+    { value: '#b8c3cd', label: '실버' }
   ),
   cinematic: designedOpening(
     '시네마틱 타이틀',
     '영화 첫 장면처럼 이름과 날짜가 이어집니다.',
     ivory,
     antiqueGold,
-    { value: '#cbd8ea', label: '미스트 블루' }
+    mistBlue,
+    rose,
+    sage
   ),
   memoryCollage: designedOpening(
     '추억의 콜라주',
     '여러 사진이 겹쳐 하나의 장면을 완성해요.',
     ink,
     antiqueGold,
-    rose
+    rose,
+    sage,
+    { value: '#59687f', label: '슬레이트 블루' }
   ),
   floatingBalloons: designedOpening(
     '풍선이 날아올라요',
     '파스텔 풍선이 떠오르며 축하를 전해요.',
     rose,
     violet,
-    sage
+    sage,
+    mutedPink,
+    mistBlue
   ),
   crayonDiary: designedOpening(
     '크레용 그림일기',
     '종이 위에 작은 꽃과 하트, 별을 그려요.',
     rose,
     violet,
-    sage
+    sage,
+    mutedPink,
+    { value: '#4c6474', label: '빈티지 블루' }
   ),
   birthdayCandle: designedOpening(
     '생일 촛불',
     '촛불이 켜지며 생일 문구와 이름이 나타나요.',
     rose,
     antiqueGold,
-    violet
+    violet,
+    ivory,
+    mistBlue
   ),
   starryStory: designedOpening(
     '별빛 동화',
     '달빛 아래 은은한 별이 모습을 드러내요.',
     ivory,
     antiqueGold,
-    { value: '#d7c8ee', label: '라벤더' }
+    { value: '#d7c8ee', label: '라벤더' },
+    mistBlue,
+    violet
   ),
 } as const;
 

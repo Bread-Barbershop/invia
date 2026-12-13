@@ -4,6 +4,8 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
+  within,
 } from '@testing-library/react';
 import React from 'react';
 
@@ -25,11 +27,6 @@ jest.mock('@/widgets/editor/preview/components/ChipCarousel', () => ({
   ),
 }));
 
-jest.mock('./SortableItems', () => ({
-  __esModule: true,
-  default: ({ id }: { id: string }) => <div>{id}</div>,
-}));
-
 describe('블록 Delete 단축키', () => {
   const originalInnerWidth = window.innerWidth;
 
@@ -45,6 +42,7 @@ describe('블록 Delete 단축키', () => {
   });
 
   afterEach(() => {
+    cleanup();
     window.innerWidth = originalInnerWidth;
     act(() => useEditorStore.getState().reset());
     act(() => useBgmStore.getState().reset());
@@ -53,33 +51,162 @@ describe('블록 Delete 단축키', () => {
       .forEach(dialog => dialog.remove());
   });
 
-  it('선택한 항목을 삭제하고 포스터를 선택한다', () => {
+  it('Delete로 확인 창을 열고 예를 누르면 선택한 항목을 삭제한다', async () => {
     render(<OrderPanel />);
 
     fireEvent.keyDown(window, { key: 'Delete' });
+    const dialog = screen.getByRole('dialog', {
+      name: '‘인사말’ 블록을 삭제하시겠습니까?',
+    });
+    expect(useEditorStore.getState().block).toHaveLength(1);
+    expect(useEditorStore.getState().selectedId).toBe('test-greeting');
+    await waitFor(() => expect(dialog).toHaveFocus());
+    fireEvent.click(within(dialog).getByRole('button', { name: '예' }));
 
     const state = useEditorStore.getState();
     expect(state.block).toHaveLength(0);
     expect(state.selectedId).toBe('mainPoster');
     expect(state.isEdit).toBe(false);
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: '포스터' })).toHaveFocus()
+    );
   });
 
-  it('마지막 배경음악 블록을 Delete로 삭제하면 선택을 지우고 중복 블록이 남으면 유지한다', () => {
+  it.each(['Escape', '아니오'] as const)(
+    '%s로 확인 창을 닫으면 선택한 블록과 원래 포커스를 유지한다',
+    async dismiss => {
+      const root = document.createElement('div');
+      root.id = 'app-root';
+      document.body.append(root);
+      render(<OrderPanel />, { container: root });
+      const row = screen.getByText('인사말');
+      row.focus();
+      fireEvent.keyDown(row, { key: 'Delete' });
+      const dialog = screen.getByRole('dialog', {
+        name: '‘인사말’ 블록을 삭제하시겠습니까?',
+      });
+      await waitFor(() => expect(dialog).toHaveFocus());
+      expect(root).toHaveAttribute('inert');
+
+      if (dismiss === 'Escape') fireEvent.keyDown(dialog, { key: dismiss });
+      else
+        fireEvent.click(within(dialog).getByRole('button', { name: dismiss }));
+
+      await waitFor(() => expect(row).toHaveFocus());
+      expect(dialog).not.toBeInTheDocument();
+      expect(root).not.toHaveAttribute('inert');
+      expect(useEditorStore.getState().block).toHaveLength(1);
+      expect(useEditorStore.getState().selectedId).toBe('test-greeting');
+      expect(useEditorStore.getState().isEdit).toBe(true);
+    }
+  );
+
+  it('삭제 X 버튼도 같은 확인 창을 열고 다른 블록의 선택을 유지한다', () => {
     act(() => {
       const state = useEditorStore.getState();
-      state.addBlock('wedding', 'bgm', 'bgm-1');
-      state.addBlock('wedding', 'bgm', 'bgm-2');
-      state.selectedBlock('bgm-1');
+      state.addBlock('wedding', 'divider', 'divider');
+      state.selectedBlock('divider');
+    });
+    render(<OrderPanel />);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: '인사말 블록 삭제하기' })
+    );
+    const dialog = screen.getByRole('dialog', {
+      name: '‘인사말’ 블록을 삭제하시겠습니까?',
+    });
+    expect(useEditorStore.getState().block).toHaveLength(2);
+    fireEvent.click(within(dialog).getByRole('button', { name: '예' }));
+
+    expect(useEditorStore.getState().block.map(block => block.id)).toEqual([
+      'divider',
+    ]);
+    expect(useEditorStore.getState().selectedId).toBe('divider');
+  });
+
+  it('확인 중 다른 블록을 선택하거나 Delete를 반복해도 최초 대상만 한 번 삭제한다', () => {
+    act(() =>
+      useEditorStore.getState().addBlock('wedding', 'divider', 'divider')
+    );
+    render(<OrderPanel />);
+    fireEvent.keyDown(window, { key: 'Delete' });
+    const dialog = screen.getByRole('dialog', {
+      name: '‘인사말’ 블록을 삭제하시겠습니까?',
+    });
+
+    act(() => useEditorStore.getState().selectedBlock('divider'));
+    fireEvent.keyDown(window, { key: 'Delete', repeat: true });
+    fireEvent.keyDown(window, { key: 'Delete' });
+    expect(screen.getAllByRole('dialog')).toEqual([dialog]);
+    const confirm = within(dialog).getByRole('button', { name: '예' });
+    fireEvent.click(confirm);
+    const announcement = screen.getByTestId('order-announcement').firstChild;
+    expect(announcement).toHaveTextContent('인사말 블록을 삭제했어요.');
+    fireEvent.click(confirm);
+
+    expect(screen.getByTestId('order-announcement').firstChild).toBe(
+      announcement
+    );
+    expect(useEditorStore.getState().block.map(block => block.id)).toEqual([
+      'divider',
+    ]);
+    expect(useEditorStore.getState().selectedId).toBe('divider');
+  });
+
+  it('텍스트를 입력하거나 IME로 조합하는 중에는 삭제 확인 창이 열리지 않는다', () => {
+    render(
+      <>
+        <label>
+          인사말 입력
+          <input />
+        </label>
+        <OrderPanel />
+      </>
+    );
+
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Delete' });
+    fireEvent.keyDown(window, { key: 'Delete', isComposing: true });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(useEditorStore.getState().block).toHaveLength(1);
+  });
+
+  it('이전 배경음악 블록을 숨기고 콘텐츠 단축키와 순서 변경에서 제외한다', () => {
+    act(() => {
+      const state = useEditorStore.getState();
+      state.addBlock('wedding', 'divider', 'divider');
+      const [greeting, divider] = useEditorStore.getState().block;
+      useEditorStore.setState({
+        block: [
+          greeting,
+          { id: 'legacy-bgm', type: 'wedding', component: 'bgm', props: {} },
+          divider,
+        ],
+        selectedId: 'legacy-bgm',
+      });
       useBgmStore.getState().setSelectedBgmId('toward-tomorrow');
     });
     render(<OrderPanel />);
 
+    expect(screen.queryByText('배경음악')).not.toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'd', ctrlKey: true });
+    fireEvent.keyDown(window, { key: 'ArrowDown', altKey: true });
     fireEvent.keyDown(window, { key: 'Delete' });
-    expect(useBgmStore.getState().selectedBgmId).toBe('toward-tomorrow');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(useEditorStore.getState().block.map(block => block.id)).toEqual([
+      'test-greeting',
+      'legacy-bgm',
+      'divider',
+    ]);
 
-    act(() => useEditorStore.getState().selectedBlock('bgm-2'));
-    fireEvent.keyDown(window, { key: 'Delete' });
-    expect(useBgmStore.getState().selectedBgmId).toBeNull();
+    act(() => useEditorStore.getState().selectedBlock('test-greeting'));
+    fireEvent.keyDown(window, { key: 'ArrowDown', altKey: true });
+    expect(
+      screen
+        .getByText('세로 구분선')
+        .compareDocumentPosition(screen.getByText('인사말'))
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(useBgmStore.getState().selectedBgmId).toBe('toward-tomorrow');
   });
 
   it('저장된 방명록은 순서에서 숨기고 Delete 키로 삭제하지 않는다', () => {
@@ -89,9 +216,10 @@ describe('블록 Delete 단축키', () => {
       state.selectedBlock('saved-guestbook');
     });
     render(<OrderPanel />);
-    expect(screen.queryByText('saved-guestbook')).not.toBeInTheDocument();
-    expect(screen.getByText('test-greeting')).toBeInTheDocument();
+    expect(screen.queryByText('디지털 방명록')).not.toBeInTheDocument();
+    expect(screen.getByText('인사말')).toBeInTheDocument();
     fireEvent.keyDown(window, { key: 'Delete' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(useEditorStore.getState().block).toHaveLength(2);
     expect(
       useEditorStore
@@ -115,12 +243,14 @@ describe('블록 Delete 단축키', () => {
     render(<OrderPanel />);
 
     fireEvent.keyDown(window, { key: 'Backspace' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(useEditorStore.getState().block).toHaveLength(1);
 
     const dialog = document.createElement('div');
     dialog.setAttribute('role', 'dialog');
     document.body.append(dialog);
     fireEvent.keyDown(window, { key: 'Delete' });
+    expect(screen.getAllByRole('dialog')).toEqual([dialog]);
 
     expect(useEditorStore.getState().block).toHaveLength(1);
   });
@@ -138,6 +268,7 @@ describe('블록 Delete 단축키', () => {
     cancelButton.focus();
 
     fireEvent.keyDown(cancelButton, { key: 'Delete' });
+    expect(screen.getAllByRole('dialog')).toEqual([dialog]);
 
     expect(useEditorStore.getState().block).toHaveLength(1);
   });
@@ -153,7 +284,10 @@ describe('블록 Delete 단축키', () => {
 
     fireEvent.keyDown(window, { key: 'Delete' });
 
-    expect(useEditorStore.getState().block).toHaveLength(0);
+    expect(
+      screen.getByRole('dialog', { name: '‘인사말’ 블록을 삭제하시겠습니까?' })
+    ).toBeInTheDocument();
+    expect(useEditorStore.getState().block).toHaveLength(1);
   });
 });
 
@@ -189,7 +323,7 @@ describe('순서 도움말', () => {
     });
 
     expect(screen.getByTestId('order-callout')).toHaveTextContent(
-      '선택한 블록은 Delete 키로 삭제, Ctrl+D(⌘+D)로 복제할 수 있어요.'
+      'Delete 키로 선택한 블록의 삭제를 확인하거나 Ctrl+D(⌘+D)로 복제할 수 있어요.'
     );
     expect(screen.getByTestId('order-callout')).not.toHaveTextContent(
       '꾹 누른'

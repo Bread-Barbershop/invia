@@ -1,15 +1,19 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { BODY_BULK_DATA, TITLE_BULK_DATA } from '@/shared/data/sample/bulkData';
 import { createPreviewSnapshot } from '@/features/invitation/preview/previewSnapshot';
+import { BODY_BULK_DATA, TITLE_BULK_DATA } from '@/shared/data/sample/bulkData';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { EditorBlock } from '@/shared/types/block';
-import { INVITATION_OPENINGS } from '@/shared/utils/invitationOpenings';
+import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
 
-import BodyEdit from './BodyEdit';
-import BulkEdit from './BulkEdit';
-import TitleEdit from './TitleEdit';
+import RightPanel from '../../rightPanel/RightPanel';
+import LeftPanel from '../LeftPanel';
+
+jest.mock('@/shared/assets/icons/sectionArrow.svg', () => () => null);
+jest.mock('@/widgets/mainPoster/components/MainPoster', () => ({
+  MainPoster: () => null,
+}));
 
 jest.mock('@/shared/assets/icons/color.svg', () => ({
   __esModule: true,
@@ -33,9 +37,36 @@ jest.mock('@/components/molecules/text-editor/utils/tiptapJsonToHtml', () => {
   };
 });
 
+function openGlobalStyle() {
+  render(
+    <>
+      <LeftPanel />
+      <RightPanel />
+    </>
+  );
+  fireEvent.click(screen.getByRole('button', { name: '전체 스타일' }));
+}
+
+function inspector() {
+  return within(
+    screen.getByRole('complementary', { name: '전체 스타일 상세 설정' })
+  );
+}
+
+function category(name: string) {
+  return within(
+    screen.getByRole('navigation', { name: '전체 스타일 항목' })
+  ).getByRole('button', { name });
+}
+
+function selectCategory(name: string) {
+  fireEvent.click(category(name));
+  return inspector();
+}
+
 function expectFontPreviewBackground(backgroundColor: string) {
   for (const sample of ['제목입니다', '본문입니다']) {
-    expect(screen.getByText(sample).closest('figure')).toHaveStyle({
+    expect(inspector().getByText(sample).closest('figure')).toHaveStyle({
       backgroundColor,
     });
   }
@@ -45,78 +76,85 @@ describe('일괄 편집 즉시 반영', () => {
   beforeEach(() => useEditorStore.getState().reset());
 
   it('프리셋을 해제하면 기본 스타일 편집을 다시 보여준다', () => {
-    render(<BulkEdit />);
+    openGlobalStyle();
     fireEvent.click(
-      screen.getByRole('button', { name: '오션 블루 분위기 적용' })
+      inspector().getByRole('button', { name: '오션 블루 분위기 적용' })
+    );
+    expect(category('분위기 프리셋')).toHaveAccessibleDescription('오션 블루');
+    const fonts = selectCategory('글꼴');
+    expect(
+      fonts.getByText(/기본 스타일을 직접 편집하려면/)
+    ).toBeInTheDocument();
+    expect(
+      fonts.getByRole('combobox', { name: '제목 글자 크기' })
+    ).toBeDisabled();
+    expect(category('초대장 연출')).toBeEnabled();
+    fireEvent.click(
+      fonts.getByRole('button', { name: '프리셋 없음으로 전환' })
     );
     expect(
-      screen.getByText(
-        '기본 스타일을 직접 편집하려면 프리셋 없음을 선택해 주세요.'
-      )
-    ).toBeInTheDocument();
-    expect(screen.queryByText('제목입니다')).not.toBeInTheDocument();
-    expect(screen.getByText('초대장 연출')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '프리셋 없음' }));
-    expect(screen.getByText('제목입니다')).toBeInTheDocument();
+      fonts.getByRole('combobox', { name: '제목 글자 크기' })
+    ).toBeEnabled();
+    expect(fonts.getByText('제목입니다')).toBeVisible();
   });
 
-  it('배경 편집 아래 초대장 연출을 키보드로 닫고 연출 설정을 다시 펼친다', async () => {
+  it('키보드로 초대장 연출, 배경 효과, 스크롤 설정을 차례로 연다', async () => {
     const user = userEvent.setup();
     useEditorStore.getState().updateInvitationEffects({ confetti: true });
-    render(<BulkEdit />);
+    openGlobalStyle();
 
-    const backgroundHeading = screen.getByText('배경 편집');
-    const effectsToggle = screen.getByRole('button', { name: '초대장 연출' });
-    const effectsPanel = document.getElementById(
-      effectsToggle.getAttribute('aria-controls')!
-    );
-    const preset = screen.getByRole('combobox', { name: '시그니처 조합' });
-    const category = screen.getByRole('combobox', { name: '오프닝 카테고리' });
-    const opening = screen.getByRole('combobox', { name: '오프닝' });
-    const ambient = screen.getByRole('combobox', { name: '배경 효과' });
-    const scroll = screen.getByRole('combobox', { name: '스크롤 애니메이션' });
-
+    const effectsToggle = category('초대장 연출');
     expect(
-      backgroundHeading.compareDocumentPosition(effectsToggle) &
+      category('배경 편집').compareDocumentPosition(effectsToggle) &
         Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
-    expect(opening).toBeVisible();
-    expect(ambient).toBeVisible();
-    expect(scroll).toBeVisible();
-    expect(opening).toHaveTextContent(INVITATION_OPENINGS.direct.label);
-    expect(screen.queryByText('축하 효과')).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: '처음부터 보기' })
-    ).toBeDisabled();
-
-    expect(effectsToggle).toHaveAttribute('aria-expanded', 'true');
-    expect(effectsPanel).toContainElement(preset);
-    expect(effectsPanel).toContainElement(category);
-    expect(effectsPanel).toContainElement(opening);
-    expect(effectsPanel).toContainElement(ambient);
-    expect(effectsPanel).toContainElement(scroll);
+    expect(effectsToggle).toHaveAttribute('aria-current', 'false');
 
     effectsToggle.focus();
     await user.keyboard(' ');
-    expect(effectsToggle).toHaveAttribute('aria-expanded', 'false');
-    expect(effectsPanel).toHaveAttribute('aria-hidden', 'true');
-    expect(effectsPanel).toHaveAttribute('inert');
+    const opening = inspector();
+    expect(effectsToggle).toHaveAttribute('aria-current', 'true');
     expect(
-      screen.queryByRole('combobox', { name: '시그니처 조합' })
-    ).toBeNull();
-
-    await user.keyboard('{Enter}');
-    expect(effectsToggle).toHaveAttribute('aria-expanded', 'true');
-    expect(effectsPanel).not.toHaveAttribute('inert');
-    expect(screen.getByRole('combobox', { name: '시그니처 조합' })).toBe(
-      preset
+      opening.getByRole('combobox', { name: '오프닝 카테고리' })
+    ).toBeVisible();
+    expect(opening.getByRole('button', { name: '없음' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
     );
+    expect(
+      opening.queryByRole('combobox', { name: '시그니처 조합' })
+    ).toBeNull();
+    expect(opening.queryByText('축하 효과')).toBeNull();
+    expect(opening.queryByRole('button', { name: '처음부터 보기' })).toBeNull();
+
+    category('배경 효과').focus();
+    await user.keyboard('{Enter}');
+    expect(effectsToggle).toHaveAttribute('aria-current', 'false');
+    expect(
+      inspector().queryByRole('combobox', { name: '오프닝 카테고리' })
+    ).toBeNull();
+    expect(
+      inspector().getByRole('group', { name: '배경 효과 카드' })
+    ).toBeVisible();
+
+    category('스크롤 애니메이션').focus();
+    await user.keyboard('{Enter}');
+    expect(category('스크롤 애니메이션')).toHaveAttribute(
+      'aria-current',
+      'true'
+    );
+    expect(
+      inspector().queryByRole('group', { name: '배경 효과 카드' })
+    ).toBeNull();
+    expect(
+      inspector().getByRole('group', { name: '스크롤 효과' })
+    ).toBeVisible();
   });
 
   it('별도 블록을 추가하지 않고 오프닝을 하객 미리보기에 전달한다', () => {
-    render(<BulkEdit />);
-    fireEvent.click(screen.getByRole('combobox', { name: '오프닝' }));
-    fireEvent.click(screen.getByRole('option', { name: '편지봉투 열기' }));
+    openGlobalStyle();
+    const opening = selectCategory('초대장 연출');
+    fireEvent.click(opening.getByRole('button', { name: '편지봉투 열기' }));
 
     const preview = createPreviewSnapshot('data:image/png;base64,test');
     expect(preview.snapshot.payload.bulkData.invitationEffects).toEqual({
@@ -127,21 +165,27 @@ describe('일괄 편집 즉시 반영', () => {
   });
 
   it('리본 오프닝을 꾸미고 같은 설정으로 하객 미리보기를 시작한다', () => {
-    render(<BulkEdit />);
-    fireEvent.click(screen.getByRole('combobox', { name: '오프닝' }));
-    fireEvent.click(screen.getByRole('option', { name: '리본 풀기' }));
+    openGlobalStyle();
+    const replayButton = screen.getByRole('button', { name: '처음부터 보기' });
+    expect(replayButton).toBeDisabled();
+
+    const opening = selectCategory('초대장 연출');
+    fireEvent.click(opening.getByRole('button', { name: '리본 풀기' }));
+    expect(useEditorStore.getState().invitationEffectsReplay).toBe(1);
 
     const ribbonColors = within(
       screen.getByRole('group', { name: '리본 색상' })
     );
     fireEvent.click(ribbonColors.getByRole('button', { name: '세이지' }));
-    fireEvent.change(screen.getByRole('textbox', { name: '오프닝 문구' }), {
+    fireEvent.change(screen.getByRole('combobox', { name: '오프닝 문구' }), {
       target: { value: '함께 축하해 주세요' },
     });
     fireEvent.change(screen.getByRole('slider', { name: '오프닝 속도' }), {
       target: { value: '1.25' },
     });
-    fireEvent.click(screen.getByRole('button', { name: '처음부터 보기' }));
+    expect(replayButton).toBeEnabled();
+    expect(replayButton).toHaveAttribute('data-replay-pending', 'true');
+    fireEvent.click(replayButton);
 
     const preview = createPreviewSnapshot('data:image/png;base64,test');
     expect(preview.snapshot.payload.bulkData.invitationEffects).toEqual({
@@ -151,18 +195,21 @@ describe('일괄 편집 즉시 반영', () => {
       openingSpeed: 1.25,
     });
     expect(useEditorStore.getState().invitationEffectsReplay).toBe(1);
+    expect(replayButton).not.toHaveAttribute('data-replay-pending');
     preview.dispose();
   });
 
   it('종이 컨페티 배경 효과와 표시 범위를 미리보기에 전달한다', () => {
-    render(<BulkEdit />);
-    const effect = screen.getByRole('combobox', { name: '배경 효과' });
-    expect(effect).toHaveTextContent('없음');
-    expect(screen.queryByRole('combobox', { name: '표시 범위' })).toBeNull();
+    openGlobalStyle();
+    const ambient = selectCategory('배경 효과');
+    expect(ambient.getByRole('button', { name: '없음' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(ambient.queryByRole('combobox', { name: '표시 범위' })).toBeNull();
 
-    fireEvent.click(effect);
-    fireEvent.click(screen.getByRole('option', { name: '종이 컨페티' }));
-    const scope = screen.getByRole('combobox', { name: '표시 범위' });
+    fireEvent.click(ambient.getByRole('button', { name: '종이 컨페티' }));
+    const scope = ambient.getByRole('combobox', { name: '표시 범위' });
     expect(scope).toHaveTextContent('메인 포스터에만');
     fireEvent.click(scope);
     fireEvent.click(screen.getByRole('option', { name: '화면 전체에' }));
@@ -177,27 +224,32 @@ describe('일괄 편집 즉시 반영', () => {
 
   it('저장된 기존 배경 효과 조합과 표시 범위를 표시한다', () => {
     const store = useEditorStore.getState();
-    store.addBlock('wedding', 'visualEffects', 'old-confetti');
-    store.updateBlock('old-confetti', { effect: 'confetti' });
-    store.addBlock('wedding', 'visualEffects', 'old-petals');
-    store.updateBlock('old-petals', { effect: 'petals' });
-    store.updateInvitationEffects({ confetti: true, ambientEffect: 'blocks' });
-    render(<BulkEdit />);
-    const effect = screen.getByRole('combobox', { name: '배경 효과' });
-    expect(effect).toHaveTextContent('기존 효과 조합');
-    fireEvent.click(effect);
+    store.setInvitationEffects(
+      normalizeInvitationEffects(
+        { confetti: true, ambientEffect: 'blocks' },
+        ['confetti', 'petals'].map(effect => ({
+          component: 'visualEffects',
+          props: { effect },
+        }))
+      )
+    );
+    openGlobalStyle();
+    const ambient = selectCategory('배경 효과');
+    expect(category('배경 효과')).toHaveAccessibleDescription('기존 효과 조합');
     expect(
-      screen.getByRole('option', { name: '기존 효과 조합' })
-    ).toHaveAttribute('aria-disabled', 'true');
+      ambient.getByRole('button', { name: '기존 효과 조합' })
+    ).toHaveAttribute('aria-pressed', 'true');
     expect(
-      screen.getByRole('combobox', { name: '표시 범위' })
+      ambient.getByRole('combobox', { name: '표시 범위' })
     ).toHaveTextContent('화면 전체에');
   });
 
   it('배경색을 지정된 순서대로 표시하고 선택한 색상을 반영한다', () => {
-    render(<BulkEdit />);
+    openGlobalStyle();
 
-    const white = screen.getByRole('button', { name: '화이트' });
+    const white = selectCategory('배경 편집').getByRole('button', {
+      name: '화이트',
+    });
     const palette = within(white.parentElement!);
     const buttons = palette.getAllByRole('button');
     expect(buttons.map(button => button.textContent)).toEqual([
@@ -223,49 +275,57 @@ describe('일괄 편집 즉시 반영', () => {
     expect(white).toHaveAttribute('aria-pressed', 'false');
     expect(useEditorStore.getState().backgroundColor).toBe('#D7E3F4');
 
-    for (const preset of buttons.slice(0, -1)) {
+    for (const button of buttons.slice(0, -1)) {
+      const preset = selectCategory('배경 편집').getByRole('button', {
+        name: button.textContent!,
+      });
       fireEvent.click(preset);
       const swatch = preset.querySelector('span')!;
+      selectCategory('글꼴');
       expectFontPreviewBackground(swatch.style.backgroundColor);
     }
   });
 
   it('어두운 배경의 기본 글자색을 밝게 바꾸고 밝은 배경에서 원래 색을 복원한다', () => {
-    render(<BulkEdit />);
+    openGlobalStyle();
 
-    fireEvent.click(screen.getByRole('button', { name: '네이비' }));
+    fireEvent.click(
+      selectCategory('배경 편집').getByRole('button', { name: '네이비' })
+    );
     expect(useEditorStore.getState()).toMatchObject({
       backgroundColor: '#536780',
       titleData: { color: '#FFFAF2' },
       bodyData: { color: '#E2E6ED' },
     });
     fireEvent.keyDown(
-      screen.getByRole('combobox', { name: '본문 글자 크기' }),
+      selectCategory('글꼴').getByRole('combobox', { name: '본문 글자 크기' }),
       {
         key: 'ArrowUp',
       }
     );
-    fireEvent.click(screen.getByRole('button', { name: '블랙' }));
+    const background = selectCategory('배경 편집');
+    fireEvent.click(background.getByRole('button', { name: '블랙' }));
     expect(useEditorStore.getState()).toMatchObject({
       backgroundColor: '#54565C',
       titleData: { color: '#FFFAF2' },
       bodyData: { color: '#E2E6ED', fontSize: '15px' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: '버터' }));
+    fireEvent.click(background.getByRole('button', { name: '버터' }));
     expect(useEditorStore.getState()).toMatchObject({
       backgroundColor: '#FFF1B8',
       titleData: { color: TITLE_BULK_DATA.color },
       bodyData: { color: BODY_BULK_DATA.color, fontSize: '15px' },
     });
+    selectCategory('글꼴');
     expectFontPreviewBackground('rgb(255, 241, 184)');
   });
 
   it('제목과 본문 편집에서 직접 선택한 글자색을 어두운 배경에서도 유지한다', () => {
-    render(<BulkEdit />);
-    const [titleColor, bodyColor] = screen.getAllByRole('button', {
-      name: '글자 색',
-    });
+    openGlobalStyle();
+    const fonts = selectCategory('글꼴');
+    const titleColor = fonts.getByRole('button', { name: '제목 글자 색' });
+    const bodyColor = fonts.getByRole('button', { name: '본문 글자 색' });
 
     fireEvent.click(titleColor);
     fireEvent.change(screen.getByRole('textbox', { name: '색상 코드(HEX)' }), {
@@ -278,7 +338,9 @@ describe('일괄 편집 즉시 반영', () => {
     fireEvent.change(screen.getByRole('textbox', { name: '색상 코드(HEX)' }), {
       target: { value: '#660020' },
     });
-    fireEvent.click(screen.getByRole('button', { name: '네이비' }));
+    fireEvent.click(
+      selectCategory('배경 편집').getByRole('button', { name: '네이비' })
+    );
 
     expect(useEditorStore.getState()).toMatchObject({
       titleData: {
@@ -293,8 +355,10 @@ describe('일괄 편집 즉시 반영', () => {
     act(() =>
       useEditorStore.getState().setBackgroundColor('rgba(16, 32, 48, 0.5)')
     );
-    render(<BulkEdit />);
-    const trigger = screen.getByRole('button', { name: '직접 선택' });
+    openGlobalStyle();
+    const trigger = selectCategory('배경 편집').getByRole('button', {
+      name: '직접 선택',
+    });
 
     fireEvent.click(trigger);
     const dialog = screen.getByRole('dialog', { name: '배경색 직접 선택' });
@@ -310,13 +374,53 @@ describe('일괄 편집 즉시 반영', () => {
     expect(useEditorStore.getState().backgroundColor).toBe(
       'rgba(34, 51, 68, 0.5)'
     );
-    expectFontPreviewBackground('rgba(34, 51, 68, 0.5)');
     fireEvent.keyDown(input, { key: 'Escape' });
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(trigger).toHaveFocus();
+    selectCategory('글꼴');
+    expectFontPreviewBackground('rgba(34, 51, 68, 0.5)');
   });
+
+  it.each(['마우스', '터치'] as const)(
+    '%s로 색상 팔레트 밖을 누르면 최신 유효 색을 저장하고 누른 항목에 포커스를 둔다',
+    async inputMethod => {
+      const user = userEvent.setup();
+      openGlobalStyle();
+      const background = selectCategory('배경 편집');
+      await user.click(background.getByRole('button', { name: '직접 선택' }));
+
+      const input = screen.getByRole('textbox', { name: '색상 코드(HEX)' });
+      fireEvent.change(input, { target: { value: '#223344' } });
+      fireEvent.change(input, { target: { value: '#22' } });
+      const fonts = category('글꼴');
+      if (inputMethod === '터치') {
+        await user.pointer({ target: fonts, keys: '[TouchA]' });
+      } else {
+        await user.click(fonts);
+      }
+
+      expect(
+        screen.queryByRole('dialog', { name: '배경색 직접 선택' })
+      ).toBeNull();
+      expect(fonts).toHaveFocus();
+      expectFontPreviewBackground('rgb(34, 51, 68)');
+      const preview = createPreviewSnapshot('data:image/png;base64,test');
+      expect(preview.snapshot.payload.bulkData.backgroundColor).toBe('#223344');
+      preview.dispose();
+
+      const reopen = selectCategory('배경 편집').getByRole('button', {
+        name: '직접 선택',
+      });
+      await user.click(reopen);
+      expect(
+        screen.getByRole('textbox', { name: '색상 코드(HEX)' })
+      ).toHaveValue('#223344');
+      await user.click(screen.getByRole('button', { name: '닫기' }));
+      expect(reopen).toHaveFocus();
+    }
+  );
 
   it('본문 크기 선택기의 ArrowUp 변경을 본문 설정과 리치 텍스트 블록에 즉시 반영한다', () => {
     const block = {
@@ -338,15 +442,10 @@ describe('일괄 편집 즉시 반영', () => {
     } as unknown as EditorBlock;
 
     act(() => useEditorStore.setState({ block: [block] }));
-    render(
-      <BodyEdit
-        activeColorPickerId={null}
-        onActiveColorPickerChange={() => {}}
-      />
-    );
+    openGlobalStyle();
 
     fireEvent.keyDown(
-      screen.getByRole('combobox', { name: '본문 글자 크기' }),
+      selectCategory('글꼴').getByRole('combobox', { name: '본문 글자 크기' }),
       {
         key: 'ArrowUp',
       }
@@ -403,14 +502,11 @@ describe('일괄 편집 즉시 반영', () => {
     } as unknown as EditorBlock;
 
     act(() => useEditorStore.setState({ block: [block] }));
-    render(
-      <BodyEdit
-        activeColorPickerId={null}
-        onActiveColorPickerChange={() => {}}
-      />
-    );
+    openGlobalStyle();
 
-    fireEvent.click(screen.getByRole('combobox', { name: '본문 글자 크기' }));
+    fireEvent.click(
+      selectCategory('글꼴').getByRole('combobox', { name: '본문 글자 크기' })
+    );
     fireEvent.click(screen.getByRole('option', { name: '14' }));
 
     const updatedProps = useEditorStore.getState().block[0].props as {
@@ -426,20 +522,38 @@ describe('일괄 편집 즉시 반영', () => {
   });
 
   it('제목 크기 선택기가 포커스된 상태에서 ArrowUp을 즉시 저장한다', () => {
-    render(
-      <TitleEdit
-        activeColorPickerId={null}
-        onActiveColorPickerChange={() => {}}
-      />
-    );
+    openGlobalStyle();
 
     fireEvent.keyDown(
-      screen.getByRole('combobox', { name: '제목 글자 크기' }),
+      selectCategory('글꼴').getByRole('combobox', { name: '제목 글자 크기' }),
       {
         key: 'ArrowUp',
       }
     );
 
     expect(useEditorStore.getState().titleData.fontSize).toBe('21px');
+  });
+
+  it('왼쪽 카테고리 행이 우측 상세 설정과 연결되고 현재 선택을 알린다', () => {
+    openGlobalStyle();
+
+    const initial = category('분위기 프리셋');
+    const cards = category('카드 스타일');
+    const panel = screen.getByRole('complementary', {
+      name: '전체 스타일 상세 설정',
+    });
+    expect(initial).toHaveAttribute('aria-current', 'true');
+    expect(cards).toHaveAttribute('aria-controls', panel.id);
+    expect(cards).toHaveClass('focus-visible:outline-primary');
+
+    fireEvent.click(cards);
+    const cardStyles = within(
+      inspector().getByRole('group', { name: '카드 스타일' })
+    );
+    expect(cardStyles.getAllByRole('button')).toHaveLength(9);
+    expect(initial).toHaveAttribute('aria-current', 'false');
+    expect(cards).toHaveAttribute('aria-current', 'true');
+    fireEvent.click(cardStyles.getByRole('button', { name: '티켓 카드' }));
+    expect(cards).toHaveAccessibleDescription('티켓 카드');
   });
 });

@@ -30,6 +30,7 @@ export interface SavedData {
     titleData: BulkData;
     bodyData: BulkData;
     isZoom: boolean;
+    allowLargeText?: boolean;
     invitationPrivacy?: InvitationPrivacy;
     scrollAnimation: ScrollAnimationSettings;
     invitationEffects?: InvitationEffectsSettings;
@@ -52,6 +53,7 @@ export interface JsonData {
     titleData: BulkData;
     bodyData: BulkData;
     isZoom: boolean;
+    allowLargeText?: boolean;
     invitationPrivacy?: InvitationPrivacy;
     scrollAnimation: ScrollAnimationSettings;
     invitationEffects?: InvitationEffectsSettings;

@@ -16,9 +16,9 @@ type ApplyCrop = (
 interface Props {
   src: string;
   initialCrop?: PercentCrop;
-  onApply?: ApplyCrop;
+  onApply: ApplyCrop;
   onClose: () => void;
-  poster?: { aspect: number; onApplyBackground: ApplyCrop };
+  posterAspect?: number;
 }
 
 const ratios = [
@@ -63,7 +63,7 @@ export function PhotoCropDialog({
   initialCrop,
   onApply,
   onClose,
-  poster,
+  posterAspect,
 }: Props) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -71,12 +71,11 @@ export function PhotoCropDialog({
   const preview = useRef<HTMLCanvasElement>(null);
   const submitting = useRef(false);
   const [aspect, setAspect] = useState(
-    initialCrop ? undefined : poster?.aspect
+    initialCrop ? undefined : posterAspect
   );
   const [crop, setCrop] = useState<PercentCrop>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const posterAspect = poster?.aspect;
 
   useEffect(() => {
     const element = dialog.current!;
@@ -119,11 +118,9 @@ export function PhotoCropDialog({
       setCrop(centeredPhotoCrop(img.naturalWidth, img.naturalHeight, value));
   }
 
-  async function apply(background: boolean) {
+  async function apply() {
     const img = image.current;
-    const submit = background ? poster?.onApplyBackground : onApply;
-    if (!img || !submit || !crop?.width || !crop.height || submitting.current)
-      return;
+    if (!img || !crop?.width || !crop.height || submitting.current) return;
     submitting.current = true;
     setBusy(true);
     setError('');
@@ -132,9 +129,9 @@ export function PhotoCropDialog({
         crop,
         img.naturalWidth,
         img.naturalHeight,
-        background ? posterAspect : undefined
+        posterAspect
       );
-      await submit(img, rect);
+      await onApply(img, rect);
       onClose();
     } catch {
       setError('사진을 적용하지 못했어요. 다시 시도해 주세요.');
@@ -165,8 +162,8 @@ export function PhotoCropDialog({
         role="group"
         aria-label="자르기 비율"
       >
-        {(poster
-          ? [{ label: '포스터 비율', value: poster.aspect }, ...ratios]
+        {(posterAspect
+          ? [{ label: '포스터 비율', value: posterAspect }, ...ratios]
           : ratios
         ).map(option => (
           <button
@@ -230,12 +227,12 @@ export function PhotoCropDialog({
             />
           </ReactCrop>
         </div>
-        {poster && (
+        {posterAspect && (
           <figure className="flex w-20 shrink-0 flex-col items-center gap-1">
             <canvas
               ref={preview}
               width={160}
-              height={Math.round(160 / poster.aspect)}
+              height={Math.round(160 / posterAspect)}
               className="w-full"
               aria-label="포스터에 적용될 배경 영역"
             />
@@ -295,26 +292,14 @@ export function PhotoCropDialog({
         >
           취소
         </button>
-        {onApply && (
-          <button
-            type="button"
-            className={button + (poster ? '' : ' bg-text-primary text-white')}
-            disabled={!crop?.width || !crop.height || busy}
-            onClick={() => void apply(false)}
-          >
-            {poster ? '자르기만 적용' : '자르기 적용'}
-          </button>
-        )}
-        {poster && (
-          <button
-            type="button"
-            className={button + ' bg-text-primary text-white'}
-            disabled={!crop?.width || !crop.height || busy}
-            onClick={() => void apply(true)}
-          >
-            배경으로 적용
-          </button>
-        )}
+        <button
+          type="button"
+          className={button + ' bg-text-primary text-white'}
+          disabled={!crop?.width || !crop.height || busy}
+          onClick={() => void apply()}
+        >
+          적용
+        </button>
       </div>
     </dialog>
   );

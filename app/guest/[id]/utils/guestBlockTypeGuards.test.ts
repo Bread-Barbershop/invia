@@ -233,6 +233,29 @@ describe('isGuestPayload 테스트', () => {
     expect(isGuestPayload(invalidPayload)).toBe(false);
   });
 
+  it('정규화가 필요한 구형 음악 설정을 원본의 유효한 필드로 간주하지 않는다', () => {
+    expect(
+      isGuestPayload({
+        ...validPayload,
+        bgm: undefined,
+        blocks: [
+          {
+            id: 'legacy-music',
+            type: 'wedding',
+            component: 'bgm',
+            props: { selectedBgmId: 'honey-in-blue' },
+          },
+        ],
+      })
+    ).toBe(false);
+    expect(
+      isGuestPayload({
+        ...validPayload,
+        bgm: { ...validPayload.bgm, userBgmFileId: undefined },
+      })
+    ).toBe(false);
+  });
+
   it('payload가 객체가 아니면 false를 반환한다', () => {
     /**
      * 목적:

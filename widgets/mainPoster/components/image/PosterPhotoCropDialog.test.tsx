@@ -4,6 +4,7 @@ import {
   renderHook,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { FabricImage } from 'fabric';
 
@@ -20,18 +21,24 @@ jest.mock('@/widgets/mainPoster/context/FabricContext', () => ({
   useFabricContext: jest.fn(),
 }));
 
-function openCrop(slotId?: string) {
+function openCrop(options?: { slotId?: string; isBackground?: boolean }) {
   const drawImage = mockCropBrowser();
   jest.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue({
     drawImage,
     clearRect: jest.fn(),
     fillRect: jest.fn(),
   } as unknown as CanvasRenderingContext2D);
+  jest
+    .spyOn(HTMLCanvasElement.prototype, 'toDataURL')
+    .mockReturnValue('data:image/webp;base64,cropped');
   const photo = new Image(1200, 800);
   photo.src = '/photo.jpg';
-  const target = new FabricImage(photo, { left: 80, top: 50 });
-  if (slotId) {
-    target.set('slot', { key: slotId, replaceable: true, filled: true });
+  const target = new FabricImage(photo, { left: 80, top: 50, opacity: 0.7 });
+  if (options?.slotId) {
+    target.set('slot', { key: options.slotId, replaceable: true, filled: true });
+  }
+  if (options?.isBackground) {
+    target.set('id', 'background-layer');
   }
   const background = new FabricImage(photo);
   const objects: FabricObject[] = [target];
@@ -104,9 +111,83 @@ describe('포스터 사진 자르기', () => {
     expect(actions.setCropTarget).toHaveBeenCalledWith(null);
   });
 
-  it('정사각형 선택 영역에서 세로 표지에 보이는 부분을 미리 보고 같은 좌표를 배경에 적용한다', async () => {
-    const { drawImage, image, target, canvas, actions, background } =
-      openCrop();
+  it.each([
+    { label: '일반 사진', slotId: undefined },
+    { label: '프레임 사진', slotId: 'portrait-slot' },
+  ])(
+    '$label 자르기에는 적용 버튼만 보이고 배경 미리보기와 포스터 비율은 표시하지 않는다',
+    ({ slotId }) => {
+      openCrop({ slotId });
+      const dialog = within(screen.getByRole('dialog', { name: '사진 자르기' }));
+
+      expect(dialog.getByRole('button', { name: '적용' })).toBeVisible();
+      expect(dialog.queryByRole('button', { name: '자르기만 적용' })).toBeNull();
+      expect(dialog.queryByRole('button', { name: '배경으로 적용' })).toBeNull();
+      expect(dialog.queryByRole('button', { name: '포스터 비율' })).toBeNull();
+      expect(dialog.queryByText('배경 미리보기')).toBeNull();
+    }
+  );
+
+  it('일반 사진에서 정사각형으로 자르고 적용하면 원래 사진이 같은 위치에서 정사각형이 된다', async () => {
+    const { target, actions } = openCrop();
+    const center = target.getCenterPoint();
+
+    fireEvent.click(screen.getByRole('button', { name: '적용' }));
+
+    await waitFor(() =>
+      expect(actions.setCropTarget).toHaveBeenCalledWith(null)
+    );
+    expect(target.width).toBeCloseTo(800);
+    expect(target.height).toBeCloseTo(800);
+    expect(target.cropX).toBeCloseTo(200);
+    expect(target.getCenterPoint()).toEqual(center);
+    expect(actions.setBackgroundImage).not.toHaveBeenCalled();
+  });
+
+  it('프레임 사진에서 정사각형으로 자르고 적용하면 같은 프레임의 사진만 교체되고 빈 프레임이 되지 않는다', async () => {
+    const slotId = 'portrait-slot';
+    const { drawImage, image, actions, target, canvas } = openCrop({ slotId });
+    const replacement = new FabricImage(new Image(800, 800));
+    jest.spyOn(FabricImage, 'fromURL').mockResolvedValue(replacement);
+
+    fireEvent.click(screen.getByRole('button', { name: '적용' }));
+
+    await waitFor(() =>
+      expect(actions.setCropTarget).toHaveBeenCalledWith(null)
+    );
+    expect(drawImage).toHaveBeenLastCalledWith(
+      image,
+      expect.closeTo(200),
+      0,
+      expect.closeTo(800),
+      800,
+      0,
+      0,
+      800,
+      800
+    );
+    const activeSlot = findPrimarySlotTargetBySlotId(
+      canvas as unknown as Canvas,
+      slotId
+    );
+    expect(activeSlot).toBe(replacement);
+    expect(activeSlot?.get('name')).not.toBe('slot-placeholder');
+    expect(canvas.contains(target)).toBe(false);
+    expect(canvas.setActiveObject).toHaveBeenLastCalledWith(replacement);
+    expect(actions.setBackgroundImage).not.toHaveBeenCalled();
+    expect(actions.runHistoryTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it('배경 사진은 정사각형 선택 영역에서 세로 표지에 보이는 부분을 미리 보고 적용하면 같은 좌표를 배경에 반영한다', async () => {
+    const { drawImage, image, target, canvas, actions, background } = openCrop({
+      isBackground: true,
+    });
+    const dialog = within(screen.getByRole('dialog', { name: '사진 자르기' }));
+    expect(dialog.getByRole('button', { name: '포스터 비율' })).toBeVisible();
+    expect(dialog.getByText('배경 미리보기')).toBeVisible();
+    expect(dialog.queryByRole('button', { name: '자르기만 적용' })).toBeNull();
+    expect(dialog.queryByRole('button', { name: '배경으로 적용' })).toBeNull();
+
     const x = expect.closeTo(400);
     expect(drawImage).toHaveBeenLastCalledWith(
       image,
@@ -119,71 +200,28 @@ describe('포스터 사진 자르기', () => {
       160,
       320
     );
-    fireEvent.click(screen.getByRole('button', { name: '배경으로 적용' }));
+
+    fireEvent.click(dialog.getByRole('button', { name: '적용' }));
+
     await waitFor(() =>
       expect(actions.setCropTarget).toHaveBeenCalledWith(null)
     );
     expect(actions.setBackgroundImage).toHaveBeenCalledWith(target.getSrc(), {
       saveHistory: false,
       crop: { unit: 'px', x, y: 0, width: 400, height: 800 },
-      opacity: 1,
+      opacity: 0.7,
     });
-    expect(canvas.remove).toHaveBeenCalledWith(target);
+    expect(canvas.remove).not.toHaveBeenCalled();
     expect(canvas.setActiveObject).toHaveBeenCalledWith(background);
     expect(actions.runHistoryTransaction).toHaveBeenCalledTimes(1);
   });
 
-  it('자르기만 적용하면 원래 사진이 같은 위치에서 정사각형이 된다', async () => {
-    const { target, actions } = openCrop();
-    const center = target.getCenterPoint();
-    fireEvent.click(screen.getByRole('button', { name: '자르기만 적용' }));
-    await waitFor(() =>
-      expect(actions.setCropTarget).toHaveBeenCalledWith(null)
-    );
-    expect(target.width).toBeCloseTo(800);
-    expect(target.height).toBeCloseTo(800);
-    expect(target.cropX).toBeCloseTo(200);
-    expect(target.getCenterPoint()).toEqual(center);
-    expect(actions.setBackgroundImage).not.toHaveBeenCalled();
-  });
-
-  it('프레임 사진을 배경으로 적용하면 같은 프레임에 새 사진을 넣을 수 있다', async () => {
-    const slotId = 'portrait-slot';
-    const { actions, target, canvas, background, saveSlotHistory } =
-      openCrop(slotId);
-    const originalSlot = actions.getSlotEntity(target);
-    const findSlot = () =>
-      findPrimarySlotTargetBySlotId(canvas as unknown as Canvas, slotId);
-
-    fireEvent.click(screen.getByRole('button', { name: '배경으로 적용' }));
-    await waitFor(() =>
-      expect(actions.setCropTarget).toHaveBeenCalledWith(null)
-    );
-
-    const placeholder = findSlot();
-    expect(placeholder?.get('name')).toBe('slot-placeholder');
-    expect(actions.getSlotEntity(placeholder)).toMatchObject({
-      slotId,
-      frame: originalSlot?.frame,
-      meta: { filled: false, replaceable: true },
-    });
-    expect(canvas.contains(target)).toBe(false);
-    expect(canvas.setActiveObject).toHaveBeenLastCalledWith(background);
-    expect(actions.runHistoryTransaction).toHaveBeenCalledTimes(1);
-    expect(saveSlotHistory).not.toHaveBeenCalled();
-
-    const replacement = new FabricImage(new Image(600, 800));
-    jest.spyOn(FabricImage, 'fromURL').mockResolvedValue(replacement);
-    await expect(
-      actions.replaceSlotImageBySlot(slotId, '/next-photo.jpg')
-    ).resolves.toBe(replacement);
-    expect(findSlot()).toBe(replacement);
-  });
-
-  it('배경 적용 실패 후 취소하면 원본 사진을 유지한다', async () => {
-    const { canvas, actions, target } = openCrop();
+  it('배경 적용 실패 후 취소하면 원본 배경 사진을 유지한다', async () => {
+    const { canvas, actions, target } = openCrop({ isBackground: true });
     actions.setBackgroundImage.mockResolvedValueOnce(null);
-    fireEvent.click(screen.getByRole('button', { name: '배경으로 적용' }));
+
+    fireEvent.click(screen.getByRole('button', { name: '적용' }));
+
     expect(await screen.findByRole('alert')).toHaveTextContent('다시 시도');
     fireEvent.click(screen.getByRole('button', { name: '취소' }));
     expect(actions.setCropTarget).toHaveBeenCalledWith(null);

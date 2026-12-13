@@ -26,7 +26,7 @@ export function CountdownBlock({
   return (
     <LeftEditorWrapper ariaLabel="D-Day" className="gap-3">
       <NavigationBar>D-Day 편집</NavigationBar>
-      <div className="flex w-full flex-col gap-4 py-2">
+      <div className="flex w-full min-w-0 flex-col gap-4 py-2">
         <CountdownDateTimeFields
           key={id}
           value={blockInfo.props.eventDateTime}
@@ -34,14 +34,14 @@ export function CountdownBlock({
           onChange={props => updateBlock<'countdown'>(id, props)}
         />
         {fields.map(field => (
-          <div className="flex flex-col gap-1" key={field.name}>
+          <div className="flex w-full min-w-0 flex-col gap-1" key={field.name}>
             <label htmlFor={`countdown-${field.name}-${id}`} className="text-sm text-text-primary">{field.label}</label>
             <input
               id={`countdown-${field.name}-${id}`}
               value={field.value}
               maxLength={field.max}
               onChange={event => updateBlock(id, { [field.name]: event.currentTarget.value })}
-              className="h-10 w-full rounded-md border border-border-divider px-3 text-sm text-text-primary outline-none focus:border-primary"
+              className="h-10 w-full min-w-0 rounded-md border border-border-divider px-3 text-sm text-text-primary outline-none focus:border-primary"
             />
           </div>
         ))}

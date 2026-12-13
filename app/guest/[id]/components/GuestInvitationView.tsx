@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import { InvitationBackgroundTexture } from '@/components/molecules/invitation-background-texture/InvitationBackgroundTexture';
 import { AmbientParticles } from '@/components/organisms/visualEffects/ParticleLayer';
@@ -29,6 +29,7 @@ import GuestRenderer from './GuestRenderer';
 import type { NormalizedGuestPayload } from '../validation/parseGuestPayload';
 
 type GuestInvitationViewMode = 'guest' | 'dashboard-preview';
+const ZOOM_GESTURE_EVENTS = ['gesturestart', 'gesturechange', 'gestureend'];
 
 type GuestInvitationViewProps = {
   onMainPosterReady?: () => void;
@@ -53,7 +54,27 @@ function GuestInvitationView({
   fitPosterToViewport,
   openingDesign,
 }: GuestInvitationViewProps) {
-  const { largeText, toggleReadingMode, bodyRef } = useReadingMode();
+  const allowLargeText = payload.bulkData.allowLargeText !== false;
+  const { largeText, toggleReadingMode, bodyRef } =
+    useReadingMode(allowLargeText);
+  const rootRef = useRef<HTMLElement>(null);
+  const preventZoom = payload.bulkData.isZoom;
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !preventZoom) return;
+
+    const target = mode === 'guest' ? root.ownerDocument : root;
+    const preventGesture = (event: Event) => event.preventDefault();
+    ZOOM_GESTURE_EVENTS.forEach(type => {
+      target.addEventListener(type, preventGesture, { passive: false });
+    });
+    return () => {
+      ZOOM_GESTURE_EVENTS.forEach(type => {
+        target.removeEventListener(type, preventGesture);
+      });
+    };
+  }, [mode, preventZoom]);
+
   const bulkData = useMemo(
     () =>
       effectiveStylePreset(payload.bulkData, payload.bulkData.stylePresetId),
@@ -95,7 +116,13 @@ function GuestInvitationView({
       mode={imageResolveMode}
     >
       <Root
-        className={rootClassName}
+        ref={(node: HTMLElement | null) => {
+          rootRef.current = node;
+        }}
+        className={cn(
+          rootClassName,
+          preventZoom && '[touch-action:pan-x_pan-y]'
+        )}
         data-invitation-document={mode === 'guest' ? '' : undefined}
       >
         <div id="preview-container" className={containerClassName}>
@@ -110,10 +137,12 @@ function GuestInvitationView({
               previewFolderId={previewFolderId}
               localAudioSrc={localAudioSrc}
               readingToggle={
-                <ReadingModeToggle
-                  large={largeText}
-                  onToggle={toggleReadingMode}
-                />
+                allowLargeText && (
+                  <ReadingModeToggle
+                    large={largeText}
+                    onToggle={toggleReadingMode}
+                  />
+                )
               }
             />
           </div>
