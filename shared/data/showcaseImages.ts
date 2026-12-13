@@ -1,6 +1,15 @@
 // 홈 쇼케이스 본문 사진 — 저장소 용량을 늘리지 않도록 Google Drive에서 바로 불러온다.
 // 파일은 Drive의 invia-showcase-images 폴더(링크 공개)에 있고, 앱의 Image 컴포넌트가 그대로 렌더링한다.
 export const SHOWCASE_PHOTOS = {
+  // 공방 원데이 클래스 · 초록을 엮는 저녁 (showcase-74)
+  wreathCover: '/images/showcase/wreath-cover.webp',
+  wreathHands: '/images/showcase/wreath-hands.webp',
+  wreathRibbon: '/images/showcase/wreath-ribbon.webp',
+  wreathMinimal: '/images/showcase/wreath-minimal.webp',
+  wreathDoor: '/images/showcase/wreath-door.webp',
+  wreathTeacher: '/images/showcase/wreath-teacher.webp',
+  wreathStudio: '/images/showcase/wreath-studio.webp',
+  wreathAtelier: '/images/showcase/wreath-atelier.webp',
   alpineCabin: 'https://lh3.googleusercontent.com/d/1kk2vAHujHeGFsipUNqoxsfN7r8uuPV0B',
   alpineCouple: 'https://lh3.googleusercontent.com/d/1jQv6xvrz5er39s4uCCPu5WEQ9V8up7J7',
   alpineFlowers: 'https://lh3.googleusercontent.com/d/1mgIx-az3LOOkgTuqGnFT8J6AgMZ6jhhr',

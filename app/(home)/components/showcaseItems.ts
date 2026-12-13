@@ -40,6 +40,7 @@ import alumniCover from '@/public/templates/thumbnails/seminar_11.webp';
 import kindergartenCover from '@/public/templates/thumbnails/seminar_12.webp';
 import letterCover from '@/public/templates/thumbnails/seminar_13.webp';
 import bookLaunchCover from '@/public/templates/thumbnails/seminar_14.webp';
+import wreathClassCover from '@/public/templates/thumbnails/seminar_15.webp';
 import winterGardenCover from '@/public/templates/thumbnails/wedding_16.webp';
 import bookshopWeddingCover from '@/public/templates/thumbnails/wedding_17.webp';
 import gardenWeddingCover from '@/public/templates/thumbnails/wedding_18.webp';
@@ -151,6 +152,7 @@ export const showcaseItems = [
   { id: 'showcase-62', image: firstBrunchCover },
   { id: 'showcase-68', image: dogBirthdayCover },
   { id: 'showcase-71', image: bookLaunchCover },
+  { id: 'showcase-74', image: wreathClassCover },
 ].map(item => {
   const invitation = getShowcaseInvitation(item.id)!;
   return {

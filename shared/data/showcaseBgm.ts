@@ -49,6 +49,7 @@ export const SHOWCASE_BGM: Readonly<Record<string, string>> = {
   'showcase-64': 'little-star-parade', // 별빛반의 첫 무대
   'showcase-65': 'softly-we-begin', // 편지 쓰는 겨울
   'showcase-71': 'quiet-signal', // 책이 나왔습니다
+  'showcase-74': 'quiet-step-to-forever', // 초록을 엮는 저녁
 
   // 생일
   'showcase-17': 'lemonade-swing', // 치어스 투 27
