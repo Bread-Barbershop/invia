@@ -13,6 +13,7 @@ import { newTemplateCollection } from './showcaseNewTemplateCollection';
 import { petBirthdayCollection } from './showcasePetBirthdayCollection';
 import { seminarCollection } from './showcaseSeminarCollection';
 import { studioCollection } from './showcaseStudioCollection';
+import { wreathClassCollection } from './showcaseWreathClassCollection';
 import { yearEndCollection } from './showcaseYearEndCollection';
 
 import type { SectionStyle } from './sectionStyles';
@@ -3263,6 +3264,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   ...yearEndCollection,
   ...petBirthdayCollection,
   ...bookLaunchCollection,
+  ...wreathClassCollection,
   ...kitchenExhibitionCollection,
 ];
 

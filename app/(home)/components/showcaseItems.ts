@@ -6,6 +6,7 @@ import campCover from '@/public/templates/thumbnails/birthday_09.webp';
 import birthdayLetterCover from '@/public/templates/thumbnails/birthday_10.webp';
 import yearEndTableCover from '@/public/templates/thumbnails/birthday_13.webp';
 import dogBirthdayCover from '@/public/templates/thumbnails/birthday_14.webp';
+import yesunCover from '@/public/templates/thumbnails/birthday_15.webp';
 import gardenBrunchCover from '@/public/templates/thumbnails/bridalShower_01.webp';
 import hotelPajamaCover from '@/public/templates/thumbnails/bridalShower_02.webp';
 import whiteRibbonCover from '@/public/templates/thumbnails/bridalShower_03.webp';
@@ -40,6 +41,7 @@ import alumniCover from '@/public/templates/thumbnails/seminar_11.webp';
 import kindergartenCover from '@/public/templates/thumbnails/seminar_12.webp';
 import letterCover from '@/public/templates/thumbnails/seminar_13.webp';
 import bookLaunchCover from '@/public/templates/thumbnails/seminar_14.webp';
+import wreathClassCover from '@/public/templates/thumbnails/seminar_15.webp';
 import winterGardenCover from '@/public/templates/thumbnails/wedding_16.webp';
 import bookshopWeddingCover from '@/public/templates/thumbnails/wedding_17.webp';
 import gardenWeddingCover from '@/public/templates/thumbnails/wedding_18.webp';
@@ -122,6 +124,7 @@ export const showcaseItems = [
   { id: 'showcase-35', image: flowersCover },
   { id: 'showcase-36', image: campCover },
   { id: 'showcase-49', image: yearEndTableCover },
+  { id: 'showcase-80', image: yesunCover },
   { id: 'showcase-37', image: clayCover },
   { id: 'showcase-38', image: prismCover },
   { id: 'showcase-39', image: cityCover },
@@ -150,6 +153,7 @@ export const showcaseItems = [
   { id: 'showcase-62', image: firstBrunchCover },
   { id: 'showcase-68', image: dogBirthdayCover },
   { id: 'showcase-71', image: bookLaunchCover },
+  { id: 'showcase-74', image: wreathClassCover },
   { id: 'showcase-72', image: kitchenCover },
 ].map(item => {
   const invitation = getShowcaseInvitation(item.id)!;
