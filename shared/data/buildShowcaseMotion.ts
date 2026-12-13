@@ -270,6 +270,10 @@ const AMBIENT_OVERRIDES: Record<string, AmbientEffect | 'none'> = {
   'showcase-53': 'bokeh',
   'showcase-49': 'bokeh',
   'showcase-25': 'none',
+  // 밤의 샴페인은 조명 빛망울, 봄 마당 두 편은 꽃잎.
+  'showcase-77': 'bokeh',
+  'showcase-78': 'petals',
+  'showcase-79': 'petals',
 };
 
 // 카드 스타일이 종이·테두리인 템플릿은 사진과 인터뷰를 양옆에서 모으는

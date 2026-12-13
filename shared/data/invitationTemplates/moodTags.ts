@@ -72,6 +72,8 @@ export const TEMPLATE_MOOD_TAGS: Record<string, readonly string[]> = {
   'showcase-24': ['빈티지', '따뜻한', '시크', '모던'],
   // 유리 온실의 겨울 스몰 웨딩
   'showcase-58': ['겨울', '우아', '차분', '내추럴'],
+  // 서울숲 정원의 야외 예식
+  'showcase-79': ['내추럴', '로맨틱', '빈티지', '차분'],
 
   // 세미나 — 큰 질문과 선명한 인사이트
   'showcase-12': ['모던', '화려', '시크'],
@@ -135,6 +137,8 @@ export const TEMPLATE_MOOD_TAGS: Record<string, readonly string[]> = {
   'showcase-31': ['빈티지', '감성', '귀여운', '따뜻한'],
   // 한옥 마루의 겨울 첫돌
   'showcase-48': ['전통', '겨울', '따뜻한', '차분'],
+  // 연희동 마당의 첫돌
+  'showcase-78': ['내추럴', '따뜻한', '귀여운', '봄'],
 
   // 브라이덜샤워 — 정원 테이블의 아침
   'showcase-45': ['우아', '로맨틱', '내추럴', '따뜻한', '봄'],
@@ -144,6 +148,8 @@ export const TEMPLATE_MOOD_TAGS: Record<string, readonly string[]> = {
   'showcase-47': ['우아', '파스텔', '로맨틱', '차분'],
   // 유리 온실 브런치
   'showcase-50': ['내추럴', '화사', '따뜻한', '미니멀'],
+  // 한남동 스위트룸의 샴페인 나이트
+  'showcase-77': ['시크', '다크', '럭셔리', '우아'],
 
   // 홈파티 — 서두르지 않는 주말 점심
   'showcase-52': ['내추럴', '따뜻한', '차분', '미니멀'],
