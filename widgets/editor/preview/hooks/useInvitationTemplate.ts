@@ -21,6 +21,7 @@ const CANVAS_OBJECT_PROPERTIES = [
   'filters',
   'id',
   'name',
+  'stickerId',
   'isLocked',
   'lockMovementX',
   'lockMovementY',

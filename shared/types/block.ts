@@ -132,18 +132,9 @@ export interface UISlice {
     | 'graphic'
     | 'background'
     | 'shape'
+    | 'sticker'
     | null;
-  setActiveTab: (
-    tab:
-      | 'text'
-      | 'image'
-      | 'template'
-      | 'slot'
-      | 'graphic'
-      | 'background'
-      | 'shape'
-      | null
-  ) => void;
+  setActiveTab: (tab: UISlice['activeTab']) => void;
   drawingConfig: DrawingConfig;
   setDrawingConfig: (config: Partial<DrawingConfig>) => void;
   shapeConfig: ShapeConfig;

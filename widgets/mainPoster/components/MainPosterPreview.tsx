@@ -36,6 +36,12 @@ import {
   claimSlotUploadRequest,
   isSlotUploadRequestCurrent,
 } from '../slot/slotUploadRequest';
+import {
+  configurePosterSticker,
+  isPosterSticker,
+  stickerScale,
+  stickerSize,
+} from '../stickers/fabricSticker';
 import { FabricObjectWithLock } from '../types/fabric';
 import {
   getImagePanelMode,
@@ -253,6 +259,7 @@ export const MainPosterPreview = () => {
         if (signal.aborted) return;
 
         canvas.getObjects().forEach(obj => {
+          if (isPosterSticker(obj)) configurePosterSticker(obj);
           if ((obj as FabricObjectWithLock).isLocked) {
             obj.set({
               lockMovementX: true,
@@ -339,12 +346,24 @@ export const MainPosterPreview = () => {
     setCanvas(fabricCanvas);
     initAligningGuidelines(fabricCanvas);
 
+    const selectBackground = () => {
+      if (
+        !fabricCanvas.isDrawingMode &&
+        useEditorStore.getState().activeTab !== 'sticker'
+      ) {
+        setActiveTab('background');
+      }
+    };
+
     const handleSelection = () => {
       const activeObj = fabricCanvas.getActiveObject();
       if (!activeObj) {
-        if (!fabricCanvas.isDrawingMode) {
-          setActiveTab('background');
-        }
+        selectBackground();
+        return;
+      }
+
+      if (isPosterSticker(activeObj)) {
+        setActiveTab('sticker');
         return;
       }
 
@@ -384,9 +403,7 @@ export const MainPosterPreview = () => {
         return;
       }
 
-      if (!fabricCanvas.isDrawingMode) {
-        setActiveTab('background');
-      }
+      selectBackground();
     };
 
     fabricCanvas.on('selection:created', handleSelection);
@@ -408,7 +425,7 @@ export const MainPosterPreview = () => {
     if (activeTab !== 'graphic') {
       if (canvas.isDrawingMode) {
         toggleDrawingMode(canvas, { enable: false });
-        setActiveTab('background');
+        if (activeTab !== 'sticker') setActiveTab('background');
       }
     }
   }, [canvas, activeTab, toggleDrawingMode, setActiveTab]);
@@ -443,8 +460,20 @@ export const MainPosterPreview = () => {
     const cleanupEmpty = handleDeleteEmptyShape(fabricCanvas);
 
     const handleDoubleClick = (options: TPointerEventInfo) => {
-      if (options.target instanceof FabricImage) {
+      if (
+        options.target instanceof FabricImage &&
+        !isPosterSticker(options.target)
+      ) {
         startCrop(options.target);
+      }
+    };
+
+    const handleStickerScaling = ({ target }: { target: FabricObject }) => {
+      if (!isPosterSticker(target)) return;
+      const scale = stickerScale(target, stickerSize(target));
+      if (scale !== target.scaleX || scale !== target.scaleY) {
+        target.set({ scaleX: scale, scaleY: scale });
+        target.setCoords();
       }
     };
 
@@ -475,7 +504,12 @@ export const MainPosterPreview = () => {
       const isLocked = (target as FabricObjectWithLock | undefined)?.isLocked;
       const isFrame = isFrameTarget(target);
       // 잠긴 객체가 잡혔을 때, 그 위치에 있는 다른 (잠기지 않은) 객체를 찾아서 선택해줌
-      if (target && (isLocked || isFrame) && !isBackground) {
+      if (
+        target &&
+        (isLocked || isFrame) &&
+        !isBackground &&
+        !isPosterSticker(target)
+      ) {
         const objects = fabricCanvas.getObjects();
 
         // 역순(맨 위 객체부터)으로 탐색하여 잠기지 않은 객체가 있는지 확인
@@ -509,7 +543,10 @@ export const MainPosterPreview = () => {
         });
 
         if (!target) {
-          if (!fabricCanvas.isDrawingMode) {
+          if (
+            !fabricCanvas.isDrawingMode &&
+            useEditorStore.getState().activeTab !== 'sticker'
+          ) {
             setActiveTab('background');
           }
         }
@@ -554,6 +591,7 @@ export const MainPosterPreview = () => {
     };
 
     fabricCanvas.on('mouse:dblclick', handleDoubleClick);
+    fabricCanvas.on('object:scaling', handleStickerScaling);
     fabricCanvas.on('mouse:down', handleMouseDown);
     fabricCanvas.on('mouse:up', handleMouseUp);
 
@@ -565,6 +603,7 @@ export const MainPosterPreview = () => {
     return () => {
       cleanupEmpty();
       fabricCanvas.off('mouse:dblclick', handleDoubleClick);
+      fabricCanvas.off('object:scaling', handleStickerScaling);
       fabricCanvas.off('mouse:down', handleMouseDown);
       fabricCanvas.off('mouse:up', handleMouseUp);
       window.removeEventListener('pointerup', restoreLockedSelection);
