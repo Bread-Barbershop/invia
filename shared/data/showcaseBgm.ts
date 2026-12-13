@@ -96,6 +96,7 @@ export const SHOWCASE_BGM: Readonly<Record<string, string>> = {
   'showcase-56': 'quiet-signal', // 손의 시간, 도자
   'showcase-57': 'tea-for-two-gently', // 한남동 살롱 북토크
   'showcase-67': 'december-music-box', // 겨울 그림엽서 마켓
+  'showcase-72': 'warm-hands-long-table', // 겨울 부엌 사진전
 
   // 홈파티
   'showcase-52': 'tea-for-two-gently', // 토요일의 긴 점심

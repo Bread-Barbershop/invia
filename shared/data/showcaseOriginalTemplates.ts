@@ -300,6 +300,7 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
   'showcase-68': original('birthday_14', ['나눔 스퀘어 네오', '고운 바탕']),
   'showcase-71': original('seminar_14', ['Nanum Square Neo', '고운 바탕']),
   'showcase-74': original('seminar_15', ['나눔 스퀘어 네오', '고운 바탕']),
+  'showcase-72': original('exhibition_05', ['Nanum Square Neo', '고운 바탕']),
 };
 
 export function getShowcaseOriginalTemplate(id: string) {
