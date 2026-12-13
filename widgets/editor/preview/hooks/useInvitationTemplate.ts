@@ -8,10 +8,10 @@ import {
 } from '@/shared/data/invitationTemplates';
 import type { PreparedInvitationTemplate } from '@/shared/data/invitationTemplates';
 import { useConfirm } from '@/shared/hooks/useConfirm';
-import { replacePosterExampleDates } from '@/widgets/editor/preview/components/posterExampleText';
 import { useToast } from '@/shared/hooks/useToast';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useConfirmStore } from '@/shared/store/useConfirmStore';
+import { replacePosterExampleDates } from '@/widgets/editor/preview/components/posterExampleText';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 import {
   preloadFonts,
