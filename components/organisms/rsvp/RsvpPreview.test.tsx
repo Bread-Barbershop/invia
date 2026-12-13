@@ -32,6 +32,25 @@ describe('RsvpPreview 하객 안내', () => {
     ).toHaveAttribute('id', 'rsvp-rsvp-block-form-note');
   });
 
+  it('응답 링크가 없으면 편집 미리보기에 하객 화면 숨김을 알린다', () => {
+    render(<RsvpPreview blockInfo={block({ formUrl: '' })} className="" />);
+
+    expect(
+      screen.getByText(/지금은 하객 화면에서 숨겨집니다/)
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('하객 화면에서는 응답 링크가 없어도 숨김 안내를 그리지 않는다', () => {
+    render(
+      <RsvpPreview blockInfo={block({ formUrl: '' })} className="" isGuestPage />
+    );
+
+    expect(
+      screen.queryByText(/지금은 하객 화면에서 숨겨집니다/)
+    ).not.toBeInTheDocument();
+  });
+
   it('블록 제목을 그룹 이름으로 노출한다', () => {
     render(
       <RsvpPreview blockInfo={block({ title: '참석 여부를 알려주세요' })} className="" />
