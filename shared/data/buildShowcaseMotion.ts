@@ -269,6 +269,7 @@ const AMBIENT_OVERRIDES: Record<string, AmbientEffect | 'none'> = {
   'showcase-50': 'bokeh',
   'showcase-53': 'bokeh',
   'showcase-49': 'bokeh',
+  'showcase-80': 'bokeh',
   'showcase-25': 'none',
   // 밤의 샴페인은 조명 빛망울, 봄 마당 두 편은 꽃잎.
   'showcase-77': 'bokeh',
