@@ -53,11 +53,15 @@ const DELETE_ERROR = '하객 그룹을 삭제하지 못했어요. 다시 시도�
 const SAVE_ERROR = '현재 초대장을 저장하지 못했어요. 다시 시도해 주세요.';
 
 const FIELD_CLASS =
-  'block h-10 w-full rounded-lg border border-[#deddd6] bg-white px-3 text-sm text-text-primary placeholder:text-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#55715d] aria-invalid:border-[#a3212d] disabled:bg-neutral-100';
+  'block h-10 w-full rounded-lg border border-border-neutral bg-bg-base px-3 text-sm text-text-primary placeholder:text-neutral-500 transition-colors focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary aria-invalid:border-status-error aria-invalid:focus-visible:border-status-error aria-invalid:focus-visible:outline-status-error disabled:cursor-not-allowed disabled:bg-bg-sub disabled:text-text-secondary';
 const PRIMARY_BUTTON =
-  'inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#26382c] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#374e3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#55715d] disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-btn-disabled disabled:text-text-secondary';
 const SECONDARY_BUTTON =
-  'inline-flex min-h-10 items-center justify-center rounded-lg border border-[#deddd6] bg-white px-3 text-sm font-semibold hover:bg-[#f7f6f3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#55715d] disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-10 items-center justify-center rounded-lg border border-border-neutral bg-bg-base px-3 text-sm font-semibold text-text-primary transition-colors hover:bg-btn-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-bg-sub disabled:text-text-secondary';
+const DESTRUCTIVE_BUTTON = cn(
+  SECONDARY_BUTTON,
+  'shrink-0 border-status-error/30 text-red-700 hover:bg-status-error-bg focus-visible:outline-status-error disabled:border-border-neutral'
+);
 
 async function readAudienceResponse<T>(
   url: string,
@@ -470,7 +474,7 @@ export default function InvitationAudiencesDialog({
         }
       }}
       {...backdropDismiss}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(560px,calc(100vw-32px))] overflow-y-auto rounded-2xl border border-[#deddd6] bg-white p-0 font-pretendard text-text-primary shadow-edit backdrop:bg-black/50"
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(560px,calc(100vw-32px))] overflow-y-auto rounded-2xl border border-border-neutral bg-bg-base p-0 font-pretendard text-text-primary shadow-edit backdrop:bg-black/50"
     >
       <section className="grid gap-5 p-5 sm:p-6">
         <header className="flex items-center justify-between gap-3">
@@ -487,14 +491,14 @@ export default function InvitationAudiencesDialog({
             aria-label="닫기"
             onClick={closeDialog}
             disabled={busy}
-            className="grid size-9 place-items-center rounded-lg hover:bg-[#f7f6f3] focus-visible:outline-2 disabled:opacity-50"
+            className="grid size-9 place-items-center rounded-lg transition-colors hover:bg-btn-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X size={18} aria-hidden="true" />
           </button>
         </header>
 
         {!folderId && (
-          <div className="grid gap-3 rounded-xl border border-[#deddd6] bg-[#f7f6f3] p-4">
+          <div className="grid gap-3 rounded-xl border border-border-neutral bg-bg-sub p-4">
             <p className="text-sm leading-6">
               하객 그룹을 추가하려면 현재 초대장을 먼저 저장해 주세요. 첫 저장
               시 기본 초대장이 공개돼요.
@@ -511,13 +515,13 @@ export default function InvitationAudiencesDialog({
         )}
 
         {folderId && !currentList && (
-          <p role="status" className="text-sm text-neutral-600">
+          <p role="status" className="text-sm text-text-secondary">
             하객 그룹을 불러오는 중이에요.
           </p>
         )}
         {currentList && 'error' in currentList && (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p role="alert" className="text-sm text-[#a3212d]">
+            <p role="alert" className="text-sm text-red-700">
               {currentList.error}
             </p>
             <button
@@ -544,8 +548,8 @@ export default function InvitationAudiencesDialog({
                     <li
                       key={group.folderId}
                       className={cn(
-                        'flex items-center gap-2 rounded-lg border border-[#deddd6] px-2 py-1.5',
-                        active && 'border-[#c6d4c5] bg-[#e9eee6] text-[#293c2d]'
+                        'flex items-center gap-2 rounded-lg border border-border-neutral px-2 py-1.5 transition-colors',
+                        active && 'border-primary/30 bg-bg-sub'
                       )}
                     >
                       <button
@@ -557,9 +561,14 @@ export default function InvitationAudiencesDialog({
                         onClick={() => {
                           if (!active) requestAction({ type: 'switch', group });
                         }}
-                        className="min-w-0 flex-1 rounded px-2 py-1.5 text-left outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#55715d]"
+                        className="min-w-0 flex-1 rounded px-2 py-1.5 text-left outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:text-text-secondary"
                       >
-                        <span className="flex items-center gap-2 text-sm font-semibold">
+                        <span
+                          className={cn(
+                            'flex items-center gap-2 text-sm font-semibold',
+                            active && 'text-blue-700'
+                          )}
+                        >
                           {active && <Check size={14} aria-hidden="true" />}
                           <span className="truncate">{group.name}</span>
                           {active && (
@@ -595,10 +604,7 @@ export default function InvitationAudiencesDialog({
                         <button
                           type="button"
                           aria-label={`${group.name} 삭제`}
-                          className={cn(
-                            SECONDARY_BUTTON,
-                            'shrink-0 border-[#e1b7b8] text-[#a3212d]'
-                          )}
+                          className={DESTRUCTIVE_BUTTON}
                           disabled={
                             busy ||
                             Boolean(pendingAction) ||
@@ -628,7 +634,7 @@ export default function InvitationAudiencesDialog({
                 }
               }}
               aria-labelledby={newGroupId}
-              className="grid gap-3 rounded-xl border border-[#deddd6] bg-[#f7f6f3] p-4"
+              className="grid gap-3 rounded-xl border border-border-neutral bg-bg-sub p-4"
             >
               <div>
                 <h3 id={newGroupId} className="text-sm font-semibold">
@@ -722,18 +728,18 @@ export default function InvitationAudiencesDialog({
         {deleteGroup && (
           <section
             aria-label={`${deleteGroup.name} 그룹 삭제 확인`}
-            className="grid gap-3 rounded-xl border border-[#e1b7b8] bg-white p-4"
+            className="grid gap-3 rounded-xl border border-status-error/30 bg-bg-base p-4"
           >
             <div className="grid gap-1">
               <h3 className="text-sm font-semibold">
                 ‘{deleteGroup.name}’ 그룹을 삭제할까요?
               </h3>
-              <p className="text-sm leading-6 text-neutral-700">
+              <p className="text-sm leading-6 text-text-secondary">
                 이미 보낸 ‘{deleteGroup.name}’ 링크로는 초대장을 열 수 없어요.
               </p>
               {list?.activeSlug === deleteGroup.slug &&
                 useEditorStore.getState().isDirty && (
-                  <p className="text-sm leading-6 text-[#a3212d]">
+                  <p className="text-sm leading-6 text-red-700">
                     저장하지 않은 변경 사항도 함께 삭제돼요.
                   </p>
                 )}
@@ -753,7 +759,7 @@ export default function InvitationAudiencesDialog({
               </button>
               <button
                 type="button"
-                className={PRIMARY_BUTTON}
+                className={DESTRUCTIVE_BUTTON}
                 disabled={busy}
                 onClick={() => void confirmGroupDelete()}
               >
@@ -766,7 +772,7 @@ export default function InvitationAudiencesDialog({
         {pendingAction && (
           <section
             aria-label="변경 사항 저장"
-            className="grid gap-3 rounded-xl border border-[#deddd6] bg-white p-4"
+            className="grid gap-3 rounded-xl border border-border-neutral bg-bg-base p-4"
           >
             <p className="text-sm leading-6">
               저장하지 않은 변경 사항이 있어요. 현재 초대장을 저장한 뒤
@@ -799,7 +805,7 @@ export default function InvitationAudiencesDialog({
         {operationMessage && (
           <p
             role="status"
-            className="flex items-center gap-2 text-sm text-neutral-600"
+            className="flex items-center gap-2 text-sm text-text-secondary"
           >
             <LoadingSpinner
               aria-hidden="true"
@@ -816,7 +822,7 @@ export default function InvitationAudiencesDialog({
           </p>
         )}
         {error && (
-          <p id={errorId} role="alert" className="text-sm text-[#a3212d]">
+          <p id={errorId} role="alert" className="text-sm text-red-700">
             {error.message}
           </p>
         )}
