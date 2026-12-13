@@ -50,8 +50,6 @@ export const SHOWCASE_FILLED_PHOTO_FRAMES: Partial<Record<string, PhotoFrame>> =
     'showcase-39': [187.5, 363.5, 341, 287],
     'showcase-40': [187.5, 326.5, 319, 239],
     'showcase-41': [187.5, 231.5, 311, 281],
-    'showcase-43': [187.5, 122.5, 375, 245],
-    'showcase-44': [187.5, 338, 323, 194],
     'showcase-45': [187.5, 372, 319, 372],
     'showcase-46': [187.5, 420, 323, 296],
     'showcase-47': [187.5, 258.5, 221, 221],

@@ -5,7 +5,6 @@ import homeBackgroundImage from '@/shared/assets/images/home/home-background.png
 import { buildPageMetadata } from '@/shared/config/pageMetadata';
 
 import GalleryCategoryTabs from './components/GalleryCategoryTabs';
-import GalleryLargePrintFilter from './components/GalleryLargePrintFilter';
 import GallerySearchBar from './components/GallerySearchBar';
 import { readGalleryFilters } from './components/gallerySearchParams';
 import GalleryTemplateGrid from './components/GalleryTemplateGrid';
@@ -32,37 +31,32 @@ export default async function GalleryPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const { category, query, largePrintOnly } = readGalleryFilters(name => {
+  const { category, query } = readGalleryFilters(name => {
     const value = params[name];
     return Array.isArray(value) ? value[0] : value;
   });
-  const showTemplateIndex = category === 'all' && !query && !largePrintOnly;
+  const showTemplateIndex = category === 'all' && !query;
 
   return (
     <DashboardShell>
       <div
         data-gallery-scroll
-        className="fixed inset-x-0 bottom-10 top-14 overflow-y-auto overflow-x-hidden px-5 pb-24 motion-safe:scroll-smooth md:px-10 md:pt-[20vh] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black/20 [&::-webkit-scrollbar-track]:bg-transparent"
+        className="fixed inset-x-0 bottom-10 top-14 overflow-y-auto overflow-x-hidden px-5 pb-24 motion-safe:scroll-smooth xl:px-10 xl:pt-[20vh] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black/20 [&::-webkit-scrollbar-track]:bg-transparent"
       >
-        <div className="relative z-30 mt-[18px] flex justify-start md:mt-0">
-          <GalleryTitleBox />
-        </div>
+        <GalleryTitleBox />
 
-        <section className="sticky top-0 z-20 mt-2.5 flex justify-start pt-0.5 pb-1 md:top-[max(-154px,-20vh)] md:mt-6 md:py-0">
+        <section className="relative z-20 flex justify-start pb-1 xl:mt-6 xl:py-0 xl:sticky xl:top-[max(-154px,-20vh)]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 -inset-x-5 bg-[#fcfcfc]/[.97] md:-inset-x-10 md:-top-60 md:-bottom-6 md:bg-transparent md:bg-fixed md:bg-cover md:bg-center md:bg-no-repeat md:[background-image:var(--gallery-background)]"
+            className="pointer-events-none absolute inset-y-0 -inset-x-5 bg-[#fcfcfc]/[.97] xl:-inset-x-10 xl:-top-60 xl:-bottom-6 xl:bg-transparent xl:bg-fixed xl:bg-cover xl:bg-center xl:bg-no-repeat xl:[background-image:var(--gallery-background)]"
             style={curtainStyle}
           />
-          <div className="relative z-10 flex w-full flex-col gap-2 md:w-auto md:flex-row md:flex-wrap md:items-center md:gap-4">
+          <div className="relative z-10 flex w-full min-w-0 flex-col xl:flex-row xl:items-center xl:gap-4">
             <Suspense fallback={null}>
               <GalleryCategoryTabs />
             </Suspense>
             <Suspense fallback={null}>
               <GallerySearchBar />
-            </Suspense>
-            <Suspense fallback={null}>
-              <GalleryLargePrintFilter />
             </Suspense>
           </div>
         </section>

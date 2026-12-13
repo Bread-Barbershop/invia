@@ -85,10 +85,12 @@ it('preserves an explicit section color through preset changes and removal', () 
     target: { value: '#EA5D8E' },
   });
   fireEvent.click(screen.getByRole('button', { name: '미드나잇 분위기 적용' }));
+  expect(screen.queryByRole('textbox', { name: '색상 코드(HEX)' })).toBeNull();
   expect(screen.getByText('첫 인사말')).toHaveStyle({ color: '#EA5D8E' });
   expect(screen.getByText('둘째 인사말')).toHaveStyle({ color: '#FFFAF2' });
   fireEvent.click(screen.getByRole('button', { name: '초기화' }));
   expect(screen.getByText('첫 인사말')).toHaveStyle({ color: '#FFFAF2' });
+  fireEvent.click(screen.getByRole('button', { name: '블록 제목 색상 선택' }));
   fireEvent.change(screen.getByRole('textbox', { name: '색상 코드(HEX)' }), {
     target: { value: '#EA5D8E' },
   });

@@ -63,7 +63,7 @@ function GallerySearchBar() {
         event.preventDefault();
         replaceQuery(value);
       }}
-      className="relative flex h-11 w-full shrink-0 items-center gap-2 rounded-full bg-white px-4 shadow-edit focus-within:ring-2 focus-within:ring-[#1e5ca9] md:h-12 md:w-72 md:px-5"
+      className="relative flex h-11 w-full shrink-0 items-center gap-2 rounded-full bg-white px-4 shadow-edit focus-within:ring-2 focus-within:ring-[#1e5ca9] xl:h-12 xl:w-72 xl:px-5"
     >
       <Search size={16} className="shrink-0 text-neutral-400" aria-hidden="true" />
       <label htmlFor="gallery-search" className="sr-only">

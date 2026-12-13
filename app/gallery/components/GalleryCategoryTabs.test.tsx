@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { useSearchParams, type ReadonlyURLSearchParams } from 'next/navigation';
 
 import GalleryCategoryTabs from './GalleryCategoryTabs';
@@ -20,12 +21,7 @@ function renderTabs(query = '') {
 }
 
 describe('갤러리 분류 칩', () => {
-  beforeAll(() => {
-    // jsdom에는 scrollIntoView가 없다. 선택된 칩을 화면 안으로 끌어오는 데만 쓴다.
-    Element.prototype.scrollIntoView = jest.fn();
-  });
-
-  it('열려 있는 분류를 모두 한 줄 칩으로 보여 준다', () => {
+  it('모든 분류를 해당 갤러리 주소에 연결한다', () => {
     const group = renderTabs();
 
     [
@@ -48,22 +44,58 @@ describe('갤러리 분류 칩', () => {
     expect(group).toBeInTheDocument();
   });
 
-  it('좁은 화면에서는 한 줄 가로 스크롤, 넓은 화면에서는 줄바꿈으로 편다', () => {
+  it('모바일과 데스크톱 모두 한 줄에서 분류를 가로로 탐색한다', () => {
     const group = renderTabs();
 
-    // '전시·팝업'·'송년·신년' 같은 긴 칩이 폭에 갇혀 글자가 쪼개지지 않도록,
-    // 좁은 화면은 줄바꿈 대신 가로 스크롤 한 줄로 둔다. (NEW-38 · IDEA-28)
-    expect(group).toHaveClass('flex', 'overflow-x-auto', 'flex-nowrap');
-    expect(group).toHaveClass('md:flex-wrap', 'md:overflow-visible');
-    expect(group).not.toHaveClass('flex-wrap');
+    expect(group).toHaveClass('flex-nowrap', 'overflow-x-auto');
+    expect(group).not.toHaveClass('xl:flex-wrap', 'xl:overflow-visible');
   });
 
-  it('칩은 폭에 눌리지 않고 글자도 줄바꿈하지 않는다', () => {
+  it('마우스 드래그는 목록만 옮기고 다음 클릭은 분류를 선택한다', async () => {
+    const user = userEvent.setup();
+    const width = jest
+      .spyOn(Element.prototype, 'clientWidth', 'get')
+      .mockReturnValue(300);
+    const contentWidth = jest
+      .spyOn(Element.prototype, 'scrollWidth', 'get')
+      .mockReturnValue(600);
+    try {
+      const group = renderTabs();
+      const link = screen.getByRole('link', { name: '결혼식' });
+      link.setPointerCapture = jest.fn();
+      const select = jest.fn((event: Event) => event.preventDefault());
+      link.addEventListener('click', select);
+
+      await user.pointer([
+        { target: link, keys: '[MouseLeft>]', coords: { clientX: 150 } },
+        { target: link, coords: { clientX: 60 } },
+        { target: link, keys: '[/MouseLeft]' },
+      ]);
+      expect(group.scrollLeft).toBe(90);
+      expect(select).not.toHaveBeenCalled();
+
+      await user.click(link);
+      expect(select).toHaveBeenCalledTimes(1);
+    } finally {
+      width.mockRestore();
+      contentWidth.mockRestore();
+    }
+  });
+
+  it('칩은 최소 44픽셀 높이의 흰색 그림자 버튼으로 보인다', () => {
     renderTabs();
 
     const chip = screen.getByRole('link', { name: '전시·팝업' });
-    expect(chip).toHaveClass('shrink-0');
-    expect(chip.querySelector('span')).toHaveClass('whitespace-nowrap');
+    const pill = chip.querySelector('span');
+    expect(chip).toHaveClass('min-h-11', 'min-w-11', 'shrink-0');
+    expect(pill).toHaveClass(
+      'min-h-11',
+      'whitespace-nowrap',
+      'font-semibold',
+      'shadow-edit',
+      'bg-white'
+    );
+    expect(pill).toHaveTextContent('전시·팝업');
   });
 
   it('지금 고른 분류에 aria-current를 남긴다', () => {
@@ -76,14 +108,17 @@ describe('갤러리 분류 칩', () => {
     expect(screen.getByRole('link', { name: '전체' })).not.toHaveAttribute(
       'aria-current'
     );
+    expect(
+      screen.getByRole('link', { name: '전시·팝업' }).querySelector('span')
+    ).toHaveClass('bg-black', 'text-white');
   });
 
-  it('분류를 고르면 다른 조건(검색어·큰 글씨)은 그대로 이어 간다', () => {
-    renderTabs('q=꽃&largePrint=1');
+  it('분류를 고르면 검색어와 source 매개변수를 유지한다', () => {
+    renderTabs('q=꽃&source=shared');
 
     expect(screen.getByRole('link', { name: '송년·신년' })).toHaveAttribute(
       'href',
-      '/gallery?q=%EA%BD%83&largePrint=1&category=yearEnd'
+      '/gallery?q=%EA%BD%83&source=shared&category=yearEnd'
     );
   });
 });

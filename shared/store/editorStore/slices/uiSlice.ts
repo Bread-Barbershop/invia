@@ -10,24 +10,15 @@ export const createUISlice: StateCreator<
 > = set => ({
   isEdit: false,
   setIsEdit: (isEdit: boolean) => set({ isEdit }),
+  globalStyleCategory: 'preset',
+  setGlobalStyleCategory: globalStyleCategory => set({ globalStyleCategory }),
   selectedId: null,
   selectedBlock: id =>
     set({
       selectedId: id,
     }),
   activeTab: null,
-  setActiveTab: (
-    tab:
-      | 'text'
-      | 'image'
-      | 'template'
-      | 'slot'
-      | 'graphic'
-      | 'background'
-      | 'shape'
-      | null
-  ) =>
-    set({ activeTab: tab }),
+  setActiveTab: tab => set({ activeTab: tab }),
   drawingConfig: {
     width: 5,
     color: {
@@ -51,5 +42,6 @@ export const createUISlice: StateCreator<
       shapeConfig: { ...state.shapeConfig, ...config },
     })),
   isDirty: false,
-  setIsDirty: (isDirty: boolean) => set({ isDirty }),
+  setIsDirty: (isDirty: boolean) =>
+    set({ isDirty, hasUnreplayedChanges: isDirty }),
 });

@@ -538,9 +538,11 @@ describe('하객별 구분', () => {
     });
     const view = render(<Dialog showSettings />);
     if (editBgm) act(() => useBgmStore.getState().setVolume(0.35));
+    const initialPrivacy = useEditorStore.getState().invitationPrivacy;
     await user.click(screen.getByRole('button', { name: '초대장 설정' }));
     await user.click(screen.getByRole('button', { name: '적용' }));
-    expect(useEditorStore.getState().invitationPrivacy).toBeUndefined();
+    expect(useEditorStore.getState().invitationPrivacy).toBe(initialPrivacy);
+    expect(useEditorStore.getState().isDirty).toBe(editBgm);
 
     view.rerender(<Dialog />);
     await user.click(

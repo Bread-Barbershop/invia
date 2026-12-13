@@ -180,7 +180,7 @@ describe('shareUrl route', () => {
     expect(getOrCreateShortCode).not.toHaveBeenCalled();
   });
 
-  it('하객 그룹 공유는 메타데이터가 오래돼도 현재 그룹의 개인정보 설정을 읽는다', async () => {
+  it('하객 그룹 공유는 메타데이터가 오래돼도 현재 그룹의 일정으로 개인정보를 가린다', async () => {
     const guestUrl = 'http://localhost/i/aB7kQ2x?to=family';
     jest.mocked(getOwnedAudienceLink).mockResolvedValue({
       rootFolderId: 'root-folder',
@@ -203,9 +203,18 @@ describe('shareUrl route', () => {
     });
     (downloadFiles as jest.Mock).mockImplementation(async id => ({
       shareUrl: { titleFormat: 'raw', title: '', urlTitle: '가족용 링크 제목' },
-      bulkData: id === 'current-group-data'
-        ? { invitationPrivacy: { enabled: true, eventDate: '2000-01-01', fields: ['name'] } }
-        : {},
+      bulkData:
+        id === 'current-group-data'
+          ? { invitationPrivacy: { enabled: true, eventDate: '', fields: ['name'] } }
+          : {},
+      blocks: [
+        {
+          id: 'calendar',
+          type: 'wedding',
+          component: 'calendar',
+          props: { date: '2000-01-01' },
+        },
+      ],
     }));
 
     const response = await GET(new Request(

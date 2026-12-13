@@ -16,6 +16,7 @@ import {
   type EditorDraftSnapshot,
 } from '@/features/editor/draft/editorDraft';
 import EditorDraftRecoveryDialog from '@/features/editor/draft/EditorDraftRecoveryDialog';
+import { DEFAULT_INVITATION_SETTINGS } from '@/shared/data/defaultInvitationSettings';
 import { useToastStore } from '@/shared/store/useToastStore';
 import type { BgmData } from '@/shared/types/invitationSave';
 import { normalizeOpeningEventType } from '@/shared/utils/invitationOpenings';
@@ -102,7 +103,7 @@ function toSavedData(
   mainPoster: unknown
 ): SavedData {
   return {
-    bulkData: payload.bulkData,
+    bulkData: { ...payload.bulkData, ...DEFAULT_INVITATION_SETTINGS },
     blocks: stripBundledSampleAssets(payload.blocks) as SavedData['blocks'],
     mainPoster: JSON.stringify(mainPoster),
     bgm: {

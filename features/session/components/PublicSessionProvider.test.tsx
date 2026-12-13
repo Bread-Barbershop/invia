@@ -140,8 +140,30 @@ describe('공개 페이지 세션', () => {
         const menu = within(nav);
         expect(await menu.findByRole('button', { name: button })).toBeVisible();
         expect(menu.queryByRole('button', { name: absent })).toBeNull();
+        expect(menu.queryByRole('button', { name: 'Supporters' })).toBeNull();
       }
       expect(fetch).toHaveBeenCalledTimes(1);
     }
   );
+
+  it('세션 조회 중이거나 실패한 경우에도 Supporters 없이 재시도만 제공한다', async () => {
+    const request = deferred<Response>();
+    jest.mocked(fetch).mockReturnValue(request.promise);
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    render(
+      <PublicSessionProvider>
+        <HeaderAuthControl />
+      </PublicSessionProvider>
+    );
+
+    expect(screen.queryByRole('button', { name: 'Supporters' })).toBeNull();
+    await act(async () => {
+      request.resolve({ ok: false, status: 500 } as Response);
+      await request.promise;
+    });
+
+    expect(await screen.findByRole('button', { name: '다시 시도' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Supporters' })).toBeNull();
+  });
 });

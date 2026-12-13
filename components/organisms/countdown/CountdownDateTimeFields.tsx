@@ -85,7 +85,7 @@ export function CountdownDateTimeFields({ value, draft, onChange }: Props) {
 
   return (
     <>
-      <div className="flex flex-col gap-1">
+      <div className="flex w-full min-w-0 flex-col gap-1">
         <label htmlFor={id} className="text-sm text-text-primary">
           행사 날짜
         </label>
@@ -121,7 +121,7 @@ export function CountdownDateTimeFields({ value, draft, onChange }: Props) {
           </p>
         )}
       </div>
-      <fieldset>
+      <fieldset className="w-full min-w-0">
         <legend className="mb-1 text-sm text-text-primary">
           행사 시간 (한국 시간)
         </legend>

@@ -22,6 +22,30 @@ describe('저장 전 초대장 미리보기 데이터', () => {
     URL.revokeObjectURL = originalRevoke;
   });
 
+  it('편집 중 음악을 변경해도 열린 미리보기의 음원은 미리보기를 닫을 때까지 유지한다', () => {
+    const file = new File(['music'], 'track.mp3', { type: 'audio/mpeg' });
+    const bgm = useBgmStore.getState();
+    createUrl
+      .mockReturnValueOnce('blob:editor-audio')
+      .mockReturnValueOnce('blob:preview-audio');
+    bgm.setUserFile(file, file.name, '02:10');
+    bgm.setSelectedBgmId('user-bgm');
+    bgm.setIsLoop(true);
+
+    const { snapshot, dispose } = createPreviewSnapshot(
+      'data:image/webp;base64,cover'
+    );
+    expect(parsePreviewSnapshot(snapshot)).toMatchObject({
+      payload: { blocks: [], bgm: { selectedBgmId: 'user-bgm', isLoop: true } },
+      localAudioSrc: 'blob:preview-audio',
+    });
+    bgm.clearUserFile();
+    expect(revokeUrl).toHaveBeenCalledWith('blob:editor-audio');
+    expect(revokeUrl).not.toHaveBeenCalledWith('blob:preview-audio');
+    dispose();
+    expect(revokeUrl).toHaveBeenCalledWith('blob:preview-audio');
+  });
+
   it('오프닝이 꺼져 있으면 표지 이미지 외에 개별 표지 요소를 전달하지 않는다', () => {
     const src = 'data:image/webp;base64,cover';
     const { snapshot, dispose } = createPreviewSnapshot(

@@ -116,6 +116,7 @@ function GuestMainPosterImage({
     <div className="w-full relative overflow-hidden flex justify-center">
       {/* 공개 페이지의 preload와 중복되지 않도록 이미지 자체는 eager/high로 요청한다. */}
       <Image
+        data-opening-poster
         src={src}
         alt={alt}
         width={375}

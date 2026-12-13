@@ -1,7 +1,7 @@
 'use client';
 
 import { Minus, Plus, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { CollapsiblePanel } from '@/components/atoms/collapsible-panel/CollapsiblePanel';
 import ContactEmailActions from '@/features/contact/components/ContactEmailActions';
@@ -17,6 +17,15 @@ function FaqContent() {
     FAQ_ITEMS[0]?.id ?? null
   );
 
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 80rem)');
+    const clearHiddenSearch = (event: MediaQueryListEvent) => {
+      if (!event.matches) setSearchQuery('');
+    };
+    desktop.addEventListener('change', clearHiddenSearch);
+    return () => desktop.removeEventListener('change', clearHiddenSearch);
+  }, []);
+
   const filteredItems = useMemo(
     () =>
       filterFaqItems(FAQ_ITEMS, {
@@ -27,9 +36,10 @@ function FaqContent() {
   );
 
   return (
-    <div className="w-full px-5 pb-16 pt-12 text-[#171717] sm:px-8 lg:px-12 lg:pb-20 lg:pt-16">
+    <div className="w-full px-5 pb-16 pt-5 text-[#171717] sm:px-8 lg:px-12 lg:pb-20 xl:pt-16">
       <section className="mx-auto max-w-6xl">
-        <div className="grid gap-8 border-b border-black/15 pb-10 lg:grid-cols-[1fr_360px] lg:items-end lg:gap-16 lg:pb-14">
+        <h1 className="sr-only xl:hidden">자주 묻는 질문</h1>
+        <div className="hidden border-b border-black/15 xl:grid xl:grid-cols-[1fr_360px] xl:items-end xl:gap-16 xl:pb-14">
           <div>
             <p className="mb-5 text-xs font-bold tracking-[0.24em] text-black/45">
               HELP CENTER
@@ -58,7 +68,7 @@ function FaqContent() {
           </label>
         </div>
 
-        <div className="grid gap-10 py-10 lg:grid-cols-[220px_1fr] lg:gap-16 lg:py-14">
+        <div className="grid gap-6 pb-10 lg:grid-cols-[220px_1fr] lg:gap-16 xl:py-14">
           <aside>
             <p className="mb-4 text-[13px] font-bold tracking-[0.18em] text-black/40">
               CATEGORY

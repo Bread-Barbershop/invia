@@ -5,10 +5,12 @@ import { useShallow } from 'zustand/shallow';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import {
   isEditorEditableTarget,
+  isEditorShortcutBlocked,
   shouldIgnoreEditorShortcut,
 } from '@/shared/utils/editorShortcutGuard';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 
+import { isPosterSticker } from '../stickers/fabricSticker';
 import { isTextboxObject } from '../utils/fabricUtils';
 
 const arrowOffsets: Partial<Record<string, readonly [number, number]>> = {
@@ -50,26 +52,48 @@ export const useKeyboardEvents = (
       if (isEditorEditableTarget(e.target)) return;
 
       const hasActiveObj = canvas.getActiveObjects().length > 0;
-      if (!isMouseInCanvasRef.current && !hasActiveObj) return;
-
       const mod = e.ctrlKey || e.metaKey;
+      const { selectedId, activeTab, isEdit } = useEditorStore.getState();
+      const isStickerTab =
+        !isEdit && selectedId === 'mainPoster' && activeTab === 'sticker';
+      const isStickerHistoryOrPaste =
+        isStickerTab && mod && (e.code === 'KeyZ' || e.code === 'KeyV');
+      if (isStickerTab && isEditorShortcutBlocked(e)) return;
+      if (
+        !isMouseInCanvasRef.current &&
+        !hasActiveObj &&
+        !isStickerHistoryOrPaste
+      )
+        return;
 
       const offset = arrowOffsets[e.key];
       if (offset) {
-        const text = canvas.getActiveObject();
+        const target = canvas.getActiveObject();
+        const isSticker = isPosterSticker(target);
+        const blocked = isSticker
+          ? mod || e.altKey || isEditorShortcutBlocked(e)
+          : shouldIgnoreEditorShortcut(e);
         if (
-          shouldIgnoreEditorShortcut(e) ||
+          blocked ||
           (e.target !== document.body && e.target !== canvas.upperCanvasEl) ||
-          useEditorStore.getState().selectedId !== 'mainPoster' ||
-          !isTextboxObject(text) || text.isEditing ||
-          (offset[0] && text.lockMovementX) || (offset[1] && text.lockMovementY)
-        ) return;
+          selectedId !== 'mainPoster' ||
+          canvas.isDrawingMode ||
+          !target ||
+          (!isSticker && (!isTextboxObject(target) || target.isEditing)) ||
+          (offset[0] && target.lockMovementX) ||
+          (offset[1] && target.lockMovementY)
+        )
+          return;
 
         e.preventDefault();
-        text.set({ left: text.left + offset[0], top: text.top + offset[1] });
-        text.setCoords();
+        const step = isSticker && e.shiftKey ? 10 : 1;
+        target.set({
+          left: target.left + offset[0] * step,
+          top: target.top + offset[1] * step,
+        });
+        target.setCoords();
         canvas.requestRenderAll();
-        canvas.fire('object:modified', { target: text, action: 'drag' });
+        canvas.fire('object:modified', { target, action: 'drag' });
         return;
       }
 

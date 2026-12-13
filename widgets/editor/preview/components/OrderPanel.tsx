@@ -43,7 +43,7 @@ import SortableItems from './SortableItems';
 const reorderHint =
   '블록을 꾹 누른 채로 끌거나 Alt+↑/↓ 로 순서를 바꿀 수 있어요.';
 const deleteHint =
-  '선택한 블록은 Delete 키로 삭제, Ctrl+D(⌘+D)로 복제할 수 있어요.';
+  'Delete 키로 선택한 블록의 삭제를 확인하거나 Ctrl+D(⌘+D)로 복제할 수 있어요.';
 
 const CONTEXT_MENU_WIDTH = 140;
 const CONTEXT_MENU_HEIGHT = 132;
@@ -54,6 +54,25 @@ const CONTEXT_MENU_HEIGHT = 132;
  * 예전에 한 일을 방금 한 일처럼 읽어 준다.
  */
 const ANNOUNCEMENT_CLEAR_DELAY_MS = 6000;
+
+const ORDER_DRAG_ACTIVATION_CONSTRAINT = { delay: 300, tolerance: 5 };
+
+function isOrderDragHandleTarget(target: EventTarget | null) {
+  const element =
+    target instanceof Element
+      ? target
+      : target instanceof Node
+        ? target.parentElement
+        : null;
+  return Boolean(element?.closest('[data-order-drag-handle]'));
+}
+
+// 아이템 본체는 클릭 선택·목록 스크롤과 구분하려고 꾹 누름을 유지하고, 그랩 핸들만 누르자마자 끌 수 있게 한다.
+const ORDER_SENSOR_OPTIONS = {
+  activationConstraint: ORDER_DRAG_ACTIVATION_CONSTRAINT,
+  bypassActivationConstraint: ({ event }: { event: Event }) =>
+    isOrderDragHandleTarget(event.target),
+};
 
 /*todo : 
 max-h넘어가면 아래 방향 추가
@@ -67,7 +86,6 @@ function OrderPanel() {
     selectedBlock,
     selectedId,
     setIsEdit,
-    deleteBlock,
     duplicateBlock,
   } = useEditorStore(
     useShallow(state => ({
@@ -76,7 +94,6 @@ function OrderPanel() {
       selectedBlock: state.selectedBlock,
       selectedId: state.selectedId,
       setIsEdit: state.setIsEdit,
-      deleteBlock: state.deleteBlock,
       duplicateBlock: state.duplicateBlock,
     }))
   );
@@ -89,7 +106,11 @@ function OrderPanel() {
   const visibleBlocks = block.filter(item => isBlockEnabled(item.component));
   const canReorder = visibleBlocks.length >= 2;
 
-  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+  const [deleteBlockName, setDeleteBlockName] = useState<string | null>(null);
+  const deleteTargetIdRef = useRef<string | null>(null);
+  const deleteModalRef = useRef<HTMLDivElement>(null);
+  const deleteReturnFocusRef = useRef<HTMLElement | null>(null);
+  const posterButtonRef = useRef<HTMLButtonElement>(null);
   const [announcement, setAnnouncement] = useState({ seq: 0, message: '' });
   const [isDrag, setIsDrag] = useState(false);
   const announcementTimerRef = useRef<number | null>(null);
@@ -118,12 +139,8 @@ function OrderPanel() {
   );
   const containerRef = useRef<HTMLDivElement>(null);
   const sensors = useSensors(
-    useSensor(MouseSensor, {
-      activationConstraint: { delay: 300, tolerance: 5 }, // 500ms 롱프레스
-    }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: 300, tolerance: 5 },
-    })
+    useSensor(MouseSensor, ORDER_SENSOR_OPTIONS),
+    useSensor(TouchSensor, ORDER_SENSOR_OPTIONS)
   );
   const [contextMenu, setContextMenu] = useState<{
     x: number;
@@ -136,22 +153,93 @@ function OrderPanel() {
     return () => hideCallout('order-panel');
   }, [canReorder, hideCallout, showCalloutFor]);
 
-  const closeContextMenu = useCallback((restoreFocusTo?: string) => {
-    setContextMenu(null);
-    if (restoreFocusTo) {
-      document
-        .querySelector<HTMLElement>(`[data-order-block-id="${restoreFocusTo}"]`)
-        ?.focus();
-    }
+  const findOrderItem = useCallback(
+    (id: string) =>
+      Array.from(
+        containerRef.current?.querySelectorAll<HTMLElement>(
+          '[data-order-block-id]'
+        ) ?? []
+      ).find(item => item.dataset.orderBlockId === id),
+    []
+  );
+
+  const closeContextMenu = useCallback(
+    (restoreFocusTo?: string) => {
+      setContextMenu(null);
+      if (restoreFocusTo) findOrderItem(restoreFocusTo)?.focus();
+    },
+    [findOrderItem]
+  );
+
+  const focusSelectedBlock = useCallback(
+    (id: string) => {
+      window.setTimeout(() => findOrderItem(id)?.focus(), 0);
+    },
+    [findOrderItem]
+  );
+
+  const requestDelete = useCallback(
+    (id: string, shortcutFocus?: HTMLElement) => {
+      if (
+        id === 'mainPoster' ||
+        deleteTargetIdRef.current ||
+        deleteModalRef.current
+      )
+        return false;
+
+      const target = useEditorStore
+        .getState()
+        .block.find(item => item.id === id && isBlockEnabled(item.component));
+      if (!target) return false;
+
+      const row = findOrderItem(id);
+      const active = document.activeElement;
+      deleteReturnFocusRef.current =
+        shortcutFocus ??
+        (active instanceof HTMLElement && row?.contains(active)
+          ? active
+          : (row ?? null));
+      deleteTargetIdRef.current = id;
+      setDeleteBlockName(getBlockDisplayName(target.component));
+      return true;
+    },
+    [findOrderItem]
+  );
+
+  const closeDeleteModal = useCallback((open: boolean) => {
+    if (open || !deleteTargetIdRef.current) return;
+    deleteTargetIdRef.current = null;
+    setDeleteBlockName(null);
   }, []);
 
-  const focusSelectedBlock = useCallback((id: string) => {
-    window.setTimeout(() => {
-      document
-        .querySelector<HTMLElement>(`[data-order-block-id="${id}"]`)
-        ?.focus();
-    }, 0);
-  }, []);
+  const confirmDelete = () => {
+    const id = deleteTargetIdRef.current;
+    if (!id) return;
+    closeDeleteModal(false);
+
+    const state = useEditorStore.getState();
+    const target = state.block.find(
+      item => item.id === id && isBlockEnabled(item.component)
+    );
+    if (!target) return;
+
+    state.deleteBlock(id);
+    if (state.selectedId === id) {
+      state.selectedBlock('mainPoster');
+      state.setIsEdit(false);
+    }
+    announce(`${getBlockDisplayName(target.component)} 블록을 삭제했어요.`);
+  };
+
+  const restoreDeleteFocus = useCallback(() => {
+    if (deleteTargetIdRef.current || !containerRef.current) return;
+    const origin = deleteReturnFocusRef.current;
+    deleteReturnFocusRef.current = null;
+    const selected = useEditorStore.getState().selectedId;
+    const fallback =
+      (selected && findOrderItem(selected)) || posterButtonRef.current;
+    (origin?.isConnected ? origin : fallback)?.focus({ preventScroll: true });
+  }, [findOrderItem]);
 
   const handleDuplicate = useCallback(
     (id: string) => {
@@ -213,7 +301,7 @@ function OrderPanel() {
           focusSelectedBlock(targetId);
           return;
         case 'delete':
-          setDeleteTargetId(targetId);
+          requestDelete(targetId);
           return;
         default:
       }
@@ -224,7 +312,7 @@ function OrderPanel() {
       focusSelectedBlock,
       handleDuplicate,
       handleMove,
-      setDeleteTargetId,
+      requestDelete,
     ]
   );
 
@@ -232,27 +320,20 @@ function OrderPanel() {
     const handleDeleteShortcut = (event: KeyboardEvent) => {
       if (event.key !== 'Delete' || shouldIgnoreEditorShortcut(event)) return;
 
-      const state = useEditorStore.getState();
-      const targetId = state.selectedId;
-      const isSelectedBlock = state.block.some(
-        block => block.id === targetId && isBlockEnabled(block.component)
-      );
+      const targetId = useEditorStore.getState().selectedId;
+      if (!targetId) return;
 
-      if (!targetId || targetId === 'mainPoster' || !isSelectedBlock) return;
-
-      event.preventDefault();
-      const deletedBlock = state.block.find(item => item.id === targetId);
-      state.deleteBlock(targetId);
-      state.selectedBlock('mainPoster');
-      state.setIsEdit(false);
-      if (deletedBlock) {
-        announce(`${getBlockDisplayName(deletedBlock.component)} 블록을 삭제했어요.`);
-      }
+      const active = document.activeElement;
+      const origin =
+        active instanceof HTMLElement && active !== document.body
+          ? active
+          : undefined;
+      if (requestDelete(targetId, origin)) event.preventDefault();
     };
 
     window.addEventListener('keydown', handleDeleteShortcut);
     return () => window.removeEventListener('keydown', handleDeleteShortcut);
-  }, [announce]);
+  }, [requestDelete]);
 
   useEffect(() => {
     const handleBlockShortcut = (event: KeyboardEvent) => {
@@ -403,6 +484,7 @@ function OrderPanel() {
     <DndContext
       sensors={sensors}
       onDragEnd={handleDragEnd}
+      onDragCancel={() => setIsDrag(false)}
       onDragStart={handlePageSelect}
     >
       <div
@@ -418,7 +500,10 @@ function OrderPanel() {
               axis: 'y',
               containScroll: 'trimSnaps',
               dragFree: true,
-              watchDrag: !isDrag,
+              // 그랩 핸들을 잡는 순간에는 Embla가 mousedown/touchstart로 목록 스크롤을 먼저 가로채지 않게 막는다.
+              watchDrag: isDrag
+                ? false
+                : (_emblaApi, event) => !isOrderDragHandleTarget(event.target),
             }}
             parentClassName="flex-col mb-2 max-h-[min(376px,calc(100dvh-532px))]"
             onReset={() => {
@@ -426,6 +511,7 @@ function OrderPanel() {
             }}
           >
             <button
+              ref={posterButtonRef}
               type="button"
               className={`flex-center px-3 py-2 w-24 cursor-pointer select-none rounded-sm ${selectedId === 'mainPoster' ? 'bg-[#DBE8FC]' : ''}`}
               onClick={() => handleSelect('mainPoster')}
@@ -444,7 +530,7 @@ function OrderPanel() {
                   isSelected={selectedId === items.id}
                   onContextMenu={handleContextMenu}
                   onSelect={handleSelect}
-                  onDeleteRequest={id => setDeleteTargetId(id)}
+                  onDeleteRequest={requestDelete}
                 />
               ))}
             </SortableContext>
@@ -488,29 +574,13 @@ function OrderPanel() {
         />
       )}
       <AnimatePresence>
-        {deleteTargetId && (
+        {deleteBlockName && (
           <DeleteModal
-            blockName={(() => {
-              const target = visibleBlocks.find(
-                item => item.id === deleteTargetId
-              );
-              return target
-                ? getBlockDisplayName(target.component)
-                : undefined;
-            })()}
-            onDelete={() => {
-              const deletedBlock = visibleBlocks.find(
-                item => item.id === deleteTargetId
-              );
-              deleteBlock(deleteTargetId);
-              setDeleteTargetId(null);
-              if (deletedBlock) {
-                announce(
-                  `${getBlockDisplayName(deletedBlock.component)} 블록을 삭제했어요.`
-                );
-              }
-            }}
-            setIsDeleteModal={value => !value && setDeleteTargetId(null)}
+            ref={deleteModalRef}
+            blockName={deleteBlockName}
+            onDelete={confirmDelete}
+            onAfterClose={restoreDeleteFocus}
+            setIsDeleteModal={closeDeleteModal}
           />
         )}
       </AnimatePresence>

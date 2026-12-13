@@ -1,12 +1,15 @@
 import type { AdvancedOpening } from '@/shared/utils/invitationOpenings';
 import type { OpeningCustomization } from '@/shared/utils/openingCustomization';
 
+import { openingPosterBounds } from './openingPosterBounds';
 import {
   CENTER_X,
   CENTER_Y,
   HEIGHT,
   WIDTH,
   clamp,
+  fitImage,
+  mix,
   smooth,
   type OpeningScene,
   type OpeningSceneFactory,
@@ -141,7 +144,8 @@ export function mountOpeningPlayer(
     ...options
   }: OpeningOptions,
   onReady: () => void,
-  onComplete: () => void
+  onComplete: () => void,
+  content?: HTMLElement | null
 ) {
   const isGift = kind === 'gift';
   const isKnot = kind === 'ribbon' || isGift;
@@ -168,6 +172,7 @@ export function mountOpeningPlayer(
   let layoutHeight = 0;
   let bounds: SceneBounds = { x: 0, y: 0, width: WIDTH, height: 0 };
   let poster: HTMLImageElement | null = null;
+  let alignPoster: boolean | undefined;
   let photo: HTMLImageElement | null = null;
   const photos: Array<HTMLImageElement | undefined> = [];
   let pendingArtwork = 0;
@@ -186,11 +191,60 @@ export function mountOpeningPlayer(
     frame = null;
   }
 
+  function alignWithCover(time: number, handoff: number) {
+    const start = duration - handoff - 0.65;
+    if (
+      time < start ||
+      customization?.transition === 'cut' ||
+      alignPoster === false
+    )
+      return null;
+    const target = poster && openingPosterBounds(stage, content);
+    // If the real cover isn't ready, keep the normal fade for this playback.
+    // Starting a move halfway through the handoff would make the cover jump.
+    alignPoster = Boolean(target);
+    if (!target || !poster) {
+      canvas.style.transform = '';
+      canvas.style.transformOrigin = '';
+      return null;
+    }
+
+    const source = fitImage(
+      poster.naturalWidth,
+      poster.naturalHeight,
+      isKnot
+        ? { x: 0, y: 0, width: layoutWidth, height: layoutHeight }
+        : {
+            x: (layoutWidth - WIDTH * sceneScale) / 2,
+            y: (layoutHeight - HEIGHT * sceneScale) / 2,
+            width: WIDTH * sceneScale,
+            height: HEIGHT * sceneScale,
+          }
+    );
+    const progress = smooth(time, start, duration - handoff);
+    const zoom =
+      customization?.transition === 'zoom'
+        ? 1 + 0.04 * Math.sin(Math.PI * progress)
+        : 1;
+    const sx = mix(1, target.width / source.width, progress) * zoom;
+    const sy = mix(1, target.height / source.height, progress) * zoom;
+    const cx = source.x + source.width / 2;
+    const cy = source.y + source.height / 2;
+    const dx = mix(cx, target.x + target.width / 2, progress) - cx * sx;
+    const dy = mix(cy, target.y + target.height / 2, progress) - cy * sy;
+    canvas.style.transformOrigin = 'top left';
+    canvas.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+    return progress;
+  }
+
   function render(time: number) {
     if (!sceneScale || !scene) return false;
+    const handoff = isKnot ? 0.53 : 0.24;
     try {
+      const alignment = alignWithCover(time, handoff);
       scene({
-        time,
+        // Land on the scene's final printed image before revealing the live one.
+        time: Math.min(duration, time + handoff * (alignment ?? 0)),
         sidePull: 0,
         bounds,
         rasterScale: physicalScale,
@@ -200,18 +254,17 @@ export function mountOpeningPlayer(
           Boolean(image)
         ),
       });
+      const progress =
+        customization?.transition === 'cut'
+          ? 0
+          : smooth(time, duration - handoff, duration);
+      canvas.style.opacity = String(1 - progress);
+      if (alignment === null && customization?.transition === 'zoom')
+        canvas.style.scale = String(1 + progress * 0.04);
     } catch {
       finish();
       return false;
     }
-    const handoff = isKnot ? 0.53 : 0.24;
-    const progress =
-      customization?.transition === 'cut'
-        ? 0
-        : smooth(time, duration - handoff, duration);
-    canvas.style.opacity = String(1 - progress);
-    if (customization?.transition === 'zoom')
-      canvas.style.scale = String(1 + progress * 0.04);
     return true;
   }
 
@@ -444,6 +497,8 @@ export function mountOpeningPlayer(
 
   canvas.style.opacity = '1';
   canvas.style.scale = '';
+  canvas.style.transform = '';
+  canvas.style.transformOrigin = '';
   const observer =
     typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
   observer?.observe(stage);

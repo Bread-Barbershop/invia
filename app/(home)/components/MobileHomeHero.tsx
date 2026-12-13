@@ -136,8 +136,8 @@ function MobileHomeHero() {
         />
 
         {/* 다른 화면과 같은 헤더를 두어 모바일 홈에서도 메뉴로 이동할 수 있게 한다. */}
-        <header className="relative z-20 mb-2 flex h-14 w-full items-center justify-between self-start px-4">
-          <HomeButton className="px-0" />
+        <header className="relative z-20 mb-2 flex h-14 w-full items-center justify-between self-start px-4 lg:justify-start lg:gap-8 lg:px-10">
+          <HomeButton className="max-lg:px-0" />
           <DashboardNavigation responsive />
         </header>
 
@@ -266,7 +266,7 @@ function MobileHomeHero() {
                 className="mt-1.5 min-h-11 leading-none"
                 onClick={closePcGuide}
               >
-                닫기
+                알겠어요
               </NoticeConfirmButton>
             </motion.div>
           </motion.div>

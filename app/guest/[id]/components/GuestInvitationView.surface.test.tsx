@@ -3,7 +3,6 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import GuestInvitationView from './GuestInvitationView';
 
 import type { NormalizedGuestPayload } from '../validation/parseGuestPayload';
-import type { ReactNode } from 'react';
 
 jest.mock(
   '@/components/molecules/invitation-background-texture/InvitationBackgroundTexture',
@@ -13,10 +12,6 @@ jest.mock(
 );
 jest.mock('@/components/organisms/visualEffects/ParticleLayer', () => ({
   AmbientParticles: () => null,
-}));
-jest.mock('./GuestBgm', () => ({
-  __esModule: true,
-  default: ({ readingToggle }: { readingToggle?: ReactNode }) => readingToggle,
 }));
 jest.mock('./GuestPrivacyNotice', () => ({
   GuestPrivacyNotice: () => null,
@@ -36,12 +31,17 @@ jest.mock('./GuestRenderer', () => {
     __esModule: true,
     default: function GuestRendererMock({
       checklistStorageScope,
+      largeText,
     }: {
       checklistStorageScope?: string;
+      largeText?: boolean;
     }) {
       const isGuestSurface = useIsGuestSurface();
       return (
-        <p data-checklist-scope={checklistStorageScope}>
+        <p
+          data-checklist-scope={checklistStorageScope}
+          data-invia-large-text={largeText || undefined}
+        >
           {isGuestSurface ? '하객 표면 본문' : '편집 표면 본문'}
         </p>
       );
@@ -49,17 +49,135 @@ jest.mock('./GuestRenderer', () => {
   };
 });
 
-function payloadWith(shareUrl: NormalizedGuestPayload['shareUrl']) {
+function payloadWith(
+  shareUrl: NormalizedGuestPayload['shareUrl'],
+  settings: Pick<
+    NormalizedGuestPayload['bulkData'],
+    'allowLargeText' | 'isZoom'
+  > = {
+    isZoom: false,
+  }
+) {
   return {
-    bulkData: { backgroundColor: '#ffffff' },
+    bulkData: { backgroundColor: '#ffffff', ...settings },
     blocks: [],
-    bgm: {},
+    bgm: {
+      selectedBgmId: null,
+      isLoop: false,
+      volume: 0.2,
+      userBgmTitle: null,
+      userBgmDuration: null,
+      userBgmFileId: null,
+    },
     mainPoster: { version: '7.2.0', objects: [], thumbnailFileId: 'poster' },
     shareUrl,
   } as unknown as NormalizedGuestPayload;
 }
 
 describe('GuestInvitationView - 하객 표면', () => {
+  beforeEach(() => {
+    jest
+      .spyOn(HTMLMediaElement.prototype, 'pause')
+      .mockImplementation(() => {});
+    jest.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
+    jest.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it.each(['guest', 'dashboard-preview'] as const)(
+    '%s에서 큰 글씨를 끄면 기본 글씨로 표시하고 다시 켜면 하객의 선택을 복원한다',
+    mode => {
+      const allowed = payloadWith(undefined, {
+        allowLargeText: true,
+        isZoom: false,
+      });
+      const disabled = payloadWith(undefined, {
+        allowLargeText: false,
+        isZoom: false,
+      });
+      const { rerender } = render(
+        <GuestInvitationView mode={mode} payload={allowed} />
+      );
+      const body = screen.getByText('하객 표면 본문');
+
+      fireEvent.click(screen.getByRole('button', { name: '큰 글씨' }));
+      expect(body).toHaveAttribute('data-invia-large-text', 'true');
+
+      rerender(<GuestInvitationView mode={mode} payload={disabled} />);
+      expect(
+        screen.queryByRole('button', { name: /큰 글씨|기본 글씨/ })
+      ).not.toBeInTheDocument();
+      expect(body).not.toHaveAttribute('data-invia-large-text');
+
+      rerender(<GuestInvitationView mode={mode} payload={allowed} />);
+      expect(screen.getByRole('button', { name: '기본 글씨' })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
+      expect(body).toHaveAttribute('data-invia-large-text', 'true');
+    }
+  );
+
+  it('큰 글씨 버튼을 숨기거나 표시해도 배경음악 재생을 유지한다', () => {
+    const disabled = payloadWith(undefined, {
+      allowLargeText: false,
+      isZoom: false,
+    });
+    disabled.bgm.selectedBgmId = 'quiet-step-to-forever';
+    const enabled = {
+      ...disabled,
+      bulkData: { ...disabled.bulkData, allowLargeText: true },
+    };
+    const { container, rerender } = render(
+      <GuestInvitationView payload={disabled} />
+    );
+    const audio = container.querySelector('audio')!;
+
+    fireEvent.click(screen.getByRole('button', { name: '배경음악 켜기' }));
+    fireEvent(audio, new Event('canplay'));
+
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: '배경음악 끄기' })).toBeVisible();
+    expect(
+      screen.queryByRole('group', { name: '초대장 보기 설정' })
+    ).not.toBeInTheDocument();
+
+    rerender(<GuestInvitationView payload={enabled} />);
+    expect(screen.getByRole('button', { name: '배경음악 끄기' })).toBeVisible();
+    expect(container.querySelector('audio')).toBe(audio);
+    expect(audio.play).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['guest', 'dashboard-preview'] as const)(
+    '%s의 확대 방지는 초대장에 적용되고 설정 변경이나 화면 이탈 시 해제된다',
+    mode => {
+      const enabled = payloadWith(undefined, { isZoom: true });
+      const disabled = payloadWith(undefined, { isZoom: false });
+      const { container, rerender, unmount } = render(
+        <GuestInvitationView mode={mode} payload={enabled} />
+      );
+      const root = container.firstElementChild!;
+      const poster = screen.getByRole('img');
+      const startGesture = () =>
+        new Event('gesturestart', { bubbles: true, cancelable: true });
+
+      expect(root).toHaveClass('[touch-action:pan-x_pan-y]');
+      expect(fireEvent(poster, startGesture())).toBe(false);
+      expect(fireEvent(document.body, startGesture())).toBe(
+        mode === 'dashboard-preview'
+      );
+
+      rerender(<GuestInvitationView mode={mode} payload={disabled} />);
+      expect(root).not.toHaveClass('[touch-action:pan-x_pan-y]');
+      expect(fireEvent(poster, startGesture())).toBe(true);
+
+      rerender(<GuestInvitationView mode={mode} payload={enabled} />);
+      unmount();
+      expect(fireEvent(document.body, startGesture())).toBe(true);
+    }
+  );
+
   it('큰 글씨에서도 하객용 표지를 유지하고 눌러도 확대창을 열지 않는다', () => {
     const payload = payloadWith(undefined);
     payload.blocks = [

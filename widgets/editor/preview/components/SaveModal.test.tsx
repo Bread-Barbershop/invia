@@ -91,6 +91,32 @@ describe('SaveModal', () => {
     );
 
     expect(screen.getByText('성공적으로 저장되었습니다!')).toBeInTheDocument();
+    const animation = screen.getByTestId('save-animation');
+    const notice = screen.getByText(
+      '초대장을 처음 저장하는 경우 초대장이 보여지기까지 최대 5분 정도 소요될 수 있습니다.'
+    );
+    expect(notice).toBeInTheDocument();
+    expect(
+      animation.compareDocumentPosition(notice) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: '링크 공유하기' })).toHaveClass(
+      'bg-black'
+    );
+    expect(screen.getByRole('button', { name: '여기서 나가기' })).toHaveClass(
+      'bg-transparent'
+    );
+  });
+
+  it('공유 링크가 없으면 여기서 나가기 버튼을 주요 버튼으로 유지한다', () => {
+    render(<SaveModal {...commonProps} pendingInvitation={null} />);
+
+    expect(
+      screen.queryByRole('button', { name: '링크 공유하기' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '여기서 나가기' })).toHaveClass(
+      'bg-black'
+    );
   });
 
   it('하객용 초대장을 저장한 뒤 나가도 대시보드 임시 카드를 만들지 않는다', () => {
@@ -219,6 +245,11 @@ describe('SaveModal', () => {
       screen.queryByRole('button', { name: '링크 공유하기' })
     ).not.toBeInTheDocument();
     expect(screen.getByText('파일 저장에 실패했습니다.')).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        '초대장을 처음 저장하는 경우 초대장이 보여지기까지 최대 5분 정도 소요될 수 있습니다.'
+      )
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByText(DRIVE_NETWORK_USER_MESSAGE)
     ).not.toBeInTheDocument();

@@ -41,6 +41,7 @@ interface SelectorProps<T extends Option> {
   describedBy?: string;
   onOptionVisible?: (value: string) => void;
   placeholder?: string;
+  compactLabel?: string;
   className?: string;
   onInputChange?: (value: string) => void;
   onInputBlur?: () => void;
@@ -59,6 +60,7 @@ interface SelectorProps<T extends Option> {
 const VIEWPORT_GAP = 12;
 const MAX_LIST_HEIGHT = 288;
 const CUSTOM_INPUT_LIST_MIN_WIDTH = 96;
+const COMPACT_LIST_MIN_WIDTH = 200;
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), Math.max(min, max));
@@ -73,6 +75,7 @@ export const Selector = <T extends Option>({
   describedBy,
   onOptionVisible,
   placeholder = '선택',
+  compactLabel,
   className,
   onSelect,
   onInputChange,
@@ -101,7 +104,8 @@ export const Selector = <T extends Option>({
   const baseId = useId();
   const popoverId = `popover-${baseId}`;
   const buttonId = triggerId ?? `selector-${baseId}`;
-  const accessibleLabel = ariaLabel ?? (labelledBy ? undefined : placeholder);
+  const accessibleLabel =
+    ariaLabel ?? (labelledBy ? undefined : (compactLabel ?? placeholder));
 
   // 실제 값이 있는지 확인 (객체 내부의 value나 label 체크)
   const hasValue = !!(selected?.value || selected?.label);
@@ -113,7 +117,11 @@ export const Selector = <T extends Option>({
 
     const rect = container.getBoundingClientRect();
     const width = Math.min(
-      Math.max(rect.width, onInputChange ? CUSTOM_INPUT_LIST_MIN_WIDTH : 0),
+      Math.max(
+        rect.width,
+        onInputChange ? CUSTOM_INPUT_LIST_MIN_WIDTH : 0,
+        compactLabel ? COMPACT_LIST_MIN_WIDTH : 0
+      ),
       window.innerWidth - 2 * VIEWPORT_GAP
     );
     const maxLeft = window.innerWidth - width - VIEWPORT_GAP;
@@ -130,7 +138,7 @@ export const Selector = <T extends Option>({
       maxHeight: clamp(above ? roomAbove : roomBelow, 0, MAX_LIST_HEIGHT),
       above,
     });
-  }, [onInputChange]);
+  }, [onInputChange, compactLabel]);
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     onInputChange?.(e.target.value);
@@ -359,9 +367,11 @@ export const Selector = <T extends Option>({
     >
       <div
         className={cn(
-          selectorTriggerClass,
-          isOpen && (popoverPos.above ? 'rounded-t-none' : 'rounded-b-none'),
-          disabled && 'opacity-60'
+          compactLabel ? 'flex w-full items-center' : selectorTriggerClass,
+          !compactLabel &&
+            isOpen &&
+            (popoverPos.above ? 'rounded-t-none' : 'rounded-b-none'),
+          !compactLabel && disabled && 'opacity-60'
         )}
       >
         {isCustomInput ? (
@@ -400,8 +410,10 @@ export const Selector = <T extends Option>({
             aria-describedby={describedBy}
             onClick={handleToggle}
             className={cn(
-              'flex h-full w-full cursor-pointer items-center justify-between px-2 text-left outline-none',
-              disabled && 'cursor-not-allowed'
+              compactLabel
+                ? 'flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg font-pretendard text-[12px] font-semibold enabled:hover:bg-black/5 focus-visible:outline-2 disabled:cursor-default disabled:text-black/45 min-[800px]:min-h-9'
+                : 'flex h-full w-full cursor-pointer items-center justify-between px-2 text-left outline-none',
+              !compactLabel && disabled && 'cursor-not-allowed'
             )}
             aria-haspopup="listbox"
             aria-expanded={isOpen}
@@ -410,20 +422,26 @@ export const Selector = <T extends Option>({
             disabled={disabled}
             onKeyDown={handleTriggerKeyDown}
           >
-            <span
-              className="block min-w-0 flex-1 truncate text-left font-normal leading-6 text-text-primary"
-              style={selected?.style}
-            >
-              {hasValue ? selected?.label : placeholder}
-            </span>
+            {compactLabel ? (
+              <span>{compactLabel}</span>
+            ) : (
+              <span
+                className="block min-w-0 flex-1 truncate text-left font-normal leading-6 text-text-primary"
+                style={selected?.style}
+              >
+                {hasValue ? selected?.label : placeholder}
+              </span>
+            )}
 
             <div
               className={cn(
-                'flex-center h-6 w-4 shrink-0 transition-transform duration-200',
+                compactLabel
+                  ? 'flex-center shrink-0 transition-transform duration-200'
+                  : 'flex-center h-6 w-4 shrink-0 transition-transform duration-200',
                 isOpen && 'rotate-180'
               )}
             >
-              <ChevronDown size={12} />
+              <ChevronDown size={compactLabel ? 14 : 12} aria-hidden="true" />
             </div>
           </button>
         )}
@@ -441,9 +459,11 @@ export const Selector = <T extends Option>({
         className={cn(
           'dropdown-popover',
           selectorListClass,
-          popoverPos.above
-            ? 'rounded-b-none border-b-0'
-            : 'rounded-t-none border-t-0'
+          compactLabel
+            ? 'font-pretendard'
+            : popoverPos.above
+              ? 'rounded-b-none border-b-0'
+              : 'rounded-t-none border-t-0'
         )}
         style={{
           top: popoverPos.above ? undefined : popoverPos.offset,

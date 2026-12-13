@@ -6,12 +6,11 @@ import { createPortal } from 'react-dom';
 
 import { EditorSwitch } from '@/components/molecules/switch/EditorSwitch';
 import {
-  DEFAULT_INVITATION_PRIVACY,
   INVITATION_PRIVACY_FIELDS,
+  resolveInvitationPrivacy,
 } from '@/features/invitation/privacy/settings';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
-import type { EditorBlock } from '@/shared/types/block';
 import { cn } from '@/shared/utils/cn';
 import { parseStrictDate } from '@/shared/utils/dateValidation';
 
@@ -20,30 +19,19 @@ import { PrivacyEndDatePicker } from './PrivacyEndDatePicker';
 function getInitialSettings() {
   const {
     isZoom,
-    invitationPrivacy: privacy,
+    allowLargeText,
+    invitationPrivacy,
     block: blocks,
   } = useEditorStore.getState();
-  if (privacy?.eventDate) return { isZoom, privacy };
-  const calendar = blocks.find(
-    (block): block is EditorBlock<'calendar'> => block.component === 'calendar'
-  );
-  const countdown = blocks.find(
-    (block): block is EditorBlock<'countdown'> =>
-      block.component === 'countdown'
-  );
-  const eventDate = [
-    calendar?.props.date,
-    countdown?.props.eventDateTime?.slice(0, 10),
-  ].find(
-    (date): date is string =>
-      typeof date === 'string' && Boolean(parseStrictDate(date))
-  );
+  const privacy = resolveInvitationPrivacy(invitationPrivacy, blocks);
   return {
     isZoom,
-    privacy: {
-      ...(privacy ?? DEFAULT_INVITATION_PRIVACY),
-      eventDate: eventDate ?? '',
-    },
+    allowLargeText,
+    privacy,
+    savedEventDate:
+      invitationPrivacy?.eventDate === privacy.eventDate
+        ? privacy.eventDate
+        : '',
   };
 }
 
@@ -58,8 +46,17 @@ function InvitationSettingsModal({ onClose }: { onClose: () => void }) {
   const optionsId = useId();
   const [initial] = useState(getInitialSettings);
   const [draftIsZoom, setDraftIsZoom] = useState(initial.isZoom);
+  const [allowLargeText, setAllowLargeText] = useState(initial.allowLargeText);
   const [privacy, setPrivacy] = useState(initial.privacy);
-  const [expanded, setExpanded] = useState(false);
+  const [pickedEventDate, setPickedEventDate] = useState<string>();
+  const [expanded, setExpanded] = useState(
+    initial.privacy.enabled && !initial.privacy.eventDate
+  );
+  const eventDate = pickedEventDate ?? initial.privacy.eventDate;
+  const missingDate =
+    privacy.enabled &&
+    (!initial.privacy.enabled || Boolean(initial.privacy.eventDate)) &&
+    !parseStrictDate(eventDate);
   const missingFields = privacy.enabled && !privacy.fields.length;
   const optionsOpen = privacy.enabled && expanded;
 
@@ -92,24 +89,25 @@ function InvitationSettingsModal({ onClose }: { onClose: () => void }) {
         className="flex flex-col gap-5 p-6"
         onSubmit={event => {
           event.preventDefault();
-          if (
-            privacy.enabled &&
-            (!parseStrictDate(privacy.eventDate) || missingFields)
-          )
-            return;
+          if (missingDate || missingFields) return;
           const zoomChanged = draftIsZoom !== initial.isZoom;
+          const largeTextChanged = allowLargeText !== initial.allowLargeText;
+          const savedEventDate = pickedEventDate ?? initial.savedEventDate;
           const privacyChanged =
             privacy.enabled !== initial.privacy.enabled ||
-            privacy.eventDate !== initial.privacy.eventDate ||
+            savedEventDate !== initial.savedEventDate ||
             INVITATION_PRIVACY_FIELDS.some(
               ({ key }) =>
                 privacy.fields.includes(key) !==
                 initial.privacy.fields.includes(key)
             );
-          if (zoomChanged || privacyChanged) {
+          if (zoomChanged || largeTextChanged || privacyChanged) {
             useEditorStore.setState({
               ...(zoomChanged && { isZoom: draftIsZoom }),
-              ...(privacyChanged && { invitationPrivacy: privacy }),
+              ...(largeTextChanged && { allowLargeText }),
+              ...(privacyChanged && {
+                invitationPrivacy: { ...privacy, eventDate: savedEventDate },
+              }),
             });
           }
           onClose();
@@ -118,17 +116,24 @@ function InvitationSettingsModal({ onClose }: { onClose: () => void }) {
         <h2 id={titleId} className="text-base font-semibold">
           초대장 설정
         </h2>
-        <EditorSwitch
-          inputRef={zoomSwitchRef}
-          label="초대장 확대 방지"
-          checked={draftIsZoom}
-          onChange={setDraftIsZoom}
-        />
+        <div className="grid gap-2">
+          <EditorSwitch
+            inputRef={zoomSwitchRef}
+            label="초대장 확대 방지"
+            checked={draftIsZoom}
+            onChange={setDraftIsZoom}
+          />
+          <EditorSwitch
+            label="큰 글씨 제공"
+            checked={allowLargeText}
+            onChange={setAllowLargeText}
+          />
+        </div>
         <div className="border-t border-black/10 pt-4">
           <div className="flex items-center gap-2">
             <EditorSwitch
               label="일정이 끝나면 개인정보 가리기"
-              description="일정 다음 날 00:00부터 · 한국 시간 기준"
+              description="일정 다음 날 00:00부터"
               checked={privacy.enabled}
               onChange={enabled => {
                 setPrivacy(previous => ({ ...previous, enabled }));
@@ -170,12 +175,17 @@ function InvitationSettingsModal({ onClose }: { onClose: () => void }) {
           >
             <div className="min-h-0 overflow-hidden">
               <div className="ml-1.5 mt-3 space-y-4 border-l border-black/10 pl-4">
-                <PrivacyEndDatePicker
-                  value={privacy.eventDate}
-                  onChange={eventDate =>
-                    setPrivacy(previous => ({ ...previous, eventDate }))
-                  }
-                />
+                <div className="space-y-1">
+                  <PrivacyEndDatePicker
+                    value={eventDate}
+                    onChange={setPickedEventDate}
+                  />
+                  {!eventDate && !missingDate && (
+                    <p className="text-xs text-text-secondary">
+                      일정이 끝나는 날을 정하면 다음 날부터 가려져요.
+                    </p>
+                  )}
+                </div>
                 <fieldset className="grid min-w-0 gap-2">
                   <legend className="mb-2 text-sm font-medium">
                     가릴 정보
@@ -200,14 +210,14 @@ function InvitationSettingsModal({ onClose }: { onClose: () => void }) {
                   )}
                 </fieldset>
                 <p className="text-xs leading-relaxed text-text-secondary">
-                  이미지 속 정보도 가리려면 사진·영상과 메인 포스터를 선택해
-                  주세요. 직접 입력한 문구와 공개 Drive 원본 링크의 공유 권한은
-                  따로 관리해 주세요.
+                  사진·영상과 메인 포스터는 선택하면 통째로 숨겨져요. 인사말에
+                  직접 적은 연락처는 편집기에서 지워 주세요. 이미 공유한 원본
+                  링크는 Google Drive의 공유 설정에서 관리해 주세요.
                 </p>
               </div>
             </div>
           </div>
-          {privacy.enabled && !parseStrictDate(privacy.eventDate) && (
+          {missingDate && (
             <p className="mt-2 text-xs text-red-700">
               일정이 끝나는 날을 입력해 주세요.
             </p>
@@ -228,10 +238,7 @@ function InvitationSettingsModal({ onClose }: { onClose: () => void }) {
           </button>
           <button
             type="submit"
-            disabled={
-              privacy.enabled &&
-              (!parseStrictDate(privacy.eventDate) || missingFields)
-            }
+            disabled={missingDate || missingFields}
             className="h-10 rounded-lg bg-black px-4 text-sm font-semibold text-white transition-colors hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
           >
             적용

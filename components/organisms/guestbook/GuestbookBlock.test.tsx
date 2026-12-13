@@ -93,4 +93,19 @@ describe('GuestbookBlock 입력 접근성', () => {
       screen.getByRole('link', { name: '응답자 화면 미리 열어보기 (새 창)' })
     ).toHaveAttribute('href', 'https://forms.gle/sample');
   });
+
+  it('모든 입력 필드와 라벨이 왼쪽 패널 가로 너비를 가득 채운다', () => {
+    renderBlock();
+
+    for (const label of [
+      '제목',
+      '축하 메시지 안내 문구',
+      '버튼 문구',
+      'Google Forms 응답자용 링크',
+    ]) {
+      const input = screen.getByLabelText(label);
+      expect(input).toHaveClass('w-full', 'min-w-0');
+      expect(input.closest('label')).toHaveClass('w-full', 'min-w-0');
+    }
+  });
 });

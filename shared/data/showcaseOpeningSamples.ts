@@ -143,11 +143,6 @@ const samples: Partial<Record<string, OpeningSample>> = {
     posterDate: '2027.05.15',
     posterPhotoCrop: coverCrop(59, 233, 257, 250),
   },
-  'showcase-44': {
-    opening: 'ribbon',
-    posterTitle: '민서와 지훈',
-    posterDate: '2027.06.12',
-  },
   'showcase-48': {
     opening: 'verticalLetter',
     posterNames: ['민준'],

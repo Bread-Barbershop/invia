@@ -78,7 +78,7 @@ export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
           <ReadingModeToggle large={largeText} onToggle={toggleReadingMode} />
         </ReadingModeToolbar>
       </div>
-      <header className={styles.poster}>
+      <header className={styles.poster} data-opening-poster>
         <h1 className="sr-only">{design.name}</h1>
         <InvitationTemplatePoster template={template} />
       </header>

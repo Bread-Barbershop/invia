@@ -52,7 +52,7 @@ export function RsvpBlock({
   return (
     <LeftEditorWrapper ariaLabel="참석 여부" className="gap-3">
       <NavigationBar>참석 여부 편집</NavigationBar>
-      <div className="flex w-full flex-col gap-4 py-2">
+      <div className="flex w-full min-w-0 flex-col gap-4 py-2">
         {fields.map(field => {
           const inputId = `rsvp-${id}-${field.key}`;
           const isFormUrl = field.key === 'formUrl';
@@ -60,7 +60,7 @@ export function RsvpBlock({
             <label
               key={field.key}
               htmlFor={inputId}
-              className="flex flex-col gap-1 text-sm text-text-primary"
+              className="flex w-full min-w-0 flex-col gap-1 text-sm text-text-primary"
             >
               {field.label}
               <input
@@ -83,7 +83,7 @@ export function RsvpBlock({
                   isFormUrl ? 'https://forms.gle/...' : '내용을 입력해주세요'
                 }
                 className={cn(
-                  'h-10 min-w-0 rounded-md border border-border-divider px-3 text-sm outline-none focus:border-primary',
+                  'h-10 w-full min-w-0 rounded-md border border-border-divider px-3 text-sm outline-none focus:border-primary',
                   isFormUrl &&
                     formUrlError &&
                     'border-red-500 focus:border-red-500'

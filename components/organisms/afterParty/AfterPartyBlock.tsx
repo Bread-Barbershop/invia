@@ -24,11 +24,11 @@ export function AfterPartyBlock({ blockInfo, id }: { blockInfo: EditorBlock<'aft
   return (
     <LeftEditorWrapper ariaLabel="피로연 및 애프터파티" className="gap-3">
       <NavigationBar>피로연 · 애프터파티 편집</NavigationBar>
-      <div className="flex flex-col gap-4 py-2">
+      <div className="flex w-full min-w-0 flex-col gap-4 py-2">
         {FIELDS.map(([key, label, limit]) => (
-          <label key={key} className="flex flex-col gap-1 text-sm">
+          <label key={key} className="flex w-full min-w-0 flex-col gap-1 text-sm">
             {label}
-            <input className="h-10 min-w-0 rounded-md border border-border-divider px-3 text-sm"
+            <input className="h-10 w-full min-w-0 rounded-md border border-border-divider px-3 text-sm"
               maxLength={limit} value={blockInfo.props[key] ?? ''}
               placeholder={key === 'mapUrl' ? 'https://map.naver.com/...' : '내용을 입력해 주세요'}
               onChange={e => updateBlock(id, { [key as Key]: e.target.value })} />

@@ -1,196 +1,142 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { type KeyboardEvent, useId, useRef, useState } from 'react';
 import { useShallow } from 'zustand/shallow';
 
+import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationBar';
+import Bgm from '@/components/organisms/bgm/Bgm';
+import { resolveMealMenuStyle } from '@/components/organisms/mealMenu/mealMenuContent';
+import { MealMenuDesignCards } from '@/components/organisms/mealMenu/MealMenuDesignCards';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import type { GlobalStyleCategory } from '@/shared/types/block';
 import { cn } from '@/shared/utils/cn';
+
+import { AmbientStylePanel } from '../leftPanel/components/AmbientStylePanel';
+import { AppearanceStylePanel } from '../leftPanel/components/AppearanceStylePanel';
+import { InvitationEffectsControls } from '../leftPanel/components/InvitationEffectsControls';
+import { ScrollAnimationControls } from '../leftPanel/components/ScrollAnimationControls';
 
 import { PosterPanel } from './components/PosterPanel';
 import TypePanel from './components/TypePanel';
 import { useComponentType } from './hooks/useComponentType';
 
-type RightPanelTab = 'poster' | 'type';
-
-const TAB_FOCUS_RING =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
-
 function RightPanel() {
-  const { block, selectedId } = useEditorStore(
+  const { block, selectedId, isEdit, category, updateBlock } = useEditorStore(
     useShallow(state => ({
       block: state.block,
       selectedId: state.selectedId,
+      isEdit: state.isEdit,
+      category: state.globalStyleCategory,
+      updateBlock: state.updateBlock,
     }))
   );
   const { typeArray } = useComponentType({ block, selectedId });
-  const selectedBlock = block.find(item => item.id === selectedId);
-  const hasTypeArray = Boolean(typeArray && typeArray.length > 0);
-  const isPosterTabDisabled =
-    selectedBlock?.component === 'gallery' ||
-    selectedBlock?.component === 'calendar';
-
-  const [prevTypeArray, setPrevTypeArray] = useState(typeArray);
-  const [tab, setTab] = useState<RightPanelTab>(
-    typeArray && typeArray.length > 0 ? 'type' : 'poster'
+  const mealMenu = block.find(
+    item => item.id === selectedId && item.component === 'mealMenu'
   );
+  const hasBlockDesign = Boolean(typeArray?.length || mealMenu);
+  const isPosterSelected = selectedId === 'mainPoster';
+  const isVisible = isPosterSelected || hasBlockDesign;
 
-  const posterTabRef = useRef<HTMLButtonElement>(null);
-  const typeTabRef = useRef<HTMLButtonElement>(null);
-  const tabPanelId = useId();
-  const posterTabId = useId();
-  const typeTabId = useId();
-
-  if (typeArray !== prevTypeArray) {
-    setPrevTypeArray(typeArray);
-    setTab(typeArray && typeArray.length > 0 ? 'type' : 'poster');
-  }
-
-  const tabs: {
-    key: RightPanelTab;
-    label: string;
-    disabled: boolean;
-    id: string;
-    width: string;
-    ref: typeof posterTabRef;
-  }[] = [
-    {
-      key: 'poster',
-      label: '포스터',
-      disabled: isPosterTabDisabled,
-      id: posterTabId,
-      width: 'w-41.5',
-      ref: posterTabRef,
-    },
-    {
-      key: 'type',
-      label: '타입',
-      disabled: !hasTypeArray,
-      id: typeTabId,
-      width: 'w-41.75',
-      ref: typeTabRef,
-    },
-  ];
-
-  const selectTab = (next: RightPanelTab) => {
-    if (next === 'poster' && isPosterTabDisabled) return;
-    if (next === 'type' && !hasTypeArray) return;
-    setTab(next);
-  };
-
-  /** 탭 사이를 방향키·Home·End로 옮기고 바로 선택한다. */
-  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const enabledTabs = tabs.filter(item => !item.disabled);
-    if (enabledTabs.length === 0) return;
-
-    const currentIndex = enabledTabs.findIndex(
-      item => item.key === (tab as RightPanelTab)
+  if (isEdit) {
+    return (
+      <aside
+        id="editor-global-style-inspector"
+        aria-label="전체 스타일 상세 설정"
+        className={cn(
+          'mr-5 flex h-[810px] w-93.75 shrink-0 overflow-hidden rounded-lg border border-stroke-neutral bg-white shadow-edit min-[1540px]:mr-15',
+          category === 'ambient' ? 'max-h-[calc(100dvh-6rem)]' : 'max-h-[810px]'
+        )}
+      >
+        <div
+          key={category}
+          className="min-h-0 w-full overflow-x-hidden overflow-y-auto px-5 pt-1.5 pb-6 [scrollbar-color:#d4d4d8_transparent] [scrollbar-width:thin]"
+        >
+          <GlobalStyleDetails category={category} />
+        </div>
+      </aside>
     );
-    let nextIndex: number | null = null;
-
-    switch (event.key) {
-      case 'ArrowLeft':
-      case 'ArrowUp':
-        nextIndex =
-          (Math.max(currentIndex, 0) - 1 + enabledTabs.length) %
-          enabledTabs.length;
-        break;
-      case 'ArrowRight':
-      case 'ArrowDown':
-        nextIndex = (Math.max(currentIndex, 0) + 1) % enabledTabs.length;
-        break;
-      case 'Home':
-        nextIndex = 0;
-        break;
-      case 'End':
-        nextIndex = enabledTabs.length - 1;
-        break;
-      default:
-        return;
-    }
-
-    event.preventDefault();
-    const nextTab = enabledTabs[nextIndex];
-    selectTab(nextTab.key);
-    nextTab.ref.current?.focus();
-  };
+  }
 
   return (
     <div
-      className={`${selectedId !== 'mainPoster' && (!typeArray || typeArray.length === 0) ? 'invisible' : 'visible'} w-93.75 h-full max-h-[810px] mr-5 min-[1540px]:mr-15 flex flex-col gap-5`}
+      aria-hidden={!isVisible || undefined}
+      className={`${isVisible ? 'visible' : 'invisible'} w-93.75 h-full max-h-[810px] mr-5 min-[1540px]:mr-15 flex flex-col gap-5`}
     >
-      <div className="w-93.75 min-h-0 h-full flex-1 bg-white rounded-lg shadow-edit flex-center flex-col gap-2 px-5 ">
-        <div role="tablist" aria-label="블록 설정 보기" className="w-full h-11">
-          {tabs.map(item => {
-            const selected = tab === item.key;
-
-            return (
-              <button
-                key={item.key}
-                ref={item.ref}
-                type="button"
-                role="tab"
-                id={item.id}
-                aria-selected={selected}
-                aria-controls={tabPanelId}
-                tabIndex={selected ? 0 : -1}
-                disabled={item.disabled}
-                className={cn(
-                  `${item.width} h-11 select-none text-sm ${
-                    item.disabled
-                      ? 'cursor-not-allowed text-text-disabled'
-                      : 'cursor-pointer'
-                  } ${
-                    selected
-                      ? 'border-b font-semibold text-text-primary'
-                      : 'font-normal text-[#838383]'
-                  } transition-colors`,
-                  TAB_FOCUS_RING
-                )}
-                onClick={() => selectTab(item.key)}
-                onKeyDown={handleTabKeyDown}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div
-          id={tabPanelId}
-          role="tabpanel"
-          aria-labelledby={tab === 'poster' ? posterTabId : typeTabId}
-          className="w-full flex-1 min-h-0 flex flex-col"
-        >
+      <div className="w-93.75 min-h-0 h-full flex-1 bg-white rounded-lg shadow-edit flex-center flex-col px-5">
+        <div className="w-full flex-1 min-h-0 flex flex-col">
           <AnimatePresence mode="wait">
-            {tab === 'type' && typeArray && typeArray.length > 0 && (
+            {hasBlockDesign ? (
               <motion.div
                 key="type"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
-                className="w-full h-full flex flex-col"
+                className="w-full h-full min-h-0 flex flex-col pt-5"
               >
-                <TypePanel typeArray={typeArray} selectedId={selectedId} />
+                {mealMenu ? (
+                  <section
+                    aria-label="식사 메뉴 디자인"
+                    className="flex min-h-0 flex-1 flex-col"
+                  >
+                    <NavigationBar className="shrink-0">
+                      식사 메뉴 디자인
+                    </NavigationBar>
+                    <MealMenuDesignCards
+                      thumbnail
+                      className="min-h-0 flex-1 overflow-y-auto p-1.5 pb-5 [scrollbar-width:thin]"
+                      selectedStyle={
+                        resolveMealMenuStyle(
+                          'menuStyle' in mealMenu.props
+                            ? mealMenu.props.menuStyle
+                            : undefined
+                        ).id
+                      }
+                      onChoose={({ id, hasArtwork }) =>
+                        updateBlock<'mealMenu'>(mealMenu.id, {
+                          menuStyle: id,
+                          showCornerArt: hasArtwork,
+                        })
+                      }
+                    />
+                  </section>
+                ) : (
+                  <TypePanel typeArray={typeArray} selectedId={selectedId} />
+                )}
               </motion.div>
-            )}
-            {tab === 'poster' && (
+            ) : isPosterSelected ? (
               <motion.div
                 key="poster"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
-                className="w-full h-full flex flex-col"
+                className="w-full h-full min-h-0 flex flex-col pt-2"
               >
                 <PosterPanel />
               </motion.div>
-            )}
+            ) : null}
           </AnimatePresence>
         </div>
       </div>
     </div>
   );
 }
+
+function GlobalStyleDetails({ category }: { category: GlobalStyleCategory }) {
+  switch (category) {
+    case 'opening':
+      return <InvitationEffectsControls />;
+    case 'ambient':
+      return <AmbientStylePanel />;
+    case 'music':
+      return <Bgm />;
+    case 'scroll':
+      return <ScrollAnimationControls />;
+    default:
+      return <AppearanceStylePanel category={category} />;
+  }
+}
+
 export default RightPanel;

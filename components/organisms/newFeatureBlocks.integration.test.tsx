@@ -136,7 +136,7 @@ describe('신규 블록의 추가·저장 데이터·공개 화면 연결', () =
   });
 
   it('기본 배경 효과는 초대장을 가리지 않고 사용자가 선택한 경우에만 오프닝을 표시한다', () => {
-    const block = persisted('visualEffects', {});
+    const block = { component: 'visualEffects', props: {} };
     const view = render(
       <InvitationVisualEffects
         effects={resolveInvitationEffects(undefined, [block])}
@@ -254,12 +254,15 @@ describe('신규 블록의 추가·저장 데이터·공개 화면 연결', () =
   });
 
   it('저장한 배경 속도와 부드러움을 공개 효과와 오프닝에 함께 적용한다', () => {
-    const block = persisted('visualEffects', {
-      effect: 'petals',
-      effectSpeed: 0.5,
-      motionEasing: 'soft',
-      showEnvelopeIntro: true,
-    });
+    const block = {
+      component: 'visualEffects',
+      props: {
+        effect: 'petals',
+        effectSpeed: 0.5,
+        motionEasing: 'soft',
+        showEnvelopeIntro: true,
+      },
+    };
     const view = render(
       <InvitationVisualEffects
         effects={resolveInvitationEffects(undefined, [block])}

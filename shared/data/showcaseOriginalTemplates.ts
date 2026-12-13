@@ -156,6 +156,7 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
   ]),
   'showcase-58': original('wedding_16', ['Pretendard', '고운 바탕']),
   'showcase-64': original('seminar_12', ['Pretendard', '고운 바탕']),
+  'showcase-79': original('wedding_18', ['Cormorant Garamond', '고운 바탕']),
   'showcase-25': original('firstBirthday_03', ['고운 바탕', 'SUIT']),
   'showcase-26': original('firstBirthday_04', [
     'DM Serif Display',
@@ -189,6 +190,10 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
   'showcase-31': original('firstBirthday_09', ['SUIT', '고운 바탕']),
   'showcase-48': original('firstBirthday_10', ['고운 바탕', 'SUIT']),
   'showcase-63': original('firstBirthday_11', ['고운 바탕']),
+  'showcase-78': original('firstBirthday_12', [
+    '고운 바탕',
+    'Cormorant Garamond',
+  ]),
   'showcase-32': original('birthday_05', [
     'SUIT',
     'Anton',
@@ -235,9 +240,6 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
   'showcase-69': original('homeParty_04', ['Cormorant Garamond', 'Noto Serif KR']),
   'showcase-70': original('bridalShower_05', ['Cormorant Garamond', '고운 바탕']),
   'showcase-41': original('birthday_10', ['고운 바탕', 'SUIT']),
-  'showcase-42': original('birthday_11', ['고운 바탕', 'SUIT']),
-  'showcase-43': original('birthday_12', ['SUIT']),
-  'showcase-44': original('wedding_15', ['고운 바탕', 'SUIT']),
   'showcase-45': original('bridalShower_01', [
     'Cormorant Garamond',
     '고운 바탕',
@@ -256,6 +258,7 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
     'Prata',
   ]),
   'showcase-50': original('bridalShower_04', ['Pretendard', '고운 바탕']),
+  'showcase-77': original('bridalShower_06', ['Cormorant Garamond', '고운 바탕']),
   'showcase-51': original('seminar_10', ['Pretendard', 'Noto Serif KR']),
   'showcase-52': original('homeParty_01', [
     'Cormorant Garamond',

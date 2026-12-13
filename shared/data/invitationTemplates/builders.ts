@@ -1,6 +1,7 @@
 import type { EditorBlock } from '@/shared/types/block';
 
 import { buildShowcaseInvitation } from '../buildShowcaseInvitation';
+import { buildShowcaseBgmData } from '../showcaseBgm';
 import { getShowcaseInvitation } from '../showcaseInvitations';
 
 import { INVITATION_TEMPLATES } from './catalog';
@@ -56,6 +57,7 @@ export async function createInvitationTemplate(
     ...(bulkData.invitationEffects && {
       invitationEffects: bulkData.invitationEffects,
     }),
+    bgm: buildShowcaseBgmData(design.id),
     posterJson: { ...posterJson, openingTemplateType: template.type },
   };
 }

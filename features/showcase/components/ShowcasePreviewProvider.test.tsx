@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import ShowcasePreviewProvider, {
@@ -13,8 +13,8 @@ function SampleCard() {
       <button onClick={() => openPreview('showcase-22')}>
         민준이의 첫 초대 미리보기
       </button>
-      <button onClick={() => openPreview('showcase-44')}>
-        마지막 초대장 미리보기
+      <button onClick={() => openPreview('showcase-41')}>
+        생신 초대 미리보기
       </button>
     </>
   );
@@ -31,13 +31,13 @@ describe('초대장 카드 미리보기', () => {
   });
 
   it.each([
-    ['showcase-1', 'polaroid', '폴라로이드 인화'],
-    ['showcase-2', 'handwriting', '시그니처 손글씨'],
-    ['showcase-3', 'dreamBlur', '드림 블러'],
-    ['showcase-31', 'birthdayPost', '우편 초대장'],
+    ['showcase-1', '폴라로이드 인화'],
+    ['showcase-2', '시그니처 손글씨'],
+    ['showcase-3', '드림 블러'],
+    ['showcase-31', '우편 초대장'],
   ])(
-    '갤러리 %s에서 해당 초대장 오프닝을 추천한다',
-    async (id, opening, label) => {
+    '갤러리 %s에서 %s 오프닝을 추천한다',
+    async (id, label) => {
       const user = userEvent.setup();
       function OpenSample() {
         const openPreview = useShowcasePreview();
@@ -51,15 +51,60 @@ describe('초대장 카드 미리보기', () => {
 
       await user.click(screen.getByRole('button', { name: '초대장 미리보기' }));
 
-      expect(screen.getByRole('combobox', { name: '오프닝' })).toHaveValue(
-        opening
-      );
+      const trigger = screen.getByRole('combobox', { name: '오프닝' });
+      await user.click(trigger);
+      const menu = screen.getByRole('listbox', { name: '오프닝' });
       expect(
-        screen.getByRole('option', { name: `${label} · 추천` })
-      ).toHaveProperty('selected', true);
+        within(menu).getByRole('option', { name: `${label} · 추천` })
+      ).toHaveAttribute('aria-selected', 'true');
       expect(screen.getByRole('button', { name: '재생하기' })).toBeEnabled();
     }
   );
+
+  it('오프닝과 배경을 공용 드롭다운에서 변경하고 선택 표시를 유지한다', async () => {
+    const user = userEvent.setup();
+    render(
+      <ShowcasePreviewProvider>
+        <SampleCard />
+      </ShowcasePreviewProvider>
+    );
+    await user.click(
+      screen.getByRole('button', { name: '민준이의 첫 초대 미리보기' })
+    );
+
+    const opening = screen.getByRole('combobox', { name: '오프닝' });
+    await user.click(opening);
+    await user.click(
+      within(screen.getByRole('listbox', { name: '오프닝' })).getByRole(
+        'option',
+        { name: '없음' }
+      )
+    );
+    expect(opening).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: '재생하기' })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+
+    const background = screen.getByRole('combobox', { name: '배경' });
+    await user.click(background);
+    const menu = screen.getByRole('listbox', { name: '배경' });
+    expect(
+      within(menu).getByRole('option', { name: '템플릿 기본' })
+    ).toHaveAttribute('aria-selected', 'true');
+    const balloons = within(menu).getByRole('option', { name: '풍선' });
+    fireEvent.pointerMove(balloons);
+    expect(balloons).toHaveClass('bg-bg-sub');
+    await user.click(balloons);
+    expect(background).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(background);
+    expect(
+      within(screen.getByRole('listbox', { name: '배경' })).getByRole('option', {
+        name: '풍선',
+      })
+    ).toHaveAttribute('aria-selected', 'true');
+  });
 
   it('기존 카드에서 새 컬렉션으로 이동하고 첫 카드로 순환한다', async () => {
     const user = userEvent.setup();
@@ -92,12 +137,14 @@ describe('초대장 카드 미리보기', () => {
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('별빛반의 첫 무대', 'showcase-64');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
+    expectCurrentInvitation('정원에서, 오후 네 시', 'showcase-79');
+    await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('비단에 담은 첫돌', 'showcase-25');
     await user.click(screen.getByRole('button', { name: '미리보기 닫기' }));
     await user.click(
-      screen.getByRole('button', { name: '마지막 초대장 미리보기' })
+      screen.getByRole('button', { name: '생신 초대 미리보기' })
     );
-    expectCurrentInvitation('정갈한 혼례 초대', 'showcase-44');
+    expectCurrentInvitation('생신 꽃편지', 'showcase-41');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('샴페인 가든 브런치', 'showcase-45');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
@@ -106,6 +153,8 @@ describe('초대장 카드 미리보기', () => {
     expectCurrentInvitation('화이트 리본 티파티', 'showcase-47');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('포레 온실 브런치 샤워', 'showcase-50');
+    await user.click(screen.getByRole('button', { name: '다음 초대장' }));
+    expectCurrentInvitation('자정까지, 샴페인', 'showcase-77');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('빛이 머문 방', 'showcase-51');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));

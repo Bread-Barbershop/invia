@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
 import { EditorViewportBlockedContext } from '@/features/editor/EditorViewportBlockedContext';
+import DashboardNavigation from '@/features/session/components/DashboardNavigation';
 import FooterPolicyLink from '@/features/session/components/FooterPolicyLink';
 import HeaderPrivacyNoticeButton from '@/features/session/components/HeaderPrivacyNoticeButton';
 import HomeButton from '@/features/session/components/HomeButton';
@@ -45,11 +46,11 @@ function EditorDesktopNotice({
         style={{ backgroundImage: `url(${homeBackgroundImage.src})` }}
       />
 
-      <header className="relative flex h-14 items-center justify-between bg-transparent px-10">
-        <div className="flex h-full items-center gap-8">
-          <HomeButton />
+      <header className="relative z-30 flex h-14 items-center justify-between bg-transparent px-4 lg:px-10">
+        <div className="flex h-full items-center gap-2 lg:gap-8">
+          <HomeButton className="max-lg:px-0" />
 
-          <nav className="hidden h-full items-center gap-6 sm:flex">
+          <DashboardNavigation responsive>
             {DASHBOARD_SHELL_NAV_MENU.filter(menu => menu.href !== '/editor').map(
               menu => (
                 <Link
@@ -61,7 +62,7 @@ function EditorDesktopNotice({
                 </Link>
               )
             )}
-          </nav>
+          </DashboardNavigation>
         </div>
 
         <HeaderPrivacyNoticeButton />

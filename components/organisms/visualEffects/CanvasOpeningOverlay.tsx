@@ -76,6 +76,7 @@ export function CanvasOpeningOverlay({
       <Suspense fallback={null}>
         <CanvasOpening
           {...props}
+          contentRef={contentRef}
           onReady={handleReady}
           onComplete={onComplete}
         />

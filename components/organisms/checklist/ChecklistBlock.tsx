@@ -60,17 +60,17 @@ export function ChecklistBlock({
   return (
     <LeftEditorWrapper ariaLabel="체크리스트" className="gap-3">
       <NavigationBar>체크리스트 편집</NavigationBar>
-      <div className="flex w-full flex-col gap-3 py-2">
-        <label className="flex flex-col gap-1 text-sm text-text-primary">
+      <div className="flex w-full min-w-0 flex-col gap-3 py-2">
+        <label className="flex w-full min-w-0 flex-col gap-1 text-sm text-text-primary">
           제목
           <input
             value={blockInfo.props.title || ''}
             maxLength={CHECKLIST_LIMITS.title}
             onChange={event => updateBlock(id, { title: event.target.value })}
-            className="h-10 rounded-md border border-border-divider px-3 outline-none focus:border-primary"
+            className="h-10 w-full min-w-0 rounded-md border border-border-divider px-3 outline-none focus:border-primary"
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm text-text-primary">
+        <label className="flex w-full min-w-0 flex-col gap-1 text-sm text-text-primary">
           안내 문구
           <textarea
             value={blockInfo.props.description ?? ''}
@@ -80,14 +80,14 @@ export function ChecklistBlock({
               updateBlock(id, { description: event.target.value })
             }
             placeholder="체크리스트에 대한 짧은 안내를 적어 주세요."
-            className="resize-y rounded-md border border-border-divider p-3 text-sm outline-none focus:border-primary"
+            className="w-full min-w-0 resize-y rounded-md border border-border-divider p-3 text-sm outline-none focus:border-primary"
           />
         </label>
         <button
           type="button"
           aria-haspopup="dialog"
           onClick={() => setShowPresetConfirm(true)}
-          className="rounded-md border border-border-divider px-3 py-2 text-xs text-text-primary hover:bg-[#FAFAFB]"
+          className="w-full rounded-md border border-border-divider px-3 py-2 text-xs text-text-primary hover:bg-[#FAFAFB]"
         >
           {typeLabel} 준비물 예시 적용
         </button>
@@ -108,7 +108,7 @@ export function ChecklistBlock({
           <section
             key={item.id}
             aria-labelledby={`${id}-checklist-${item.id}`}
-            className="flex flex-col gap-2 rounded-lg border border-border-divider p-3"
+            className="flex w-full min-w-0 flex-col gap-2 rounded-lg border border-border-divider p-3"
           >
             <div className="flex items-center justify-between">
               <h4
@@ -130,7 +130,7 @@ export function ChecklistBlock({
                 <X size={14} />
               </button>
             </div>
-            <label className="flex flex-col gap-1 text-xs text-text-secondary">
+            <label className="flex w-full min-w-0 flex-col gap-1 text-xs text-text-secondary">
               항목
               <input
                 value={item.label}
@@ -139,10 +139,10 @@ export function ChecklistBlock({
                   changeItem(item.id, 'label', event.target.value)
                 }
                 placeholder="예: 초대장 링크 저장"
-                className="h-9 w-full rounded-md border border-border-divider px-2 text-sm text-text-primary outline-none focus:border-primary"
+                className="h-9 w-full min-w-0 rounded-md border border-border-divider px-2 text-sm text-text-primary outline-none focus:border-primary"
               />
             </label>
-            <label className="flex flex-col gap-1 text-xs text-text-secondary">
+            <label className="flex w-full min-w-0 flex-col gap-1 text-xs text-text-secondary">
               설명 (선택)
               <input
                 value={item.note}
@@ -151,7 +151,7 @@ export function ChecklistBlock({
                   changeItem(item.id, 'note', event.target.value)
                 }
                 placeholder="예: 당일 입장할 때 필요해요."
-                className="h-9 w-full rounded-md border border-border-divider px-2 text-sm text-text-primary outline-none focus:border-primary"
+                className="h-9 w-full min-w-0 rounded-md border border-border-divider px-2 text-sm text-text-primary outline-none focus:border-primary"
               />
             </label>
           </section>
@@ -162,7 +162,7 @@ export function ChecklistBlock({
           onClick={() =>
             updateBlock(id, { items: [...items, createChecklistItem()] })
           }
-          className="rounded-md border border-border-divider px-3 py-2 text-sm text-text-primary hover:bg-[#FAFAFB] disabled:opacity-40"
+          className="w-full rounded-md border border-border-divider px-3 py-2 text-sm text-text-primary hover:bg-[#FAFAFB] disabled:opacity-40"
         >
           + 항목 추가
         </button>

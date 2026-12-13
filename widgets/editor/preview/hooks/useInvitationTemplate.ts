@@ -21,6 +21,7 @@ const CANVAS_OBJECT_PROPERTIES = [
   'filters',
   'id',
   'name',
+  'stickerId',
   'isLocked',
   'lockMovementX',
   'lockMovementY',
@@ -314,6 +315,7 @@ export function useInvitationTemplate({
               activeTab: null,
               isEdit: false,
               isDirty: true,
+              hasUnreplayedChanges: true,
             };
           });
           success(`${template.name} 표지를 적용했습니다.`);
@@ -338,6 +340,7 @@ export function useInvitationTemplate({
           scrollAnimation: prepared.scrollAnimation ?? DEFAULT_SCROLL_ANIMATION,
           invitationEffects: prepared.invitationEffects,
           invitationEffectsReplay: 0,
+          hasUnreplayedChanges: true,
           images: state.images.filter(image => !removedImageIds.has(image.id)),
           selectedId: 'mainPoster',
           activeTab: null,

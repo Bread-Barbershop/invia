@@ -1,14 +1,11 @@
-import { ArrowLeft, Check, X } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import { useState } from 'react';
 
 import {
   DEFAULT_MEAL_MENU_STYLE,
-  MEAL_MENU_STYLES,
   type MealMenuStyle,
 } from '@/components/organisms/mealMenu/mealMenuContent';
-import { MealMenuPreview } from '@/components/organisms/mealMenu/MealMenuPreview';
-import { cn } from '@/shared/utils/cn';
-import { createDefaultProps } from '@/shared/utils/createDefaultProps';
+import { MealMenuDesignCards } from '@/components/organisms/mealMenu/MealMenuDesignCards';
 
 interface Props {
   onBack: () => void;
@@ -24,8 +21,6 @@ export default function MealMenuTemplatePicker({
   const [selectedStyle, setSelectedStyle] = useState<MealMenuStyle>(
     DEFAULT_MEAL_MENU_STYLE
   );
-  const [sample] = useState(() => createDefaultProps('mealMenu'));
-
   return (
     <>
       <header className="flex shrink-0 items-start justify-between gap-4 px-6 pt-6 sm:px-7">
@@ -55,57 +50,11 @@ export default function MealMenuTemplatePicker({
           <X size={18} aria-hidden="true" />
         </button>
       </header>
-      <div className="grid min-h-0 flex-1 grid-cols-2 content-start gap-3 overflow-y-auto px-6 py-3 sm:px-7 lg:grid-cols-4">
-        {MEAL_MENU_STYLES.map(style => {
-          const selected = style.id === selectedStyle;
-          return (
-            <div
-              key={style.id}
-              className={cn(
-                'relative flex min-w-0 flex-col gap-3 rounded-xl border bg-white p-2.5 transition-colors',
-                selected
-                  ? 'border-neutral-900 ring-1 ring-neutral-900'
-                  : 'border-neutral-200 hover:border-neutral-500'
-              )}
-            >
-              <div className="min-w-0 flex-1" aria-hidden="true">
-                <MealMenuPreview
-                  compact
-                  blockInfo={{
-                    id: style.id,
-                    component: 'mealMenu',
-                    type: 'etc',
-                    props: { ...sample, menuStyle: style.id },
-                  }}
-                />
-              </div>
-              <div className="px-1 pb-1">
-                <p className="text-sm font-semibold text-neutral-900">
-                  {style.name}
-                </p>
-                <p className="mt-1 min-h-10 break-keep text-xs leading-relaxed text-neutral-600">
-                  {style.description}
-                </p>
-              </div>
-              {selected && (
-                <span
-                  aria-hidden="true"
-                  className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-neutral-900 text-white"
-                >
-                  <Check size={14} strokeWidth={2.5} />
-                </span>
-              )}
-              <button
-                type="button"
-                aria-label={`${style.name} 선택`}
-                aria-pressed={selected}
-                className="absolute inset-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                onClick={() => setSelectedStyle(style.id)}
-              />
-            </div>
-          );
-        })}
-      </div>
+      <MealMenuDesignCards
+        className="min-h-0 flex-1 overflow-y-auto px-6 py-3 sm:px-7 lg:grid-cols-4"
+        selectedStyle={selectedStyle}
+        onChoose={style => setSelectedStyle(style.id)}
+      />
       <footer className="flex shrink-0 justify-end border-t border-neutral-200 px-6 py-4 sm:px-7">
         <button
           type="button"

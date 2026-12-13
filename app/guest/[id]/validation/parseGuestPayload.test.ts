@@ -3,6 +3,7 @@
  */
 
 import { parseGuestPayload } from '@/app/guest/[id]/validation/parseGuestPayload';
+import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
 
 const bulkData = {
   backgroundColor: '#ffffff',
@@ -42,6 +43,85 @@ const basePayload = {
 };
 
 describe('parseGuestPayload', () => {
+  it('기존 효과 블록을 본문에서 빼고 입자 조합과 봉투 움직임을 공통 설정으로 유지한다', () => {
+    const blocks = [
+      {
+        id: 'petals',
+        type: 'wedding',
+        component: 'visualEffects',
+        props: {
+          effect: 'petals',
+          effectSpeed: 0.5,
+          motionEasing: 'soft',
+          showEnvelopeIntro: true,
+        },
+      },
+      {
+        id: 'snow',
+        type: 'wedding',
+        component: 'visualEffects',
+        props: { effect: 'snow', effectSpeed: 2 },
+      },
+      { id: 'greeting', type: 'wedding', component: 'greeting', props: {} },
+    ];
+    const result = parseGuestPayload({ ...basePayload, blocks });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.warnings).toEqual([]);
+    expect(result.payload.blocks.map(({ id }) => id)).toEqual(['greeting']);
+    const effects = resolveInvitationEffects(
+      result.payload.bulkData.invitationEffects,
+      result.payload.blocks
+    );
+    expect(effects).toMatchObject({
+      opening: 'envelope',
+      openingMotion: { speed: 0.5, easing: 'ease-in-out' },
+      ambientScope: 'screen',
+      ambient: [{ effect: 'petals', speed: 0.5 }, { effect: 'snow', speed: 2 }],
+    });
+    expect(parseGuestPayload(result.payload)).toEqual(result);
+  });
+
+  it.each([undefined, null, 'honey-in-blue'])(
+    '초대장 음악 설정 %s의 우선순위에 맞춰 기존 음악 블록을 변환한다',
+    selectedBgmId => {
+      const result = parseGuestPayload({
+        ...basePayload,
+        bgm:
+          selectedBgmId === undefined
+            ? undefined
+            : { ...basePayload.bgm, selectedBgmId },
+        blocks: [
+          {
+            id: 'legacy-music',
+            type: 'wedding',
+            component: 'bgm',
+            props: {
+              selectedBgmId: 'quiet-step-to-forever',
+              isLoop: true,
+              volume: 0.6,
+            },
+          },
+          { id: 'greeting', type: 'wedding', component: 'greeting', props: {} },
+        ],
+      });
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.payload.blocks.map(({ id }) => id)).toEqual(['greeting']);
+      expect(result.payload.bgm).toMatchObject(
+        selectedBgmId === undefined
+          ? {
+              selectedBgmId: 'quiet-step-to-forever',
+              isLoop: true,
+              volume: 0.6,
+            }
+          : { selectedBgmId, isLoop: false, volume: 0.2 }
+      );
+      expect(result.warnings).toEqual([]);
+    }
+  );
+
   it('공식 표지 행사 종류와 공개 우표 오프닝의 수동 영역을 복원한다', () => {
     const openingStampCrop = { x: 0.1, y: 0.2, width: 0.4, height: 0.1 };
     const result = parseGuestPayload({
@@ -126,12 +206,82 @@ describe('parseGuestPayload', () => {
 
     expect(result.warnings).toEqual([]);
     expect(result.payload.bulkData.isZoom).toBe(false);
+    expect(result.payload.bulkData.allowLargeText).toBe(true);
+    expect(result.payload.bulkData).not.toHaveProperty('invitationPrivacy');
     expect(result.payload.blocks).toHaveLength(1);
     expect(result.payload.blocks[0].props).toMatchObject({
       title: '초대합니다',
       checkedSubTitle: true,
       subTitle: 'INVITATION',
     });
+  });
+
+  it.each([
+    ['2027-02-03', '2027-01-02T12:00', '2027-02-03'],
+    ['2027-02-30', '2027-01-02T12:00', '2027-01-02'],
+    [undefined, '2027-01-02T25:00', ''],
+  ])(
+    '자동 종료일을 저장된 캘린더 %s와 카운트다운 %s에서 계산한다',
+    (date, eventDateTime, eventDate) => {
+      const invitationPrivacy = {
+        enabled: true,
+        eventDate: '',
+        fields: ['name'],
+      };
+      const result = parseGuestPayload({
+        ...basePayload,
+        bulkData: { ...bulkData, allowLargeText: false, invitationPrivacy },
+        blocks: [
+          {
+            id: 'countdown',
+            type: 'wedding',
+            component: 'countdown',
+            props: { eventDateTime },
+          },
+          {
+            id: 'calendar',
+            type: 'wedding',
+            component: 'calendar',
+            props: { date },
+          },
+        ],
+      });
+
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.payload.bulkData.allowLargeText).toBe(false);
+      expect(result.payload.bulkData.invitationPrivacy).toEqual({
+        ...invitationPrivacy,
+        eventDate,
+      });
+      expect(invitationPrivacy.eventDate).toBe('');
+    }
+  );
+
+  it('캘린더 날짜를 변경해도 수동 종료일과 선택한 가림 항목을 유지한다', () => {
+    const invitationPrivacy = {
+      enabled: true,
+      eventDate: '2027-01-02',
+      fields: ['media'],
+    };
+    const result = parseGuestPayload({
+      ...basePayload,
+      bulkData: { ...bulkData, invitationPrivacy },
+      blocks: [
+        {
+          id: 'calendar',
+          type: 'wedding',
+          component: 'calendar',
+          props: { date: '2027-02-03' },
+        },
+      ],
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.payload.bulkData.invitationPrivacy).toEqual(
+      invitationPrivacy
+    );
   });
 
   it('이전 초대장에 저장되지 않은 배경 질감 필드를 생략한다', () => {
@@ -210,17 +360,13 @@ describe('parseGuestPayload', () => {
     });
   });
 
-  it('최상위 bgm 구조가 잘못되면 실패한다', () => {
-    expect(
-      parseGuestPayload({
-        ...basePayload,
-        bgm: {
-          selectedBgmId: null,
-        },
-      })
-    ).toEqual({
-      ok: false,
-      reason: 'invalid_bgm',
-    });
-  });
+  it.each([{}, { selectedBgmId: null }])(
+    '최상위 bgm 구조 %j가 불완전하면 실패한다',
+    bgm => {
+      expect(parseGuestPayload({ ...basePayload, bgm })).toEqual({
+        ok: false,
+        reason: 'invalid_bgm',
+      });
+    }
+  );
 });

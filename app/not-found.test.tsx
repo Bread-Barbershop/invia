@@ -72,11 +72,11 @@ it('404 헤더 메뉴는 다른 화면과 같은 내비게이션을 보여준다
   expect(header).toHaveTextContent('FAQ');
 });
 
-it('404 헤더에서도 로그인 상태에 따라 Supporters·Login으로 이동할 수 있다', () => {
+it('404 헤더는 Supporters를 표시하지 않고 로그인 상태에 따라 Login을 제공한다', () => {
   render(<NotFound />);
 
   const header = screen.getByRole('banner');
-  expect(header).toHaveTextContent('Supporters');
+  expect(header).not.toHaveTextContent('Supporters');
   expect(
     screen.getByRole('button', { name: 'Login' })
   ).toBeInTheDocument();

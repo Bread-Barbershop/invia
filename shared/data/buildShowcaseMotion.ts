@@ -10,7 +10,7 @@ import type {
 import type { SectionStyle } from './sectionStyles';
 import type { ShowcaseInvitation } from './showcaseInvitations';
 
-// 템플릿 자체가 가진 성격(행사 종류·카드 스타일·계절·큰 글씨·블록 구성)에서
+// 템플릿 자체가 가진 성격(행사 종류·카드 스타일·계절·블록 구성)에서
 // 등장 모션과 배경 효과를 정한다. 쇼케이스 목록에 이름을 하나씩 적는 대신
 // 규칙으로 배정하므로, 앞으로 추가되는 템플릿도 같은 기준으로 자동 적용된다.
 export type ShowcaseMotion = {
@@ -44,12 +44,22 @@ function seasonOf(date: string): Season {
 
 // 행사 종류 × 카드 스타일. 같은 종류라도 종이 카드는 천천히 잦아들고,
 // 라운드·아웃라인 카드는 조금 더 또렷하게 열리도록 결을 나눈다.
-// 새 카테고리가 추가되어도 빌드가 깨지지 않도록 표에 없는 종류는
+// 표에 없는 행사 종류와 카드 스타일은
 // 아래 기본값으로 부드럽게 올라오게 한다.
+const SHOWCASE_SCROLL_STYLES = [
+  'plain',
+  'paper',
+  'rounded',
+  'outlined',
+] as const satisfies readonly SectionStyle[];
+
 const SCROLL_BY_TYPE_AND_STYLE: Partial<
   Record<
     ShowcaseInvitation['type'],
-    Record<SectionStyle, Omit<ScrollAnimationSettings, 'triggerMode'>>
+    Record<
+      (typeof SHOWCASE_SCROLL_STYLES)[number],
+      Omit<ScrollAnimationSettings, 'triggerMode'>
+    >
   >
 > = {
   wedding: {
@@ -211,14 +221,6 @@ const SCROLL_BY_TYPE_AND_STYLE: Partial<
   },
 };
 
-// 큰 글씨를 쓰는 초대장(칠순·팔순·전통 혼례)은 글자를 읽는 데 방해가 되지 않도록
-// 움직임을 확대·이동 없이 밝기만 바꾸는 페이드로 낮춘다.
-const LARGE_PRINT_MOTION: Omit<ScrollAnimationSettings, 'triggerMode'> = {
-  animationType: 'fade',
-  animationDurationMs: 900,
-  animationEasing: 'soft',
-};
-
 // 표에 아직 없는 새 행사 종류가 들어와도 모션이 꺼지지 않게 하는 기본값.
 const FALLBACK_MOTION: Omit<ScrollAnimationSettings, 'triggerMode'> = {
   animationType: 'fade-up',
@@ -268,6 +270,10 @@ const AMBIENT_OVERRIDES: Record<string, AmbientEffect | 'none'> = {
   'showcase-53': 'bokeh',
   'showcase-49': 'bokeh',
   'showcase-25': 'none',
+  // 밤의 샴페인은 조명 빛망울, 봄 마당 두 편은 꽃잎.
+  'showcase-77': 'bokeh',
+  'showcase-78': 'petals',
+  'showcase-79': 'petals',
 };
 
 // 카드 스타일이 종이·테두리인 템플릿은 사진과 인터뷰를 양옆에서 모으는
@@ -278,9 +284,6 @@ function blockEntranceFor(
   design: ShowcaseInvitation,
   component: string
 ): BlockEntrance | undefined {
-  // 큰 글씨 초대장은 섹션마다 다른 움직임을 주지 않고 하나의 결로 읽게 한다.
-  if (design.largePrint) return undefined;
-
   switch (component) {
     case 'countdown':
       return 'zoom-in';
@@ -319,19 +322,21 @@ function blockEntranceFor(
 export function buildShowcaseMotion(
   design: ShowcaseInvitation
 ): ShowcaseMotion {
-  const base = design.largePrint
-    ? LARGE_PRINT_MOTION
-    : (SCROLL_BY_TYPE_AND_STYLE[design.type]?.[design.sectionStyle] ??
-      FALLBACK_MOTION);
+  const scrollStyle = SHOWCASE_SCROLL_STYLES.find(
+    style => style === design.sectionStyle
+  );
+  const base =
+    scrollStyle && SCROLL_BY_TYPE_AND_STYLE[design.type]?.[scrollStyle];
   const scrollAnimation: ScrollAnimationSettings = {
-    ...base,
-    triggerMode: REPEAT_ENTRANCE_IDS.has(design.id) ? 'down-repeat' : 'down-only',
+    ...(base ?? FALLBACK_MOTION),
+    triggerMode: REPEAT_ENTRANCE_IDS.has(design.id)
+      ? 'down-repeat'
+      : 'down-only',
   };
 
-  const ambient = design.largePrint
-    ? 'none'
-    : (AMBIENT_OVERRIDES[design.id] ??
-      defaultAmbientEffect(design.type, seasonOf(design.date)));
+  const ambient =
+    AMBIENT_OVERRIDES[design.id] ??
+    defaultAmbientEffect(design.type, seasonOf(design.date));
 
   const blockEntrances: Partial<Record<string, BlockEntrance>> = {};
   for (const component of new Set(

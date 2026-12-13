@@ -14,7 +14,6 @@ import userEvent from '@testing-library/user-event';
 import { useInitData } from '@/app/editor/[id]/hooks/useInitData';
 import type { SavedData } from '@/app/editor/[id]/types/savedata';
 import GuestRenderer from '@/app/guest/[id]/components/GuestRenderer';
-import { EditorBgmPlayerProvider } from '@/components/organisms/bgm/context/EditorBgmPlayerContext';
 import calendarStyles from '@/components/organisms/calendar/calendarPreview.module.css';
 import InvitationChapter from '@/components/organisms/invitation-chapter/InvitationChapter';
 import {
@@ -26,7 +25,7 @@ import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 
 import LeftPanel from '../LeftPanel';
 
-import BulkEdit from './BulkEdit';
+import { AppearanceStylePanel } from './AppearanceStylePanel';
 import Edit from './Edit';
 
 jest.mock('@/shared/assets/icons/sectionArrow.svg', () => () => null);
@@ -63,15 +62,77 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
   beforeEach(() => useEditorStore.getState().reset());
   afterEach(() => act(() => useEditorStore.getState().reset()));
 
-  it('전체 스타일에서 기본 카드 스타일 뒤에 초대장 연출을 표시한다', () => {
-    render(<BulkEdit />);
+  it.each([
+    ['아치 카드', 'arch'],
+    ['클래식 프레임', 'classic'],
+    ['스티치 카드', 'dashed'],
+    ['티켓 카드', 'ticket'],
+    ['접힌 모서리', 'fold'],
+  ])(
+    '%s를 기본 카드로 선택하면 저장한 게스트 화면에서 복원한다',
+    async (label, value) => {
+      const user = userEvent.setup();
+      useEditorStore
+        .getState()
+        .addBlock('wedding', 'greeting', 'styled-greeting', {
+          title: '새 카드 인사말',
+        });
+      render(<AppearanceStylePanel category="cardStyle" />);
+      const choices = within(
+        screen.getByRole('group', { name: '카드 스타일' })
+      );
+      expect(choices.getAllByRole('button')).toHaveLength(9);
 
-    const cardStyle = screen.getByText('기본 카드 스타일');
-    const effects = screen.getByText('초대장 연출');
+      const tile = choices.getByRole('button', { name: label });
+      tile.focus();
+      await user.keyboard('{Enter}');
+      expect(tile).toHaveAttribute('aria-pressed', 'true');
 
-    expect(cardStyle.compareDocumentPosition(effects)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING
+      const preview = createPreviewSnapshot('data:image/png;base64,test');
+      const restored = parsePreviewSnapshot(
+        JSON.parse(JSON.stringify(preview.snapshot))
+      );
+      preview.dispose();
+      if (!restored) throw new Error('미리보기 설정을 복원할 수 없습니다.');
+      expect(restored.payload.bulkData.sectionStyle).toBe(value);
+
+      render(<GuestRenderer {...restored.payload} />);
+      expect(
+        screen.getByText('새 카드 인사말').closest('[data-section-style]')
+      ).toHaveAttribute('data-section-style', value);
+    }
+  );
+
+  it('구형 블록의 프리셋 기본값을 표시하고 해제하면 직접 설정한 카드를 복원한다', async () => {
+    const user = userEvent.setup();
+    const editor = useEditorStore.getState();
+    editor.addBlock('wedding', 'greeting', 'legacy-greeting', {
+      collectionStyle: 'showcase-18',
+    });
+    editor.setSectionStyle('ticket');
+    editor.setStylePresetId('modern');
+    render(<AppearanceStylePanel category="cardStyle" />);
+    const choices = within(screen.getByRole('group', { name: '카드 스타일' }));
+
+    expect(
+      screen.getByText('저장된 블록의 카드 모양을 유지해요.', { exact: false })
+    ).toBeVisible();
+    expect(choices.getByRole('button', { name: '기본' })).toBeDisabled();
+    expect(choices.getByRole('button', { name: '티켓 카드' })).toHaveAttribute(
+      'aria-pressed',
+      'false'
     );
+
+    await user.click(
+      screen.getByRole('button', { name: '프리셋 없음으로 전환' })
+    );
+    const unlocked = within(screen.getByRole('group', { name: '카드 스타일' }));
+    expect(unlocked.getByRole('button', { name: '티켓 카드' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await user.click(unlocked.getByRole('button', { name: '기본' }));
+    expect(useEditorStore.getState().sectionStyle).toBe('plain');
   });
 
   it('공지사항 편집에서 카드, 등장 효과, 제목 색상과 초기화를 키보드 순서대로 편집한다', async () => {
@@ -100,12 +161,12 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     expect(effect).toBeVisible();
     expect(color).toBeVisible();
     expect(reset).toBeVisible();
-    expect(detail.getByText('블록 카드 스타일', { selector: 'label' })).toHaveClass(
-      'text-sm font-normal text-text-secondary'
-    );
-    expect(detail.getByText('블록 등장 효과', { selector: 'label' })).toHaveClass(
-      'text-sm font-normal text-text-secondary'
-    );
+    expect(
+      detail.getByText('블록 카드 스타일', { selector: 'label' })
+    ).toHaveClass('text-sm font-normal text-text-secondary');
+    expect(
+      detail.getByText('블록 등장 효과', { selector: 'label' })
+    ).toHaveClass('text-sm font-normal text-text-secondary');
     expect(
       screen.queryByRole('button', { name: '카드 디자인 · 등장 효과' })
     ).toBeNull();
@@ -160,20 +221,12 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
 
   it('포스터, 공유 썸네일, 초대장 전체 효과와 비활성 방명록에는 개별 설정을 표시하지 않는다', () => {
     const editor = useEditorStore.getState();
-    editor.addBlock('wedding', 'bgm', 'music');
-    editor.addBlock('wedding', 'visualEffects', 'effects');
     editor.addBlock('wedding', 'guestbook', 'guestbook');
-    render(
-      <EditorBgmPlayerProvider>
-        <Edit />
-      </EditorBgmPlayerProvider>
-    );
+    render(<Edit />);
 
     for (const [id, copy] of [
       ['mainPoster', '포스터 편집 패널'],
       ['shareUrl', '공유 썸네일'],
-      ['music', '배경 음악 편집 페이지'],
-      ['effects', '배경 · 오프닝 효과'],
       [
         'guestbook',
         '방명록은 현재 사용할 수 없습니다. 다른 페이지를 선택해 주세요.',
@@ -189,6 +242,19 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
         screen.queryByRole('combobox', { name: '블록 등장 효과' })
       ).toBeNull();
     }
+  });
+
+  it('이전 배경음악 블록이 선택돼 있어도 블록 편집기를 표시하지 않는다', () => {
+    useEditorStore.setState({
+      block: [
+        { id: 'legacy-bgm', type: 'wedding', component: 'bgm', props: {} },
+      ],
+      selectedId: 'legacy-bgm',
+    });
+    render(<Edit />);
+
+    expect(screen.getByText('가운데에서 포스터를 선택해 주세요')).toBeVisible();
+    expect(screen.queryByRole('region', { name: '배경 음악' })).toBeNull();
   });
 
   it('새 블록에 초대장 스타일을 적용하고 개별 변경과 상속 복원을 저장 전 미리보기에 반영한다', async () => {
@@ -215,33 +281,34 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     });
     const controls = render(
       <>
-        <BulkEdit />
+        <AppearanceStylePanel category="cardStyle" />
         <Edit />
       </>
     );
-    const defaultStyle = screen.getByRole('combobox', {
-      name: '기본 카드 스타일',
-    });
+    const defaultStyle = within(
+      screen.getByRole('group', { name: '카드 스타일' })
+    );
     const blockStyle = screen.getByRole('combobox', {
       name: '블록 카드 스타일',
     });
-    expect(defaultStyle).toHaveTextContent('종이 카드');
+    expect(
+      defaultStyle.getByRole('button', { name: '종이 카드' })
+    ).toHaveAttribute('aria-pressed', 'true');
     expect(blockStyle).toHaveTextContent('초대장 스타일 따르기');
 
-    fireEvent.click(defaultStyle);
-    fireEvent.click(screen.getByRole('option', { name: '라운드 카드' }));
+    fireEvent.click(defaultStyle.getByRole('button', { name: '아치 카드' }));
     const inherited = createPreviewSnapshot('data:image/png;base64,test');
     const guest = render(<GuestRenderer {...inherited.snapshot.payload} />);
     const invitation = within(guest.container);
     expect(
       invitation.getByText('추가한 질문').closest('[data-section-style]')
-    ).toHaveAttribute('data-section-style', 'rounded');
+    ).toHaveAttribute('data-section-style', 'arch');
     expect(
       invitation.getByText('네, 같은 편집기를 사용합니다.')
     ).toBeInTheDocument();
 
     fireEvent.click(blockStyle);
-    fireEvent.click(screen.getByRole('option', { name: '테두리 카드' }));
+    fireEvent.click(screen.getByRole('option', { name: '접힌 모서리' }));
     const custom = createPreviewSnapshot('data:image/png;base64,test');
     const restored = parsePreviewSnapshot(
       JSON.parse(JSON.stringify(custom.snapshot))
@@ -250,16 +317,18 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     guest.rerender(<GuestRenderer {...restored!.payload} />);
     expect(
       invitation.getByText('추가한 질문').closest('[data-section-style]')
-    ).toHaveAttribute('data-section-style', 'outlined');
-    expect(restored!.payload.bulkData.sectionStyle).toBe('rounded');
+    ).toHaveAttribute('data-section-style', 'fold');
+    expect(restored!.payload.bulkData.sectionStyle).toBe('arch');
 
     fireEvent.click(blockStyle);
-    fireEvent.click(screen.getByRole('option', { name: '초대장 스타일 따르기' }));
+    fireEvent.click(
+      screen.getByRole('option', { name: '초대장 스타일 따르기' })
+    );
     const reset = createPreviewSnapshot('data:image/png;base64,test');
     guest.rerender(<GuestRenderer {...reset.snapshot.payload} />);
     expect(
       invitation.getByText('추가한 질문').closest('[data-section-style]')
-    ).toHaveAttribute('data-section-style', 'rounded');
+    ).toHaveAttribute('data-section-style', 'arch');
     inherited.dispose();
     custom.dispose();
     reset.dispose();

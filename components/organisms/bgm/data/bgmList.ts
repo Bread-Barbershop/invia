@@ -54,4 +54,52 @@ export const BGM_LIST: BgmItem[] = [
     duration: '02:54',
     src: '/audio/Toward Tomorrow.mp3',
   },
+  {
+    id: 'where-the-vows-bloom',
+    title: 'Where the Vows Bloom',
+    duration: '01:59',
+    src: '/audio/Where the Vows Bloom.mp3',
+  },
+  {
+    id: 'little-star-parade',
+    title: 'Little Star Parade',
+    duration: '01:54',
+    src: '/audio/Little Star Parade.mp3',
+  },
+  {
+    id: 'warm-hands-long-table',
+    title: 'Warm Hands, Long Table',
+    duration: '02:05',
+    src: '/audio/Warm Hands, Long Table.mp3',
+  },
+  {
+    id: 'slow-afternoon-light',
+    title: 'Slow Afternoon Light',
+    duration: '01:59',
+    src: '/audio/Slow Afternoon Light.mp3',
+  },
+  {
+    id: 'lemonade-swing',
+    title: 'Lemonade Swing',
+    duration: '01:57',
+    src: '/audio/Lemonade Swing.mp3',
+  },
+  {
+    id: 'december-music-box',
+    title: 'December Music Box',
+    duration: '01:59',
+    src: '/audio/December Music Box.mp3',
+  },
+  {
+    id: 'quiet-signal',
+    title: 'Quiet Signal',
+    duration: '01:58',
+    src: '/audio/Quiet Signal.mp3',
+  },
+  {
+    id: 'tea-for-two-gently',
+    title: 'Tea for Two, Gently',
+    duration: '02:01',
+    src: '/audio/Tea for Two, Gently.mp3',
+  },
 ];

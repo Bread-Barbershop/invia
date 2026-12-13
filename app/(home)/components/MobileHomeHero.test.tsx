@@ -1,4 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { track } from '@vercel/analytics';
 
 import MobileHomeHero from './MobileHomeHero';
@@ -97,7 +103,7 @@ describe('모바일 홈 첫 화면 CTA (P3)', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('보조 행동을 누르면 PC 이용 안내가 열린다', () => {
+  it('보조 행동으로 열린 PC 이용 안내를 닫는다', async () => {
     render(<MobileHomeHero />);
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -113,6 +119,12 @@ describe('모바일 홈 첫 화면 CTA (P3)', () => {
       /브라우저 창의 너비가 1340px 이상/
     );
     expect(guide).toHaveTextContent(/창을 최대화해 주세요/);
+    const closeButton = within(guide).getByRole('button', { name: '알겠어요' });
+    expect(closeButton).toBeInTheDocument();
+    fireEvent.click(closeButton);
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
   });
 
   it('주 행동은 PC 안내 모달을 열지 않는다', () => {

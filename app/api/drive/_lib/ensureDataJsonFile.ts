@@ -3,7 +3,9 @@
 import { DriveHttpError } from '@/app/api/drive/_lib/ensureWorkspace';
 import { googleFetch } from '@/app/api/drive/_lib/googleFetch';
 import { DEFAULT_SCROLL_ANIMATION } from '@/components/molecules/scroll-fade-in/animationConfig';
+import { DEFAULT_INVITATION_SETTINGS } from '@/shared/data/defaultInvitationSettings';
 import { BODY_BULK_DATA, TITLE_BULK_DATA } from '@/shared/data/sample/bulkData';
+import { DEFAULT_INVITATION_BGM } from '@/shared/utils/invitationBgm';
 import { createDefaultShareUrlState } from '@/shared/utils/shareUrlDefaults';
 
 import { escapeDriveQueryValue } from './escapeQueryValue';
@@ -29,19 +31,12 @@ const DEFAULT_DATA_JSON_PAYLOAD = {
     backgroundColor: '#FFFFFF',
     titleData: TITLE_BULK_DATA,
     bodyData: BODY_BULK_DATA,
-    isZoom: false,
+    ...DEFAULT_INVITATION_SETTINGS,
     scrollAnimation: DEFAULT_SCROLL_ANIMATION,
   },
   blocks: [],
   shareUrl: createDefaultShareUrlState(),
-  bgm: {
-    selectedBgmId: null,
-    isLoop: false,
-    volume: 0.2,
-    userBgmTitle: null,
-    userBgmDuration: null,
-    userBgmFileId: null,
-  },
+  bgm: DEFAULT_INVITATION_BGM,
   mainPoster: {
     version: '7.1.0',
     objects: [],

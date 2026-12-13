@@ -301,6 +301,8 @@ export const useInvitationUpload = (
         titleData: editorData.titleData,
         bodyData: editorData.bodyData,
         isZoom: editorData.isZoom,
+        allowLargeText: editorData.allowLargeText,
+        // 빈 종료일은 저장된 일정에서 자동으로 계산한다.
         invitationPrivacy: editorData.invitationPrivacy,
         scrollAnimation: editorData.scrollAnimation,
         invitationEffects: normalizeInvitationEffects(
@@ -348,7 +350,13 @@ export const useInvitationUpload = (
       });
       const savedInvitation = await applySaveResult(saveResult, allTasks);
       if (newInvitationDraftKey) await clearEditorDraft(newInvitationDraftKey);
-      if (useBgmStore.getState().userFile === userFile) {
+      const currentBgm = useBgmStore.getState();
+      if (
+        currentBgm.userFile === userFile &&
+        currentBgm.selectedBgmId === selectedBgmId &&
+        currentBgm.isLoop === isLoop &&
+        currentBgm.volume === volume
+      ) {
         useEditorStore.getState().setIsDirty(false);
       }
 
