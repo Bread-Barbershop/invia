@@ -4,7 +4,7 @@ import type { InviteListItem } from '@/app/dashboard/types';
 import { formatInvitationCreatedDate } from '@/app/dashboard/utils/formatInvitationCreatedDate';
 import {
   getInvitationCardTitleParts,
-  getInvitationLinkCode,
+  getInvitationLinkPath,
 } from '@/app/dashboard/utils/invitationCardA11y';
 import type { InvitationCardTitleParts } from '@/app/dashboard/utils/invitationCardA11y';
 import Confirm from '@/components/molecules/confirm/Confirm';
@@ -148,7 +148,7 @@ export default function DeleteInvitationDialog({
     invite.displayTitle ?? invite.name,
     {
       createdLabel: formatInvitationCreatedDate(invite.createdTime),
-      linkCode: getInvitationLinkCode(invite.guestUrl),
+      linkPath: getInvitationLinkPath(invite.guestUrl),
     }
   );
   const prompt = getFullDeletePrompt(titleParts, scope);
@@ -254,7 +254,7 @@ export default function DeleteInvitationDialog({
                 : `‘${titleParts.title}’ 삭제 범위 선택`}
             </h2>
             {titleParts.meta && (
-              <p className="text-xs text-neutral-600">
+              <p className="break-words text-xs text-neutral-600">
                 {titleParts.isGeneric
                   ? `제목 없는 초대장 · ${titleParts.meta}`
                   : titleParts.meta}

@@ -55,24 +55,28 @@ export type InvitationCardTitleParts = {
 };
 
 /**
- * 공유 링크(`https://invia.co.kr/i/PkG2`)에서 초대장 식별 코드만 뽑는다.
- * 제목이 비어 있는 초대장끼리 카드·삭제 확인창에서 서로 구분하는 데 쓴다.
+ * 카드와 삭제 확인창에 표시할 초대장 공유 경로를 뽑는다.
+ * 짧은 공유 링크와 이전 형식의 하객 링크를 함께 지원한다.
  */
-export function getInvitationLinkCode(guestUrl?: string | null) {
-  if (typeof guestUrl !== 'string') return undefined;
+export function getInvitationLinkPath(guestUrl?: string | null) {
+  if (!guestUrl) return undefined;
 
-  const match = guestUrl.match(/\/i\/([A-Za-z0-9_-]+)(?:[?#]|$)/);
-  return match?.[1];
+  try {
+    const { pathname } = new URL(guestUrl, 'https://invia.co.kr');
+    return /^(\/(?:i|guest)\/[A-Za-z0-9_-]+)\/?$/.exec(pathname)?.[1];
+  } catch {
+    return undefined;
+  }
 }
 
 function buildTitleMeta(
-  options: { createdLabel?: string; linkCode?: string },
+  options: { createdLabel?: string; linkPath?: string },
   isGeneric: boolean
 ) {
   const parts: string[] = [];
   if (options.createdLabel) parts.push(options.createdLabel);
   // 제목이 기본값(초대장)이면 제목만으로 카드를 구분할 수 없으므로 공유 링크 코드를 붙인다.
-  if (isGeneric && options.linkCode) parts.push(`/i/${options.linkCode}`);
+  if (isGeneric && options.linkPath) parts.push(options.linkPath);
 
   return parts.length ? parts.join(' · ') : undefined;
 }
@@ -83,7 +87,7 @@ function buildTitleMeta(
  */
 export function getInvitationCardTitleParts(
   rawTitle?: string | null,
-  options: { createdLabel?: string; linkCode?: string } = {}
+  options: { createdLabel?: string; linkPath?: string } = {}
 ): InvitationCardTitleParts {
   const normalized = normalizeTitle(rawTitle);
   const isGeneric = isGenericInvitationTitle(normalized);
@@ -124,7 +128,7 @@ export function buildInvitationCardAccessibleName(params: {
   isPublished?: boolean;
   audienceVisibility?: AudienceVisibilityStatus;
   createdLabel?: string;
-  /** 카드 메타에 "/i/코드"로 보이는 공유 링크 코드. 기본 제목일 때만 읽는다. */
+  /** 카드 메타에 보이는 공유 링크 경로의 마지막 부분. 기본 제목일 때만 읽는다. */
   linkCode?: string;
   order?: InvitationCardOrder;
 }) {

@@ -203,20 +203,20 @@ describe('모바일 대시보드 목록', () => {
         folderId: 'folder-code-2',
         name: '초대장',
         displayTitle: undefined,
-        guestUrl: 'https://dev.invia.co.kr/i/yaKg',
+        guestUrl: 'https://dev.invia.co.kr/guest/previous_invitation-id',
       }),
     ]);
 
     const [first, second] = screen.getAllByRole('listitem');
 
     expect(within(first).getByText(/\/i\/PkG2/)).toBeVisible();
-    expect(within(first).queryByText(/\/i\/yaKg/)).not.toBeInTheDocument();
-    expect(within(second).getByText(/\/i\/yaKg/)).toBeVisible();
+    expect(within(first).queryByText(/\/guest\/previous_invitation-id/)).not.toBeInTheDocument();
+    expect(within(second).getByText(/\/guest\/previous_invitation-id/)).toBeVisible();
     // 같은 생성일을 함께 보여 주면서도 카드마다 다른 식별 코드가 남는다.
     expect(within(first).getByText(/\/i\/PkG2/).textContent).toContain(
       '2026년 11월 20일'
     );
-    expect(within(second).getByText(/\/i\/yaKg/).textContent).toContain(
+    expect(within(second).getByText(/\/guest\/previous_invitation-id/).textContent).toContain(
       '2026년 11월 20일'
     );
   });

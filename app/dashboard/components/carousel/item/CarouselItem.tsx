@@ -11,7 +11,7 @@ import { formatInvitationCreatedDate } from '@/app/dashboard/utils/formatInvitat
 import {
   buildInvitationCardAccessibleName,
   getInvitationCardTitleParts,
-  getInvitationLinkCode,
+  getInvitationLinkPath,
 } from '@/app/dashboard/utils/invitationCardA11y';
 import KakaoIcon from '@/shared/assets/icons/kakao2.svg';
 import LinkIcon from '@/shared/assets/icons/link.svg';
@@ -113,10 +113,10 @@ function CarouselItem({
     : undefined;
   const guestUrl = invite?.guestUrl ?? guestUrlProp;
   const isPublished = invite?.published ?? Boolean(guestUrlProp);
-  const linkCode = getInvitationLinkCode(guestUrl);
+  const linkPath = getInvitationLinkPath(guestUrl);
   const titleParts = getInvitationCardTitleParts(rawTitle, {
     createdLabel: createdDate,
-    linkCode,
+    linkPath,
   });
   const title = titleParts.title;
   const cardAccessibleName = showPreviewLabel
@@ -127,7 +127,7 @@ function CarouselItem({
         isPublished: showHeader ? isPublished : undefined,
         audienceVisibility: invite?.audienceVisibility,
         createdLabel: showHeader ? createdDate : undefined,
-        linkCode: titleParts.isGeneric ? linkCode : undefined,
+        linkCode: titleParts.isGeneric ? linkPath?.split('/').at(-1) : undefined,
         order:
           showHeader && cardCount && cardCount > 1
             ? { position: index + 1, total: cardCount }
@@ -227,7 +227,12 @@ function CarouselItem({
             <time
               id={createdDateId}
               dateTime={invite?.createdTime}
-              className="line-clamp-1 text-[11px] leading-[14px] text-text-secondary"
+              className={cn(
+                'break-words text-[11px] leading-[14px] text-text-secondary',
+                linkPath?.startsWith('/guest/') && titleParts.isGeneric
+                  ? 'line-clamp-2'
+                  : 'line-clamp-1'
+              )}
             >
               {titleParts.meta}
             </time>

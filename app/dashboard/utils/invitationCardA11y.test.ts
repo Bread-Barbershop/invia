@@ -1,7 +1,7 @@
 import {
   buildInvitationCardAccessibleName,
   getInvitationCardTitleParts,
-  getInvitationLinkCode,
+  getInvitationLinkPath,
   isGenericInvitationTitle,
 } from './invitationCardA11y';
 
@@ -100,7 +100,7 @@ describe('카드 제목·보조 정보 계산', () => {
     expect(
       getInvitationCardTitleParts('초대장', {
         createdLabel: '2026년 12월 13일 오후 5:22 생성',
-        linkCode: 'PkG2',
+        linkPath: '/i/PkG2',
       })
     ).toEqual({
       title: '초대장',
@@ -113,7 +113,7 @@ describe('카드 제목·보조 정보 계산', () => {
     expect(
       getInvitationCardTitleParts('민서·지훈 결혼식', {
         createdLabel: '2026년 12월 13일 오후 5:22 생성',
-        linkCode: 'PkG2',
+        linkPath: '/i/PkG2',
       })
     ).toEqual({
       title: '민서·지훈 결혼식',
@@ -125,17 +125,24 @@ describe('카드 제목·보조 정보 계산', () => {
 
 describe('초대장 공유 링크 코드', () => {
   it.each([
-    ['https://invia.co.kr/i/PkG2', 'PkG2'],
-    ['https://dev.invia.co.kr/i/yaKg?audience=work', 'yaKg'],
-    ['https://invia.co.kr/i/HZgr#top', 'HZgr'],
-  ])('%s 에서 식별 코드를 뽑는다', (url, expected) => {
-    expect(getInvitationLinkCode(url)).toBe(expected);
+    ['https://invia.co.kr/i/PkG2', '/i/PkG2'],
+    ['https://dev.invia.co.kr/i/yaKg?audience=work', '/i/yaKg'],
+    ['https://invia.co.kr/i/HZgr#top', '/i/HZgr'],
+    ['/guest/previous_invitation-id?to=work', '/guest/previous_invitation-id'],
+  ])('%s 에서 공유 경로를 뽑는다', (url, expected) => {
+    expect(getInvitationLinkPath(url)).toBe(expected);
   });
 
-  it.each([[undefined], [null], [''], ['https://invia.co.kr/dashboard']])(
+  it.each([
+    [undefined],
+    [null],
+    [''],
+    ['https://invia.co.kr/dashboard?return=/i/PkG2'],
+    ['/other/guest/example'],
+  ])(
     '%s 는 식별 코드가 없다',
     url => {
-      expect(getInvitationLinkCode(url)).toBeUndefined();
+      expect(getInvitationLinkPath(url)).toBeUndefined();
     }
   );
 });

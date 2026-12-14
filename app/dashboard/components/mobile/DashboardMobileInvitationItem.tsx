@@ -7,7 +7,7 @@ import { useId, useState } from 'react';
 import { formatInvitationCreatedDate } from '@/app/dashboard/utils/formatInvitationCreatedDate';
 import {
   getInvitationCardTitleParts,
-  getInvitationLinkCode,
+  getInvitationLinkPath,
 } from '@/app/dashboard/utils/invitationCardA11y';
 import { CollapsiblePanel } from '@/components/atoms/collapsible-panel/CollapsiblePanel';
 import KakaoIcon from '@/shared/assets/icons/kakao2.svg';
@@ -62,7 +62,7 @@ function DashboardMobileInvitationItem({
     (invite ? (getGuestUrl?.(invite.folderId) ?? null) : null);
   const titleParts = getInvitationCardTitleParts(rawTitle, {
     createdLabel: createdDate,
-    linkCode: getInvitationLinkCode(guestUrl),
+    linkPath: getInvitationLinkPath(guestUrl),
   });
   const title = titleParts.title;
   const isPublished = invite?.published ?? Boolean(guestUrl);
@@ -154,7 +154,7 @@ function DashboardMobileInvitationItem({
           {titleParts.meta && (
             <p
               id={metaId}
-              className="font-pretendard text-[12px] leading-4 text-text-secondary"
+              className="break-words font-pretendard text-[12px] leading-4 text-text-secondary"
             >
               {titleParts.meta}
             </p>
