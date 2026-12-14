@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { Dispatch } from 'react';
+import { useEffect, useState, type Dispatch } from 'react';
 
 import { ToastContainer } from '@/components/molecules/toast/ToastContainer';
 import { useToastStore } from '@/shared/store/useToastStore';
@@ -45,6 +45,35 @@ jest.mock('./PlaceMap', () => ({
 
 import { Place } from './Place';
 
+/** 주소를 고르면 블록이 갱신되는 편집기 상태를 재현하는 테스트용 껍데기. */
+function PlaceWithLiveBlock({
+  props: initialProps,
+}: {
+  props: EditorBlock<'place'>['props'];
+}) {
+  const [props, setProps] = useState(initialProps);
+
+  useEffect(() => {
+    mockUpdateBlock.mockImplementation(
+      (_id: string, patch: Partial<EditorBlock<'place'>['props']>) => {
+        setProps(previous => ({ ...previous, ...patch }));
+      }
+    );
+  }, []);
+
+  return (
+    <Place
+      blockInfo={{
+        id: 'place-block-1',
+        type: 'birthday',
+        component: 'place',
+        props,
+      }}
+      id="place-block-1"
+    />
+  );
+}
+
 describe('Place', () => {
   beforeEach(() => {
     mockUpdateBlock.mockClear();
@@ -63,7 +92,7 @@ describe('Place', () => {
       country: '국내',
       placeName: '서울숲',
       placeDetail: '중앙광장',
-      placeAddress: '서울특별시 성동구 뚝섬로 273',
+      placeAddress: '',
       placeTel: '01012345678',
       checkedSubTitle: true,
       checkedPlaceTel: false,
@@ -99,7 +128,7 @@ describe('Place', () => {
     expect(screen.queryByLabelText('우편번호 검색어')).not.toBeInTheDocument();
   });
 
-  it('검색을 취소하면 기존 주소가 유지되고 검색어를 고쳐 다시 검색할 수 있다', async () => {
+  it('검색을 취소하면 검색어가 유지되고 고쳐 다시 검색할 수 있다', async () => {
     const user = userEvent.setup();
     const block = createBlock();
     render(<Place blockInfo={block} id={block.id} />);
@@ -107,14 +136,35 @@ describe('Place', () => {
     await user.type(input, '성수{Enter}');
     await user.click(screen.getByRole('button', { name: '닫기' }));
 
-    expect(screen.getByText(block.props.placeAddress, { exact: false })).toBeVisible();
     expect(mockUpdateBlock).not.toHaveBeenCalled();
     await user.type(input, '이로{Enter}');
     expect(screen.getByLabelText('우편번호 검색어')).toHaveValue('성수이로');
   });
 
-  it('검색 결과를 선택하면 주소와 지도 좌표가 함께 반영된다', async () => {
+  it('저장된 주소가 있으면 입력란에도 그 주소를 읽기 전용으로 보여 준다', () => {
+    const placeAddress = '서울특별시 성동구 뚝섬로 273';
+    render(
+      <Place blockInfo={createBlock({ placeAddress })} id="place-block-1" />
+    );
+
+    const input = screen.getByRole('textbox', { name: '주소' });
+    expect(input).toHaveValue(placeAddress);
+    expect(input).toHaveAttribute('readonly');
+  });
+
+  it('저장된 주소가 있으면 검색 버튼이 그 주소로 우편번호 검색을 연다', async () => {
     const user = userEvent.setup();
+    const placeAddress = '서울특별시 성동구 뚝섬로 273';
+    render(
+      <Place blockInfo={createBlock({ placeAddress })} id="place-block-1" />
+    );
+
+    await user.click(screen.getByRole('button', { name: '주소 검색' }));
+
+    expect(screen.getByLabelText('우편번호 검색어')).toHaveValue(placeAddress);
+  });
+
+  it('검색 결과를 선택하면 주소와 지도 좌표가 함께 반영된다', async () => {    const user = userEvent.setup();
     const roadAddress = '서울 성동구 성수이로 10';
     const geocode = jest.fn((_request, resolve) => resolve('OK', {
       v2: { addresses: [{ roadAddress, x: '127.05', y: '37.54' }] },
@@ -134,6 +184,31 @@ describe('Place', () => {
         placeAddress: roadAddress, lng: 127.05, lat: 37.54,
       });
       expect(screen.queryByLabelText('우편번호 검색어')).not.toBeInTheDocument();
+    } finally {
+      Reflect.deleteProperty(window, 'naver');
+    }
+  });
+
+  it('주소를 선택하면 입력란에도 선택한 주소가 보인다', async () => {
+    const user = userEvent.setup();
+    const roadAddress = '서울 성동구 성수이로 10';
+    const geocode = jest.fn((_request, resolve) =>
+      resolve('OK', { v2: { addresses: [{ roadAddress, x: '127.05', y: '37.54' }] } })
+    );
+    Object.defineProperty(window, 'naver', {
+      configurable: true,
+      value: {
+        maps: { Service: { Status: { OK: 'OK' }, geocode } },
+      },
+    });
+    try {
+      render(<PlaceWithLiveBlock props={createBlock().props} />);
+      await user.type(screen.getByRole('textbox', { name: '주소' }), '성수{Enter}');
+      await user.click(screen.getByRole('button', { name: '주소 선택' }));
+
+      expect(screen.getByRole('textbox', { name: '주소' })).toHaveValue(
+        roadAddress
+      );
     } finally {
       Reflect.deleteProperty(window, 'naver');
     }
