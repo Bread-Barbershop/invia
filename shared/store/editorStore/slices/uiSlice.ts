@@ -41,6 +41,7 @@ export const createUISlice: StateCreator<
     set(state => ({
       shapeConfig: { ...state.shapeConfig, ...config },
     })),
+  isApplyingPosterTemplate: false,
   isDirty: false,
   setIsDirty: (isDirty: boolean) =>
     set({ isDirty, hasUnreplayedChanges: isDirty }),

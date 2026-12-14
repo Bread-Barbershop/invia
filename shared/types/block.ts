@@ -141,6 +141,8 @@ export interface UISlice {
   setShapeConfig: (config: Partial<ShapeConfig>) => void;
   isDirty: boolean;
   setIsDirty: (isDirty: boolean) => void;
+  /** 표지 템플릿 적용 중 여부 — 중앙 캔버스 로딩 표시에 쓴다. */
+  isApplyingPosterTemplate: boolean;
 }
 
 export interface DriveSlice {

@@ -162,6 +162,7 @@ describe('useInvitationTemplate', () => {
       activeTab: 'template',
       isEdit: true,
       isDirty: false,
+      isApplyingPosterTemplate: false,
       invitationUuid: 'saved-invitation-uuid',
       invitationFolderId: 'saved-invitation-folder',
       imageFolderId: 'saved-image-folder',
@@ -340,7 +341,9 @@ describe('useInvitationTemplate', () => {
     });
 
     const state = useEditorStore.getState();
-    expect(setStateSpy).toHaveBeenCalledTimes(1);
+    // 에디터 값 반영 1회 + 적용 중 표시 켜기/끄기 2회
+    expect(setStateSpy).toHaveBeenCalledTimes(3);
+    expect(state.isApplyingPosterTemplate).toBe(false);
     expect(state.block[0].id).toBe('new-page');
     expect(state.backgroundColor).toBe('#FAF8F2');
     expect(state.backgroundTexture.material).toBe('none');
@@ -500,6 +503,48 @@ describe('useInvitationTemplate', () => {
       consoleError.mockRestore();
       jest.useRealTimers();
     }
+  });
+
+  it('두 진입점에서 확인해도 한 번만 표지를 적용하고 진행 표시를 유지한다', async () => {
+    let confirmSecond!: () => void;
+    let releaseFontLoad!: () => void;
+    mockConfirm.mockReturnValueOnce(
+      new Promise(resolve => {
+        confirmSecond = () => resolve(true);
+      })
+    );
+    mockPreloadFonts.mockReturnValueOnce(
+      new Promise(resolve => {
+        releaseFontLoad = resolve;
+      })
+    );
+    const { result } = renderHook(() => ({
+      first: useInvitationTemplate(),
+      second: useInvitationTemplate(),
+    }));
+    const options = { posterOnly: true };
+    let firstApply!: Promise<boolean>;
+    let secondApply!: Promise<boolean>;
+
+    await act(async () => {
+      secondApply = result.current.second.applyTemplate('test-template', options);
+      firstApply = result.current.first.applyTemplate('test-template', options);
+    });
+    expect(useEditorStore.getState().isApplyingPosterTemplate).toBe(true);
+
+    await act(async () => {
+      confirmSecond();
+      expect(await secondApply).toBe(false);
+    });
+    expect(useEditorStore.getState().isApplyingPosterTemplate).toBe(true);
+    expect(mockPreloadFonts).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      releaseFontLoad();
+      expect(await firstApply).toBe(true);
+    });
+    expect(mockCanvas.loadFromJSON).toHaveBeenCalledTimes(1);
+    expect(useEditorStore.getState().isApplyingPosterTemplate).toBe(false);
   });
 
   it('폰트 준비 중 언마운트되면 기존 포스터와 스토어를 유지한다', async () => {

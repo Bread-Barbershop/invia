@@ -83,6 +83,7 @@ export const MainPosterPreview = () => {
   const {
     activeTab,
     block,
+    isApplyingPosterTemplate,
     selectedId,
     selectedBlock,
     setActiveTab,
@@ -91,6 +92,7 @@ export const MainPosterPreview = () => {
     useShallow(state => ({
       activeTab: state.activeTab,
       block: state.block,
+      isApplyingPosterTemplate: state.isApplyingPosterTemplate,
       selectedId: state.selectedId,
       selectedBlock: state.selectedBlock,
       setActiveTab: state.setActiveTab,
@@ -676,7 +678,7 @@ export const MainPosterPreview = () => {
           setIsEdit(false);
           selectedBlock('mainPoster');
         }}
-        aria-busy={isPreparingPhoto || undefined}
+        aria-busy={isPreparingPhoto || isApplyingPosterTemplate || undefined}
         className={cn('relative w-[375px] h-[812px] shrink-0')}
       >
         {selectedId === 'mainPoster' && (
@@ -705,7 +707,8 @@ export const MainPosterPreview = () => {
         <div
           className={cn(
             'overflow-hidden',
-            isCanvasLoading && 'pointer-events-none cursor-progress'
+            (isCanvasLoading || isApplyingPosterTemplate) &&
+              'pointer-events-none cursor-progress'
           )}
         >
           <canvas ref={canvasRef} data-opening-poster className="w-full h-full" />
@@ -720,11 +723,16 @@ export const MainPosterPreview = () => {
             </div>
           </div>
         )}
-        {isCanvasLoading && (
-          <div className="absolute inset-0 z-20 flex cursor-progress flex-col items-center justify-center gap-3 bg-white/82 backdrop-blur-[1px]">
+        {(isCanvasLoading || isApplyingPosterTemplate) && (
+          <div
+            role="status"
+            className="absolute inset-0 z-20 flex cursor-progress flex-col items-center justify-center gap-3 bg-white/82 backdrop-blur-[1px]"
+          >
             <LoadingSpinner className="h-7 w-7 animate-spin text-text-primary" />
             <p className="text-sm text-text-primary">
-              저장된 포스터를 불러오는 중...
+              {isCanvasLoading
+                ? '저장된 포스터를 불러오는 중...'
+                : '표지를 적용하는 중...'}
             </p>
           </div>
         )}

@@ -11,6 +11,7 @@ import { useConfirm } from '@/shared/hooks/useConfirm';
 import { useToast } from '@/shared/hooks/useToast';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useConfirmStore } from '@/shared/store/useConfirmStore';
+import { replacePosterExampleDates } from '@/widgets/editor/preview/components/posterExampleText';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 import {
   preloadFonts,
@@ -122,6 +123,27 @@ const collectBlockImageIds = (
   });
 };
 
+/** 본문에 입력한 행사일(예식일시)을 찾는다. 표지 예시 날짜를 실제 날짜로 맞추는 데 쓴다. */
+const getInvitationEventDate = (): string | undefined => {
+  const blocks = useEditorStore.getState().block;
+  // 블록 순서와 무관하게 캘린더 date를 우선하고, 없을 때만 카운트다운을 쓴다.
+  for (const component of ['calendar', 'countdown'] as const) {
+    for (const block of blocks) {
+      if (block.component !== component) continue;
+      const props = block.props as unknown as Record<string, unknown>;
+      const candidate =
+        component === 'calendar'
+          ? props.date
+          : typeof props.eventDateTime === 'string'
+            ? props.eventDateTime.slice(0, 10)
+            : undefined;
+      if (typeof candidate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(candidate))
+        return candidate;
+    }
+  }
+  return undefined;
+};
+
 const cloneCanvasJson = (json: Record<string, unknown>) =>
   JSON.parse(JSON.stringify(json)) as Record<string, unknown>;
 
@@ -198,7 +220,9 @@ export function useInvitationTemplate({
 
   const applyTemplate = useCallback(
     async (templateId: string, options: { posterOnly?: boolean } = {}) => {
-      if (isApplyingRef.current) return false;
+      if (
+        isApplyingRef.current || useEditorStore.getState().isApplyingPosterTemplate
+      ) return false;
       isApplyingRef.current = true;
       const requestId = ++latestRequestIdRef.current;
       const isCurrentRequest = () =>
@@ -213,6 +237,7 @@ export function useInvitationTemplate({
           currentCanvasRef.current === canvas
         );
       setIsApplying(true);
+      let ownsPosterPreparation = false;
 
       try {
         const template = INVITATION_TEMPLATES.find(
@@ -236,8 +261,13 @@ export function useInvitationTemplate({
           activeConfirmMessageRef.current = null;
         }
         if (!isCurrentRequest()) return false;
-        if (!isConfirmed) return false;
+        if (!isConfirmed || useEditorStore.getState().isApplyingPosterTemplate)
+          return false;
         if (!canvas) throw new Error('The poster canvas is not ready.');
+        // 적용이 끝날 때까지 중앙 캔버스가 빈 흰 영역으로 보이지 않도록
+        // 미리보기 쪽에 적용 중 상태를 알려 로딩 표시를 띄운다.
+        ownsPosterPreparation = true;
+        useEditorStore.setState({ isApplyingPosterTemplate: true });
 
         const prepared = await createInvitationTemplate(templateId);
         await waitForFontPreparation(prepared, options.posterOnly);
@@ -252,10 +282,18 @@ export function useInvitationTemplate({
           openingTemplateType: currentPoster.openingTemplateType ?? null,
         });
 
+        const posterJson = cloneCanvasJson(prepared.posterJson);
+        if (options.posterOnly) {
+          // 표지만 교체할 때는 본문의 예식일을 유지하므로, 템플릿 예시 날짜가
+          // 실제 예식일과 어긋나지 않도록 적용 전에 날짜만 맞춰 넣는다.
+          const eventDate = getInvitationEventDate();
+          if (eventDate) replacePosterExampleDates(posterJson, eventDate);
+        }
+
         try {
           await runHistoryTransaction(
             async () => {
-              await canvas.loadFromJSON(cloneCanvasJson(prepared.posterJson));
+              await canvas.loadFromJSON(posterJson);
               await stabilizeCanvasAfterLoad(canvas);
             },
             { save: true }
@@ -357,6 +395,9 @@ export function useInvitationTemplate({
         showError('템플릿을 적용하지 못했습니다. 다시 시도해 주세요.');
         return false;
       } finally {
+        if (ownsPosterPreparation) {
+          useEditorStore.setState({ isApplyingPosterTemplate: false });
+        }
         isApplyingRef.current = false;
         activeConfirmMessageRef.current = null;
         if (mountedRef.current) setIsApplying(false);
