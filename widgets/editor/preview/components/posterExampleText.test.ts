@@ -88,7 +88,7 @@ describe('replacePosterExampleDates', () => {
     ['annual business conference for 2026', 'annual business conference for 2027'],
     ['2026. 12. 26 (토) 18:00', '2027. 03. 17 (수) 18:00'],
     ['2026. 12. 17 (목) 19:00', '2027. 03. 17 (수) 19:00'],
-    ['opening  12. 05 sat  5pm', 'opening 03. 17 wed 5pm'],
+    ['opening  12. 05 sat  5pm', 'opening  03. 17 wed  5pm'],
     ['오프닝 3월 13일 토요일, 오후 4시', '오프닝 3월 17일 수요일, 오후 4시'],
     ['tue 15:00', 'wed 15:00'],
     ['토요일 낮 12시', '수요일 낮 12시'],

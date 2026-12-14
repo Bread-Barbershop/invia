@@ -220,7 +220,9 @@ export function useInvitationTemplate({
 
   const applyTemplate = useCallback(
     async (templateId: string, options: { posterOnly?: boolean } = {}) => {
-      if (isApplyingRef.current) return false;
+      if (
+        isApplyingRef.current || useEditorStore.getState().isApplyingPosterTemplate
+      ) return false;
       isApplyingRef.current = true;
       const requestId = ++latestRequestIdRef.current;
       const isCurrentRequest = () =>
@@ -235,6 +237,7 @@ export function useInvitationTemplate({
           currentCanvasRef.current === canvas
         );
       setIsApplying(true);
+      let ownsPosterPreparation = false;
 
       try {
         const template = INVITATION_TEMPLATES.find(
@@ -258,10 +261,12 @@ export function useInvitationTemplate({
           activeConfirmMessageRef.current = null;
         }
         if (!isCurrentRequest()) return false;
-        if (!isConfirmed) return false;
+        if (!isConfirmed || useEditorStore.getState().isApplyingPosterTemplate)
+          return false;
         if (!canvas) throw new Error('The poster canvas is not ready.');
         // 적용이 끝날 때까지 중앙 캔버스가 빈 흰 영역으로 보이지 않도록
         // 미리보기 쪽에 적용 중 상태를 알려 로딩 표시를 띄운다.
+        ownsPosterPreparation = true;
         useEditorStore.setState({ isApplyingPosterTemplate: true });
 
         const prepared = await createInvitationTemplate(templateId);
@@ -390,7 +395,9 @@ export function useInvitationTemplate({
         showError('템플릿을 적용하지 못했습니다. 다시 시도해 주세요.');
         return false;
       } finally {
-        useEditorStore.setState({ isApplyingPosterTemplate: false });
+        if (ownsPosterPreparation) {
+          useEditorStore.setState({ isApplyingPosterTemplate: false });
+        }
         isApplyingRef.current = false;
         activeConfirmMessageRef.current = null;
         if (mountedRef.current) setIsApplying(false);

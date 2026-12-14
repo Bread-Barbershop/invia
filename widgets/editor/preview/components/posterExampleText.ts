@@ -478,8 +478,11 @@ export function replacePosterExampleDates(
     if (typeof record.text === 'string') {
       const normalized = record.text.replace(/\s+/g, ' ').trim();
       if (exampleDetailsNormalized.has(normalized.toLowerCase())) {
-        const next = formatExampleDate(normalized, date);
-        if (next && next !== normalized) { record.text = next; replaced += 1; }
+        const next = formatExampleDate(record.text, date);
+        if (next && next !== record.text) {
+          record.text = next;
+          replaced += 1;
+        }
       }
     }
     Object.values(record).forEach(visit);
