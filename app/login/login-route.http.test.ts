@@ -11,10 +11,15 @@ import { GOOGLE_DRIVE_FILE_SCOPE } from '@/app/api/auth/_lib/googleScopes';
 // INTEGRATION(HTTP): 빌드된 앱을 실제로 띄워 /login 직접 URL 요청이
 // 404가 아닌지, 미인증 렌더링과 인증 세션의 /dashboard 이동을 검증한다.
 // CI(Frontend Gate)는 jest 전에 next build를 수행하므로 .next 산출물이 있다.
-// 빌드가 없으면 조용히 건너뛰지 않고 실패시켜, HTTP 회귀 검증이 빠진 채
-// 통과하는 일이 없게 한다.
+// GitHub Actions에서는 빌드 누락을 실패로 처리한다. 일반 로컬 Jest는
+// 프로덕션 빌드가 없어도 다른 테스트를 계속 실행할 수 있다.
 
 const projectRoot = process.cwd();
+const hasProductionBuild = existsSync(path.join(projectRoot, '.next', 'BUILD_ID'));
+const describeHttp =
+  hasProductionBuild || process.env.GITHUB_ACTIONS === 'true'
+    ? describe
+    : describe.skip;
 const nextBin = path.join(
   projectRoot,
   'node_modules',
@@ -68,43 +73,44 @@ async function waitForServer(url: string, timeoutMs: number): Promise<void> {
   );
 }
 
-beforeAll(async () => {
-  if (!existsSync(path.join(projectRoot, '.next', 'BUILD_ID'))) {
-    throw new Error(
-      '/login HTTP 회귀 테스트는 프로덕션 빌드가 필요합니다. 먼저 `npm run build`를 실행하세요. (CI Frontend Gate는 jest 전에 빌드합니다.)'
-    );
-  }
-
-  const port = await findFreePort();
-  baseUrl = `http://127.0.0.1:${port}`;
-  server = spawn(
-    process.execPath,
-    [nextBin, 'start', '-H', '127.0.0.1', '-p', String(port)],
-    {
-      cwd: projectRoot,
-      stdio: 'pipe',
-      env: { ...process.env, NODE_ENV: 'production' },
+describeHttp('/login 직접 URL HTTP 회귀', () => {
+  beforeAll(async () => {
+    if (!hasProductionBuild) {
+      throw new Error(
+        '/login HTTP 회귀 테스트는 프로덕션 빌드가 필요합니다. 먼저 `npm run build`를 실행하세요. (CI Frontend Gate는 jest 전에 빌드합니다.)'
+      );
     }
-  );
-  server.stdout?.on('data', () => undefined);
-  server.stderr?.on('data', () => undefined);
 
-  await waitForServer(`${baseUrl}/login`, 60_000);
-}, 90_000);
+    const port = await findFreePort();
+    baseUrl = `http://127.0.0.1:${port}`;
+    server = spawn(
+      process.execPath,
+      [nextBin, 'start', '-H', '127.0.0.1', '-p', String(port)],
+      {
+        cwd: projectRoot,
+        stdio: 'pipe',
+        env: { ...process.env, NODE_ENV: 'production' },
+      }
+    );
+    server.stdout?.on('data', () => undefined);
+    server.stderr?.on('data', () => undefined);
 
-afterAll(async () => {
-  if (!server || server.exitCode !== null) return;
-  server.kill('SIGTERM');
-  await Promise.race([
-    new Promise((resolve) => server?.once('exit', resolve)),
-    new Promise((resolve) => setTimeout(resolve, 5_000)),
-  ]);
-  if (server.exitCode === null) {
-    server.kill('SIGKILL');
-  }
-});
+    await waitForServer(`${baseUrl}/login`, 60_000);
+  }, 90_000);
 
-describe('/login 직접 URL HTTP 회귀', () => {
+  afterAll(async () => {
+    if (!server || server.exitCode !== null) return;
+    const child = server;
+    await new Promise<void>(resolve => {
+      const timeout = setTimeout(() => child.kill('SIGKILL'), 5_000);
+      child.once('exit', () => {
+        clearTimeout(timeout);
+        resolve();
+      });
+      child.kill('SIGTERM');
+    });
+  });
+
   it('미인증 직접 접속 시 404가 아니라 로그인 진입 화면을 렌더링한다', async () => {
     const response = await fetch(`${baseUrl}/login`, {
       redirect: 'manual',
