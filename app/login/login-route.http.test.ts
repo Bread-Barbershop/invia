@@ -1,0 +1,135 @@
+/**
+ * @jest-environment node
+ */
+import { spawn, type ChildProcess } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { createServer } from 'node:net';
+import path from 'node:path';
+
+import { GOOGLE_DRIVE_FILE_SCOPE } from '@/app/api/auth/_lib/googleScopes';
+
+// INTEGRATION(HTTP): 빌드된 앱을 실제로 띄워 /login 직접 URL 요청이
+// 404가 아닌지, 미인증 렌더링과 인증 세션의 /dashboard 이동을 검증한다.
+// CI(Frontend Gate)는 jest 전에 next build를 수행하므로 .next 산출물이 있다.
+// 빌드가 없으면 조용히 건너뛰지 않고 실패시켜, HTTP 회귀 검증이 빠진 채
+// 통과하는 일이 없게 한다.
+
+const projectRoot = process.cwd();
+const nextBin = path.join(
+  projectRoot,
+  'node_modules',
+  'next',
+  'dist',
+  'bin',
+  'next'
+);
+
+let server: ChildProcess | undefined;
+let baseUrl = '';
+
+async function findFreePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const probe = createServer();
+    probe.once('error', reject);
+    probe.listen(0, '127.0.0.1', () => {
+      const address = probe.address();
+      if (!address || typeof address === 'string') {
+        probe.close();
+        reject(new Error('빈 포트를 찾지 못했습니다.'));
+        return;
+      }
+      const { port } = address;
+      probe.close(() => resolve(port));
+    });
+  });
+}
+
+async function waitForServer(url: string, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  let lastError: unknown;
+  while (Date.now() < deadline) {
+    if (server?.exitCode !== null && server?.exitCode !== undefined) {
+      throw new Error(
+        `next start가 조기에 종료됐습니다 (exitCode=${server.exitCode}).`
+      );
+    }
+    try {
+      const response = await fetch(url, { redirect: 'manual' });
+      // 응답이 오면 서버가 뜬 것이다. 상태 코드 검증은 각 테스트에서 한다.
+      await response.text();
+      return;
+    } catch (error) {
+      lastError = error;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
+  throw new Error(
+    `next start가 ${timeoutMs}ms 안에 응답하지 않았습니다: ${String(lastError)}`
+  );
+}
+
+beforeAll(async () => {
+  if (!existsSync(path.join(projectRoot, '.next', 'BUILD_ID'))) {
+    throw new Error(
+      '/login HTTP 회귀 테스트는 프로덕션 빌드가 필요합니다. 먼저 `npm run build`를 실행하세요. (CI Frontend Gate는 jest 전에 빌드합니다.)'
+    );
+  }
+
+  const port = await findFreePort();
+  baseUrl = `http://127.0.0.1:${port}`;
+  server = spawn(
+    process.execPath,
+    [nextBin, 'start', '-H', '127.0.0.1', '-p', String(port)],
+    {
+      cwd: projectRoot,
+      stdio: 'pipe',
+      env: { ...process.env, NODE_ENV: 'production' },
+    }
+  );
+  server.stdout?.on('data', () => undefined);
+  server.stderr?.on('data', () => undefined);
+
+  await waitForServer(`${baseUrl}/login`, 60_000);
+}, 90_000);
+
+afterAll(async () => {
+  if (!server || server.exitCode !== null) return;
+  server.kill('SIGTERM');
+  await Promise.race([
+    new Promise((resolve) => server?.once('exit', resolve)),
+    new Promise((resolve) => setTimeout(resolve, 5_000)),
+  ]);
+  if (server.exitCode === null) {
+    server.kill('SIGKILL');
+  }
+});
+
+describe('/login 직접 URL HTTP 회귀', () => {
+  it('미인증 직접 접속 시 404가 아니라 로그인 진입 화면을 렌더링한다', async () => {
+    const response = await fetch(`${baseUrl}/login`, {
+      redirect: 'manual',
+    });
+    const body = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(body).toContain('Invia 로그인');
+    expect(body).toContain('Google로 계속하기');
+    expect(body).not.toContain('Lost, not gone.');
+  });
+
+  it('인증된 세션으로 직접 접속하면 /dashboard로 이동한다', async () => {
+    const cookie = [
+      'refresh_token=http-regression-test',
+      `granted_scopes=${encodeURIComponent(GOOGLE_DRIVE_FILE_SCOPE)}`,
+    ].join('; ');
+
+    const response = await fetch(`${baseUrl}/login`, {
+      redirect: 'manual',
+      headers: { cookie },
+    });
+    await response.text();
+
+    expect([307, 308]).toContain(response.status);
+    expect(response.headers.get('location')).toContain('/dashboard');
+  });
+});
