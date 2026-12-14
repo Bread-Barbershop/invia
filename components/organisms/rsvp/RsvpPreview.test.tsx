@@ -38,6 +38,9 @@ describe('RsvpPreview 하객 안내', () => {
     expect(
       screen.getByText(/지금은 하객 화면에서 숨겨집니다/)
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(/지금은 하객 화면에서 숨겨집니다/).className
+    ).toContain('[data-invitation-dark]');
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 

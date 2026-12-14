@@ -54,7 +54,7 @@ export function RsvpPreview({
           </a>
         )}
         {!url && !isGuestPage && (
-          <p className="text-xs text-text-tertiary">
+          <p className="text-center text-xs leading-relaxed text-text-tertiary [[data-invitation-dark]_&]:text-white/85">
             Google 설문 응답 링크를 입력해야 하객에게 이 블록이 표시됩니다.
             지금은 하객 화면에서 숨겨집니다.
           </p>
