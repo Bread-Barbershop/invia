@@ -125,17 +125,21 @@ const collectBlockImageIds = (
 
 /** 본문에 입력한 행사일(예식일시)을 찾는다. 표지 예시 날짜를 실제 날짜로 맞추는 데 쓴다. */
 const getInvitationEventDate = (): string | undefined => {
-  for (const block of useEditorStore.getState().block) {
-    const props = block.props as unknown as Record<string, unknown>;
-    const candidate =
-      block.component === 'calendar'
-        ? props.date
-        : block.component === 'countdown' &&
-            typeof props.eventDateTime === 'string'
-          ? props.eventDateTime.slice(0, 10)
-          : undefined;
-    if (typeof candidate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(candidate))
-      return candidate;
+  const blocks = useEditorStore.getState().block;
+  // 블록 순서와 무관하게 캘린더 date를 우선하고, 없을 때만 카운트다운을 쓴다.
+  for (const component of ['calendar', 'countdown'] as const) {
+    for (const block of blocks) {
+      if (block.component !== component) continue;
+      const props = block.props as unknown as Record<string, unknown>;
+      const candidate =
+        component === 'calendar'
+          ? props.date
+          : typeof props.eventDateTime === 'string'
+            ? props.eventDateTime.slice(0, 10)
+            : undefined;
+      if (typeof candidate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(candidate))
+        return candidate;
+    }
   }
   return undefined;
 };
