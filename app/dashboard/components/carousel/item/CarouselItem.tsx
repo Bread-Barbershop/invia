@@ -11,6 +11,7 @@ import { formatInvitationCreatedDate } from '@/app/dashboard/utils/formatInvitat
 import {
   buildInvitationCardAccessibleName,
   getInvitationCardTitleParts,
+  getInvitationLinkPath,
 } from '@/app/dashboard/utils/invitationCardA11y';
 import KakaoIcon from '@/shared/assets/icons/kakao2.svg';
 import LinkIcon from '@/shared/assets/icons/link.svg';
@@ -112,8 +113,10 @@ function CarouselItem({
     : undefined;
   const guestUrl = invite?.guestUrl ?? guestUrlProp;
   const isPublished = invite?.published ?? Boolean(guestUrlProp);
+  const linkPath = getInvitationLinkPath(guestUrl);
   const titleParts = getInvitationCardTitleParts(rawTitle, {
     createdLabel: createdDate,
+    linkPath,
   });
   const title = titleParts.title;
   const cardAccessibleName = showPreviewLabel
@@ -124,11 +127,14 @@ function CarouselItem({
         isPublished: showHeader ? isPublished : undefined,
         audienceVisibility: invite?.audienceVisibility,
         createdLabel: showHeader ? createdDate : undefined,
+        linkCode: titleParts.isGeneric ? linkPath?.split('/').at(-1) : undefined,
         order:
           showHeader && cardCount && cardCount > 1
             ? { position: index + 1, total: cardCount }
             : undefined,
       });
+  // 기본 제목 카드는 공유 링크 코드까지 접근 가능한 이름에 담으므로 설명을 겹쳐
+  // 읽지 않게 한다. 사람이 붙인 제목 카드만 생성일을 설명으로 붙인다.
   const describedBy =
     createdDate && !titleParts.isGeneric ? createdDateId : undefined;
   const readiness = invite?.readiness ?? (guestUrl ? 'ready' : 'idle');
@@ -221,7 +227,12 @@ function CarouselItem({
             <time
               id={createdDateId}
               dateTime={invite?.createdTime}
-              className="line-clamp-1 text-[11px] leading-[14px] text-text-secondary"
+              className={cn(
+                'break-words text-[11px] leading-[14px] text-text-secondary',
+                linkPath?.startsWith('/guest/') && titleParts.isGeneric
+                  ? 'line-clamp-2'
+                  : 'line-clamp-1'
+              )}
             >
               {titleParts.meta}
             </time>

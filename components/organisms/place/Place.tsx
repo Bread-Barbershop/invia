@@ -161,14 +161,18 @@ export function Place({ blockInfo, id }: Props) {
             className="flex min-w-0 flex-1 items-center gap-1"
             onSubmit={event => {
               event.preventDefault();
-              setSubmittedQuery(addressQuery.trim());
+              setSubmittedQuery((addressQuery || placeAddress || '').trim());
             }}
           >
             <Input
               id="address"
               placeholder="도로명 또는 건물명"
               enterKeyHint="search"
-              value={addressQuery}
+              value={addressQuery || placeAddress || ''}
+              // 선택한 주소는 저장되는 값이므로 입력란에도 그대로 보여 준다.
+              // 검색어와 저장값이 섞이지 않도록 선택 후에는 읽기 전용으로 둔다.
+              readOnly={!addressQuery && Boolean(placeAddress)}
+              title={!addressQuery && placeAddress ? placeAddress : undefined}
               onChange={event => setAddressQuery(event.target.value)}
               onKeyDown={event => {
                 if (

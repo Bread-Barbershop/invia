@@ -49,10 +49,37 @@ export function isGenericInvitationTitle(title?: string | null) {
 export type InvitationCardTitleParts = {
   /** 카드에 크게 보이는 제목 */
   title: string;
-  /** 제목 아래에 표시하는 생성일 보조 정보 */
+  /** 제목 아래에 표시하는 생성일·공유 링크 보조 정보 */
   meta?: string;
   isGeneric: boolean;
 };
+
+/**
+ * 카드와 삭제 확인창에 표시할 초대장 공유 경로를 뽑는다.
+ * 짧은 공유 링크와 이전 형식의 하객 링크를 함께 지원한다.
+ */
+export function getInvitationLinkPath(guestUrl?: string | null) {
+  if (!guestUrl) return undefined;
+
+  try {
+    const { pathname } = new URL(guestUrl, 'https://invia.co.kr');
+    return /^(\/(?:i|guest)\/[A-Za-z0-9_-]+)\/?$/.exec(pathname)?.[1];
+  } catch {
+    return undefined;
+  }
+}
+
+function buildTitleMeta(
+  options: { createdLabel?: string; linkPath?: string },
+  isGeneric: boolean
+) {
+  const parts: string[] = [];
+  if (options.createdLabel) parts.push(options.createdLabel);
+  // 제목이 기본값(초대장)이면 제목만으로 카드를 구분할 수 없으므로 공유 링크 코드를 붙인다.
+  if (isGeneric && options.linkPath) parts.push(options.linkPath);
+
+  return parts.length ? parts.join(' · ') : undefined;
+}
 
 /**
  * 기본 폴더명은 "초대장"으로 줄이고, 모든 제목 아래에 생성일을 표시한다.
@@ -60,13 +87,17 @@ export type InvitationCardTitleParts = {
  */
 export function getInvitationCardTitleParts(
   rawTitle?: string | null,
-  options: { createdLabel?: string } = {}
+  options: { createdLabel?: string; linkPath?: string } = {}
 ): InvitationCardTitleParts {
   const normalized = normalizeTitle(rawTitle);
   const isGeneric = isGenericInvitationTitle(normalized);
 
   if (!isGeneric) {
-    return { title: normalized, meta: options.createdLabel, isGeneric: false };
+    return {
+      title: normalized,
+      meta: buildTitleMeta(options, false),
+      isGeneric: false,
+    };
   }
 
   const { core, copySuffix } = splitGeneratedName(normalized);
@@ -74,7 +105,7 @@ export function getInvitationCardTitleParts(
 
   return {
     title: copySuffix ? `${base} ${copySuffix}` : base,
-    meta: options.createdLabel,
+    meta: buildTitleMeta(options, true),
     isGeneric: true,
   };
 }
@@ -87,9 +118,9 @@ export type InvitationCardOrder = {
 };
 
 /**
- * 스크린리더가 카드를 읽을 때 쓰는 이름. 제목이 기본값이면 생성일과 공개 상태를
- * 함께 읽어 목록 안에서 카드를 구분할 수 있게 한다. 같은 시각에 만든 카드처럼
- * 그래도 이름이 겹치면 목록 안 순번까지 붙여 서로 다른 이름을 갖게 한다.
+ * 스크린리더가 카드를 읽을 때 쓰는 이름. 제목이 기본값이면 공유 링크 코드·생성일·
+ * 공개 상태를 함께 읽어 목록 안에서 카드를 구분할 수 있게 한다. 같은 시각에 만든
+ * 카드처럼 그래도 이름이 겹치면 목록 안 순번까지 붙여 서로 다른 이름을 갖게 한다.
  */
 export function buildInvitationCardAccessibleName(params: {
   title: string;
@@ -97,6 +128,8 @@ export function buildInvitationCardAccessibleName(params: {
   isPublished?: boolean;
   audienceVisibility?: AudienceVisibilityStatus;
   createdLabel?: string;
+  /** 카드 메타에 보이는 공유 링크 경로의 마지막 부분. 기본 제목일 때만 읽는다. */
+  linkCode?: string;
   order?: InvitationCardOrder;
 }) {
   const title = normalizeTitle(params.title) || UNTITLED_CARD_TITLE;
@@ -117,6 +150,9 @@ export function buildInvitationCardAccessibleName(params: {
     );
   }
   if (params.createdLabel) parts.push(params.createdLabel);
+  // 카드 메타의 공유 링크 코드는 버튼의 aria-label에 가려 스크린리더에 전달되지
+  // 않으므로, 시각 정보와 같은 값을 접근 가능한 이름 끝에 붙여 준다.
+  if (params.linkCode) parts.push(`공유 링크 코드 ${params.linkCode}`);
 
   return parts.join(', ');
 }

@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import type { InviteListItem } from '@/app/dashboard/types';
+import { formatInvitationCreatedDate } from '@/app/dashboard/utils/formatInvitationCreatedDate';
+import {
+  getInvitationCardTitleParts,
+  getInvitationLinkPath,
+} from '@/app/dashboard/utils/invitationCardA11y';
+import type { InvitationCardTitleParts } from '@/app/dashboard/utils/invitationCardA11y';
 import Confirm from '@/components/molecules/confirm/Confirm';
 
 type AudienceRow = { folderId: string; name: string };
@@ -18,19 +24,30 @@ type Props = {
 const FIELD_BUTTON =
   'inline-flex min-h-10 items-center justify-center rounded-lg border border-[#deddd6] bg-white px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#55715d] disabled:cursor-not-allowed disabled:opacity-50';
 
-function getFullDeletePrompt(title: string, scope: Scope) {
+export function getFullDeletePrompt(
+  titleParts: InvitationCardTitleParts,
+  scope: Scope
+) {
+  const { title, meta, isGeneric } = titleParts;
+  // 제목이 없으면(기본값) 제목 대신 생성일·공유 링크 코드로 대상을 특정한다.
+  const identity = [isGeneric ? '제목 없는 초대장' : undefined, meta]
+    .filter(Boolean)
+    .join(' · ');
+  const withIdentity = (notice: string) =>
+    [identity, notice].filter(Boolean).join('\n');
+
   if (scope === 'loading')
     return {
-      message: `‘${title}’ 삭제 범위 확인`,
-      description: '함께 삭제될 하객 그룹을 확인하고 있어요.',
+      message: isGeneric ? '초대장 삭제 범위 확인' : `‘${title}’ 삭제 범위 확인`,
+      description: withIdentity('함께 삭제될 하객 그룹을 확인하고 있어요.'),
       confirmText: '확인 중…',
     };
 
   const linkNotice = '이미 보낸 링크로도 초대장을 열 수 없어요.';
   if (Array.isArray(scope) && scope.length === 0)
     return {
-      message: `‘${title}’ 초대장을 삭제할까요?`,
-      description: linkNotice,
+      message: isGeneric ? '초대장을 삭제할까요?' : `‘${title}’ 초대장을 삭제할까요?`,
+      description: withIdentity(linkNotice),
       confirmText: '초대장 삭제',
     };
 
@@ -39,8 +56,8 @@ function getFullDeletePrompt(title: string, scope: Scope) {
       ? '하객 그룹 목록을 불러오지 못했어요. 삭제하면 이 행사의 기본 초대장과 모든 하객 그룹이 함께 삭제돼요.'
       : `기본 초대장과 하객 그룹 ${scope.length}개(${scope.map(group => group.name).join('·')})가 함께 삭제돼요.`;
   return {
-    message: `‘${title}’ 전체를 삭제할까요?`,
-    description: `${groupsNotice} ${linkNotice}`,
+    message: isGeneric ? '초대장 전체를 삭제할까요?' : `‘${title}’ 전체를 삭제할까요?`,
+    description: withIdentity(`${groupsNotice} ${linkNotice}`),
     confirmText: '초대장 전체 삭제',
   };
 }
@@ -127,8 +144,14 @@ export default function DeleteInvitationDialog({
     };
   }, [mode]);
 
-  const title = invite.displayTitle ?? invite.name;
-  const prompt = getFullDeletePrompt(title, scope);
+  const titleParts = getInvitationCardTitleParts(
+    invite.displayTitle ?? invite.name,
+    {
+      createdLabel: formatInvitationCreatedDate(invite.createdTime),
+      linkPath: getInvitationLinkPath(invite.guestUrl),
+    }
+  );
+  const prompt = getFullDeletePrompt(titleParts, scope);
 
   const backToChooser = useCallback(() => {
     if (busyRef.current) return;
@@ -226,8 +249,17 @@ export default function DeleteInvitationDialog({
               tabIndex={-1}
               className="text-lg font-semibold focus:outline-none"
             >
-              ‘{title}’ 삭제 범위 선택
+              {titleParts.isGeneric
+                ? '초대장 삭제 범위 선택'
+                : `‘${titleParts.title}’ 삭제 범위 선택`}
             </h2>
+            {titleParts.meta && (
+              <p className="break-words text-xs text-neutral-600">
+                {titleParts.isGeneric
+                  ? `제목 없는 초대장 · ${titleParts.meta}`
+                  : titleParts.meta}
+              </p>
+            )}
             <p className="text-sm leading-6 text-neutral-700">
               삭제할 초대장 범위를 선택해 주세요.
             </p>
