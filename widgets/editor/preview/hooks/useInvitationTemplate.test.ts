@@ -340,7 +340,9 @@ describe('useInvitationTemplate', () => {
     });
 
     const state = useEditorStore.getState();
-    expect(setStateSpy).toHaveBeenCalledTimes(1);
+    // 에디터 값 반영 1회 + 적용 중 표시 켜기/끄기 2회
+    expect(setStateSpy).toHaveBeenCalledTimes(3);
+    expect(state.isApplyingPosterTemplate).toBe(false);
     expect(state.block[0].id).toBe('new-page');
     expect(state.backgroundColor).toBe('#FAF8F2');
     expect(state.backgroundTexture.material).toBe('none');
