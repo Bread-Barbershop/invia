@@ -82,10 +82,12 @@ describe('RsvpBlock 입력 접근성', () => {
     renderBlock();
 
     expect(
-      screen.getByText(
-        '응답 링크를 입력하면 하객에게 참석 여부 블록이 표시됩니다.'
-      )
+      screen.getByText(/저장해도 하객 화면에는 참석 여부 블록이/)
     ).toBeInTheDocument();
+    expect(screen.getByLabelText('Google 설문 응답 링크')).toHaveAttribute(
+      'aria-describedby',
+      'rsvp-rsvp-block-form-url-empty'
+    );
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });

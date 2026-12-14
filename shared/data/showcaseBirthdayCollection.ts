@@ -809,4 +809,219 @@ export const birthdayCollection: ShowcaseInvitation[] = [
       },
     ],
   },
+  {
+    name: '예순 번째 겨울',
+    description:
+      '어머니의 예순 번째 생일. 북촌 골목 안 한식당의 작은 방에 가족 여덟이 앉는 저녁 초대장.',
+    tags: ['환갑', '예순', '가족 모임', '겨울'],
+    palette: ['#1C1613', '#B8664C', '#F3E9D8'],
+    eyebrow: 'A SIXTIETH WINTER',
+    heading: '예순 번째 겨울',
+    date: '2026-12-26',
+    time: '18:00',
+    venue: '북촌 · 한식당 소반',
+    venueAddress: '서울 종로구 북촌로5길 12',
+    venueLat: 37.5823,
+    venueLng: 126.9849,
+    font: '고운 바탕',
+    bodyFont: '나눔 스퀘어 네오',
+    sectionStyle: 'paper',
+    id: 'showcase-80',
+    type: 'birthday',
+    message: [
+      '12월 26일 토요일 저녁 여섯 시, 북촌 골목 안 한식당의 작은 방 하나를 빌렸습니다. 어머니의 예순 번째 생일을 가족끼리 조용히 앉아 보려 합니다.',
+      '어머니는 큰 자리를 좋아하지 않으십니다. 그래서 사람도 여덟 명, 목소리도 크지 않은 방으로 골랐습니다. 대신 예순 해 동안 우리 집 밥상에 올랐던 것들을 한 상에 올리기로 했어요.',
+      '하고 싶은 말이 있다면 길지 않게 준비해 주세요. 손주들 노래도 한 곡 있습니다. 어머니는 아직 아무것도 모르고 계시고, 그날 저녁에만 알게 하려 합니다.',
+      '이번 주 안으로 오실 수 있는지 알려 주세요. 방과 상을 그 수에 맞춰 잡겠습니다. 늦으셔도 괜찮습니다. — 큰딸 미경',
+    ],
+    sections: [
+      { component: 'greeting', paragraphLayout: 'letter' },
+      {
+        component: 'picture',
+        title: '문을 열면',
+        image: SHOWCASE_PHOTOS.yesunDoor,
+        caption:
+          '골목 끝의 나무 문. 저녁 여섯 시가 되면 안쪽에서 불을 켜 두겠습니다.',
+      },
+      {
+        component: 'calendar',
+        title: '저녁 시간',
+        template: 'calendarType9',
+      },
+      {
+        component: 'countdown',
+        title: '방이 데워지는 동안',
+        onDayMessage: '오늘 저녁, 상을 차려 두었습니다.',
+        afterMessage: '함께 앉아 주셔서 고맙습니다.',
+      },
+      {
+        component: 'myFamily',
+        title: '이 집 식구들',
+        members: [
+          { relation: '어머니', name: '정옥' },
+          { relation: '큰딸', name: '미경' },
+          { relation: '아들', name: '상우' },
+          { relation: '막내', name: '미래' },
+          { relation: '손주', name: '서준' },
+          { relation: '손주', name: '서연' },
+        ],
+        message:
+          '아버지가 돌아가신 뒤로 어머니는 생일을 그냥 넘기셨습니다. 올해는 그러지 않으려고 합니다.',
+      },
+      {
+        component: 'timeline',
+        title: '저녁의 순서',
+        items: [
+          {
+            time: '17:40',
+            title: '먼저 도착',
+            description:
+              '미경과 상우가 먼저 가서 방과 상을 살핍니다. 촛불은 어머니가 들어오실 때 켭니다.',
+          },
+          {
+            time: '18:00',
+            title: '어머니 도착',
+            description:
+              '작은 방 문을 열면 촛불 하나와 상 하나뿐입니다. 박수는 준비하지 않았습니다.',
+          },
+          {
+            time: '18:20',
+            title: '첫 상',
+            description:
+              '전과 나물, 수정과 한 잔. 어머니가 먼저 드시면 저희가 따라 앉습니다.',
+          },
+          {
+            time: '19:00',
+            title: '편지와 노래',
+            description:
+              '손주들 노래 한 곡, 그다음 각자 한 줄씩. 길게 말하면 어머니가 더 불편해하십니다.',
+          },
+          {
+            time: '19:40',
+            title: '수라상',
+            description:
+              '갈비찜과 잡채, 조기구이. 어머니가 좋아하시는 것들로만 짰습니다.',
+          },
+          {
+            time: '20:30',
+            title: '떡과 사진',
+            description:
+              '백설기를 자르고 마당에서 한 장 찍습니다. 사진은 어머니가 제일 싫어하시는 시간입니다.',
+          },
+          {
+            time: '21:00',
+            title: '마무리',
+            description:
+              '택시는 저희가 잡습니다. 어머니는 아홉 시쯤 먼저 들어가셔도 괜찮습니다.',
+          },
+        ],
+      },
+      {
+        component: 'mealMenu',
+        title: '그날의 상',
+        subtitle: 'Dinner Menu',
+        style: 'classic',
+        courses: [
+          {
+            name: '첫 상',
+            dishes: [
+              { name: '모둠전', description: '호박과 동태, 얇게 부쳐서' },
+              { name: '도라지·고사리 나물', description: '참기름만 조금' },
+            ],
+          },
+          {
+            name: '수라상',
+            dishes: [
+              { name: '소갈비찜', description: '밤과 대추를 넣고 오래 졸입니다' },
+              { name: '잡채', description: '어머니가 좋아하시는 것만 넣었습니다' },
+              { name: '조기구이', description: '소금만 해서 노릇하게' },
+              { name: '겨울 나물과 나박김치' },
+            ],
+          },
+          {
+            name: '마무리 상',
+            dishes: [
+              { name: '백설기와 강정', description: '동네 떡집에 미리 주문했습니다' },
+              { name: '유자차' },
+            ],
+          },
+        ],
+        note: '어머니가 드시지 못하는 것이 있으면 미리 알려 주세요. 간은 평소보다 심심하게 맞춰 달라고 했습니다.',
+      },
+      {
+        component: 'gallery',
+        title: '우리 집 밥상',
+        subTitle: 'AT OUR TABLE',
+        template: 'galleryType4',
+        ratio: '4:3',
+        images: [
+          SHOWCASE_PHOTOS.yesunSang,
+          SHOWCASE_PHOTOS.yesunBanchan,
+          SHOWCASE_PHOTOS.yesunTteok,
+          SHOWCASE_PHOTOS.yesunJeon,
+        ],
+      },
+      {
+        component: 'notice',
+        title: '알아두실 점',
+        heading: '작은 방이라',
+        preset: 'time',
+        message: [
+          {
+            label: '시간',
+            body: '여섯 시에 맞춰 문을 엽니다. 다섯 시 사십 분부터 준비하고 있으니 일찍 오셔도 괜찮습니다.',
+          },
+          {
+            label: '사진',
+            body: '사진은 마당에서 한 장만 찍습니다. 어머니가 사진을 싫어하셔서 오래는 못 찍습니다.',
+          },
+          {
+            label: '선물',
+            body: '선물은 받지 않습니다. 대신 어머니께 한 줄 적어 오시면 모아 두었다가 나중에 드립니다.',
+          },
+        ],
+      },
+      {
+        component: 'place',
+        title: '오시는 곳',
+        detail: '· 골목 안쪽 나무 문, 2층',
+      },
+      {
+        component: 'transportation',
+        title: '오시는 길',
+        subwayLine: '3호선',
+        subwayStation: '안국역',
+        subwayExit: '2번 출구',
+        subwayWalk:
+          '안국역 2번 출구에서 북촌로를 따라 8분. 골목이 좁으니 천천히 오세요.',
+        busRoutes: '재동초등학교 정류장 · 7025, 7212',
+        parkingHours: '골목 안은 주차가 어렵습니다.',
+        alternativeParking: '북촌 공영주차장 (도보 5분, 유료)',
+      },
+      {
+        component: 'checklist',
+        title: '오시기 전에',
+        description: '방과 상을 세려고 미리 여쭙습니다.',
+        items: [
+          {
+            label: '참석 여부',
+            note: '12월 20일까지 알려 주세요. 어른 수만 세면 됩니다.',
+          },
+          {
+            label: '한 줄 편지',
+            note: '어머니께 전하고 싶은 말을 짧게 적어 오세요. 크게 읽지는 않습니다.',
+          },
+          {
+            label: '옷차림',
+            note: '방바닥에 앉습니다. 편한 옷과 따뜻한 양말을 권합니다.',
+          },
+        ],
+      },
+      {
+        component: 'closingComment',
+        message:
+          '문 열어 두겠습니다. 여섯 시에 뵙겠습니다. — 미경 · 상우 · 미래',
+      },
+    ],
+  },
 ];

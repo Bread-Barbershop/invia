@@ -49,6 +49,7 @@ export const SHOWCASE_BGM: Readonly<Record<string, string>> = {
   'showcase-64': 'little-star-parade', // 별빛반의 첫 무대
   'showcase-65': 'softly-we-begin', // 편지 쓰는 겨울
   'showcase-71': 'quiet-signal', // 책이 나왔습니다
+  'showcase-74': 'quiet-step-to-forever', // 초록을 엮는 저녁
 
   // 생일
   'showcase-17': 'lemonade-swing', // 치어스 투 27
@@ -63,6 +64,7 @@ export const SHOWCASE_BGM: Readonly<Record<string, string>> = {
   'showcase-41': 'warm-hands-long-table', // 생신 꽃편지
   'showcase-49': 'december-music-box', // 한 해의 마지막 식탁
   'showcase-68': 'honey-in-blue', // 콩이의 첫 생일
+  'showcase-80': 'quiet-step-to-forever', // 예순 번째 겨울
 
   // 돌잔치·백일
   'showcase-21': 'little-star-parade', // 리틀 파티 북
@@ -83,12 +85,18 @@ export const SHOWCASE_BGM: Readonly<Record<string, string>> = {
   'showcase-47': 'where-the-vows-bloom', // 화이트 리본 티파티
   'showcase-50': 'before-the-first-light', // 포레 온실 브런치 샤워
   'showcase-70': 'quiet-step-to-forever', // 캔들라이트 브라이덜 샤워
+  'showcase-77': 'slow-burn-tonight', // 자정까지, 샴페인
+
+  // 첫돌·웨딩
+  'showcase-78': 'little-star-parade', // 이든이의 첫 봄
+  'showcase-79': 'where-the-vows-bloom', // 정원에서, 오후 네 시
 
   // 전시·마켓
   'showcase-55': 'slow-afternoon-light', // 연무장길 오프닝 나이트
   'showcase-56': 'quiet-signal', // 손의 시간, 도자
   'showcase-57': 'tea-for-two-gently', // 한남동 살롱 북토크
   'showcase-67': 'december-music-box', // 겨울 그림엽서 마켓
+  'showcase-72': 'warm-hands-long-table', // 겨울 부엌 사진전
 
   // 홈파티
   'showcase-52': 'tea-for-two-gently', // 토요일의 긴 점심

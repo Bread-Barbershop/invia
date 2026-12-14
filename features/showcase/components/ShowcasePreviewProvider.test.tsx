@@ -137,6 +137,8 @@ describe('초대장 카드 미리보기', () => {
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('별빛반의 첫 무대', 'showcase-64');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
+    expectCurrentInvitation('정원에서, 오후 네 시', 'showcase-79');
+    await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('비단에 담은 첫돌', 'showcase-25');
     await user.click(screen.getByRole('button', { name: '미리보기 닫기' }));
     await user.click(
@@ -151,6 +153,8 @@ describe('초대장 카드 미리보기', () => {
     expectCurrentInvitation('화이트 리본 티파티', 'showcase-47');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('포레 온실 브런치 샤워', 'showcase-50');
+    await user.click(screen.getByRole('button', { name: '다음 초대장' }));
+    expectCurrentInvitation('자정까지, 샴페인', 'showcase-77');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('빛이 머문 방', 'showcase-51');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
@@ -175,6 +179,10 @@ describe('초대장 카드 미리보기', () => {
     expectCurrentInvitation('콩이의 첫 생일', 'showcase-68');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('책이 나왔습니다', 'showcase-71');
+    await user.click(screen.getByRole('button', { name: '다음 초대장' }));
+    expectCurrentInvitation('초록을 엮는 저녁', 'showcase-74');
+    await user.click(screen.getByRole('button', { name: '다음 초대장' }));
+    expectCurrentInvitation('겨울 부엌', 'showcase-72');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('클래식 모먼트', 'showcase-0');
   });

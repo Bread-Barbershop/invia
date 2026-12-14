@@ -18,18 +18,7 @@ export const createUISlice: StateCreator<
       selectedId: id,
     }),
   activeTab: null,
-  setActiveTab: (
-    tab:
-      | 'text'
-      | 'image'
-      | 'template'
-      | 'slot'
-      | 'graphic'
-      | 'background'
-      | 'shape'
-      | null
-  ) =>
-    set({ activeTab: tab }),
+  setActiveTab: tab => set({ activeTab: tab }),
   drawingConfig: {
     width: 5,
     color: {
@@ -52,6 +41,7 @@ export const createUISlice: StateCreator<
     set(state => ({
       shapeConfig: { ...state.shapeConfig, ...config },
     })),
+  isApplyingPosterTemplate: false,
   isDirty: false,
   setIsDirty: (isDirty: boolean) =>
     set({ isDirty, hasUnreplayedChanges: isDirty }),

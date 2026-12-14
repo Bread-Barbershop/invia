@@ -156,6 +156,7 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
   ]),
   'showcase-58': original('wedding_16', ['Pretendard', '고운 바탕']),
   'showcase-64': original('seminar_12', ['Pretendard', '고운 바탕']),
+  'showcase-79': original('wedding_18', ['Cormorant Garamond', '고운 바탕']),
   'showcase-25': original('firstBirthday_03', ['고운 바탕', 'SUIT']),
   'showcase-26': original('firstBirthday_04', [
     'DM Serif Display',
@@ -189,6 +190,10 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
   'showcase-31': original('firstBirthday_09', ['SUIT', '고운 바탕']),
   'showcase-48': original('firstBirthday_10', ['고운 바탕', 'SUIT']),
   'showcase-63': original('firstBirthday_11', ['고운 바탕']),
+  'showcase-78': original('firstBirthday_12', [
+    '고운 바탕',
+    'Cormorant Garamond',
+  ]),
   'showcase-32': original('birthday_05', [
     'SUIT',
     'Anton',
@@ -216,6 +221,11 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
     '고운 바탕',
   ]),
   'showcase-49': original('birthday_13', ['고운 바탕']),
+  'showcase-80': original('birthday_15', [
+    '나눔 스퀘어 네오',
+    'Hahmlet',
+    '고운 바탕',
+  ]),
   'showcase-37': original('seminar_06', [
     'SUIT',
     'DM Serif Display',
@@ -253,6 +263,7 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
     'Prata',
   ]),
   'showcase-50': original('bridalShower_04', ['Pretendard', '고운 바탕']),
+  'showcase-77': original('bridalShower_06', ['Cormorant Garamond', '고운 바탕']),
   'showcase-51': original('seminar_10', ['Pretendard', 'Noto Serif KR']),
   'showcase-52': original('homeParty_01', [
     'Cormorant Garamond',
@@ -288,6 +299,8 @@ export const SHOWCASE_ORIGINAL_TEMPLATES: Record<
   'showcase-62': original('yearEnd_03', ['Prata', '나눔 스퀘어 네오']),
   'showcase-68': original('birthday_14', ['나눔 스퀘어 네오', '고운 바탕']),
   'showcase-71': original('seminar_14', ['Nanum Square Neo', '고운 바탕']),
+  'showcase-74': original('seminar_15', ['나눔 스퀘어 네오', '고운 바탕']),
+  'showcase-72': original('exhibition_05', ['Nanum Square Neo', '고운 바탕']),
 };
 
 export function getShowcaseOriginalTemplate(id: string) {
