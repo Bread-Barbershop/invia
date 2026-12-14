@@ -11,6 +11,7 @@ import { formatInvitationCreatedDate } from '@/app/dashboard/utils/formatInvitat
 import {
   buildInvitationCardAccessibleName,
   getInvitationCardTitleParts,
+  getInvitationLinkCode,
 } from '@/app/dashboard/utils/invitationCardA11y';
 import KakaoIcon from '@/shared/assets/icons/kakao2.svg';
 import LinkIcon from '@/shared/assets/icons/link.svg';
@@ -114,6 +115,7 @@ function CarouselItem({
   const isPublished = invite?.published ?? Boolean(guestUrlProp);
   const titleParts = getInvitationCardTitleParts(rawTitle, {
     createdLabel: createdDate,
+    linkCode: getInvitationLinkCode(guestUrl),
   });
   const title = titleParts.title;
   const cardAccessibleName = showPreviewLabel

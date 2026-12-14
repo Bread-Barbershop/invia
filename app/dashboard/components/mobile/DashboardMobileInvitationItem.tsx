@@ -5,7 +5,10 @@ import Image from 'next/image';
 import { useId, useState } from 'react';
 
 import { formatInvitationCreatedDate } from '@/app/dashboard/utils/formatInvitationCreatedDate';
-import { getInvitationCardTitleParts } from '@/app/dashboard/utils/invitationCardA11y';
+import {
+  getInvitationCardTitleParts,
+  getInvitationLinkCode,
+} from '@/app/dashboard/utils/invitationCardA11y';
 import { CollapsiblePanel } from '@/components/atoms/collapsible-panel/CollapsiblePanel';
 import KakaoIcon from '@/shared/assets/icons/kakao2.svg';
 import LinkIcon from '@/shared/assets/icons/link.svg';
@@ -54,13 +57,14 @@ function DashboardMobileInvitationItem({
   const metaId = useId();
   const rawTitle = invite?.displayTitle ?? invite?.name ?? item.alt;
   const createdDate = formatInvitationCreatedDate(invite?.createdTime);
-  const titleParts = getInvitationCardTitleParts(rawTitle, {
-    createdLabel: createdDate,
-  });
-  const title = titleParts.title;
   const guestUrl =
     invite?.guestUrl ??
     (invite ? (getGuestUrl?.(invite.folderId) ?? null) : null);
+  const titleParts = getInvitationCardTitleParts(rawTitle, {
+    createdLabel: createdDate,
+    linkCode: getInvitationLinkCode(guestUrl),
+  });
+  const title = titleParts.title;
   const isPublished = invite?.published ?? Boolean(guestUrl);
   const isPending =
     Boolean(invite?.isPending) ||

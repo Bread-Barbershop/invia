@@ -49,10 +49,33 @@ export function isGenericInvitationTitle(title?: string | null) {
 export type InvitationCardTitleParts = {
   /** 카드에 크게 보이는 제목 */
   title: string;
-  /** 제목 아래에 표시하는 생성일 보조 정보 */
+  /** 제목 아래에 표시하는 생성일·공유 링크 보조 정보 */
   meta?: string;
   isGeneric: boolean;
 };
+
+/**
+ * 공유 링크(`https://invia.co.kr/i/PkG2`)에서 초대장 식별 코드만 뽑는다.
+ * 제목이 비어 있는 초대장끼리 카드·삭제 확인창에서 서로 구분하는 데 쓴다.
+ */
+export function getInvitationLinkCode(guestUrl?: string | null) {
+  if (typeof guestUrl !== 'string') return undefined;
+
+  const match = guestUrl.match(/\/i\/([A-Za-z0-9_-]+)(?:[?#]|$)/);
+  return match?.[1];
+}
+
+function buildTitleMeta(
+  options: { createdLabel?: string; linkCode?: string },
+  isGeneric: boolean
+) {
+  const parts: string[] = [];
+  if (options.createdLabel) parts.push(options.createdLabel);
+  // 제목이 기본값(초대장)이면 제목만으로 카드를 구분할 수 없으므로 공유 링크 코드를 붙인다.
+  if (isGeneric && options.linkCode) parts.push(`/i/${options.linkCode}`);
+
+  return parts.length ? parts.join(' · ') : undefined;
+}
 
 /**
  * 기본 폴더명은 "초대장"으로 줄이고, 모든 제목 아래에 생성일을 표시한다.
@@ -60,13 +83,17 @@ export type InvitationCardTitleParts = {
  */
 export function getInvitationCardTitleParts(
   rawTitle?: string | null,
-  options: { createdLabel?: string } = {}
+  options: { createdLabel?: string; linkCode?: string } = {}
 ): InvitationCardTitleParts {
   const normalized = normalizeTitle(rawTitle);
   const isGeneric = isGenericInvitationTitle(normalized);
 
   if (!isGeneric) {
-    return { title: normalized, meta: options.createdLabel, isGeneric: false };
+    return {
+      title: normalized,
+      meta: buildTitleMeta(options, false),
+      isGeneric: false,
+    };
   }
 
   const { core, copySuffix } = splitGeneratedName(normalized);
@@ -74,7 +101,7 @@ export function getInvitationCardTitleParts(
 
   return {
     title: copySuffix ? `${base} ${copySuffix}` : base,
-    meta: options.createdLabel,
+    meta: buildTitleMeta(options, true),
     isGeneric: true,
   };
 }
