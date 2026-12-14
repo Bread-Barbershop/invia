@@ -151,12 +151,12 @@ function DashboardMobileInvitationItem({
             )}
           </div>
 
-          {createdDate && (
+          {titleParts.meta && (
             <p
               id={metaId}
               className="font-pretendard text-[12px] leading-4 text-text-secondary"
             >
-              {createdDate}
+              {titleParts.meta}
             </p>
           )}
 

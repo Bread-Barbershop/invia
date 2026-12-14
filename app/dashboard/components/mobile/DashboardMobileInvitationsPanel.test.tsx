@@ -190,4 +190,48 @@ describe('모바일 대시보드 목록', () => {
     expect(screen.getByText('2개')).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
   });
+
+  it('제목과 생성일이 같은 기본 제목 카드도 공유 링크 코드로 구분해 보여 준다', () => {
+    renderPanel([
+      createInvite({
+        folderId: 'folder-code-1',
+        name: '초대장',
+        displayTitle: undefined,
+        guestUrl: 'https://dev.invia.co.kr/i/PkG2',
+      }),
+      createInvite({
+        folderId: 'folder-code-2',
+        name: '초대장',
+        displayTitle: undefined,
+        guestUrl: 'https://dev.invia.co.kr/i/yaKg',
+      }),
+    ]);
+
+    const [first, second] = screen.getAllByRole('listitem');
+
+    expect(within(first).getByText(/\/i\/PkG2/)).toBeVisible();
+    expect(within(first).queryByText(/\/i\/yaKg/)).not.toBeInTheDocument();
+    expect(within(second).getByText(/\/i\/yaKg/)).toBeVisible();
+    // 같은 생성일을 함께 보여 주면서도 카드마다 다른 식별 코드가 남는다.
+    expect(within(first).getByText(/\/i\/PkG2/).textContent).toContain(
+      '2026년 11월 20일'
+    );
+    expect(within(second).getByText(/\/i\/yaKg/).textContent).toContain(
+      '2026년 11월 20일'
+    );
+  });
+
+  it('생성일이 없는 기본 제목 초대장도 공유 링크 코드를 보여 준다', () => {
+    renderPanel([
+      createInvite({
+        folderId: 'folder-no-date',
+        name: '초대장',
+        displayTitle: undefined,
+        createdTime: undefined,
+        guestUrl: 'https://dev.invia.co.kr/i/HZgr',
+      }),
+    ]);
+
+    expect(screen.getByText('/i/HZgr')).toBeVisible();
+  });
 });

@@ -114,9 +114,9 @@ export type InvitationCardOrder = {
 };
 
 /**
- * 스크린리더가 카드를 읽을 때 쓰는 이름. 제목이 기본값이면 생성일과 공개 상태를
- * 함께 읽어 목록 안에서 카드를 구분할 수 있게 한다. 같은 시각에 만든 카드처럼
- * 그래도 이름이 겹치면 목록 안 순번까지 붙여 서로 다른 이름을 갖게 한다.
+ * 스크린리더가 카드를 읽을 때 쓰는 이름. 제목이 기본값이면 공유 링크 코드·생성일·
+ * 공개 상태를 함께 읽어 목록 안에서 카드를 구분할 수 있게 한다. 같은 시각에 만든
+ * 카드처럼 그래도 이름이 겹치면 목록 안 순번까지 붙여 서로 다른 이름을 갖게 한다.
  */
 export function buildInvitationCardAccessibleName(params: {
   title: string;
@@ -124,6 +124,8 @@ export function buildInvitationCardAccessibleName(params: {
   isPublished?: boolean;
   audienceVisibility?: AudienceVisibilityStatus;
   createdLabel?: string;
+  /** 카드 메타에 "/i/코드"로 보이는 공유 링크 코드. 기본 제목일 때만 읽는다. */
+  linkCode?: string;
   order?: InvitationCardOrder;
 }) {
   const title = normalizeTitle(params.title) || UNTITLED_CARD_TITLE;
@@ -144,6 +146,9 @@ export function buildInvitationCardAccessibleName(params: {
     );
   }
   if (params.createdLabel) parts.push(params.createdLabel);
+  // 카드 메타의 공유 링크 코드는 버튼의 aria-label에 가려 스크린리더에 전달되지
+  // 않으므로, 시각 정보와 같은 값을 접근 가능한 이름 끝에 붙여 준다.
+  if (params.linkCode) parts.push(`공유 링크 코드 ${params.linkCode}`);
 
   return parts.join(', ');
 }

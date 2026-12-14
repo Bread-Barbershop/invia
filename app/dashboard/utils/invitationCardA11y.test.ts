@@ -190,6 +190,28 @@ describe('카드 접근성 이름', () => {
     ).toBe('민서·지훈 결혼식');
   });
 
+  it('기본 제목 카드는 시각 메타의 공유 링크 코드를 이름에 담아 구분한다', () => {
+    expect(
+      buildInvitationCardAccessibleName({
+        title: '초대장',
+        isGeneric: true,
+        isPublished: false,
+        createdLabel: '2026년 11월 18일 생성',
+        linkCode: 'PkG2',
+      })
+    ).toBe('초대장, 비공개, 2026년 11월 18일 생성, 공유 링크 코드 PkG2');
+  });
+
+  it('사람이 붙인 제목 카드에는 공유 링크 코드를 읽지 않는다', () => {
+    expect(
+      buildInvitationCardAccessibleName({
+        title: '민서·지훈 결혼식',
+        isGeneric: false,
+        linkCode: 'PkG2',
+      })
+    ).toBe('민서·지훈 결혼식');
+  });
+
   it('같은 시각에 만든 기본 제목 카드도 순번으로 서로 다른 이름을 갖는다', () => {
     const createdAt = '2026년 11월 18일 오후 9:18 생성';
     const first = buildInvitationCardAccessibleName({

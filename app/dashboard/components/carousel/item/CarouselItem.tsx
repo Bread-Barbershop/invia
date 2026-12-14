@@ -113,9 +113,10 @@ function CarouselItem({
     : undefined;
   const guestUrl = invite?.guestUrl ?? guestUrlProp;
   const isPublished = invite?.published ?? Boolean(guestUrlProp);
+  const linkCode = getInvitationLinkCode(guestUrl);
   const titleParts = getInvitationCardTitleParts(rawTitle, {
     createdLabel: createdDate,
-    linkCode: getInvitationLinkCode(guestUrl),
+    linkCode,
   });
   const title = titleParts.title;
   const cardAccessibleName = showPreviewLabel
@@ -126,11 +127,14 @@ function CarouselItem({
         isPublished: showHeader ? isPublished : undefined,
         audienceVisibility: invite?.audienceVisibility,
         createdLabel: showHeader ? createdDate : undefined,
+        linkCode: titleParts.isGeneric ? linkCode : undefined,
         order:
           showHeader && cardCount && cardCount > 1
             ? { position: index + 1, total: cardCount }
             : undefined,
       });
+  // 기본 제목 카드는 공유 링크 코드까지 접근 가능한 이름에 담으므로 설명을 겹쳐
+  // 읽지 않게 한다. 사람이 붙인 제목 카드만 생성일을 설명으로 붙인다.
   const describedBy =
     createdDate && !titleParts.isGeneric ? createdDateId : undefined;
   const readiness = invite?.readiness ?? (guestUrl ? 'ready' : 'idle');
