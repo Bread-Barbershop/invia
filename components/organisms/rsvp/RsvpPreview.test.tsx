@@ -54,6 +54,15 @@ describe('RsvpPreview 하객 안내', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('제목이 비어 있어도 응답 링크가 있으면 기본 제목을 표시한다', () => {
+    render(<RsvpPreview blockInfo={block({ title: '  ' })} className="" />);
+
+    expect(screen.getAllByText('참석 여부 안내').length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole('group', { name: '참석 여부 안내' })
+    ).toBeInTheDocument();
+  });
+
   it('블록 제목을 그룹 이름으로 노출한다', () => {
     render(
       <RsvpPreview blockInfo={block({ title: '참석 여부를 알려주세요' })} className="" />
