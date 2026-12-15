@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Suspense, type CSSProperties } from 'react';
 
 import DashboardShell from '@/features/session/components/DashboardShell';
@@ -44,6 +45,12 @@ export default async function GalleryPage({
         className="fixed inset-x-0 bottom-10 top-14 overflow-y-auto overflow-x-hidden px-5 pb-24 motion-safe:scroll-smooth xl:px-10 xl:pt-[20vh] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black/20 [&::-webkit-scrollbar-track]:bg-transparent"
       >
         <GalleryTitleBox />
+        <Link
+          href="/wedding"
+          className="inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-text-plain underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 xl:mt-3 xl:text-base"
+        >
+          무료 모바일 청첩장 만들기
+        </Link>
 
         <section className="relative z-20 flex justify-start pb-1 xl:mt-6 xl:py-0 xl:sticky xl:top-[max(-154px,-20vh)]">
           <div

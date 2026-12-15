@@ -7,7 +7,7 @@ export const SERVICE_NAME = '인비아(Invia)';
 export const DEFAULT_TITLE = '인비아(Invia) | 무료 모바일 청첩장, 초대장의 새로운 기준';
 
 export const DEFAULT_DESCRIPTION =
-  '무료 모바일 청첩장부터 돌잔치·생일·세미나·브라이덜샤워·홈파티·전시·팝업·송년·신년 초대장까지, 인비아(Invia)에서 예쁜 디자인을 골라 링크로 마음을 전하세요.';
+  '인비아에서 모바일 청첩장과 돌잔치·생일·세미나 초대장을 만들고 링크로 공유하세요. 제작부터 공유까지 무료이며, 초대장과 사진은 내 Google Drive에 저장돼요.';
 
 /**
  * 사이트맵 `lastmod`에 쓰는 실제 콘텐츠 수정일.

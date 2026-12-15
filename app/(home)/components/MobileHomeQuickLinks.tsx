@@ -15,10 +15,13 @@ export default function MobileHomeQuickLinks() {
   return (
     <nav
       aria-label="둘러보기"
-      className="flex items-center justify-center gap-1 text-text-plain"
+      className="flex flex-wrap items-center justify-center gap-x-1 text-text-plain"
     >
       {/* 모바일 홈에는 푸터가 없어, 둘러보기 묶음에 문서 구조상 제목을 준다. */}
       <h2 className="sr-only">인비아 둘러보기</h2>
+      <Link href="/wedding" className={LINK_CLASS}>
+        모바일 청첩장
+      </Link>
       <Link
         href="/gallery"
         className={LINK_CLASS}
@@ -26,7 +29,6 @@ export default function MobileHomeQuickLinks() {
       >
         갤러리 둘러보기
       </Link>
-      <span aria-hidden="true" className="h-3 w-px bg-black/15" />
       <Link href="/faq" className={LINK_CLASS}>
         자주 묻는 질문
       </Link>
