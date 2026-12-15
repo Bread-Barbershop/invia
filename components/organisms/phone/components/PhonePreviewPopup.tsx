@@ -111,7 +111,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
               </div>
               <ul
                 className={`max-h-120 overflow-y-auto flex flex-col gap-1.5 pr-1 ${
-                  isEmpty ? 'h-[72px] justify-center pr-0' : ''
+                  isEmpty ? 'min-h-[72px] justify-center pr-0 py-3' : ''
                 }`}
               >
                 {isEmpty && (
@@ -125,7 +125,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
                 {visibleGroups.map((group, groupIndex) => (
                   <li key={group.id} className="flex flex-col gap-1.5">
                     <p
-                      className="h-11 flex items-center justify-center px-3 text-sm font-normal text-text-secondary text-center"
+                      className="min-h-11 flex items-center justify-center px-3 py-1.5 text-sm font-normal leading-[1.4] text-text-secondary text-center"
                       style={{ color: titleColor, fontFamily }}
                     >
                       {group.name.trim() || `그룹${groupIndex + 1}`}
@@ -133,7 +133,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
 
                     <ul className="flex flex-col gap-1.5">
                       {group.contacts.length === 0 && (
-                        <li className="h-11 flex items-center justify-center px-3 text-sm text-text-secondary text-center">
+                        <li className="min-h-11 flex items-center justify-center px-3 py-1.5 text-sm leading-[1.4] text-text-secondary text-center">
                           표시할 연락처가 없습니다.
                         </li>
                       )}
@@ -141,13 +141,13 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
                       {group.contacts.map((contact, contactIndex) => (
                         <li
                           key={contact.id}
-                          className="h-11 flex items-center justify-between gap-3 pl-5 pr-[7px]"
+                          className="min-h-11 flex items-center justify-between gap-3 py-1.5 pl-5 pr-[7px]"
                         >
                           <div className="min-w-0 flex flex-col justify-center gap-1.5 text-left">
-                            <p className="truncate text-[13px] font-normal leading-[13px] text-black">
+                            <p className="truncate text-[13px] font-normal leading-[1.4] text-black">
                               {contact.label || `연락처 ${contactIndex + 1}`}
                             </p>
-                            <p className="truncate text-xs font-normal leading-3 text-black">
+                            <p className="truncate text-xs font-normal leading-[1.4] text-black">
                               {hideActions
                                 ? contact.number
                                 : formatPhoneNumber(contact.number)}
