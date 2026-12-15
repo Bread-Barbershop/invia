@@ -62,6 +62,7 @@ export function CalendarPreview({
     headerDays,
     timeInfo,
     monthText,
+    monthGridLabel,
     targetLabel,
     timeLabel,
   } = useCalendarData({ date, time, language, template, type: blockInfo.type });
@@ -133,6 +134,7 @@ export function CalendarPreview({
                 isWedding={blockInfo.type === 'wedding'}
                 showStringDate={showStringDate}
                 showDday={showDday}
+                monthGridLabel={monthGridLabel}
               />
             ) : (
               <TemplateComponent
@@ -144,6 +146,7 @@ export function CalendarPreview({
                 timeInfo={timeInfo}
                 language={language}
                 monthText={monthText}
+                monthGridLabel={monthGridLabel}
                 targetLabel={targetLabel}
                 timeLabel={timeLabel}
                 accentColor={mainStyle.color}

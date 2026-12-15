@@ -37,6 +37,7 @@ interface Props {
   isWedding: boolean;
   showStringDate: boolean;
   showDday: boolean;
+  monthGridLabel?: string;
 }
 
 function MonthGrid({
@@ -100,6 +101,7 @@ export function CalendarCard({
   isWedding,
   showStringDate,
   showDday,
+  monthGridLabel,
 }: Props) {
   const selected = calendarDays.find(day => day.isTargetDate);
   if (!selected) return null;
@@ -127,11 +129,12 @@ export function CalendarCard({
   const when = isKorean
     ? koreanDateTime
     : [weekday, englishTime].filter(Boolean).join(' · ');
+  const gridLabel = monthGridLabel ?? monthLabel;
   const grid = (
     <MonthGrid
       days={calendarDays}
       headings={headerDays}
-      label={monthLabel}
+      label={gridLabel}
       selectedLabel={dayName}
     />
   );
@@ -235,7 +238,7 @@ export function CalendarCard({
               )}
             </div>
           )}
-          <ol className={styles.week} aria-label={monthLabel}>
+          <ol className={styles.week} aria-label={gridLabel}>
             {calendarDays.map(({ num, originalDate, isTargetDate }, i) => (
               <li
                 key={originalDate.getTime()}

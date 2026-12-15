@@ -83,6 +83,16 @@ export const createCalendarDate = (year: number, month: number, day: number) => 
 };
 
 /**
+ * 달력 그리드의 접근성 이름. 화면 낭독기가 날짜 숫자를 낱개로 읽지 않고
+ * "2026년 12월, 날짜 1~31"처럼 한 번에 읽도록 월과 말일을 함께 만든다.
+ * month는 1부터 시작한다.
+ */
+export const getMonthGridLabel = (year: number, month: number) => {
+  const lastDay = createCalendarDate(year, month, 0).getDate();
+  return `${year}년 ${month}월, 날짜 1~${lastDay}`;
+};
+
+/**
  * 특정 달의 6주 그리드 데이터 생성
  */
 export const generateCalendarGrid = (
@@ -166,8 +176,7 @@ export const generateDateRange = (
 
 /**
  * KO: "2026년 3월 9일 월요일"
- */
-export const getFormattedStringDate = (
+ */export const getFormattedStringDate = (
   year: number,
   month: number,
   day: number
