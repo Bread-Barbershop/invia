@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { trackHomeGalleryClick } from '@/shared/utils/analytics';
 
 const LINK_CLASS =
-  'inline-flex min-h-11 cursor-pointer items-center rounded-full px-2 text-[13px] font-semibold text-[#4d4d4d] underline-offset-4 transition-colors hover:text-black hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5ca9]';
+  'inline-flex min-h-11 cursor-pointer items-center rounded-full px-1.5 text-xs font-semibold text-[#4d4d4d] underline-offset-4 transition-colors hover:text-black hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5ca9] min-[375px]:px-2 min-[375px]:text-[13px]';
 
 /**
  * 모바일 홈은 편집기 진입을 안내 모달로 막지만, 갤러리·FAQ는 휴대폰에서도 쓸 수 있다.

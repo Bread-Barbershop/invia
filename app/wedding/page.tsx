@@ -39,7 +39,7 @@ export default function WeddingPage() {
             인비아에서 결혼식 디자인을 골라 두 사람의 사진과 예식 정보를 담아
             보세요. 제작, 저장, 공개, 공유까지 모두 무료예요.
           </p>
-          <p className="mt-3 max-w-xl text-base leading-relaxed break-keep text-text-secondary">
+          <p className="mt-3 max-w-xl text-base leading-relaxed break-keep text-[#595959]">
             <strong className="font-semibold text-text-plain">
               초대장과 사진은 내 Google Drive에 저장돼요.
             </strong>{' '}
@@ -66,7 +66,7 @@ export default function WeddingPage() {
               무료로 만들기
             </Link>
           </div>
-          <p className="mt-3 text-sm leading-relaxed break-keep text-text-secondary">
+          <p className="mt-3 text-sm leading-relaxed break-keep text-[#595959]">
             제작은 PC에서 Google 계정으로 로그인한 뒤 할 수 있어요. 브라우저 창
             너비가 {DESKTOP_CONTENT_MIN_WIDTH}px 이상이어야 해요.
           </p>
@@ -89,7 +89,7 @@ export default function WeddingPage() {
             </Link>
           </div>
           <ul className="grid gap-5 min-[480px]:grid-cols-2 md:grid-cols-3">
-            {samples.map(template => (
+            {samples.map((template, index) => (
               <li key={template.id}>
                 <Link
                   href={`/showcase/${template.id}`}
@@ -100,12 +100,13 @@ export default function WeddingPage() {
                     alt=""
                     width={template.poster.width}
                     height={template.poster.height}
+                    loading={index === 0 ? 'eager' : 'lazy'}
                     sizes="(min-width: 1152px) 350px, (min-width: 768px) 31vw, (min-width: 480px) 47vw, 100vw"
                     className="aspect-[4/5] w-full bg-white/70 object-cover object-top"
                   />
                   <div className="p-4 sm:p-5">
                     <h3 className="font-bold">{template.name}</h3>
-                    <p className="mt-1 text-sm leading-relaxed break-keep text-text-secondary">
+                    <p className="mt-1 text-sm leading-relaxed break-keep text-[#595959]">
                       {template.description}
                     </p>
                   </div>
