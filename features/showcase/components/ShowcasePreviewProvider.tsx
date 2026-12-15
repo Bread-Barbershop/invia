@@ -22,6 +22,7 @@ import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 import { SHOWCASE_ACTION_CLASS_NAME } from './showcaseActionStyles';
 import ShowcaseGalleryEffects from './ShowcaseGalleryEffects';
 import ShowcaseShareButton from './ShowcaseShareButton';
+import { useShowcasePageCurl } from './useShowcasePageCurl';
 
 import type { ReactNode, RefObject } from 'react';
 
@@ -82,6 +83,7 @@ function ShowcasePreviewModal({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const pcNoticeRef = useRef<HTMLDialogElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
   const backdropDismiss = useBackdropDismiss<HTMLDialogElement>(onClose);
   const closePcNotice = () => pcNoticeRef.current?.close();
   const pcNoticeBackdropDismiss = useBackdropDismiss<HTMLDialogElement>(
@@ -89,6 +91,16 @@ function ShowcasePreviewModal({
     'outside-dialog'
   );
   const design = invitations[index];
+  const previous = invitations[(index - 1 + invitations.length) % invitations.length];
+  const next = invitations[(index + 1) % invitations.length];
+  const move = useShowcasePageCurl({
+    pageRef,
+    iframeRef,
+    currentId: design.id,
+    previous,
+    next,
+    onSelect,
+  });
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -120,14 +132,8 @@ function ShowcasePreviewModal({
     };
   }, [onClose]);
 
-  function move(direction: -1 | 1) {
-    const nextIndex =
-      (index + direction + invitations.length) % invitations.length;
-    onSelect(invitations[nextIndex].id);
-  }
-
   const frame = (
-    <div className="relative h-full w-full max-w-[430px] overflow-hidden bg-white">
+    <div ref={pageRef} className="relative h-full w-full max-w-[430px] overflow-hidden bg-white">
       <PreviewFrame
         key={design.id}
         id={design.id}
