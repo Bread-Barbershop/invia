@@ -21,6 +21,7 @@ import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 
 import { SHOWCASE_ACTION_CLASS_NAME } from './showcaseActionStyles';
 import ShowcaseGalleryEffects from './ShowcaseGalleryEffects';
+import ShowcaseShareButton from './ShowcaseShareButton';
 
 import type { ReactNode, RefObject } from 'react';
 
@@ -214,13 +215,16 @@ function ShowcasePreviewModal({
               </div>
             </div>
             <div className="mt-8">
-              <Link
-                href={`/editor?template=${encodeURIComponent(design.id)}`}
-                className="flex min-h-11 w-full items-center justify-center gap-3 rounded-full bg-bg-plain px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#202020] focus-visible:outline-2 focus-visible:outline-offset-4"
-              >
-                이 템플릿으로 시작하기{' '}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/editor?template=${encodeURIComponent(design.id)}`}
+                  className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-bg-plain px-3 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#202020] focus-visible:outline-2 focus-visible:outline-offset-4"
+                >
+                  이 템플릿으로 시작하기{' '}
+                  <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
+                </Link>
+                <ShowcaseShareButton key={design.id} id={design.id} name={design.name} />
+              </div>
               <p className="mt-3 text-[11px] leading-5 text-black/45">
                 로그인 후 이 디자인으로 바로 시작해요.
                 <br />
@@ -260,16 +264,19 @@ function ShowcasePreviewModal({
             {String(index + 1).padStart(2, '0')}{' '}
             <span className="mx-2 opacity-40">/</span> {invitations.length}
           </p>
-          <button
-            type="button"
-            onClick={event => {
-              event.currentTarget.focus({ preventScroll: true });
-              pcNoticeRef.current?.showModal();
-            }}
-            className={`${SHOWCASE_ACTION_CLASS_NAME} max-w-full justify-self-center min-[800px]:hidden`}
-          >
-            이거 쓸래요
-          </button>
+          <div className="flex min-w-0 items-center justify-center gap-1.5 max-[359px]:gap-1 min-[800px]:hidden">
+            <button
+              type="button"
+              onClick={event => {
+                event.currentTarget.focus({ preventScroll: true });
+                pcNoticeRef.current?.showModal();
+              }}
+              className={`${SHOWCASE_ACTION_CLASS_NAME} min-w-0 max-w-full max-[359px]:w-[104px] max-[359px]:px-2`}
+            >
+              이거 쓸래요
+            </button>
+            <ShowcaseShareButton key={design.id} id={design.id} name={design.name} />
+          </div>
           <button
             type="button"
             onClick={() => move(1)}
