@@ -153,7 +153,7 @@ export function Place({ blockInfo, id }: Props) {
           />
         )}
         <Divider className="w-full" />
-        <section className="flex flex-row gap-2 w-full py-1.5">
+        <section className="flex flex-row flex-wrap gap-2 w-full py-1.5">
           <Label
             htmlFor="address"
             className="font-semibold shrink-0 text-center"
@@ -161,7 +161,7 @@ export function Place({ blockInfo, id }: Props) {
             주소
           </Label>
           <Selector
-            className="w-[72px]"
+            className="w-[72px] shrink-0"
             ariaLabel="국내·국외 주소"
             placeholder="국내"
             options={[
@@ -172,7 +172,7 @@ export function Place({ blockInfo, id }: Props) {
             selected={country ? { label: country, value: country } : null}
           />
           <form
-            className="flex min-w-0 flex-1 items-center gap-1"
+            className="flex min-w-[200px] flex-1 items-center gap-1"
             onSubmit={event => {
               event.preventDefault();
               setIsPostcodeReady(false);
@@ -198,9 +198,13 @@ export function Place({ blockInfo, id }: Props) {
                   event.preventDefault();
                 }
               }}
-              className="min-w-0 text-left"
+              className="min-w-0 flex-1 text-left"
             />
-            <UtilityButton type="submit" className="shrink-0" aria-label="주소 검색">
+            <UtilityButton
+              type="submit"
+              className="shrink-0 whitespace-nowrap"
+              aria-label="주소 검색"
+            >
               검색
             </UtilityButton>
           </form>

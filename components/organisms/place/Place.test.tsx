@@ -128,6 +128,13 @@ describe('Place', () => {
     expect(screen.queryByLabelText('우편번호 검색어')).not.toBeInTheDocument();
   });
 
+  it('좁은 패널에서도 검색 버튼 글자가 잘리지 않게 줄바꿈을 막는다', () => {
+    render(<Place blockInfo={createBlock()} id="place-block-1" />);
+    expect(screen.getByRole('button', { name: '주소 검색' })).toHaveClass(
+      'whitespace-nowrap'
+    );
+  });
+
   it('주소 검색 팝업이 뜨면 로딩 안내를 먼저 보여 준다', async () => {
     const user = userEvent.setup();
     render(<Place blockInfo={createBlock()} id="place-block-1" />);
