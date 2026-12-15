@@ -454,7 +454,8 @@ function formatExampleDate(text: string, date: EventDateParts): string | null {
     next = next.replace(/\b(?:sun|mon|tue|wed|thu|fri|sat)\b/i, sample =>
       matchCase(sample, WEEKDAY_EN[date.weekday])
     );
-    if (next !== text) return next;
+    // 요일이 이미 행사일과 같아도 날짜 예시로 취급한다(경고 제외 판단용).
+    return next;
   }
   return null;
 }
@@ -489,4 +490,154 @@ export function replacePosterExampleDates(
   };
   visit(posterJson.objects);
   return replaced;
+}
+
+export interface PosterSyncBlock {
+  component?: string;
+  props?: Record<string, unknown>;
+}
+
+/** 본문 블록에서 행사일(캘린더 우선, 없으면 카운트다운)을 찾는다. 모든 표지 적용 경로가 공유한다. */
+export function getInvitationEventDateFromBlocks(
+  blocks: readonly PosterSyncBlock[]
+): string | undefined {
+  for (const component of ['calendar', 'countdown'] as const) {
+    for (const block of blocks) {
+      if (block.component !== component) continue;
+      const props = block.props ?? {};
+      const candidate =
+        component === 'calendar'
+          ? props.date
+          : typeof props.eventDateTime === 'string'
+            ? props.eventDateTime.slice(0, 10)
+            : undefined;
+      if (typeof candidate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(candidate))
+        return candidate;
+    }
+  }
+  return undefined;
+}
+
+/** 본문 신랑·신부 소개 블록에서 실제 이름을 찾는다. 비어 있으면 undefined. */
+export function getCoupleNamesFromBlocks(blocks: readonly PosterSyncBlock[]): {
+  groom?: string;
+  bride?: string;
+} {
+  for (const block of blocks) {
+    if (block.component !== 'coupleIntroduction') continue;
+    const groom = block.props?.groom;
+    const bride = block.props?.bride;
+    return {
+      groom: typeof groom === 'string' && groom.trim() ? groom.trim() : undefined,
+      bride: typeof bride === 'string' && bride.trim() ? bride.trim() : undefined,
+    };
+  }
+  return {};
+}
+
+// 한글 예시 이름만 실제 이름으로 바꾼다. 영문 예시(minsung 등)는 음차를 확정할 수 없어
+// 그대로 두고 저장 경고를 유지한다.
+const EXAMPLE_NAME_PAIRS: [string, 'groom' | 'bride'][] = [
+  ['박민성', 'groom'],
+  ['김아현', 'bride'],
+];
+
+export function replacePosterExampleNames(
+  posterJson: Record<string, unknown>,
+  names: { groom?: string; bride?: string }
+): number {
+  if (!names.groom && !names.bride) return 0;
+  let replaced = 0;
+  const visit = (value: unknown) => {
+    if (Array.isArray(value)) { value.forEach(visit); return; }
+    if (!value || typeof value !== 'object') return;
+    const record = value as Record<string, unknown>;
+    if (typeof record.text === 'string') {
+      const normalized = record.text.replace(/\s+/g, ' ').trim();
+      if (exampleDetailsNormalized.has(normalized.toLowerCase())) {
+        let next = record.text;
+        for (const [example, role] of EXAMPLE_NAME_PAIRS) {
+          const actual = names[role];
+          if (actual && actual !== example) next = next.split(example).join(actual);
+        }
+        if (next !== record.text) {
+          record.text = next;
+          replaced += 1;
+        }
+      }
+    }
+    Object.values(record).forEach(visit);
+  };
+  visit(posterJson.objects);
+  return replaced;
+}
+
+/**
+ * 신규 생성·템플릿 진입·표지 교체 세 경로가 공유하는 표지 동기화.
+ * 본문 행사일·이름을 알 수 있을 때만 예시 날짜·이름을 실제 값으로 맞춘다.
+ */
+export function syncPosterExampleText(
+  posterJson: Record<string, unknown>,
+  blocks: readonly PosterSyncBlock[]
+): number {
+  const eventDate = getInvitationEventDateFromBlocks(blocks);
+  const byDate = eventDate ? replacePosterExampleDates(posterJson, eventDate) : 0;
+  const byName = replacePosterExampleNames(posterJson, getCoupleNamesFromBlocks(blocks));
+  return byDate + byName;
+}
+
+/**
+ * 저장 직전 캔버스 레이어의 예시 날짜·이름을 현재 본문 값으로 동기화한다.
+ * 신규 생성·템플릿 진입 직후에는 본문이 템플릿 기본값이라 그때 맞추면
+ * 사용자가 이후 입력한 예식일과 다시 어긋나므로, 발행 직전인 저장이
+ * 세 경로 공통의 최종 동기화 지점이다. 동기화 후 남은 예시만 경고를 띄운다.
+ */
+export function syncPosterExampleLayers(
+  layers: PosterLayer[],
+  blocks: readonly PosterSyncBlock[]
+): number {
+  const eventDate = getInvitationEventDateFromBlocks(blocks);
+  const date = eventDate ? parseEventDate(eventDate) : null;
+  const names = getCoupleNamesFromBlocks(blocks);
+  let replaced = 0;
+  const visit = (layer: PosterLayer) => {
+    if (layer.visible === false || layer.opacity === 0) return;
+    if (typeof layer.text === 'string') {
+      const normalized = layer.text.replace(/\s+/g, ' ').trim();
+      if (exampleDetailsNormalized.has(normalized.toLowerCase())) {
+        let next = layer.text;
+        if (date) next = formatExampleDate(next, date) ?? next;
+        for (const [example, role] of EXAMPLE_NAME_PAIRS) {
+          const actual = names[role];
+          if (actual && actual !== example) next = next.split(example).join(actual);
+        }
+        if (next !== layer.text) {
+          layer.text = next;
+          replaced += 1;
+        }
+      }
+    }
+    layer.getObjects?.().forEach(visit);
+  };
+  layers.filter(layer => layer.isOnScreen?.() !== false).forEach(visit);
+  return replaced;
+}
+
+/** 동기화 후에도 실제 값과 어긋나 남아 있는 예시만 반환한다(요일이 이미 맞는 예시 제외). */
+export function getRemainingPosterExampleText(
+  layers: PosterLayer[],
+  blocks: readonly PosterSyncBlock[]
+): string[] {
+  const eventDate = getInvitationEventDateFromBlocks(blocks);
+  const date = eventDate ? parseEventDate(eventDate) : null;
+  const names = getCoupleNamesFromBlocks(blocks);
+  return getPosterExampleText(layers).filter(text => {
+    // 날짜 예시는 행사일을 알면 동기화로 실제 값이 됐거나 이미 맞는 값이다.
+    if (date && formatExampleDate(text, date) !== null) return false;
+    // 한글 이름 예시는 실제 이름을 알면 동기화로 교체됐다.
+    const nameHandled = EXAMPLE_NAME_PAIRS.some(
+      ([example, role]) => text.includes(example) && names[role]
+    );
+    return !nameHandled;
+  });
 }

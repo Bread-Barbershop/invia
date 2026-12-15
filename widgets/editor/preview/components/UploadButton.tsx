@@ -7,11 +7,16 @@ import LoginModal from '@/features/session/components/LoginModal';
 import PrivacyNoticeModal from '@/features/session/components/PrivacyNoticeModal';
 import { useAuthGate } from '@/features/session/hooks/useAuthGate';
 import { useConfirm } from '@/shared/hooks/useConfirm';
+import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useFabricViewContext } from '@/widgets/mainPoster/context/FabricContext';
 
 import { SAVE_SHORTCUT_ARIA_KEYS, useSaveShortcut } from '../hooks/useSaveShortcut';
 
-import { getPosterExampleText } from './posterExampleText';
+
+import {
+  getRemainingPosterExampleText,
+  syncPosterExampleLayers,
+} from './posterExampleText';
 import { SaveModal } from './SaveModal';
 
 import type { useInvitationUpload } from '../hooks/useInvitationUpload';
@@ -67,7 +72,19 @@ function UploadButton({
 
   // 버튼 클릭과 Ctrl+S / ⌘+S 가 완전히 같은 경로로 저장을 시작하도록 한곳에 모은다.
   const requestSave = useCallback(async () => {
-    const examples = getPosterExampleText(canvas?.getObjects() ?? []);
+    // 발행 직전, 표지 예시 날짜·이름을 현재 본문 행사일·이름으로 맞춘다.
+    // 동기화되지 않은 예시(장소 등)만 아래 경고를 띄운다.
+    if (canvas) {
+      const synced = syncPosterExampleLayers(
+        canvas.getObjects(),
+        useEditorStore.getState().block
+      );
+      if (synced > 0) canvas.requestRenderAll();
+    }
+    const examples = getRemainingPosterExampleText(
+      canvas?.getObjects() ?? [],
+      useEditorStore.getState().block
+    );
     const shown = examples.slice(0, 3).map(text => `“${text}”`);
     if (examples.length > shown.length) {
       shown.push(`외 ${examples.length - shown.length}개`);

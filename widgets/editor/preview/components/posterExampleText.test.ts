@@ -5,7 +5,10 @@ import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog'
 
 import {
   getPosterExampleText,
+  getRemainingPosterExampleText,
   replacePosterExampleDates,
+  syncPosterExampleLayers,
+  syncPosterExampleText,
 } from './posterExampleText';
 
 it.each(
@@ -109,5 +112,65 @@ describe('replacePosterExampleDates', () => {
     const json = poster('17.03.2026');
     expect(replacePosterExampleDates(json, '2027-02-30')).toBe(0);
     expect(json.objects[0].text).toBe('17.03.2026');
+  });
+});
+
+describe('syncPosterExampleText (신규 생성·템플릿 진입·표지 교체 공통)', () => {
+  const poster = (...texts: string[]) => ({
+    objects: texts.map(text => ({ type: 'Textbox', text })),
+  });
+  const blocks = [
+    { component: 'countdown', props: { eventDateTime: '2027-01-01T12:00' } },
+    { component: 'calendar', props: { date: '2026-12-26' } },
+    { component: 'coupleIntroduction', props: { groom: '홍길동', bride: '김영희' } },
+  ];
+
+  it('본문 행사일(캘린더 우선)과 실제 이름으로 예시를 맞춘다', () => {
+    const json = poster('8TH AUGUST 2026', '박민성', '김아현', 'minsung park & ahhyun kim');
+    expect(syncPosterExampleText(json, blocks)).toBe(3);
+    expect(json.objects.map(o => o.text)).toEqual([
+      '26TH DECEMBER 2026',
+      '홍길동',
+      '김영희',
+      'minsung park & ahhyun kim',
+    ]);
+  });
+
+  it('행사일·이름을 모르면 예시를 건드리지 않는다(저장 경고 유지)', () => {
+    const json = poster('8TH AUGUST 2026', '박민성');
+    expect(syncPosterExampleText(json, [{ component: 'greeting', props: {} }])).toBe(0);
+    expect(json.objects.map(o => o.text)).toEqual(['8TH AUGUST 2026', '박민성']);
+  });
+
+  it('사용자 문구와 RSVP 마감일은 바꾸지 않는다', () => {
+    const json = poster('2026-12-26 우리 결혼해요', 'rsvp by 05.15');
+    expect(syncPosterExampleText(json, blocks)).toBe(0);
+  });
+});
+
+describe('syncPosterExampleLayers (저장 직전 동기화)', () => {
+  it('캔버스 레이어 예시를 현재 본문 값으로 바꾸고 남은 예시만 경고 대상이 된다', () => {
+    const layers = [
+      { text: 'SAT 3:00PM' },
+      { text: '8TH AUGUST 2026' },
+      { text: '박민성' },
+      { text: '서울 강남구 테헤란로 1길 19 000홀' },
+      { text: '우리 결혼해요' },
+    ];
+    const blocks = [
+      { component: 'calendar', props: { date: '2026-12-26' } },
+      { component: 'coupleIntroduction', props: { groom: '홍길동', bride: '김영희' } },
+    ];
+    expect(syncPosterExampleLayers(layers, blocks)).toBe(2); // SAT는 예식일도 토요일이라 동일
+    expect(layers.map(l => l.text)).toEqual([
+      'SAT 3:00PM',
+      '26TH DECEMBER 2026',
+      '홍길동',
+      '서울 강남구 테헤란로 1길 19 000홀',
+      '우리 결혼해요',
+    ]);
+    expect(getRemainingPosterExampleText(layers, blocks)).toEqual([
+      '서울 강남구 테헤란로 1길 19 000홀',
+    ]);
   });
 });
