@@ -310,6 +310,13 @@ describe('Place', () => {
     expect(screen.getByRole('tab', { name: '미니멀 약도' })).toBeInTheDocument();
   });
 
+  it('좌표 없이 지도를 켜면 주소 검색 경고를 보여 준다', () => {
+    render(
+      <Place blockInfo={createBlock({ openMap: true, lng: 0, lat: 0 })} id="place-block-1" />
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('주소를 검색해야 지도가 표시됩니다');
+  });
+
   it('미니멀 약도 탭을 누르면 mapStyle을 sketch로 저장한다', () => {
     render(<Place blockInfo={createBlock({ openMap: true })} id="place-block-1" />);
 

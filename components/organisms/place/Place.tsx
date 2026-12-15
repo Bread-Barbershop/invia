@@ -314,11 +314,18 @@ export function Place({ blockInfo, id }: Props) {
                 props={sketchProps}
                 onChange={patch => updateBlock(id, patch)}
               />
-            ) : (
-              isScriptLoaded &&
-              hasPlaceCoordinates(lng, lat) && (
+            ) : hasPlaceCoordinates(lng, lat) ? (
+              isScriptLoaded && (
                 <PlaceMap lng={lng} lat={lat} locked={Boolean(mapLocked)} />
               )
+            ) : (
+              <p
+                role="alert"
+                className="rounded-md bg-bg-sub px-3 py-2 text-xs text-text-secondary"
+              >
+                주소를 검색해야 지도가 표시됩니다. 지금 상태로 저장하면 공유
+                페이지에 지도와 내비 버튼이 나오지 않아요.
+              </p>
             )}
           </div>
         )}

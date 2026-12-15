@@ -76,6 +76,32 @@ describe('PlacePreview', () => {
     expect(screen.queryByText('길찾기')).not.toBeInTheDocument();
   });
 
+  it('좌표 없이 지도를 켜면 주소 안내와 지도 검색 링크를 보여 준다', () => {
+    render(
+      <PlacePreview
+        blockInfo={createBlock({ openMap: true, openNavi: true, lng: 0, lat: 0 })}
+        className="test-place"
+      />
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('지도 위치를 확인할 수 없어요');
+    expect(screen.getByRole('link', { name: '지도에서 찾기' })).toHaveAttribute(
+      'href',
+      `https://map.naver.com/v5/search/${encodeURIComponent('서울특별시 성동구 뚝섬로 273')}`
+    );
+    expect(screen.queryByText('길찾기')).not.toBeInTheDocument();
+  });
+
+  it('주소도 좌표도 없이 지도를 켜면 주소 미입력 안내를 보여 준다', () => {
+    render(
+      <PlacePreview
+        blockInfo={createBlock({ openMap: true, lng: 0, lat: 0, placeAddress: '' })}
+        className="test-place"
+      />
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('장소 주소가 아직 입력되지 않았어요');
+    expect(screen.queryByRole('link', { name: '지도에서 찾기' })).not.toBeInTheDocument();
+  });
+
   it('does not render TEL when checkedPlaceTel is false by default', () => {
     render(<PlacePreview blockInfo={createBlock()} className="test-place" />);
     expect(screen.queryByText(/TEL\./i)).not.toBeInTheDocument();

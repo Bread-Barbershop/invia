@@ -54,7 +54,11 @@ export const PlacePreview = ({
     mapLocked,
   } = blockInfo.props;
   const { lat, lng } = blockInfo.props;
-  const showMap = blockInfo.props.openMap && hasPlaceCoordinates(lng, lat);
+  const hasCoordinates = hasPlaceCoordinates(lng, lat);
+  const showMap = blockInfo.props.openMap && hasCoordinates;
+  // 지도를 켰는데 좌표가 없으면 지도·내비가 조용히 사라지지 않도록 안내를 남긴다.
+  const mapUnavailable = blockInfo.props.openMap && !hasCoordinates;
+  const trimmedAddress = placeAddress?.trim() ?? '';
   const sketchProps = resolvePlaceSketchProps(blockInfo.props);
   const currentSketch =
     sketchProps.mapStyle === 'sketch' &&
@@ -143,6 +147,26 @@ export const PlacePreview = ({
           category="preview"
           locked={Boolean(mapLocked)}
         />
+      )}
+
+      {mapUnavailable && (
+        <div className="flex w-full flex-col items-center gap-2">
+          <p role="status" className="text-center text-sm text-text-secondary">
+            {trimmedAddress
+              ? '지도 위치를 확인할 수 없어요. 아래 주소로 찾아와 주세요.'
+              : '장소 주소가 아직 입력되지 않았어요.'}
+          </p>
+          {trimmedAddress && (
+            <a
+              href={`https://map.naver.com/v5/search/${encodeURIComponent(trimmedAddress)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-md border px-4 py-2 text-center text-sm font-semibold"
+            >
+              지도에서 찾기
+            </a>
+          )}
+        </div>
       )}
 
       {showMap && blockInfo.props.openNavi && (
