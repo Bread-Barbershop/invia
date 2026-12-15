@@ -71,15 +71,15 @@ describe('청첩장 가족 소개의 이름 뒤 문구', () => {
     expect(suffixInput('신부 측')).toHaveValue('의 딸');
 
     fireEvent.change(suffixInput('신랑 측'), { target: { value: '의 장남' } });
-    expect(screen.getByText('김영수·박정희의 장남')).toBeInTheDocument();
-    expect(screen.getByText('이정숙의 딸')).toBeInTheDocument();
+    expect(screen.getByText('부 김영수 · 모 박정희의 장남')).toBeInTheDocument();
+    expect(screen.getByText('모 이정숙의 딸')).toBeInTheDocument();
     fireEvent.change(suffixInput('신부 측'), { target: { value: '' } });
-    expect(screen.getByText('이정숙')).toBeInTheDocument();
+    expect(screen.getByText('모 이정숙')).toBeInTheDocument();
 
     editor.unmount();
     renderGuest(useEditorStore.getState().block[0]);
-    expect(screen.getByText('김영수·박정희의 장남')).toBeInTheDocument();
-    expect(screen.getByText('이정숙')).toBeInTheDocument();
+    expect(screen.getByText('부 김영수 · 모 박정희의 장남')).toBeInTheDocument();
+    expect(screen.getByText('모 이정숙')).toBeInTheDocument();
     expect(screen.queryByText(/의 딸/)).not.toBeInTheDocument();
   });
 
@@ -93,7 +93,7 @@ describe('청첩장 가족 소개의 이름 뒤 문구', () => {
         brideFamilySuffix: '의 장녀',
       },
     });
-    expect(screen.getByText('김영수·박정희의 아들')).toBeInTheDocument();
+    expect(screen.getByText('부 김영수 · 모 박정희의 아들')).toBeInTheDocument();
     expect(screen.getAllByLabelText('추모 꽃')).toHaveLength(1);
     expect(screen.queryByText(/의 장녀/)).not.toBeInTheDocument();
   });
