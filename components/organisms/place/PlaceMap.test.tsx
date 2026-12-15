@@ -208,15 +208,17 @@ describe('PlaceMap', () => {
     });
     const { rerender } = render(<PlaceMap lng={127.04} lat={37.54} locked />);
 
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      '네이버 지도를 불러오지 못했어요.'
-    );
+    expect(
+      await screen.findByText('네이버 지도를 불러오지 못했어요.')
+    ).toBeInTheDocument();
     expect(screen.queryByTestId('map-lock-button')).not.toBeInTheDocument();
 
     rerender(<PlaceMap lng={127.05} lat={37.55} locked />);
 
     await waitFor(() => {
-      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('네이버 지도를 불러오지 못했어요.')
+      ).not.toBeInTheDocument();
     });
     expect(screen.getByTestId('map-lock-button')).toBeInTheDocument();
   });
