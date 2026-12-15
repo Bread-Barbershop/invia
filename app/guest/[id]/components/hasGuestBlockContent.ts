@@ -12,6 +12,13 @@ type Profile = Pick<
   'messageHtml' | 'messageJson' | 'image'
 >;
 
+const hasText = (value: unknown) =>
+  typeof value === 'string' && value.trim().length > 0;
+
+const hasMedia = (value: unknown) =>
+  Array.isArray(value) &&
+  value.some(item => (typeof item === 'string' ? hasText(item) : Boolean(item)));
+
 function hasProfileContent(profile: Profile) {
   if (profile.image?.[0]) return true;
   const html =
@@ -62,6 +69,59 @@ export function hasGuestBlockContent(block: GuestBlock) {
       const props = block.props as EditorBlock<'checklist'>['props'];
       return Boolean(
         normalizeChecklistItems(props.items).some(item => item.label.trim())
+      );
+    }
+    case 'gallery': {
+      const props = block.props as EditorBlock<'gallery'>['props'];
+      return hasMedia(props.images);
+    }
+    case 'video': {
+      const props = block.props as EditorBlock<'video'>['props'];
+      return hasText(props.videoUrl) || hasMedia(props.image);
+    }
+    case 'faq': {
+      // 하객 화면은 답변까지 있는 질문만 그린다(FaqPreview). 기본 질문만
+      // 있고 답변이 비면 제목만 남으므로 빈 블록으로 본다.
+      const props = block.props as EditorBlock<'faq'>['props'];
+      return Boolean(
+        props.items?.some(
+          item => item && hasText(item.question) && hasText(item.answer)
+        )
+      );
+    }
+    case 'afterParty': {
+      const props = block.props as EditorBlock<'afterParty'>['props'];
+      return [
+        props.description,
+        props.venue,
+        props.address,
+        props.dateTime,
+        props.mapUrl,
+        props.feeInfo,
+        props.attendanceNote,
+      ].some(hasText);
+    }
+    case 'transportation': {
+      const props = block.props as EditorBlock<'transportation'>['props'];
+      return [
+        props.subwayLine,
+        props.subwayStation,
+        props.subwayExit,
+        props.subwayWalk,
+        props.busRoutes,
+        props.shuttleStop,
+        props.shuttleInterval,
+        props.parkingHours,
+        props.alternativeParking,
+        props.navigationUrl,
+      ].some(hasText);
+    }
+    case 'myFamilyWedding': {
+      const props = block.props as EditorBlock<'myFamilyWedding'>['props'];
+      return Boolean(
+        [...(props.groomFamily ?? []), ...(props.brideFamily ?? [])].some(
+          member => member && hasText(member.name)
+        )
       );
     }
     default:
