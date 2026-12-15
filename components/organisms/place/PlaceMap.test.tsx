@@ -87,7 +87,7 @@ describe('PlaceMap', () => {
       trigger,
       addListener: jest.fn(),
     };
-    let resizeCallback!: (...args: [ResizeObserverEntry[]]) => void;
+    let resizeCallback!: ConstructorParameters<typeof ResizeObserver>[0];
     const originalResizeObserver = global.ResizeObserver;
     global.ResizeObserver = jest.fn(callback => {
       resizeCallback = callback;
@@ -96,12 +96,12 @@ describe('PlaceMap', () => {
     try {
       render(<PlaceMap lng={127.04} lat={37.54} locked={false} />);
       const entry = { contentRect: { width: 375, height: 258 } } as ResizeObserverEntry;
-      resizeCallback([entry]);
+      resizeCallback([entry], {} as ResizeObserver);
       expect(trigger).toHaveBeenCalledWith(expect.anything(), 'resize');
       expect(mockSetCenter).toHaveBeenCalledWith({ lat: 37.54, lng: 127.04 });
       expect(setZoom).toHaveBeenCalledWith(15);
       // 크기가 계속 유효한 동안에는 사용자 줌·이동을 되돌리지 않는다.
-      resizeCallback([entry]);
+      resizeCallback([entry], {} as ResizeObserver);
       expect(setZoom).toHaveBeenCalledTimes(1);
     } finally {
       global.ResizeObserver = originalResizeObserver;
