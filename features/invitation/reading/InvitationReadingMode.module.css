@@ -23,17 +23,18 @@
 
 .pill {
   display: inline-flex;
-  height: 32px;
+  min-height: 32px;
   align-items: center;
   gap: 5px;
   border: 1px solid rgb(51 43 33 / 12%);
   border-radius: 20px;
-  padding: 0 11px;
-  background: rgb(255 253 249 / 96%);
+  padding: 6px 11px;
+  background: rgb(255 253 249 / 82%);
+  backdrop-filter: blur(6px);
   box-shadow: 0 2px 7px rgb(39 29 15 / 17%);
   color: #292520;
   font:
-    650 12px/1.1 var(--font-pretendard, system-ui),
+    650 12px/1.35 var(--font-pretendard, system-ui),
     sans-serif;
   white-space: nowrap;
 }
