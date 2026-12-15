@@ -21,6 +21,7 @@ import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 
 import { SHOWCASE_ACTION_CLASS_NAME } from './showcaseActionStyles';
 import ShowcaseGalleryEffects from './ShowcaseGalleryEffects';
+import ShowcaseShareButton from './ShowcaseShareButton';
 
 import type { ReactNode, RefObject } from 'react';
 
@@ -78,6 +79,7 @@ function ShowcasePreviewModal({
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const pcNoticeRef = useRef<HTMLDialogElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const backdropDismiss = useBackdropDismiss<HTMLDialogElement>(onClose);
@@ -98,6 +100,7 @@ function ShowcasePreviewModal({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     dialog.showModal();
+    closeButtonRef.current?.focus({ preventScroll: true });
 
     const receiveMessage = (event: MessageEvent) => {
       if (
@@ -165,18 +168,22 @@ function ShowcasePreviewModal({
               </span>
             </span>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="미리보기 닫기"
-            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black/5 text-black/70 transition-colors hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 min-[800px]:size-10"
-          >
-            <X
-              aria-hidden="true"
-              strokeWidth={1.5}
-              className="size-4 min-[800px]:size-5"
-            />
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+            <ShowcaseShareButton key={design.id} id={design.id} name={design.name} />
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={onClose}
+              aria-label="미리보기 닫기"
+              className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black/5 text-black/70 transition-colors hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 min-[800px]:size-10"
+            >
+              <X
+                aria-hidden="true"
+                strokeWidth={1.5}
+                className="size-4 min-[800px]:size-5"
+              />
+            </button>
+          </div>
         </header>
 
         <div className="flex min-h-0 flex-1 flex-col min-[800px]:flex-row">
