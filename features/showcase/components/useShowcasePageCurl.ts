@@ -4,7 +4,15 @@ import { useEffect, useRef } from 'react';
 
 import { getShowcaseOriginalTemplate } from '@/shared/data/showcaseOriginalTemplates';
 
-import { shouldTurnPage, swipeAxis, swipeProgress } from './showcasePageCurl';
+import {
+  createCurlQuality,
+  curlGeometry,
+  playPageTurnHaptic,
+  recordCurlFrame,
+  shouldTurnPage,
+  swipeAxis,
+  swipeProgress,
+} from './showcasePageCurl';
 
 import type { PageDirection } from './showcasePageCurl';
 import type { RefObject } from 'react';
@@ -57,6 +65,7 @@ function createLayer(parent: HTMLElement) {
  */
 export function useShowcasePageCurl({ pageRef, iframeRef, currentId, previous, next, onSelect }: Options) {
   const controller = useRef<((direction: PageDirection) => boolean) | null>(null);
+  const qualityRef = useRef(createCurlQuality());
   const previousId = previous.id;
   const nextId = next.id;
   const previousColor = previous.palette[0];
@@ -80,12 +89,40 @@ export function useShowcasePageCurl({ pageRef, iframeRef, currentId, previous, n
 
     const layer = createLayer(page);
     const reveal = document.createElement('div');
-    const fold = document.createElement('div');
-    const shadow = document.createElement('div');
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    const defs = document.createElementNS(svgNS, 'defs');
+    const foldGradient = document.createElementNS(svgNS, 'linearGradient');
+    const shadowGradient = document.createElementNS(svgNS, 'linearGradient');
+    const fold = document.createElementNS(svgNS, 'path');
+    const shadow = document.createElementNS(svgNS, 'path');
+    const idPrefix = 'showcase-curl-' + currentId;
+    function makeGradient(gradient: SVGLinearGradientElement, name: string, stops: [string, string, string][]) {
+      gradient.setAttribute('id', idPrefix + name);
+      gradient.setAttribute('gradientUnits', 'userSpaceOnUse');
+      for (const [offset, color, opacity] of stops) {
+        const stop = document.createElementNS(svgNS, 'stop');
+        stop.setAttribute('offset', offset);
+        stop.setAttribute('stop-color', color);
+        stop.setAttribute('stop-opacity', opacity);
+        gradient.appendChild(stop);
+      }
+      defs.appendChild(gradient);
+    }
+    makeGradient(foldGradient, '-paper', [
+      ['0%', '#a6a19a', '1'], ['18%', '#e2dfd7', '1'],
+      ['43%', '#fffdf7', '1'], ['72%', '#e8e4db', '1'],
+      ['100%', '#aaa39a', '1'],
+    ]);
+    makeGradient(shadowGradient, '-shadow', [
+      ['0%', '#000000', '0.29'], ['100%', '#000000', '0'],
+    ]);
+    fold.setAttribute('fill', 'url(#' + idPrefix + '-paper)');
+    shadow.setAttribute('fill', 'url(#' + idPrefix + '-shadow)');
+    svg.append(defs, shadow, fold);
+    Object.assign(svg.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', overflow: 'hidden' });
     Object.assign(reveal.style, { position: 'absolute', inset: '0', backgroundRepeat: 'no-repeat', backgroundPosition: 'center top' });
-    Object.assign(fold.style, { position: 'absolute', top: '0', bottom: '0', willChange: 'transform', transformOrigin: 'center' });
-    Object.assign(shadow.style, { position: 'absolute', top: '0', bottom: '0' });
-    layer.append(reveal, shadow, fold);
+    layer.append(reveal, svg);
 
     let gesture: Gesture | null = null;
     let doc: Document | null = null;
@@ -95,13 +132,19 @@ export function useShowcasePageCurl({ pageRef, iframeRef, currentId, previous, n
     let settling = false;
     let ready = false;
     let disposed = false;
+    let anchor = 0.5;
+    let deltaY = 0;
+    let dirty = false;
+    let lastDragFrame: number | null = null;
+    const quality = qualityRef.current;
     const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
     function paint(value: number) {
       const p = Math.min(1, Math.max(0, value));
       const width = page!.clientWidth;
+      const height = page!.clientHeight;
       progress = p;
-      if (p === 0 || !width || reducedMotion()) {
+      if (p === 0 || !width || !height || reducedMotion()) {
         layer.style.display = 'none';
         return;
       }
@@ -110,21 +153,39 @@ export function useShowcasePageCurl({ pageRef, iframeRef, currentId, previous, n
       reveal.style.backgroundColor = neighbor.color;
       reveal.style.backgroundImage = neighbor.poster ? 'url("' + neighbor.poster + '")' : 'none';
       reveal.style.backgroundSize = window.innerWidth >= 800 ? '100% auto' : 'contain';
-      const remaining = (1 - p) * 100;
-      reveal.style.clipPath = direction === 1 ? 'inset(0 0 0 ' + remaining + '%)' : 'inset(0 ' + remaining + '% 0 0)';
-      const boundary = width * (direction === 1 ? 1 - p : p);
-      const curl = Math.min(width * 0.23, width * p * 0.8, width * (1 - p) * 0.85);
-      const left = direction === 1 ? boundary - curl : boundary;
-      const angle = direction === 1 ? 90 : 270;
-      fold.style.width = curl + 'px';
-      fold.style.transform = 'translateX(' + left + 'px)';
-      fold.style.borderRadius = direction === 1 ? '45% 4% 4% 45% / 2% 0 0 2%' : '4% 45% 45% 4% / 0 2% 2% 0';
-      fold.style.background = 'linear-gradient(' + angle + 'deg, #a6a19a 0%, #e2dfd7 15%, #fffdf7 42%, #e8e4db 73%, #aaa39a 100%)';
-      fold.style.boxShadow = curl > 0 ? (direction === 1 ? '-4px' : '4px') + ' 0 12px rgb(0 0 0 / 18%)' : 'none';
-      const shadeWidth = curl * 0.65;
-      shadow.style.width = shadeWidth + 'px';
-      shadow.style.left = (direction === 1 ? boundary : boundary - shadeWidth) + 'px';
-      shadow.style.background = 'linear-gradient(' + angle + 'deg, rgb(0 0 0 / 27%), transparent)';
+      const geometry = curlGeometry(width, height, p, direction, anchor, deltaY, quality.level);
+      reveal.style.clipPath = p === 1 ? 'none' : geometry.revealClip;
+      svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+      const { x1, x2, y1, y2, shadowX2, shadowY2 } = geometry.gradient;
+      function setGradient(gradient: SVGLinearGradientElement, fromX: number, fromY: number, toX: number, toY: number) {
+        gradient.setAttribute('x1', String(fromX));
+        gradient.setAttribute('y1', String(fromY));
+        gradient.setAttribute('x2', String(toX));
+        gradient.setAttribute('y2', String(toY));
+      }
+      setGradient(foldGradient, x1, y1, x2, y2);
+      setGradient(shadowGradient, x2, y2, shadowX2, shadowY2);
+      fold.setAttribute('d', geometry.foldPath);
+      shadow.setAttribute('d', geometry.shadowPath);
+      fold.style.filter = quality.level === 'high' ? 'drop-shadow(0 0 5px rgb(0 0 0 / 22%))' : 'none';
+      shadow.style.opacity = quality.level === 'high' ? '1' : quality.level === 'medium' ? '0.65' : '0';
+      // 완료 시 접힌 면은 숨기고 다음 포스터만 남긴다.
+      svg.style.visibility = p === 1 ? 'hidden' : 'visible';
+    }
+
+    // 드래그 중에만 프레임을 관찰하고 좌표가 바뀐 프레임만 그린다.
+    function dragTick(time: number) {
+      raf = 0;
+      if (!gesture?.direction || settling || disposed) return;
+      if (dirty) {
+        if (lastDragFrame !== null) recordCurlFrame(quality, time - lastDragFrame);
+        lastDragFrame = time;
+        dirty = false;
+        paint(progress);
+      } else {
+        lastDragFrame = null;
+      }
+      raf = window.requestAnimationFrame(dragTick);
     }
 
     function reset() {
@@ -132,6 +193,10 @@ export function useShowcasePageCurl({ pageRef, iframeRef, currentId, previous, n
       raf = 0;
       gesture = null;
       settling = false;
+      dirty = false;
+      lastDragFrame = null;
+      anchor = 0.5;
+      deltaY = 0;
       paint(0);
     }
 
@@ -145,8 +210,12 @@ export function useShowcasePageCurl({ pageRef, iframeRef, currentId, previous, n
       const id = neighbors[String(direction) as '-1' | '1'].id;
       const finish = () => {
         if (disposed) return;
-        if (commit) onSelect(id);
-        else reset();
+        if (commit) {
+          if (id !== currentId && !reducedMotion()) {
+            playPageTurnHaptic(doc?.defaultView?.navigator, window.navigator);
+          }
+          onSelect(id);
+        } else reset();
       };
       if (reducedMotion() || start === end) {
         finish();
@@ -154,7 +223,10 @@ export function useShowcasePageCurl({ pageRef, iframeRef, currentId, previous, n
       }
       const duration = Math.max(130, Math.min(360, Math.abs(end - start) * 360));
       let began: number | null = null;
+      let lastFrame: number | null = null;
       const tick = (time: number) => {
+        if (lastFrame !== null) recordCurlFrame(quality, time - lastFrame);
+        lastFrame = time;
         began ??= time;
         const t = Math.min(1, (time - began) / duration);
         paint(start + (end - start) * (1 - Math.pow(1 - t, 3)));
@@ -170,6 +242,9 @@ export function useShowcasePageCurl({ pageRef, iframeRef, currentId, previous, n
         return;
       }
       const touch = event.touches[0];
+      anchor = Math.min(1, Math.max(0, touch.clientY / Math.max(1, page!.clientHeight)));
+      deltaY = 0;
+      lastDragFrame = null;
       gesture = { identifier: touch.identifier, x: touch.clientX, y: touch.clientY, lastX: touch.clientX, lastTime: event.timeStamp, velocity: 0, direction: null };
     }
 
@@ -196,11 +271,11 @@ export function useShowcasePageCurl({ pageRef, iframeRef, currentId, previous, n
       if (dt > 0) gesture.velocity = (touch.clientX - gesture.lastX) * 1000 / dt;
       gesture.lastX = touch.clientX;
       gesture.lastTime = event.timeStamp;
-      const value = swipeProgress(dx, page!.clientWidth, direction);
-      window.cancelAnimationFrame(raf);
-      raf = window.requestAnimationFrame(() => paint(value));
+      deltaY = dy;
       // RAF 실행 전 손을 떼도 최종 거리로 판단한다.
-      progress = value;
+      progress = swipeProgress(dx, page!.clientWidth, direction);
+      dirty = true;
+      if (!raf && !reducedMotion()) raf = window.requestAnimationFrame(dragTick);
     }
 
     function touchEnd(event: TouchEvent) {
@@ -209,6 +284,7 @@ export function useShowcasePageCurl({ pageRef, iframeRef, currentId, previous, n
       if (!touch) return;
       if (gesture.direction === null) { gesture = null; return; }
       const value = swipeProgress(touch.clientX - gesture.x, page!.clientWidth, direction);
+      deltaY = touch.clientY - gesture.y;
       const velocity = event.timeStamp - gesture.lastTime <= 100 ? gesture.velocity : 0;
       paint(value);
       settle(shouldTurnPage(value, velocity, direction));
@@ -245,6 +321,8 @@ export function useShowcasePageCurl({ pageRef, iframeRef, currentId, previous, n
       if (settling || gesture?.direction) return true;
       if (!ready || !page.clientWidth || reducedMotion()) return false;
       direction = value;
+      anchor = 0.5;
+      deltaY = 0;
       settle(true);
       return true;
     };
