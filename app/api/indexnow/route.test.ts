@@ -75,6 +75,7 @@ describe('/api/indexnow', () => {
     expect(response.status).toBe(200);
     const [urls] = jest.mocked(submitIndexNow).mock.calls[0];
     expect(urls).toContain('https://invia.co.kr/');
+    expect(urls).toContain('https://invia.co.kr/wedding');
     expect(urls).toContain('https://invia.co.kr/showcase/showcase-0');
   });
 

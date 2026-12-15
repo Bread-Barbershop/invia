@@ -67,7 +67,7 @@ function Cta({ initialIsLoggedIn }: CtaProps) {
           }}
         >
           <p className="text-[1.5em] leading-[1.333333] font-medium text-text-plain select-none">
-            Signature Invitation
+            제작부터 공유까지 무료
           </p>
 
           <p
@@ -78,26 +78,34 @@ function Cta({ initialIsLoggedIn }: CtaProps) {
             <br />첫 시작은 초대장으로.
           </p>
           <p className="text-[1.5em] leading-[1.333333] font-medium text-text-plain select-none whitespace-nowrap">
-            폰트·컬러·레이아웃까지, 우리만의 시그니처로 마무리해요.
+            초대장과 사진은 내 Google Drive에 저장돼요.
           </p>
         </div>
 
-        <Link
-          href="/editor"
-          onClick={handleStart}
-          aria-disabled={isBusy || undefined}
-          className="
+        <div className="flex items-center gap-[1.5em]">
+          <Link
+            href="/editor"
+            onClick={handleStart}
+            aria-disabled={isBusy || undefined}
+            className="
           pointer-events-auto
           flex h-[3.3125em] w-[13.375em] items-center justify-center rounded-full
           bg-bg-plain font-medium text-white
           transition-[background-color,scale] hover:bg-[#202020] active:scale-95 active:bg-[#0D0D0D] cursor-pointer
           aria-disabled:pointer-events-none aria-disabled:opacity-60
         "
-        >
-          <span className="text-[1.5em] leading-[1.333333]">
-            무료로 제작하기
-          </span>
-        </Link>
+          >
+            <span className="text-[1.5em] leading-[1.333333]">
+              무료로 제작하기
+            </span>
+          </Link>
+          <Link
+            href="/wedding"
+            className="pointer-events-auto inline-flex min-h-11 items-center rounded-md px-2 text-[1.25em] font-semibold text-text-plain underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            모바일 청첩장
+          </Link>
+        </div>
       </section>
       <LoginModal
         open={isLoginOpen}

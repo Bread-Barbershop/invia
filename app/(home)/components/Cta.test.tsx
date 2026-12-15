@@ -73,9 +73,18 @@ describe('홈 히어로 CTA', () => {
     render(<Cta />);
 
     const link = screen.getByRole('link', { name: '무료로 제작하기' });
-    const panel = screen.getByText('Signature Invitation').parentElement;
+    const panel = screen.getByText('제작부터 공유까지 무료').parentElement;
 
     expect(link).toHaveClass('pointer-events-auto');
     expect(panel).toHaveClass('pointer-events-auto');
+  });
+
+  it('모바일 청첩장 안내 페이지로 바로 이동할 수 있다', () => {
+    render(<Cta />);
+
+    expect(screen.getByRole('link', { name: '모바일 청첩장' })).toHaveAttribute(
+      'href',
+      '/wedding'
+    );
   });
 });

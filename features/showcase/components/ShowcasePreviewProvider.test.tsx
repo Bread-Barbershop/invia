@@ -1,10 +1,16 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { copyClipboardText } from '@/shared/utils/copyClipboardText';
+
 import ShowcasePreviewProvider, {
   useShowcasePreview,
 } from './ShowcasePreviewProvider';
 import { SHOWCASE_ACTION_CLASS_NAME } from './showcaseActionStyles';
+
+jest.mock('@/shared/utils/copyClipboardText', () => ({
+  copyClipboardText: jest.fn(),
+}));
 
 function SampleCard() {
   const openPreview = useShowcasePreview();
@@ -185,6 +191,63 @@ describe('초대장 카드 미리보기', () => {
     expectCurrentInvitation('겨울 부엌', 'showcase-72');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('클래식 모먼트', 'showcase-0');
+  });
+
+  it('미리보기에서 선택한 템플릿을 공유하고 이동하면 안내를 초기화한다', async () => {
+    const originalShare = Object.getOwnPropertyDescriptor(navigator, 'share');
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: undefined,
+    });
+    jest.mocked(copyClipboardText).mockResolvedValue(undefined);
+
+    try {
+      const user = userEvent.setup();
+      render(
+        <ShowcasePreviewProvider>
+          <SampleCard />
+        </ShowcasePreviewProvider>
+      );
+      await user.click(
+        screen.getByRole('button', { name: '민준이의 첫 초대 미리보기' })
+      );
+      const dialog = screen.getByRole('dialog', { name: '민준이의 첫 초대' });
+      const navigation = within(dialog).getByRole('navigation', {
+        name: '다른 초대장 미리보기',
+      });
+      const header = dialog.querySelector('header')!;
+      expect(within(dialog).getAllByRole('button', { name: '템플릿 공유' })).toHaveLength(1);
+      expect(within(header).getByRole('button', { name: '미리보기 닫기' })).toHaveFocus();
+      await user.click(
+        within(header).getByRole('button', { name: '템플릿 공유' })
+      );
+      expect(
+        await within(header).findByText('템플릿 링크를 복사했어요.')
+      ).toBeVisible();
+      expect(copyClipboardText).toHaveBeenLastCalledWith(
+        'https://invia.co.kr/showcase/showcase-22',
+        dialog
+      );
+
+      await user.click(
+        within(navigation).getByRole('button', { name: '다음 초대장' })
+      );
+      expect(within(header).getByRole('status')).toBeEmptyDOMElement();
+      await user.click(
+        within(header).getByRole('button', { name: '템플릿 공유' })
+      );
+      expect(
+        await within(header).findByText('템플릿 링크를 복사했어요.')
+      ).toBeVisible();
+      expect(copyClipboardText).toHaveBeenLastCalledWith(
+        'https://invia.co.kr/showcase/showcase-23',
+        dialog
+      );
+    } finally {
+      if (originalShare)
+        Object.defineProperty(navigator, 'share', originalShare);
+      else Reflect.deleteProperty(navigator, 'share');
+    }
   });
 
   it('닫으면 카드에 포커스를 돌려주고 원래 스크롤 상태를 복구한다', async () => {

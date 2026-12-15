@@ -9,12 +9,13 @@ describe('sitemap.xml', () => {
   const entries = sitemap();
   const urls = entries.map(entry => entry.url);
 
-  it('공개 페이지 /, /gallery, /faq, /policy를 먼저 담는다', () => {
-    expect(urls.slice(0, 4)).toEqual([
+  it('공개 페이지 /, /gallery, /faq, /policy, /wedding을 먼저 담는다', () => {
+    expect(urls.slice(0, 5)).toEqual([
       'https://invia.co.kr',
       'https://invia.co.kr/gallery',
       'https://invia.co.kr/faq',
       'https://invia.co.kr/policy',
+      'https://invia.co.kr/wedding',
     ]);
   });
 
@@ -22,7 +23,7 @@ describe('sitemap.xml', () => {
     SHOWCASE_INDEXABLE_IDS.forEach(id => {
       expect(urls).toContain(`https://invia.co.kr/showcase/${id}`);
     });
-    expect(urls).toHaveLength(4 + SHOWCASE_INDEXABLE_IDS.length);
+    expect(urls).toHaveLength(5 + SHOWCASE_INDEXABLE_IDS.length);
   });
 
   it('검색에 열지 않은 템플릿은 넣지 않는다', () => {

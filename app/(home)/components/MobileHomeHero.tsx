@@ -155,7 +155,7 @@ function MobileHomeHero() {
           >
             <div className="flex min-w-0 flex-col items-start gap-2 text-left text-text-plain [@media(max-height:740px)]:gap-1.5">
               <p className="select-none text-[13px] font-medium leading-none tracking-[-0.01em] [@media(max-height:740px)]:text-[12px]">
-                Signature Invitation
+                제작부터 공유까지 무료
               </p>
               <p
                 aria-hidden="true"
@@ -165,7 +165,7 @@ function MobileHomeHero() {
                 <br />첫 시작은 초대장으로
               </p>
               <p className="max-w-full select-none text-balance break-keep text-[12px] font-medium leading-[1.5] tracking-[-0.01em]">
-                폰트·컬러·레이아웃까지, 우리만의 시그니처로 마무리해요.
+                초대장과 사진은 내 Google Drive에 저장돼요.
               </p>
             </div>
           </section>

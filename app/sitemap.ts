@@ -10,12 +10,13 @@ import type { MetadataRoute } from 'next';
 /**
  * 사이트맵.
  *
- * - 대표 페이지 4개 + 검색에 연 대표 템플릿(`SHOWCASE_INDEXABLE_IDS`).
- * - `lastmod`는 빌드 시각이 아니라 실제 내용을 고친 날(`CONTENT_UPDATED_AT`)을 쓴다.
+ * - 대표 페이지와 검색에 연 대표 템플릿(`SHOWCASE_INDEXABLE_IDS`).
+ * - `lastmod`는 실제 내용을 고친 날을 쓴다.
  * - 카테고리(`/gallery?category=...`)는 `/gallery`의 canonical로 모으므로 넣지 않는다.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const pageUpdatedAt = new Date(CONTENT_UPDATED_AT);
+  const faqAndPolicyUpdatedAt = new Date('2026-12-03');
   const showcaseUpdatedAt = new Date(SHOWCASE_CONTENT_UPDATED_AT);
 
   const pages: MetadataRoute.Sitemap = [
@@ -33,15 +34,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/faq`,
-      lastModified: pageUpdatedAt,
+      lastModified: faqAndPolicyUpdatedAt,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
       url: `${SITE_URL}/policy`,
-      lastModified: pageUpdatedAt,
+      lastModified: faqAndPolicyUpdatedAt,
       changeFrequency: 'yearly',
       priority: 0.4,
+    },
+    {
+      url: `${SITE_URL}/wedding`,
+      lastModified: pageUpdatedAt,
     },
   ];
 

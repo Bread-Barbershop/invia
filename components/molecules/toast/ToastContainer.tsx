@@ -1,5 +1,7 @@
 'use client';
 
+import { useStore } from 'zustand';
+
 import { useToastStore } from '@/shared/store/useToastStore';
 
 import { ToastBar } from './ToastBar';
@@ -18,8 +20,12 @@ const getToastVisibilityClass = (
 const toastWrapperClass =
   'fixed top-10 left-1/2 -translate-x-1/2 z-[50000] w-fit max-w-[calc(100vw-32px)] transition-all duration-300 pointer-events-none';
 
-export const ToastContainer = () => {
-  const { message, variant, isVisible, options } = useToastStore();
+export const ToastContainer = ({
+  store = useToastStore,
+}: {
+  store?: typeof useToastStore;
+}) => {
+  const { message, variant, isVisible, options } = useStore(store);
 
   const isAssertive = variant === 'error' || variant === 'warning';
   const visibility = getToastVisibilityClass(isVisible, options.animation);
