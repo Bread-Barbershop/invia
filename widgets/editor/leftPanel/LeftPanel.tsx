@@ -1,7 +1,9 @@
 'use client';
 
+import { useRef } from 'react';
 import { useShallow } from 'zustand/shallow';
 
+import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import SectionArrow from '@/shared/assets/icons/sectionArrow.svg';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
@@ -38,10 +40,12 @@ function LeftPanel() {
       selectedBlock: state.block?.find(item => item.id === state.selectedId),
     }))
   );
+  const panelRef = useRef<HTMLDivElement>(null);
   const editToggleLabel = getEditToggleLabel(selectedId, selectedBlock);
 
   return (
     <div
+      ref={panelRef}
       className={cn(
         'ml-5 flex max-h-[810px] w-93.75 flex-col gap-4 min-[1540px]:ml-15',
         isEdit && 'h-[810px]'
@@ -92,6 +96,7 @@ function LeftPanel() {
           </div>
         )}
       </div>
+      <EditorHelpCallout calloutId="left-panel" targetRef={panelRef} />
     </div>
   );
 }
