@@ -6,6 +6,8 @@ import {
   waitFor,
 } from '@testing-library/react';
 
+import { ToastContainer } from '@/components/molecules/toast/ToastContainer';
+import { useToastStore } from '@/shared/store/useToastStore';
 import { copyClipboardText } from '@/shared/utils/copyClipboardText';
 
 import ShowcaseShareButton from './ShowcaseShareButton';
@@ -44,6 +46,7 @@ describe('템플릿 공유 버튼', () => {
   });
 
   afterEach(() => {
+    useToastStore.getState().hideToast();
     if (originalMatchMedia) {
       Object.defineProperty(window, 'matchMedia', originalMatchMedia);
     } else {
@@ -182,8 +185,55 @@ describe('템플릿 공유 버튼', () => {
       )
     );
     expect(
-      await screen.findByText('템플릿 링크를 복사했어요.')
-    ).toHaveAttribute('role', 'status');
+      (await screen.findByText('템플릿 링크를 복사했어요.')).closest(
+        '[role="status"]'
+      )
+    ).toBeInTheDocument();
+  });
+
+  it('복사 대기 중 모달을 닫으면 늦은 안내를 표시하지 않는다', async () => {
+    let finishCopy!: () => void;
+    copy.mockImplementation(
+      () =>
+        new Promise<void>(resolve => {
+          finishCopy = resolve;
+        })
+    );
+    render(
+      <dialog open>
+        <ShowcaseShareButton id="showcase-2" name="블루 스카이" />
+      </dialog>
+    );
+    const dialog = screen.getByRole('dialog');
+
+    fireEvent.click(screen.getByRole('button', { name: '템플릿 공유' }));
+    dialog.removeAttribute('open');
+    await act(async () => finishCopy());
+
+    expect(dialog).not.toHaveTextContent('템플릿 링크를 복사했어요.');
+  });
+
+  it('공통 토스트를 모달 안에 표시하고 전역 토스트는 유지한다', async () => {
+    const { unmount } = render(
+      <>
+        <ToastContainer />
+        <dialog open>
+          <ShowcaseShareButton id="showcase-2" name="블루 스카이" />
+        </dialog>
+      </>
+    );
+    act(() => {
+      useToastStore.getState().showToast('다른 안내', 'info');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: '템플릿 공유' }));
+
+    expect(await screen.findByText('템플릿 링크를 복사했어요.')).toBeVisible();
+    expect(screen.getAllByText('템플릿 링크를 복사했어요.')).toHaveLength(1);
+    expect(screen.getByText('다른 안내')).toBeVisible();
+    expect(useToastStore.getState().message).toBe('다른 안내');
+    unmount();
+    expect(useToastStore.getState().message).toBe('다른 안내');
   });
 
   it('공유 오류가 발생하면 링크를 복사한다', async () => {
@@ -205,9 +255,7 @@ describe('템플릿 공유 버튼', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '템플릿 공유' }));
 
-    expect(
-      await screen.findByText('링크를 복사하지 못했어요. 다시 시도해 주세요.')
-    ).toBeVisible();
+    expect(await screen.findByText('링크 복사에 실패했어요.')).toBeVisible();
   });
 
   it('공유 중에는 중복 요청을 막는다', async () => {

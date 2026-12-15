@@ -3,7 +3,10 @@
 import { Share2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { ToastContainer } from '@/components/molecules/toast/ToastContainer';
 import { SITE_URL } from '@/shared/config/seo';
+import { useToast } from '@/shared/hooks/useToast';
+import { createToastStore } from '@/shared/store/useToastStore';
 import { copyClipboardText } from '@/shared/utils/copyClipboardText';
 
 export default function ShowcaseShareButton({
@@ -13,27 +16,21 @@ export default function ShowcaseShareButton({
   id: string;
   name: string;
 }) {
-  const [message, setMessage] = useState('');
+  // showModal의 최상위 레이어 안에서 공통 토스트를 렌더하기 위한 저장소입니다.
+  const [store] = useState(createToastStore);
+  const { success, error, hideToast } = useToast(store);
   const [sharing, setSharing] = useState(false);
   const pending = useRef(false);
   const mounted = useRef(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
-      if (timer.current) clearTimeout(timer.current);
+      hideToast();
     };
-  }, []);
-
-  function notify(text: string) {
-    if (!mounted.current) return;
-    if (timer.current) clearTimeout(timer.current);
-    setMessage(text);
-    timer.current = setTimeout(() => setMessage(''), 3500);
-  }
+  }, [hideToast]);
 
   async function share() {
     if (pending.current) return;
@@ -66,9 +63,13 @@ export default function ShowcaseShareButton({
 
       try {
         await copyClipboardText(url, dialog ?? undefined);
-        notify('템플릿 링크를 복사했어요.');
+        if (mounted.current && (!dialog || dialog.open)) {
+          success('템플릿 링크를 복사했어요.');
+        }
       } catch {
-        notify('링크를 복사하지 못했어요. 다시 시도해 주세요.');
+        if (mounted.current && (!dialog || dialog.open)) {
+          error('링크 복사에 실패했어요.');
+        }
       }
     } finally {
       pending.current = false;
@@ -89,17 +90,7 @@ export default function ShowcaseShareButton({
       >
         <Share2 size={19} strokeWidth={1.7} aria-hidden="true" />
       </button>
-      <span
-        role="status"
-        aria-live="polite"
-        className={
-          message
-            ? 'pointer-events-none fixed bottom-[max(24px,env(safe-area-inset-bottom))] left-1/2 z-50 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-[#171717] px-4 py-2.5 text-center text-[13px] text-white shadow-lg'
-            : 'sr-only'
-        }
-      >
-        {message}
-      </span>
+      <ToastContainer store={store} />
     </>
   );
 }
