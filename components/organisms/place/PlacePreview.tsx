@@ -107,8 +107,13 @@ export const PlacePreview = ({
         style={detailStyle}
       >
         <p className="font-normal">{placeAddress}</p>
-        <p className="font-normal">
-          {placeName} {placeDetail}
+        <p
+          className="font-normal"
+          aria-label={[placeName, placeDetail].filter(Boolean).join(', ')}
+        >
+          <span aria-hidden="true">
+            {placeName} {placeDetail}
+          </span>
         </p>
       </section>
       {checkedPlaceTel && Boolean(placeTel?.trim()) && (

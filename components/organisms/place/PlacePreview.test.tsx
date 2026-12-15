@@ -102,6 +102,11 @@ describe('PlacePreview', () => {
     expect(screen.queryByRole('link', { name: '지도에서 찾기' })).not.toBeInTheDocument();
   });
 
+  it('장소명과 상세를 접근성 이름에서 구분해 읽는다', () => {
+    render(<PlacePreview blockInfo={createBlock()} className="test-place" />);
+    expect(screen.getByLabelText('서울숲, 중앙광장')).toBeInTheDocument();
+  });
+
   it('does not render TEL when checkedPlaceTel is false by default', () => {
     render(<PlacePreview blockInfo={createBlock()} className="test-place" />);
     expect(screen.queryByText(/TEL\./i)).not.toBeInTheDocument();
