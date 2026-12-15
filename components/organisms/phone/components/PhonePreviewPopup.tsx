@@ -1,6 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
+import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import MessageIcon from '@/shared/assets/icons/message.svg';
@@ -25,8 +26,12 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
   const titleColor = useTitleFontInfo().mainStyle.color;
   const { fontFamily, color } = useBodyFontInfo();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const closePopup = () => setIsPopupOpen(false);
+  const closePopup = () => {
+    setIsPopupOpen(false);
+    triggerRef.current?.focus();
+  };
   const backdropDismiss = useBackdropDismiss<HTMLDialogElement>(closePopup);
   const visibleGroups = groups
     .map(group => ({
@@ -57,6 +62,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         className="flex justify-center items-center py-2 px-10 rounded-lg border border-[#e5e5e8] bg-[#FFFFFF] hover:bg-gray-50 hover:border-gray-300 cursor-pointer"
         onClick={() => setIsPopupOpen(true)}
@@ -82,7 +88,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
             {...backdropDismiss}
           >
             <motion.section
-              className={`w-[280px] rounded-lg bg-white shadow-edit ${
+              className={`w-[min(320px,calc(100dvw-32px))] rounded-lg bg-white shadow-edit ${
                 isEmpty ? '' : 'pb-[14px]'
               }`}
               style={{ fontFamily, color }}
@@ -92,6 +98,17 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
               transition={{ duration: 0.2, ease: 'easeInOut' }}
               onClick={event => event.stopPropagation()}
             >
+              <div className="flex items-center justify-between pl-5 pr-1 pt-1">
+                <p className="text-sm font-bold text-text-secondary">연락처</p>
+                <button
+                  type="button"
+                  aria-label="연락처 닫기"
+                  onClick={closePopup}
+                  className="flex size-11 items-center justify-center rounded-full text-text-secondary hover:bg-black/5 active:bg-black/10"
+                >
+                  <X className="size-5" aria-hidden="true" />
+                </button>
+              </div>
               <ul
                 className={`max-h-120 overflow-y-auto flex flex-col gap-1.5 pr-1 ${
                   isEmpty ? 'h-[72px] justify-center pr-0' : ''
