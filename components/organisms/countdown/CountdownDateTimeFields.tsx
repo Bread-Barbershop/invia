@@ -149,6 +149,12 @@ export function CountdownDateTimeFields({ value, draft, onChange }: Props) {
             시간을 선택해 주세요.
           </p>
         )}
+        {validDate && !(period && hour && minute) && (
+          <p className="mt-1 text-xs text-text-secondary">
+            시간을 입력하지 않으면 하객 화면에는 남은 일수(D-day)만
+            표시됩니다.
+          </p>
+        )}
       </fieldset>
     </>
   );

@@ -40,20 +40,27 @@ export function CountdownPreview({
     };
   }, []);
 
-  const { title, eventDateTime, onDayMessage, afterMessage } = blockInfo.props;
-  const remaining = getCountdownTime(eventDateTime, now ?? Number.NaN);
+  const { title, eventDateTime, eventDateTimeDraft, onDayMessage, afterMessage } =
+    blockInfo.props;
+  // 시간 없이 날짜만 입력한 경우에도 상태를 숨기지 않고 D-day(남은 일수)를 보여 준다.
+  const targetDateTime =
+    eventDateTime || (eventDateTimeDraft?.date ? eventDateTimeDraft.date : '');
+  const remaining = getCountdownTime(targetDateTime, now ?? Number.NaN);
   const values = {
     days: remaining.days,
     hours: remaining.hours,
     minutes: remaining.minutes,
     seconds: remaining.seconds,
   };
+  const units = remaining.timeKnown ? UNITS.slice(0, 4) : UNITS.slice(0, 1);
   const message = remaining.status === 'today'
     ? (onDayMessage || '오늘은 특별한 날입니다!')
     : (afterMessage || '함께해 주셔서 감사합니다.');
   // 초 단위 갱신을 화면 낭독기가 계속 읽지 않도록 aria-live 는 쓰지 않고,
   // 숫자 그리드는 aria-hidden 으로 두고 같은 값을 문장 하나로 읽어 준다.
-  const accessibleSummary = `행사까지 남은 시간: ${remaining.days}일 ${remaining.hours}시간 ${remaining.minutes}분`;
+  const accessibleSummary = remaining.timeKnown
+    ? `행사까지 남은 시간: ${remaining.days}일 ${remaining.hours}시간 ${remaining.minutes}분`
+    : `행사까지 남은 날짜: ${remaining.days}일`;
 
   return (
     <MiddlePreviewWrapper
@@ -70,9 +77,9 @@ export function CountdownPreview({
           <p className="sr-only">{accessibleSummary}</p>
           <div
             aria-hidden="true"
-            className={`grid w-full gap-2 px-1 grid-cols-4`}
+            className={`grid w-full gap-2 px-1 ${units.length === 1 ? 'grid-cols-1' : 'grid-cols-4'}`}
           >
-            {UNITS.map(unit => (
+            {units.map(unit => (
               <div key={unit.key} className="flex min-w-0 flex-col items-center gap-1 rounded-lg bg-[#FAFAFB] py-3 [[data-invitation-dark]_&]:bg-white/10">
                 <span className="text-2xl font-semibold tabular-nums text-text-primary [[data-invitation-dark]_&]:text-white">
                   {String(values[unit.key]).padStart(2, '0')}
