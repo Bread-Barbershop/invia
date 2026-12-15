@@ -128,6 +128,13 @@ describe('Place', () => {
     expect(screen.queryByLabelText('우편번호 검색어')).not.toBeInTheDocument();
   });
 
+  it('주소 검색 팝업이 뜨면 로딩 안내를 먼저 보여 준다', async () => {
+    const user = userEvent.setup();
+    render(<Place blockInfo={createBlock()} id="place-block-1" />);
+    await user.type(screen.getByRole('textbox', { name: '주소' }), '성수{Enter}');
+    expect(screen.getByRole('status')).toHaveTextContent('주소 검색을 불러오는 중이에요');
+  });
+
   it('검색을 취소하면 검색어가 유지되고 고쳐 다시 검색할 수 있다', async () => {
     const user = userEvent.setup();
     const block = createBlock();

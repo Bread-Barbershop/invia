@@ -40,6 +40,8 @@ interface Props {
 export function Place({ blockInfo, id }: Props) {
   const [addressQuery, setAddressQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState<string | null>(null);
+  const [isPostcodeReady, setIsPostcodeReady] = useState(false);
+  const [isPostcodeSlow, setIsPostcodeSlow] = useState(false);
   const geocodeRequest = useRef(0);
   const [isScriptLoaded, setIsScriptLoaded] = useState(false);
   const { warning, error } = useToast();
@@ -80,7 +82,16 @@ export function Place({ blockInfo, id }: Props) {
   const closeAddressSearch = () => {
     geocodeRequest.current += 1;
     setSubmittedQuery(null);
+    setIsPostcodeReady(false);
+    setIsPostcodeSlow(false);
   };
+
+  // 외부 스크립트로 불러오는 주소 검색 UI가 뜨기 전 빈 화면만 보이지 않게 한다.
+  useEffect(() => {
+    if (submittedQuery === null || isPostcodeReady) return;
+    const timer = setTimeout(() => setIsPostcodeSlow(true), 8000);
+    return () => clearTimeout(timer);
+  }, [submittedQuery, isPostcodeReady]);
 
   // 우편번호 팝업에서 고른 주소를 저장값으로 쓰고, geocode 는 좌표만 가져온다.
   // geocode 응답 주소를 저장하면 건물명이 주소 뒤에 붙어 표시될 수 있다.
@@ -164,6 +175,8 @@ export function Place({ blockInfo, id }: Props) {
             className="flex min-w-0 flex-1 items-center gap-1"
             onSubmit={event => {
               event.preventDefault();
+              setIsPostcodeReady(false);
+              setIsPostcodeSlow(false);
               setSubmittedQuery((addressQuery || placeAddress || '').trim());
             }}
           >
@@ -197,15 +210,29 @@ export function Place({ blockInfo, id }: Props) {
               popupTitle="주소 검색"
               wrapperClassName="max-w-[480px] h-[640px]"
             >
-              <DaumPostcode
-                scriptUrl="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"
-                defaultQuery={submittedQuery}
-                onComplete={data => {
-                  searchAddress(data.address, data.address);
-                }}
-                autoClose={false}
-                style={{ height: '560px' }}
-              />
+              <div className="relative">
+                {!isPostcodeReady && (
+                  <p
+                    role="status"
+                    className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-bg-sub px-4 py-3 text-center text-sm text-text-secondary"
+                  >
+                    {isPostcodeSlow
+                      ? '주소 검색을 불러오지 못했어요. 닫고 다시 열어 주세요.'
+                      : '주소 검색을 불러오는 중이에요…'}
+                  </p>
+                )}
+                <DaumPostcode
+                  scriptUrl="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"
+                  defaultQuery={submittedQuery}
+                  onComplete={data => {
+                    searchAddress(data.address, data.address);
+                  }}
+                  onResize={() => setIsPostcodeReady(true)}
+                  onSearch={() => setIsPostcodeReady(true)}
+                  autoClose={false}
+                  style={{ height: '560px' }}
+                />
+              </div>
             </Popup>
           )}
         </section>
