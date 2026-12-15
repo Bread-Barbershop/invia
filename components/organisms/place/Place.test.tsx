@@ -189,6 +189,41 @@ describe('Place', () => {
     }
   });
 
+  it('geocode 주소에 건물명이 붙어도 팝업에서 고른 주소를 저장한다', async () => {
+    const user = userEvent.setup();
+    const geocode = jest.fn((_request, resolve) =>
+      resolve('OK', {
+        v2: {
+          addresses: [
+            {
+              roadAddress: '서울 성동구 성수이로 10 성수빌딩',
+              jibunAddress: '서울 성동구 성수동 1 성수빌딩',
+              x: '127.05',
+              y: '37.54',
+            },
+          ],
+        },
+      })
+    );
+    Object.defineProperty(window, 'naver', {
+      configurable: true,
+      value: { maps: { Service: { Status: { OK: 'OK' }, geocode } } },
+    });
+    try {
+      const block = createBlock();
+      render(<Place blockInfo={block} id={block.id} />);
+      await user.type(screen.getByRole('textbox', { name: '주소' }), '성수{Enter}');
+      await user.click(screen.getByRole('button', { name: '주소 선택' }));
+      expect(mockUpdateBlock).toHaveBeenCalledWith(block.id, {
+        placeAddress: '서울 성동구 성수이로 10',
+        lng: 127.05,
+        lat: 37.54,
+      });
+    } finally {
+      Reflect.deleteProperty(window, 'naver');
+    }
+  });
+
   it('주소를 선택하면 입력란에도 선택한 주소가 보인다', async () => {
     const user = userEvent.setup();
     const roadAddress = '서울 성동구 성수이로 10';

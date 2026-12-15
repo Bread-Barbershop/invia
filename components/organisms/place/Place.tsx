@@ -82,7 +82,9 @@ export function Place({ blockInfo, id }: Props) {
     setSubmittedQuery(null);
   };
 
-  const searchAddress = (query: string) => {
+  // 우편번호 팝업에서 고른 주소를 저장값으로 쓰고, geocode 는 좌표만 가져온다.
+  // geocode 응답 주소를 저장하면 건물명이 주소 뒤에 붙어 표시될 수 있다.
+  const searchAddress = (query: string, selectedAddress?: string) => {
     if (!isScriptLoaded || !window.naver) {
       warning('지도를 아직 불러오는 중이에요. 잠시 후 다시 검색해 주세요.');
       return;
@@ -99,7 +101,8 @@ export function Place({ blockInfo, id }: Props) {
       if (x === undefined || y === undefined) return;
 
       updateBlock(id, {
-        placeAddress: addr.roadAddress || addr.jibunAddress,
+        placeAddress:
+          selectedAddress?.trim() || addr.roadAddress || addr.jibunAddress,
         lng: Number(x),
         lat: Number(y),
       });
@@ -198,7 +201,7 @@ export function Place({ blockInfo, id }: Props) {
                 scriptUrl="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"
                 defaultQuery={submittedQuery}
                 onComplete={data => {
-                  searchAddress(data.address);
+                  searchAddress(data.address, data.address);
                 }}
                 autoClose={false}
                 style={{ height: '560px' }}
