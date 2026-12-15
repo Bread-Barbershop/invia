@@ -69,6 +69,45 @@ describe('PlaceMap', () => {
     );
   });
 
+  it('타일이 그려지기 전에는 지도 로딩 안내를 보여 준다', () => {
+    render(<PlaceMap lng={127.04} lat={37.54} locked={false} />);
+    expect(screen.getByRole('status')).toHaveTextContent('지도를 불러오는 중이에요');
+  });
+
+  it('컨테이너 크기가 확정되면 리사이즈를 알리고 중심·줌을 다시 잡는다', () => {
+    const trigger = jest.fn();
+    const setZoom = jest.fn();
+    mockMapConstructor.mockImplementation(() => ({
+      setOptions: mockSetOptions,
+      setCenter: mockSetCenter,
+      setZoom,
+      destroy: mockDestroy,
+    }));
+    (window as unknown as { naver: { maps: Record<string, unknown> } }).naver.maps.Event = {
+      trigger,
+      addListener: jest.fn(),
+    };
+    let resizeCallback: ResizeObserverCallback = () => {};
+    const originalResizeObserver = global.ResizeObserver;
+    global.ResizeObserver = jest.fn(callback => {
+      resizeCallback = callback;
+      return { observe: jest.fn(), disconnect: jest.fn(), unobserve: jest.fn() };
+    }) as unknown as typeof ResizeObserver;
+    try {
+      render(<PlaceMap lng={127.04} lat={37.54} locked={false} />);
+      const entry = { contentRect: { width: 375, height: 258 } } as ResizeObserverEntry;
+      resizeCallback([entry], {} as ResizeObserver);
+      expect(trigger).toHaveBeenCalledWith(expect.anything(), 'resize');
+      expect(mockSetCenter).toHaveBeenCalledWith({ lat: 37.54, lng: 127.04 });
+      expect(setZoom).toHaveBeenCalledWith(15);
+      // 크기가 계속 유효한 동안에는 사용자 줌·이동을 되돌리지 않는다.
+      resizeCallback([entry], {} as ResizeObserver);
+      expect(setZoom).toHaveBeenCalledTimes(1);
+    } finally {
+      global.ResizeObserver = originalResizeObserver;
+    }
+  });
+
   it('does not render lock button when locked is false', () => {
     render(<PlaceMap lng={127.04} lat={37.54} locked={false} />);
     expect(screen.queryByTestId('map-lock-button')).not.toBeInTheDocument();
