@@ -16,37 +16,37 @@ import type { MetadataRoute } from 'next';
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const pageUpdatedAt = new Date(CONTENT_UPDATED_AT);
-  const weddingContentUpdatedAt = new Date('2026-12-15');
+  const faqAndPolicyUpdatedAt = new Date('2026-12-03');
   const showcaseUpdatedAt = new Date(SHOWCASE_CONTENT_UPDATED_AT);
 
   const pages: MetadataRoute.Sitemap = [
     {
       url: SITE_URL,
-      lastModified: weddingContentUpdatedAt,
+      lastModified: pageUpdatedAt,
       changeFrequency: 'weekly',
       priority: 1,
     },
     {
-      url: `${SITE_URL}/wedding`,
-      lastModified: weddingContentUpdatedAt,
-    },
-    {
       url: `${SITE_URL}/gallery`,
-      lastModified: weddingContentUpdatedAt,
+      lastModified: pageUpdatedAt,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/faq`,
-      lastModified: pageUpdatedAt,
+      lastModified: faqAndPolicyUpdatedAt,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
       url: `${SITE_URL}/policy`,
-      lastModified: pageUpdatedAt,
+      lastModified: faqAndPolicyUpdatedAt,
       changeFrequency: 'yearly',
       priority: 0.4,
+    },
+    {
+      url: `${SITE_URL}/wedding`,
+      lastModified: pageUpdatedAt,
     },
   ];
 
