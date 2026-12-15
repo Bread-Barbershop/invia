@@ -1,5 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
 
+import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import type { SaveFailureInfo } from '@/features/invitation/save/saveInvitationFlow';
 import DrivePermissionRequiredModal from '@/features/session/components/DrivePermissionRequiredModal';
 import LoginModal from '@/features/session/components/LoginModal';
@@ -29,6 +30,7 @@ function UploadButton({
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const tabRef = useRef<HTMLDivElement>(null);
+  const saveButtonRef = useRef<HTMLButtonElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const {
     handleUpload,
@@ -105,6 +107,7 @@ function UploadButton({
   return (
     <div ref={tabRef}>
       <button
+        ref={saveButtonRef}
         type="button"
         disabled={isLoading || isCleaningUp}
         aria-keyshortcuts={SAVE_SHORTCUT_ARIA_KEYS}
@@ -120,6 +123,7 @@ function UploadButton({
           Ctrl+S
         </kbd>
       </button>
+      <EditorHelpCallout calloutId="upload-button" targetRef={saveButtonRef} />
       {isModalOpen && (
         <SaveModal
           ref={modalRef}

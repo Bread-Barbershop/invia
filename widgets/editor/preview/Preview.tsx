@@ -18,7 +18,7 @@ import {
 import React, { type RefObject, useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/shallow';
 
-import { EditorCallout } from '@/components/molecules/editor-callout';
+import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import { InvitationBackgroundTexture } from '@/components/molecules/invitation-background-texture/InvitationBackgroundTexture';
 import { getBlockEntrance } from '@/components/molecules/scroll-fade-in/animationConfig';
 import { ScrollFadeIn } from '@/components/molecules/scroll-fade-in/ScrollFadeIn';
@@ -40,7 +40,6 @@ import { blockRegistry } from '@/shared/data/registry/registry';
 import { getStylePreset } from '@/shared/data/stylePresets';
 import { hasCustomFontFace, loadCustomFont } from '@/shared/fonts/fontLoader';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
-import { useEditorCalloutStore } from '@/shared/store/useEditorCalloutStore';
 import { effectiveStylePreset } from '@/shared/utils/effectiveStylePreset';
 import { usesDarkInvitationCards } from '@/shared/utils/invitationBackgroundColor';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
@@ -50,6 +49,7 @@ import { MainPosterPreview } from '@/widgets/mainPoster/components/MainPosterPre
 import { EditorCanvasOpeningPreview } from './components/EditorCanvasOpeningPreview';
 import EmptyCanvasGuide from './components/EmptyCanvasGuide';
 import { SortablePreviewBlock } from './components/SortablePreviewBlock';
+import { useEditorHelpTour } from './hooks/useEditorHelpTour';
 import styles from './Preview.module.css';
 import { previewTitleVariants } from './previewTitle.style';
 
@@ -63,9 +63,6 @@ const restrictPreviewDragToVerticalAxis: Modifier = ({ transform }) => ({
   ...transform,
   x: 0,
 });
-
-const previewCalloutAnchor = { x: 1, y: 0.8 };
-
 function Preview({
   toolbarRef,
 }: {
@@ -73,6 +70,7 @@ function Preview({
 }) {
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const previewScrollContainerRef = useRef<HTMLDivElement>(null);
+  const helpButtonRef = useRef<HTMLButtonElement>(null);
   const blockRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const draggingRef = useRef(false);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
@@ -151,20 +149,8 @@ function Preview({
     invitationEffectsReplay > 0 && isAdvancedOpening(effects.opening)
       ? effects.opening
       : null;
-  const isPreviewCalloutOpen = useEditorCalloutStore(
-    state => state.callouts['preview-panel']
-  );
+  const { isTourActive, toggleTour } = useEditorHelpTour();
   const visibleBlocks = block.filter(item => isBlockEnabled(item.component));
-  const isAnyCalloutOpen = useEditorCalloutStore(
-    state =>
-      state.callouts['preview-panel'] ||
-      state.callouts['order-panel'] ||
-      state.callouts['add-page-button']
-  );
-  const showAllCalloutsFor = useEditorCalloutStore(
-    state => state.showAllCalloutsFor
-  );
-  const hideAllCallouts = useEditorCalloutStore(state => state.hideAllCallouts);
 
   useEffect(() => {
     if (!selectedId || draggingRef.current) return;
@@ -377,28 +363,26 @@ function Preview({
           </div>
         </div>
       </div>
-      <EditorCallout
+      <EditorHelpCallout
+        calloutId="preview-panel"
         targetRef={previewContainerRef}
         avoidRef={toolbarRef}
-        open={isPreviewCalloutOpen}
-        arrowSide="left"
-        targetAnchor={previewCalloutAnchor}
-        offset={0}
-        className="max-w-[350px] break-keep"
-        text="블록을 클릭해 내용을 편집할 수 있어요."
+      />
+      <EditorHelpCallout
+        calloutId="help-button"
+        targetRef={helpButtonRef}
+        avoidRef={toolbarRef}
       />
       <button
+        ref={helpButtonRef}
         type="button"
         aria-label="도움말 보기"
+        aria-expanded={isTourActive}
+        title="편집기 도움말 (?)"
         className="absolute left-[-24px] top-[95%] z-[20000] flex h-8 w-8 -translate-x-full -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black/5 bg-white text-[#111827] shadow-[0_8px_24px_0_rgb(0_0_0_/_6%),0_2px_10px_0_rgb(0_0_0_/_8%)] transition-colors enabled:hover:bg-[#FAFAFB] enabled:active:bg-[#F5F8FF]"
         onClick={event => {
           event.stopPropagation();
-          if (isAnyCalloutOpen) {
-            hideAllCallouts();
-            return;
-          }
-
-          showAllCalloutsFor();
+          toggleTour();
         }}
       >
         <CalloutIcon

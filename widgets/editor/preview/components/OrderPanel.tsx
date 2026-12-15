@@ -15,7 +15,7 @@ import { AnimatePresence } from 'framer-motion';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/shallow';
 
-import { EditorCallout } from '@/components/molecules/editor-callout';
+import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
 import { useToast } from '@/shared/hooks/useToast';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
@@ -96,9 +96,6 @@ function OrderPanel() {
       setIsEdit: state.setIsEdit,
       duplicateBlock: state.duplicateBlock,
     }))
-  );
-  const isOrderCalloutOpen = useEditorCalloutStore(
-    state => state.callouts['order-panel']
   );
   const showCalloutFor = useEditorCalloutStore(state => state.showCalloutFor);
   const hideCallout = useEditorCalloutStore(state => state.hideCallout);
@@ -562,17 +559,12 @@ function OrderPanel() {
           ) : null}
         </div>
       </div>
-      {visibleBlocks.length > 0 && (
-        <EditorCallout
-          targetRef={containerRef}
-          open={isOrderCalloutOpen}
-          arrowSide="bottom"
-          targetAnchor={{ x: 0.5, y: 0 }}
-          offset={0}
-          className="max-w-[300px] break-keep text-[14px] leading-5"
-          text={canReorder ? `${reorderHint} ${deleteHint}` : deleteHint}
-        />
-      )}
+      <EditorHelpCallout
+        calloutId="order-panel"
+        targetRef={containerRef}
+        available={visibleBlocks.length > 0}
+        text={canReorder ? `${reorderHint} ${deleteHint}` : deleteHint}
+      />
       <AnimatePresence>
         {deleteBlockName && (
           <DeleteModal

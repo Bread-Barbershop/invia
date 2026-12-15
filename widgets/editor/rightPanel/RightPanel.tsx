@@ -1,8 +1,10 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
+import { useRef } from 'react';
 import { useShallow } from 'zustand/shallow';
 
+import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationBar';
 import Bgm from '@/components/organisms/bgm/Bgm';
 import { resolveMealMenuStyle } from '@/components/organisms/mealMenu/mealMenuContent';
@@ -37,10 +39,13 @@ function RightPanel() {
   const hasBlockDesign = Boolean(typeArray?.length || mealMenu);
   const isPosterSelected = selectedId === 'mainPoster';
   const isVisible = isPosterSelected || hasBlockDesign;
+  const panelRef = useRef<HTMLDivElement>(null);
+  const styleInspectorRef = useRef<HTMLElement>(null);
 
   if (isEdit) {
     return (
       <aside
+        ref={styleInspectorRef}
         id="editor-global-style-inspector"
         aria-label="전체 스타일 상세 설정"
         className={cn(
@@ -54,12 +59,17 @@ function RightPanel() {
         >
           <GlobalStyleDetails category={category} />
         </div>
+        <EditorHelpCallout
+          calloutId="right-panel"
+          targetRef={styleInspectorRef}
+        />
       </aside>
     );
   }
 
   return (
     <div
+      ref={panelRef}
       aria-hidden={!isVisible || undefined}
       className={`${isVisible ? 'visible' : 'invisible'} w-93.75 h-full max-h-[810px] mr-5 min-[1540px]:mr-15 flex flex-col gap-5`}
     >
@@ -120,11 +130,20 @@ function RightPanel() {
           </AnimatePresence>
         </div>
       </div>
+      <EditorHelpCallout
+        calloutId="right-panel"
+        targetRef={panelRef}
+        available={isVisible}
+      />
     </div>
   );
 }
 
-function GlobalStyleDetails({ category }: { category: GlobalStyleCategory }) {
+function GlobalStyleDetails({
+  category,
+}: {
+  category: GlobalStyleCategory;
+}) {
   switch (category) {
     case 'opening':
       return <InvitationEffectsControls />;
