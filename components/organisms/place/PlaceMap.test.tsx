@@ -87,7 +87,7 @@ describe('PlaceMap', () => {
       trigger,
       addListener: jest.fn(),
     };
-    let resizeCallback!: (entries: ResizeObserverEntry[]) => void;
+    let resizeCallback!: (...args: [ResizeObserverEntry[]]) => void;
     const originalResizeObserver = global.ResizeObserver;
     global.ResizeObserver = jest.fn(callback => {
       resizeCallback = callback;
