@@ -32,8 +32,8 @@ export function PhoneContactField({
       <MultiField
         label="연락처"
         subInputProps={{
-          size: 'fixed',
-          className: 'w-[65px] h-8',
+          size: 'full',
+          className: 'h-8 min-w-[104px] flex-[1_1_128px]',
           placeholder: '명칭',
           value: contact.label,
           onChange: e => onLabelChange(e.target.value),
@@ -42,12 +42,12 @@ export function PhoneContactField({
           size: 'full',
           type: 'tel',
           inputMode: 'tel',
-          className: 'flex-1',
+          className: 'min-w-[160px] flex-[2_1_180px]',
           placeholder: '051-000-0000',
           value: formatPhoneNumber(contact.number),
           onChange: e => onNumberChange(e.target.value),
         }}
-        className="min-w-0 flex-1"
+        className="min-w-0 flex-1 flex-wrap"
       />
       <ActionMenuButton
         aria-label="연락처 메뉴"
