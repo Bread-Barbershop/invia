@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 
 import { DDayCountdown } from './DDayCountdown';
 
@@ -87,4 +87,5 @@ describe('일정 카운트다운', () => {
     expect(screen.getByText('0일이 남았습니다.')).toBeInTheDocument();
     expect(screen.getByText('DAYS')).toBeInTheDocument();
   });
+
 });

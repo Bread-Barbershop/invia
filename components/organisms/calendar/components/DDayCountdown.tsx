@@ -7,6 +7,10 @@ import {
   parseStrictDate,
   startOfSeoulDay,
 } from '@/shared/utils/dateValidation';
+import {
+  getCountdownFromTarget,
+  startOfLocalDay,
+} from '@/shared/utils/ddayCountdown';
 
 import { parseCalendarClock } from '../utils/utils';
 
@@ -20,7 +24,6 @@ interface Props {
 }
 
 const MS_PER_SECOND = 1000;
-const SECONDS_PER_DAY = 24 * 60 * 60;
 const summaryClassName =
   'text-[color:var(--calendar-muted-text,#8e8e8e)] text-sm tracking-tight w-full text-center';
 
@@ -94,52 +97,49 @@ export function DDayCountdown({
 
   const remaining = clock.target - clock.now;
   const ended = remaining <= 0;
-  const totalSeconds = Math.floor(remaining / MS_PER_SECOND);
-  const days = Math.floor(totalSeconds / SECONDS_PER_DAY);
+  // 남은 날짜·시각은 shared 계산 한 곳에서만 구한다. DAYS 와 아래 (D-Day) 문구가
+  // 같은 값을 쓰므로 한 화면에서 9일/10일이 동시에 보이지 않는다.
+  const countdown = getCountdownFromTarget(clock.target, clock.now, {
+    startOfDay: seoulTime ? startOfSeoulDay : startOfLocalDay,
+  });
+  const days = Math.max(0, countdown.days);
   const segments = [
     ['DAYS', days],
-    ['HOUR', Math.floor(totalSeconds / 3600) % 24],
-    ['MIN', Math.floor(totalSeconds / 60) % 60],
-    ['SEC', totalSeconds % 60],
+    ['HOUR', countdown.hours],
+    ['MIN', countdown.minutes],
+    ['SEC', countdown.seconds],
   ] as const;
-  const startOfDay = seoulTime
-    ? startOfSeoulDay
-    : (ms: number) => new Date(ms).setHours(0, 0, 0, 0);
-  const dayDifference = Math.round(
-    (startOfDay(clock.target) - startOfDay(clock.now)) / DAY_MS
-  );
 
   return (
     <>
       {showCountdown && (
-        <div className="w-full bg-transparent border-t border-[color:var(--calendar-divider,var(--color-border-divider))] py-6 px-6 flex flex-col items-center justify-center gap-4 text-center font-bold">
+        <div className="w-full bg-transparent border-t border-[color:var(--calendar-divider,var(--color-border-divider))] py-6 px-6 flex flex-col items-center justify-center gap-4 text-center font-bold"
+        >
           {ended ? (
             <p className={summaryClassName}>종료된 일정이에요</p>
           ) : (
-            <div className="flex w-full justify-between items-center text-center text-[color:var(--calendar-muted-text,#8e8e8e)]">
-              {segments.map(([label, value]) => (
-                <div
-                  key={label}
-                  className="flex flex-col gap-1 items-center w-1/4"
-                >
-                  <span className="text-xs font-serif tracking-wider">
-                    {label}
-                  </span>
-                  <span className="text-base font-serif">
-                    {String(value).padStart(2, '0')}
-                  </span>
-                </div>
-              ))}
+            <div className="flex w-full justify-between items-center text-center text-[color:var(--calendar-muted-text,#8e8e8e)]"
+              >
+                {segments.map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="flex flex-col gap-1 items-center w-1/4"
+                  >
+                    <span className="text-xs font-serif tracking-wider">
+                      {label}
+                    </span>
+                    <span className="text-base font-serif">
+                      {String(value).padStart(2, '0')}
+                    </span>
+                  </div>
+                ))}
             </div>
           )}
         </div>
       )}
       {hasText && (!ended || !isDefaultMessage) && (
         <PreviewBody
-          html={messageHtml.replace(
-            /\(D-Day\)/g,
-            String(Math.max(0, dayDifference))
-          )}
+          html={messageHtml.replace(/\(D-Day\)/g, String(days))}
         />
       )}
     </>
