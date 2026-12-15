@@ -88,4 +88,50 @@ describe('일정 카운트다운', () => {
     expect(screen.getByText('DAYS')).toBeInTheDocument();
   });
 
+  it('DAYS 세그먼트와 (D-Day) 문구가 같은 달력일을 쓴다', () => {
+    // 예식 2026-12-17 13:00, 현재 2026-12-16 14:30.
+    // 남은 시간은 22시간 30분이지만 달력일은 1일이다.
+    jest.setSystemTime(new Date(2026, 11, 16, 14, 30));
+    render(
+      <DDayCountdown
+        date="2026-12-17"
+        time="13:00"
+        showCountdown
+        isDefaultMessage
+        messageHtml="<p>(D-Day)일이 남았습니다.</p>"
+      />
+    );
+    advance();
+
+    const countdown = screen.getByRole('group', { name: '디데이 카운트다운' });
+    expect(within(countdown).getByText('01')).toBeInTheDocument();
+    expect(within(countdown).getByText('22')).toBeInTheDocument();
+    expect(within(countdown).getByText('30')).toBeInTheDocument();
+    // 같은 블록의 문구도 같은 일수를 읽어야 한다(예전에는 DAYS 00 / 문구 1일).
+    expect(screen.getByText('1일이 남았습니다.')).toBeInTheDocument();
+  });
+
+  it('화면 낭독기에는 카운트다운 숫자 한 벌만 문장으로 읽힌다', () => {
+    jest.setSystemTime(new Date(2026, 11, 16, 14, 30));
+    render(
+      <DDayCountdown
+        date="2026-12-17"
+        time="13:00"
+        showCountdown
+        isDefaultMessage
+        messageHtml="<p>(D-Day)일이 남았습니다.</p>"
+      />
+    );
+    advance();
+
+    const countdown = screen.getByRole('group', { name: '디데이 카운트다운' });
+    const summaries = within(countdown).getAllByText(/디데이 남은 시간/);
+    expect(summaries).toHaveLength(1);
+    expect(summaries[0]).toHaveTextContent('디데이 남은 시간: 1일 22시간 30분');
+
+    // 화면에 보이는 숫자 그리드는 접근성 트리에서 한 번만 읽히도록 숨긴다.
+    const hiddenDigits = countdown.querySelector('[aria-hidden="true"]');
+    expect(hiddenDigits).not.toBeNull();
+    expect(hiddenDigits).toHaveTextContent('DAYS01HOUR22MIN30SEC');
+  });
 });

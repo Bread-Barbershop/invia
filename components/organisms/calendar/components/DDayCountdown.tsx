@@ -109,16 +109,27 @@ export function DDayCountdown({
     ['MIN', countdown.minutes],
     ['SEC', countdown.seconds],
   ] as const;
+  const accessibleSummary = `디데이 남은 시간: ${days}일 ${countdown.hours}시간 ${countdown.minutes}분`;
 
   return (
     <>
       {showCountdown && (
-        <div className="w-full bg-transparent border-t border-[color:var(--calendar-divider,var(--color-border-divider))] py-6 px-6 flex flex-col items-center justify-center gap-4 text-center font-bold"
+        <div
+          role="group"
+          aria-label="디데이 카운트다운"
+          className="w-full bg-transparent border-t border-[color:var(--calendar-divider,var(--color-border-divider))] py-6 px-6 flex flex-col items-center justify-center gap-4 text-center font-bold"
         >
           {ended ? (
             <p className={summaryClassName}>종료된 일정이에요</p>
           ) : (
-            <div className="flex w-full justify-between items-center text-center text-[color:var(--calendar-muted-text,#8e8e8e)]"
+            <>
+              {/* 1초마다 바뀌는 숫자는 화면 낭독기 값 노드에서 한 번만 읽히도록
+                  시각 숫자는 aria-hidden, 같은 값을 문장 하나로 대신 읽어 준다.
+                  초 단위 갱신을 계속 읽어 주지 않도록 aria-live 는 쓰지 않는다. */}
+              <p className="sr-only">{accessibleSummary}</p>
+              <div
+                aria-hidden="true"
+                className="flex w-full justify-between items-center text-center text-[color:var(--calendar-muted-text,#8e8e8e)]"
               >
                 {segments.map(([label, value]) => (
                   <div
@@ -133,7 +144,8 @@ export function DDayCountdown({
                     </span>
                   </div>
                 ))}
-            </div>
+              </div>
+            </>
           )}
         </div>
       )}
