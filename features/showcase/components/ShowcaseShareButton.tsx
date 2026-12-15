@@ -85,7 +85,7 @@ export default function ShowcaseShareButton({
         disabled={sharing}
         aria-label="템플릿 공유"
         title="템플릿 공유"
-        className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-[#F9F8F3] text-black/75 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait"
+        className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-black transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait"
       >
         <Share2 size={19} strokeWidth={1.7} aria-hidden="true" />
       </button>

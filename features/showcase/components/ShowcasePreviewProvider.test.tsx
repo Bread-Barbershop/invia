@@ -215,11 +215,14 @@ describe('초대장 카드 미리보기', () => {
       const navigation = within(dialog).getByRole('navigation', {
         name: '다른 초대장 미리보기',
       });
+      const header = dialog.querySelector('header')!;
+      expect(within(dialog).getAllByRole('button', { name: '템플릿 공유' })).toHaveLength(1);
+      expect(within(header).getByRole('button', { name: '미리보기 닫기' })).toHaveFocus();
       await user.click(
-        within(navigation).getByRole('button', { name: '템플릿 공유' })
+        within(header).getByRole('button', { name: '템플릿 공유' })
       );
       expect(
-        await within(navigation).findByText('템플릿 링크를 복사했어요.')
+        await within(header).findByText('템플릿 링크를 복사했어요.')
       ).toBeVisible();
       expect(copyClipboardText).toHaveBeenLastCalledWith(
         'https://invia.co.kr/showcase/showcase-22',
@@ -229,12 +232,12 @@ describe('초대장 카드 미리보기', () => {
       await user.click(
         within(navigation).getByRole('button', { name: '다음 초대장' })
       );
-      expect(within(navigation).getByRole('status')).toBeEmptyDOMElement();
+      expect(within(header).getByRole('status')).toBeEmptyDOMElement();
       await user.click(
-        within(navigation).getByRole('button', { name: '템플릿 공유' })
+        within(header).getByRole('button', { name: '템플릿 공유' })
       );
       expect(
-        await within(navigation).findByText('템플릿 링크를 복사했어요.')
+        await within(header).findByText('템플릿 링크를 복사했어요.')
       ).toBeVisible();
       expect(copyClipboardText).toHaveBeenLastCalledWith(
         'https://invia.co.kr/showcase/showcase-23',

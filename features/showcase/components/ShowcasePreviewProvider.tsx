@@ -79,6 +79,7 @@ function ShowcasePreviewModal({
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const pcNoticeRef = useRef<HTMLDialogElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const backdropDismiss = useBackdropDismiss<HTMLDialogElement>(onClose);
@@ -99,6 +100,7 @@ function ShowcasePreviewModal({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     dialog.showModal();
+    closeButtonRef.current?.focus({ preventScroll: true });
 
     const receiveMessage = (event: MessageEvent) => {
       if (
@@ -166,18 +168,22 @@ function ShowcasePreviewModal({
               </span>
             </span>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="미리보기 닫기"
-            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black/5 text-black/70 transition-colors hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 min-[800px]:size-10"
-          >
-            <X
-              aria-hidden="true"
-              strokeWidth={1.5}
-              className="size-4 min-[800px]:size-5"
-            />
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+            <ShowcaseShareButton key={design.id} id={design.id} name={design.name} />
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={onClose}
+              aria-label="미리보기 닫기"
+              className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black/5 text-black/70 transition-colors hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 min-[800px]:size-10"
+            >
+              <X
+                aria-hidden="true"
+                strokeWidth={1.5}
+                className="size-4 min-[800px]:size-5"
+              />
+            </button>
+          </div>
         </header>
 
         <div className="flex min-h-0 flex-1 flex-col min-[800px]:flex-row">
@@ -215,16 +221,13 @@ function ShowcasePreviewModal({
               </div>
             </div>
             <div className="mt-8">
-              <div className="flex items-center gap-2">
-                <Link
-                  href={`/editor?template=${encodeURIComponent(design.id)}`}
-                  className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-bg-plain px-3 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#202020] focus-visible:outline-2 focus-visible:outline-offset-4"
-                >
-                  이 템플릿으로 시작하기{' '}
-                  <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
-                </Link>
-                <ShowcaseShareButton key={design.id} id={design.id} name={design.name} />
-              </div>
+              <Link
+                href={`/editor?template=${encodeURIComponent(design.id)}`}
+                className="flex min-h-11 w-full items-center justify-center gap-3 rounded-full bg-bg-plain px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#202020] focus-visible:outline-2 focus-visible:outline-offset-4"
+              >
+                이 템플릿으로 시작하기{' '}
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
               <p className="mt-3 text-[11px] leading-5 text-black/45">
                 로그인 후 이 디자인으로 바로 시작해요.
                 <br />
@@ -264,19 +267,16 @@ function ShowcasePreviewModal({
             {String(index + 1).padStart(2, '0')}{' '}
             <span className="mx-2 opacity-40">/</span> {invitations.length}
           </p>
-          <div className="flex min-w-0 items-center justify-center gap-1.5 max-[359px]:gap-1 min-[800px]:hidden">
-            <button
-              type="button"
-              onClick={event => {
-                event.currentTarget.focus({ preventScroll: true });
-                pcNoticeRef.current?.showModal();
-              }}
-              className={`${SHOWCASE_ACTION_CLASS_NAME} min-w-0 max-w-full max-[359px]:w-[104px] max-[359px]:px-2`}
-            >
-              이거 쓸래요
-            </button>
-            <ShowcaseShareButton key={design.id} id={design.id} name={design.name} />
-          </div>
+          <button
+            type="button"
+            onClick={event => {
+              event.currentTarget.focus({ preventScroll: true });
+              pcNoticeRef.current?.showModal();
+            }}
+            className={`${SHOWCASE_ACTION_CLASS_NAME} max-w-full justify-self-center min-[800px]:hidden`}
+          >
+            이거 쓸래요
+          </button>
           <button
             type="button"
             onClick={() => move(1)}
