@@ -19,6 +19,9 @@ import LoadingSpinner from '@/shared/assets/icons/loadingSpinner.svg';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { cn } from '@/shared/utils/cn';
+import { useOptionalFabricViewContext } from '@/widgets/mainPoster/context/FabricContext';
+
+import { useSaveReview } from '../hooks/useSaveReview';
 
 import type { useInvitationUpload } from '../hooks/useInvitationUpload';
 
@@ -85,6 +88,10 @@ export default function InvitationAudiencesDialog({
   onOpenEditor,
 }: Props) {
   const folderId = useEditorStore(state => state.invitationFolderId);
+  const { reviewBeforeSave, reviewDialog } = useSaveReview(
+    useOptionalFabricViewContext()?.canvas,
+    onClose
+  );
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -218,6 +225,7 @@ export default function InvitationAudiencesDialog({
     try {
       const editor = useEditorStore.getState();
       if (action.type === 'firstSave' || editor.isDirty) {
+        if (!(await reviewBeforeSave())) return;
         fallback = SAVE_ERROR;
         setOperation('saving');
         const saved = await upload.handleUpload({
@@ -827,6 +835,7 @@ export default function InvitationAudiencesDialog({
           </p>
         )}
       </section>
+      {reviewDialog}
     </dialog>,
     document.body
   );

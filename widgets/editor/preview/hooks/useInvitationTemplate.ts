@@ -11,7 +11,6 @@ import { useConfirm } from '@/shared/hooks/useConfirm';
 import { useToast } from '@/shared/hooks/useToast';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useConfirmStore } from '@/shared/store/useConfirmStore';
-import { syncPosterExampleText } from '@/widgets/editor/preview/components/posterExampleText';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 import {
   preloadFonts,
@@ -22,6 +21,7 @@ const CANVAS_OBJECT_PROPERTIES = [
   'filters',
   'id',
   'name',
+  'posterReviewField',
   'stickerId',
   'isLocked',
   'lockMovementX',
@@ -263,11 +263,6 @@ export function useInvitationTemplate({
         });
 
         const posterJson = cloneCanvasJson(prepared.posterJson);
-        // 표지 교체는 본문이 이미 사용자 값이라 지금 맞춘다. 템플릿 진입·신규
-        // 생성은 본문이 기본값이므로 저장 직전 동기화(UploadButton)가 맡는다.
-        if (options.posterOnly) {
-          syncPosterExampleText(posterJson, useEditorStore.getState().block);
-        }
 
         try {
           await runHistoryTransaction(
