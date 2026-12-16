@@ -12,7 +12,7 @@ import {
   visiblePosterText,
 } from './posterExampleText';
 
-import type { Canvas, FabricObject } from 'fabric';
+import type { Canvas, FabricObject, Textbox } from 'fabric';
 
 type Block = { component: string; id?: string; props: Record<string, unknown> };
 type Cover = {
@@ -290,6 +290,53 @@ export function collectSaveReview(
   return { changes, manual: [...manual], notices };
 }
 
+// 예시 문구 폭에 맞춰진 Textbox에 더 긴 문구를 넣으면 splitByGrapheme 때문에
+// 단어·연도 중간에서 쪼개진다. 바뀐 문구를 실제 글꼴·스타일 그대로 측정해
+// 명시적 줄바꿈 단위로는 한 줄씩 들어가도록 폭을 넓히되, 정렬 기준 모서리와
+// 캔버스 경계는 유지한다. 원래 폭으로 충분하면 건드리지 않는다.
+function refitTextbox(object: FabricObject, canvasWidth: number) {
+  if (!('splitByGrapheme' in object)) return;
+  const box = object as Textbox;
+  const scaleX = box.scaleX || 1;
+  const originalWidth = box.width;
+  if (!(originalWidth > 0) || !(scaleX > 0) || !(canvasWidth > 0)) return;
+  const originOffset = (width: number) =>
+    box.originX === 'center'
+      ? (width * scaleX) / 2
+      : box.originX === 'right'
+        ? width * scaleX
+        : 0;
+  const leftEdge = box.left - originOffset(originalWidth);
+  const rightEdge = leftEdge + originalWidth * scaleX;
+
+  // 폭을 캔버스만큼 넓혀 자동 줄바꿈을 풀고 명시적 줄마다 측정한다.
+  box.set({ width: Math.max(originalWidth, canvasWidth / scaleX) });
+  box.initDimensions();
+  let needed = 0;
+  for (let line = 0; line < box._textLines.length; line++)
+    needed = Math.max(needed, box.measureLine(line).width);
+  needed = Math.ceil(needed) + 1;
+
+  if (needed <= originalWidth) {
+    box.set({ width: originalWidth });
+    box.initDimensions();
+    return;
+  }
+  const width = Math.min(needed, canvasWidth / scaleX);
+  let newLeftEdge =
+    box.textAlign === 'right'
+      ? rightEdge - width * scaleX
+      : box.textAlign === 'center'
+        ? (leftEdge + rightEdge) / 2 - (width * scaleX) / 2
+        : leftEdge;
+  newLeftEdge = Math.min(
+    Math.max(newLeftEdge, 0),
+    Math.max(canvasWidth - width * scaleX, 0)
+  );
+  box.set({ width, left: newLeftEdge + originOffset(width) });
+  box.initDimensions();
+}
+
 export function applyCoverChanges(canvas: Canvas, changes: Change[]) {
   if (!changes.length) return true;
   const current = new Set(visiblePosterText(canvas.getObjects()));
@@ -302,6 +349,7 @@ export function applyCoverChanges(canvas: Canvas, changes: Change[]) {
   for (const { layer, after, field } of changes) {
     const object = layer as FabricObject;
     object.set({ text: after, posterReviewField: field });
+    refitTextbox(object, canvas.getWidth());
     object.setCoords();
   }
   canvas.requestRenderAll();

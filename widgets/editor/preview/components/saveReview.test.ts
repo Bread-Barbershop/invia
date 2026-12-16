@@ -183,3 +183,97 @@ it('검토는 캔버스를 그대로 두고, 적용 이후 저장된 이름과 �
     await canvas.dispose();
   }
 });
+
+it('wedding_10 날짜처럼 예시보다 긴 날짜를 적용하면 연도가 쪼개지지 않게 폭을 넓힌다', async () => {
+  const canvas = new Canvas(document.createElement('canvas'), {
+    width: 375,
+    height: 812,
+  });
+  try {
+    // wedding_10 날짜 레이어 실측값: '8TH AUGUST 2026' 폭 121.431, 오른쪽 정렬.
+    const day = new Textbox('8TH AUGUST 2026', {
+      left: 294.0551,
+      top: 74.926,
+      width: 121.431,
+      // 템플릿에서는 styles[0]에 실린 글꼴이다.
+      fontSize: 14,
+      fontFamily: 'Cormorant SC',
+      fontWeight: '700',
+      textAlign: 'right',
+      splitByGrapheme: true,
+      originX: 'center',
+      originY: 'center',
+    });
+    canvas.add(day);
+    const review = collectSaveReview(
+      canvas,
+      [
+        {
+          component: 'calendar',
+          id: 'cal',
+          props: { date: '2026-12-23', time: '오후 02:30' },
+        },
+        place,
+      ],
+      share
+    );
+    expect(review.changes.map(c => c.after)).toEqual(['23RD DECEMBER 2026']);
+    expect(applyCoverChanges(canvas, review.changes)).toBe(true);
+    expect(day.text).toBe('23RD DECEMBER 2026');
+    expect(day.width).toBeGreaterThan(121.431);
+    expect(day._textLines).toHaveLength(1);
+    // 오른쪽 모서리(294.0551 + 121.431 / 2)는 그대로이고 캔버스 안에 있다.
+    expect(day.left + day.width / 2).toBeCloseTo(354.7706, 3);
+    expect(day.left - day.width / 2).toBeGreaterThanOrEqual(0);
+    const saved = canvas.toObject(['posterReviewField']);
+    await canvas.loadFromJSON(saved);
+    const [reloaded] = canvas.getObjects() as Textbox[];
+    expect(reloaded.text).toBe('23RD DECEMBER 2026');
+    expect(reloaded._textLines).toHaveLength(1);
+  } finally {
+    await canvas.dispose();
+  }
+});
+
+it('명시적 줄바꿈이 있는 날짜는 줄 구조를 유지한 채 가장 긴 줄에 맞춰 넓힌다', async () => {
+  const canvas = new Canvas(document.createElement('canvas'), {
+    width: 375,
+    height: 812,
+  });
+  try {
+    const day = new Textbox('January 2027\nSAT 15:00', {
+      left: 187.5,
+      top: 100,
+      width: 80,
+      fontSize: 16,
+      textAlign: 'center',
+      splitByGrapheme: true,
+      originX: 'center',
+      originY: 'center',
+    });
+    canvas.add(day);
+    const review = collectSaveReview(
+      canvas,
+      [
+        {
+          component: 'calendar',
+          id: 'cal',
+          props: { date: '2026-12-23', time: '오후 02:30' },
+        },
+        place,
+      ],
+      share
+    );
+    expect(review.changes.map(c => c.after)).toEqual([
+      'December 2026\nWED 14:30',
+    ]);
+    expect(applyCoverChanges(canvas, review.changes)).toBe(true);
+    expect(day.text).toBe('December 2026\nWED 14:30');
+    expect(day._textLines).toHaveLength(2);
+    expect(day.width).toBeGreaterThan(80);
+    // 가운데 정렬이라 중심은 그대로다.
+    expect(day.left).toBeCloseTo(187.5, 3);
+  } finally {
+    await canvas.dispose();
+  }
+});
