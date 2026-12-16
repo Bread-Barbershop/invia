@@ -14,6 +14,10 @@ import InvitationChapter, {
   getBlockTitleColor,
 } from '@/components/organisms/invitation-chapter/InvitationChapter';
 import {
+  resolveVenueMapSearch,
+  type VenueMapSearch,
+} from '@/components/organisms/transportation/navigationUrl';
+import {
   InvitationVisualEffects,
   type InvitationOpeningPoster,
 } from '@/components/organisms/visualEffects/VisualEffectsPreview';
@@ -94,6 +98,13 @@ function GuestRenderer({
     bodyData
   );
   const scrollAnimation = resolveScrollAnimation(bulkData.scrollAnimation);
+  // 장소 블록 지도·내비가 뜨지 않으면 교통 블록에서 예식장 주소 검색을 함께 제공합니다.
+  // 비공개(privacyPlaceholder) 장소 블록의 주소는 넘기지 않습니다.
+  const venueMapSearch: VenueMapSearch | null = resolveVenueMapSearch(
+    blocks.find(
+      block => block.component === 'place' && !block.privacyPlaceholder
+    )?.props
+  );
   const effects = showVisualEffects
     ? resolveInvitationEffects(bulkData.invitationEffects, blocks)
     : null;
@@ -149,6 +160,7 @@ function GuestRenderer({
           isGuestPage?: boolean;
           hideActions?: boolean;
           checklistStorageScope?: string;
+          venueMapSearch?: VenueMapSearch | null;
         }>;
 
         const hideActions =
@@ -173,6 +185,9 @@ function GuestRenderer({
               {...(isGuestPage &&
               GUEST_PAGE_PROP_COMPONENTS.has(block.component)
                 ? { isGuestPage: true }
+                : {})}
+              {...(block.component === 'transportation' && venueMapSearch
+                ? { venueMapSearch }
                 : {})}
             />
           </>

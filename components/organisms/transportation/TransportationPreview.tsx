@@ -8,7 +8,13 @@ import type { EditorBlock } from '@/shared/types/block';
 import { cn } from '@/shared/utils/cn';
 import { copyClipboardText } from '@/shared/utils/copyClipboardText';
 
-import { buildStationMapSearchUrl, safeNavigationUrl } from './navigationUrl';
+import {
+  buildStationMapSearchUrl,
+  buildVenueMapSearchUrl,
+  getStationMapSearchKeyword,
+  safeNavigationUrl,
+  type VenueMapSearch,
+} from './navigationUrl';
 import { sanitizeTransportationText } from './sanitizeTransportationText';
 import styles from './transportationPreview.module.css';
 import { buildTransportationSummary } from './transportationSummary';
@@ -19,6 +25,11 @@ interface Props extends HTMLAttributes<HTMLDivElement> {
   blockInfo: EditorBlock<'transportation'>;
   titleClassName?: string;
   isGuestPage?: boolean;
+  /**
+   * 장소 블록에 예식장 주소는 있지만 지도·내비가 뜨지 않을 때만
+   * 렌더러가 넘겨주는 주소 검색 대상입니다.
+   */
+  venueMapSearch?: VenueMapSearch | null;
 }
 
 export function TransportationPreview({
@@ -26,6 +37,7 @@ export function TransportationPreview({
   className = '',
   titleClassName,
   isGuestPage = false,
+  venueMapSearch = null,
   ...rest
 }: Props) {
   const props = blockInfo.props;
@@ -64,9 +76,16 @@ export function TransportationPreview({
     },
   ].filter(section => section.lines.length > 0);
   const navigationUrl = safeNavigationUrl(props.navigationUrl);
+  // 호스트가 직접 넣은 내비게이션 링크가 있으면 자동 검색 링크는 만들지 않습니다.
+  const stationKeyword = navigationUrl
+    ? null
+    : getStationMapSearchKeyword(props.subwayStation);
   const stationSearchUrl = navigationUrl
     ? null
     : buildStationMapSearchUrl(props.subwayStation);
+  const venueSearchUrl = navigationUrl
+    ? null
+    : buildVenueMapSearchUrl(venueMapSearch?.address);
   const summaryText = buildTransportationSummary(props);
 
   // 같은 문구를 연달아 안내할 때도 스크린리더가 다시 읽도록 키를 갱신합니다.
@@ -98,7 +117,11 @@ export function TransportationPreview({
       mainTitleDefault="오시는 길 안내"
       {...rest}
     >
-      {sections.length === 0 && !navigationUrl && !isGuestPage ? (
+      {sections.length === 0 &&
+      !navigationUrl &&
+      !stationSearchUrl &&
+      !venueSearchUrl &&
+      !isGuestPage ? (
         <p className="text-xs text-text-tertiary">교통·주차 정보를 입력해 주세요.</p>
       ) : (
         <div className="flex w-full flex-col gap-3 text-left">
@@ -123,7 +146,10 @@ export function TransportationPreview({
               ))}
             </section>
           ))}
-          {(navigationUrl || stationSearchUrl || summaryText) && (
+          {(navigationUrl ||
+            venueSearchUrl ||
+            stationSearchUrl ||
+            summaryText) && (
             <div className="flex w-full flex-col gap-2">
               {navigationUrl && (
                 <a
@@ -138,17 +164,30 @@ export function TransportationPreview({
                   내비게이션 바로가기
                 </a>
               )}
-              {stationSearchUrl && (
+              {venueSearchUrl && (
+                <a
+                  href={venueSearchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(
+                    styles.secondaryAction,
+                    'break-words rounded-md border px-4 py-3 text-center text-sm font-semibold leading-snug'
+                  )}
+                >
+                  예식장 주소로 지도에서 찾기
+                </a>
+              )}
+              {stationSearchUrl && stationKeyword && (
                 <a
                   href={stationSearchUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
                     styles.secondaryAction,
-                    'rounded-md border px-4 py-3 text-center text-sm font-semibold'
+                    'break-words rounded-md border px-4 py-3 text-center text-sm font-semibold leading-snug'
                   )}
                 >
-                  지도에서 찾기
+                  하차역 지도에서 보기 · {stationKeyword}
                 </a>
               )}
               {summaryText && (

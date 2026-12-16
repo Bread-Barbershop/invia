@@ -35,10 +35,10 @@ export function safeNavigationUrl(input: unknown): string | null {
 }
 
 /**
- * 호스트가 내비게이션 링크를 직접 넣지 않아도, 하객이 하차 역·정류장을
- * 한 번에 지도에서 찾아볼 수 있도록 네이버 지도 검색 링크를 만듭니다.
+ * 하차 역·정류장 검색 키워드만 뽑아냅니다.
+ * 링크 라벨에 검색 대상을 그대로 드러내는 데도 같은 키워드를 씁니다.
  */
-export function buildStationMapSearchUrl(station: unknown): string | null {
+export function getStationMapSearchKeyword(station: unknown): string | null {
   if (typeof station !== 'string') return null;
   const value = station.trim();
   if (!value || value.length > 80) return null;
@@ -47,7 +47,73 @@ export function buildStationMapSearchUrl(station: unknown): string | null {
     .match(STATION_KEYWORD)?.[1]
     ?.replace(/\s+/g, ' ')
     .trim();
+  return keyword || null;
+}
+
+/**
+ * 호스트가 내비게이션 링크를 직접 넣지 않아도, 하객이 하차 역·정류장을
+ * 한 번에 지도에서 찾아볼 수 있도록 네이버 지도 검색 링크를 만듭니다.
+ */
+export function buildStationMapSearchUrl(station: unknown): string | null {
+  const keyword = getStationMapSearchKeyword(station);
   if (!keyword) return null;
 
   return `https://map.naver.com/p/search/${encodeURIComponent(keyword)}`;
+}
+
+/**
+ * 예식장 주소만으로 네이버 지도 검색 링크를 만듭니다.
+ * 주소는 하객 화면에 이미 공개된 값만 검색어로 쓰고, URL처럼 보이는
+ * 값이나 제어 문자가 섞인 값은 링크를 만들지 않습니다.
+ */
+export function buildVenueMapSearchUrl(address: unknown): string | null {
+  if (typeof address !== 'string') return null;
+  const value = address.replace(/\s+/g, ' ').trim();
+  if (!value || value.length > 120) return null;
+  if (
+    [...value].some(
+      char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127
+    )
+  )
+    return null;
+  if (/^(?:https?:)?\/\//i.test(value)) return null;
+
+  return `https://map.naver.com/p/search/${encodeURIComponent(value)}`;
+}
+
+export interface VenueMapSearch {
+  address: string;
+}
+
+function hasVenueCoordinates(lng: unknown, lat: unknown): boolean {
+  return (
+    typeof lng === 'number' &&
+    Number.isFinite(lng) &&
+    Math.abs(lng) <= 180 &&
+    typeof lat === 'number' &&
+    Number.isFinite(lat) &&
+    Math.abs(lat) <= 90 &&
+    (lng !== 0 || lat !== 0)
+  );
+}
+
+/**
+ * 장소 블록에 예식장 주소는 있지만 지도·내비가 화면에 뜨지 않는 경우에만
+ * 교통 블록에서 주소 검색 링크를 함께 제공할 수 있게 대상을 돌려줍니다.
+ * 장소 블록의 지도 표시 조건(openMap && 좌표 있음)과 같은 기준입니다.
+ */
+export function resolveVenueMapSearch(
+  placeProps: unknown
+): VenueMapSearch | null {
+  if (typeof placeProps !== 'object' || placeProps === null) return null;
+  const { placeAddress, openMap, lng, lat } = placeProps as {
+    placeAddress?: unknown;
+    openMap?: unknown;
+    lng?: unknown;
+    lat?: unknown;
+  };
+  if (openMap === true && hasVenueCoordinates(lng, lat)) return null;
+  if (!buildVenueMapSearchUrl(placeAddress)) return null;
+
+  return { address: (placeAddress as string).replace(/\s+/g, ' ').trim() };
 }

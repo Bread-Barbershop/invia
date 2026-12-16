@@ -26,6 +26,10 @@ import { EditorBgmOverlay } from '@/components/organisms/bgm/components/EditorBg
 import InvitationChapter, {
   getBlockTitleColor,
 } from '@/components/organisms/invitation-chapter/InvitationChapter';
+import {
+  resolveVenueMapSearch,
+  type VenueMapSearch,
+} from '@/components/organisms/transportation/navigationUrl';
 import { AmbientParticles } from '@/components/organisms/visualEffects/ParticleLayer';
 import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
 import {
@@ -151,6 +155,11 @@ function Preview({
       : null;
   const { isTourActive, toggleTour } = useEditorHelpTour();
   const visibleBlocks = block.filter(item => isBlockEnabled(item.component));
+  // 하객 화면과 같은 기준으로, 장소 지도·내비가 뜨지 않을 때만
+  // 교통 블록에 예식장 주소 검색 대상을 넘깁니다.
+  const venueMapSearch: VenueMapSearch | null = resolveVenueMapSearch(
+    visibleBlocks.find(item => item.component === 'place')?.props
+  );
 
   useEffect(() => {
     if (!selectedId || draggingRef.current) return;
@@ -308,6 +317,7 @@ function Preview({
                         className: string;
                         titleClassName: string;
                         enablePhoneLink?: boolean;
+                        venueMapSearch?: VenueMapSearch | null;
                       }>;
                     return (
                       <SortablePreviewBlock
@@ -351,6 +361,10 @@ function Preview({
                               })}
                               // 편집기에서는 전화번호가 걸리지 않고 블록 선택만 되게 한다.
                               enablePhoneLink={false}
+                              {...(comp.component === 'transportation' &&
+                              venueMapSearch
+                                ? { venueMapSearch }
+                                : {})}
                             />
                           </InvitationChapter>
                         </ScrollFadeIn>

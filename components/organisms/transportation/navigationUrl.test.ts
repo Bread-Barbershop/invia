@@ -1,5 +1,8 @@
 import {
   buildStationMapSearchUrl,
+  buildVenueMapSearchUrl,
+  getStationMapSearchKeyword,
+  resolveVenueMapSearch,
   safeNavigationUrl,
 } from './navigationUrl';
 
@@ -42,5 +45,72 @@ describe('하차 역·정류장 지도 검색 링크', () => {
     expect(buildStationMapSearchUrl(undefined)).toBeNull();
     expect(buildStationMapSearchUrl('https://evil.example/')).toBeNull();
     expect(buildStationMapSearchUrl('역'.repeat(90))).toBeNull();
+  });
+});
+
+describe('하차 역 검색 키워드와 예식장 주소 검색 링크', () => {
+  it('라벨에 드러낼 역 키워드를 링크 검색어와 같은 규칙으로 뽑는다', () => {
+    expect(getStationMapSearchKeyword('압구정역 2번 출구')).toBe('압구정역');
+    expect(getStationMapSearchKeyword('3호선 압구정역(2번 출구)')).toBe(
+      '3호선 압구정역'
+    );
+    expect(getStationMapSearchKeyword('정문에서 도보 5분')).toBeNull();
+  });
+
+  it('예식장 주소로 네이버 지도 검색 링크를 만든다', () => {
+    expect(buildVenueMapSearchUrl('서울 강남구 압구정로 123')).toBe(
+      `https://map.naver.com/p/search/${encodeURIComponent('서울 강남구 압구정로 123')}`
+    );
+    expect(buildVenueMapSearchUrl('  서울   강남구\n압구정로 123 ')).toBe(
+      `https://map.naver.com/p/search/${encodeURIComponent('서울 강남구 압구정로 123')}`
+    );
+  });
+
+  it('빈 주소·URL처럼 보이는 값·너무 긴 주소는 링크를 만들지 않는다', () => {
+    expect(buildVenueMapSearchUrl('')).toBeNull();
+    expect(buildVenueMapSearchUrl(undefined)).toBeNull();
+    expect(buildVenueMapSearchUrl('https://evil.example/')).toBeNull();
+    expect(buildVenueMapSearchUrl('가'.repeat(121))).toBeNull();
+  });
+
+  it('장소 지도·내비가 뜨지 않을 때만 예식장 주소 검색 대상을 돌려준다', () => {
+    const address = '서울 강남구 압구정로 123';
+    // 지도 꺼짐
+    expect(
+      resolveVenueMapSearch({
+        placeAddress: address,
+        openMap: false,
+        lng: 127,
+        lat: 37,
+      })
+    ).toEqual({ address });
+    // 지도 켜짐 + 좌표 없음(장소 블록에서 지도가 조용히 사라지는 경우)
+    expect(
+      resolveVenueMapSearch({
+        placeAddress: address,
+        openMap: true,
+        lng: 0,
+        lat: 0,
+      })
+    ).toEqual({ address });
+    // 지도 켜짐 + 좌표 있음 → 장소 블록에서 찾을 수 있어 중복 제공하지 않는다
+    expect(
+      resolveVenueMapSearch({
+        placeAddress: address,
+        openMap: true,
+        lng: 127,
+        lat: 37,
+      })
+    ).toBeNull();
+    // 주소 없음
+    expect(
+      resolveVenueMapSearch({
+        placeAddress: '',
+        openMap: false,
+        lng: 0,
+        lat: 0,
+      })
+    ).toBeNull();
+    expect(resolveVenueMapSearch(undefined)).toBeNull();
   });
 });

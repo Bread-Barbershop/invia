@@ -44,12 +44,14 @@ const makeBlock = (
 
 const renderPreview = (
   overrides: Partial<EditorBlock<'transportation'>['props']> = {},
-  isGuestPage = false
+  isGuestPage = false,
+  venueMapSearch: { address: string } | null = null
 ) =>
   render(
     <TransportationPreview
       blockInfo={makeBlock(overrides)}
       isGuestPage={isGuestPage}
+      venueMapSearch={venueMapSearch}
     />
   );
 
@@ -89,10 +91,12 @@ describe('교통·주차 안내 미리보기', () => {
     );
   });
 
-  it('내비게이션 링크가 없으면 하차 역으로 지도 검색을 열 수 있다', () => {
+  it('내비게이션 링크가 없으면 검색 대상이 드러나는 라벨로 하차 역 지도 검색을 열 수 있다', () => {
     renderPreview();
 
-    const stationSearch = screen.getByRole('link', { name: '지도에서 찾기' });
+    const stationSearch = screen.getByRole('link', {
+      name: '하차역 지도에서 보기 · 압구정역',
+    });
     expect(stationSearch).toHaveAttribute(
       'href',
       `https://map.naver.com/p/search/${encodeURIComponent('압구정역')}`
@@ -110,7 +114,34 @@ describe('교통·주차 안내 미리보기', () => {
       screen.getByRole('link', { name: '내비게이션 바로가기' })
     ).toHaveAttribute('href', new URL('https://map.kakao.com/?q=압구정').toString());
     expect(
-      screen.queryByRole('link', { name: '지도에서 찾기' })
+      screen.queryByRole('link', { name: /하차역 지도에서 보기/ })
+    ).not.toBeInTheDocument();
+  });
+
+  it('예식장 주소 검색 대상이 넘어오면 역 검색과 함께 주소 검색 링크를 보여준다', () => {
+    renderPreview({}, true, { address: '서울 강남구 압구정로 123' });
+
+    expect(
+      screen.getByRole('link', { name: '예식장 주소로 지도에서 찾기' })
+    ).toHaveAttribute(
+      'href',
+      `https://map.naver.com/p/search/${encodeURIComponent('서울 강남구 압구정로 123')}`
+    );
+    expect(
+      screen.getByRole('link', { name: '하차역 지도에서 보기 · 압구정역' })
+    ).toBeInTheDocument();
+  });
+
+  it('내비게이션 링크가 있으면 예식장 주소 검색 링크도 만들지 않는다', () => {
+    renderPreview({ navigationUrl: 'https://map.kakao.com/?q=압구정' }, true, {
+      address: '서울 강남구 압구정로 123',
+    });
+
+    expect(
+      screen.getByRole('link', { name: '내비게이션 바로가기' })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: '예식장 주소로 지도에서 찾기' })
     ).not.toBeInTheDocument();
   });
 
