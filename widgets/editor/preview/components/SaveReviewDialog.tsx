@@ -14,7 +14,7 @@ const linkStyle =
 const buttonStyle =
   'min-h-11 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 const primary =
-  'bg-primary text-white hover:bg-blue-700 disabled:bg-btn-disabled disabled:text-text-secondary';
+  'bg-black text-white hover:bg-[#202020] active:bg-[#0D0D0D] disabled:bg-btn-disabled disabled:text-text-secondary';
 
 export function SaveReviewDialog({
   review,
