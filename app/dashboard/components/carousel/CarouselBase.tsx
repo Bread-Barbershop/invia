@@ -13,6 +13,7 @@ import {
   dashboardCarouselLayout,
   dashboardCarouselStageStyle,
 } from './carouselLayout';
+import { resolveIndexAfterItemsChange } from './carouselSelection';
 import CarouselTrack from './CarouselTrack';
 import {
   CarouselCardItem,
@@ -72,6 +73,15 @@ function CarouselBase({
   const [selectedIndex, setSelectedIndex] = useState(startIndex);
   const hasHandledInitialLayoutRef = useRef(false);
   const focusedCardIdRef = useRef<string | null>(null);
+  // 바로 전 렌더에서 보던 카드. 목록이 줄거나 늘었을 때 돌아갈 자리를 정하는 데 쓴다.
+  const previousSelectionRef = useRef<{ id: string | null; index: number }>({
+    id: null,
+    index: startIndex,
+  });
+  const currentSelection = {
+    id: items[selectedIndex]?.id ?? null,
+    index: selectedIndex,
+  };
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: 'center',
     containScroll: false,
@@ -112,12 +122,25 @@ function CarouselBase({
       return;
     }
 
-    const clampedStartIndex = Math.max(
-      0,
-      Math.min(startIndex, items.length - 1)
-    );
-    emblaApi.scrollTo(clampedStartIndex, true);
-  }, [emblaApi, items.length, startIndex]);
+    // 목록 길이만 보고 목록 끝으로 이동하면, 초대장을 지울 때마다 선택이 마지막 카드로
+    // 튄다. 보던 카드(없으면 같은 순번)를 유지한다. 아직 고른 카드가 없는 첫 로드 때는
+    // 지금까지처럼 startIndex(가장 최근 초대장)로 이동한다.
+    const previous = previousSelectionRef.current;
+    const nextIndex = previous.id
+      ? resolveIndexAfterItemsChange({
+          previousIndex: previous.index,
+          previousSelectedId: previous.id,
+          ids: items.map(item => item.id),
+        })
+      : Math.max(0, Math.min(startIndex, items.length - 1));
+    emblaApi.scrollTo(nextIndex, true);
+  }, [emblaApi, items, startIndex]);
+
+  useEffect(() => {
+    previousSelectionRef.current = currentSelection;
+    // currentSelection 은 items·selectedIndex 에서 계산되므로 이 둘만 보면 된다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, selectedIndex]);
 
   useEffect(() => {
     if (!emblaApi || !focusCardId || focusedCardIdRef.current === focusCardId) {
