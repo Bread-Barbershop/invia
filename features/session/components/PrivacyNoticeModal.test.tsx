@@ -4,6 +4,46 @@ import { useState } from 'react';
 
 import PrivacyNoticeModal from './PrivacyNoticeModal';
 
+// 안내문은 화면용 문구(aria-hidden)와 낭독기용 문장(sr-only)을 함께 두므로,
+// 화면에 보이는 쪽을 확인할 때는 숨긴 사본을 빼고 찾는다.
+const VISIBLE_ONLY = { ignore: 'script, style, .sr-only' } as const;
+
+// 모달이 안내하는 네 문장 — 강조 구간 경계에서 띄어쓰기가 사라지지 않아야 한다.
+const SENTENCE_PURPOSE =
+  '이 모바일 청첩장 프로젝트는 누구나 쉽게 사용할 수 있도록 무료로 제공되고 있어요.';
+const SENTENCE_CONTACT =
+  '이용자님의 이름, 연락처, 이메일 등의 개인정보를 별도로 수집하거나 저장하지 않아요.';
+const SENTENCE_DRIVE =
+  '청첩장에 사용되는 사진과 자료는 이용자님의 Google Drive 계정에 직접 업로드되며, 직접 보관하고 관리할 수 있어요.';
+const SENTENCE_FOLDER =
+  '현재 로그인된 Google Drive의 ‘모바일 초대장 invia’ 폴더에 우리 청첩장이 안전하게 저장돼요.';
+
+/** 화면 낭독기가 읽는 텍스트: aria-hidden·hidden 하위는 빼고, 공백은 하나로 접는다. */
+function screenReaderText(element: Element): string {
+  const hiddenTags = new Set(['SCRIPT', 'STYLE']);
+  const walk = (node: Node): string => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      // 접근성 트리는 공백만 있는 텍스트 노드를 따로 읽지 않는다. 강조 구간
+      // 경계의 "수 있도록{' '}<span>무료로 제공</span>" 이 붙어 읽히는 원인이
+      // 이 노드라서, 모델도 같은 규칙으로 빼고 읽는다.
+      const text = node.textContent ?? '';
+      return /^\s*$/.test(text) ? '' : text;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return '';
+    const el = node as Element;
+    if (
+      hiddenTags.has(el.tagName) ||
+      el.getAttribute('aria-hidden') === 'true' ||
+      el.hasAttribute('hidden')
+    ) {
+      return '';
+    }
+    return Array.from(el.childNodes).map(walk).join('');
+  };
+
+  return walk(element).replace(/\s+/g, ' ').trim();
+}
+
 describe('PrivacyNoticeModal', () => {
   const mockOnClose = jest.fn();
 
@@ -32,15 +72,15 @@ describe('PrivacyNoticeModal', () => {
 
     // Check item 3 main text
     expect(
-      screen.getByText(/Google Drive 계정에 직접 업로드/i)
+      screen.getByText(/Google Drive 계정에 직접 업로드/i, VISIBLE_ONLY)
     ).toBeInTheDocument();
 
     // Check callout box content — 실제로 만들어지는 Drive 폴더명과 같아야 한다.
     expect(
-      screen.getByText(/‘모바일 초대장 invia’/i)
+      screen.getByText(/‘모바일 초대장 invia’/i, VISIBLE_ONLY)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/우리 청첩장이 안전하게 저장돼요/i)
+      screen.getByText(/우리 청첩장이 안전하게 저장돼요/i, VISIBLE_ONLY)
     ).toBeInTheDocument();
 
     // Check external link
@@ -217,5 +257,86 @@ describe('PrivacyNoticeModal', () => {
       expect(appRoot).not.toHaveAttribute('aria-hidden');
       expect(appRoot).not.toHaveAttribute('inert');
     });
+  });
+
+  it('대화상자 설명이 띄어쓰기까지 같은 한 문장으로 읽힌다', () => {
+    render(<PrivacyNoticeModal open onClose={mockOnClose} />);
+
+    // 강조 구간(<span>) 경계에 공백만 있는 노드가 들어가면 낭독기 설명에서
+    // 공백이 사라져 "수 있도록무료로" 로 붙어 읽힌다.
+    expect(screen.getByRole('dialog')).toHaveAccessibleDescription(
+      SENTENCE_PURPOSE
+    );
+  });
+
+  it('강조 구간이 있는 네 곳 모두 띄어쓰기가 살아 있는 문장으로 한 번만 읽힌다', () => {
+    render(<PrivacyNoticeModal open onClose={mockOnClose} />);
+
+    const [first, second, third] = screen.getAllByRole('listitem');
+    const folderNotice = third.querySelector('p')!;
+
+    expect(screenReaderText(first)).toBe(
+      '초대장을 확인하기 위해 회원가입을 하거나 개인정보를 입력할 필요가 없어요.'
+    );
+    expect(screenReaderText(second)).toBe(SENTENCE_CONTACT);
+    expect(screenReaderText(third)).toContain(SENTENCE_DRIVE);
+    expect(screenReaderText(third)).toContain(SENTENCE_FOLDER);
+    expect(screenReaderText(folderNotice)).toBe(SENTENCE_FOLDER);
+
+    // 강조된 낱말 앞뒤가 붙지 않고, 같은 문장을 두 번 읽지도 않는다.
+    const readText = screenReaderText(screen.getByRole('dialog'));
+    [SENTENCE_PURPOSE, SENTENCE_CONTACT, SENTENCE_DRIVE, SENTENCE_FOLDER].forEach(
+      sentence => {
+        expect(readText.split(sentence)).toHaveLength(2);
+      }
+    );
+    expect(readText).toContain('수 있도록 무료로 제공');
+    expect(readText).toContain('이메일 등의 개인정보를');
+    expect(readText).toContain('이용자님의 Google Drive 계정에');
+    expect(readText).toContain(
+      'Google Drive의 ‘모바일 초대장 invia’ 폴더에'
+    );
+  });
+
+  it('화면에 보이는 문구와 파란 강조·굵은 글씨는 그대로 유지된다', () => {
+    render(<PrivacyNoticeModal open onClose={mockOnClose} />);
+
+    const dialog = screen.getByRole('dialog');
+    const description = document.getElementById(
+      dialog.getAttribute('aria-describedby')!
+    )!;
+    // 화면용 사본만 숨기고(낭독기 중복 읽기 방지) 보이는 글자는 그대로다.
+    const visibleDescription = description.querySelector(
+      '[aria-hidden="true"]'
+    );
+
+    expect(visibleDescription).not.toBeNull();
+    expect(screenReaderText(visibleDescription!)).toBe('');
+    expect(visibleDescription!.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+      SENTENCE_PURPOSE
+    );
+    expect(visibleDescription!.querySelector('span')).toHaveClass(
+      'text-[#1F72EF]'
+    );
+
+    const [first, second, third] = screen.getAllByRole('listitem');
+    const visibleItems = [first, second, third].map(
+      item => item.querySelector('[aria-hidden="true"]')!
+    );
+    expect(visibleItems[1].textContent!.replace(/\s+/g, ' ').trim()).toBe(
+      SENTENCE_CONTACT
+    );
+    expect(visibleItems[2].textContent!.replace(/\s+/g, ' ').trim()).toBe(
+      SENTENCE_DRIVE
+    );
+
+    const folderNotice = third.querySelector('p')!;
+    const visibleFolder = folderNotice.querySelector('[aria-hidden="true"]')!;
+    expect(visibleFolder.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+      SENTENCE_FOLDER
+    );
+    const folderName = visibleFolder.querySelector('strong')!;
+    expect(folderName).toHaveClass('font-semibold text-text-primary');
+    expect(folderName).toHaveTextContent('‘모바일 초대장 invia’');
   });
 });

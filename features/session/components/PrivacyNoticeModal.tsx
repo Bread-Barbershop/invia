@@ -138,10 +138,21 @@ function PrivacyNoticeModal({
                 >
                   {isMobileHome ? '안심하고 이용하세요.' : '안심하고 이용하세요'}
                 </h2>
+                {/* 강조 구간 경계의 띄어쓰기가 공백 전용 노드로 들어가면
+                    화면 낭독기·접근성 트리에서 사라져 "있도록무료로" 로 붙어
+                    읽힌다. 화면 문구는 그대로 두고 숨긴 사본 대신 완전한
+                    문장을 따로 준다. (PR #734 D-6·D-7 과 같은 방식) */}
                 <p id={descriptionId} className="mb-5">
-                  이 모바일 청첩장 프로젝트는 누구나 쉽게 사용할 수 있도록{' '}
-                  <span className="text-[#1F72EF]">무료로 제공</span>되고
-                  있어요.
+                  <span aria-hidden="true">
+                    이 모바일 청첩장 프로젝트는 누구나 쉽게 사용할 수 있도록{' '}
+                    <span className="text-[#1F72EF]">무료로 제공</span>되고
+                    있어요.
+                  </span>
+                  <span className="sr-only">
+                    {
+                      '이 모바일 청첩장 프로젝트는 누구나 쉽게 사용할 수 있도록 무료로 제공되고 있어요.'
+                    }
+                  </span>
                 </p>
                 <ol className="mb-5 list-decimal space-y-1 pl-5">
                   <li>
@@ -149,17 +160,31 @@ function PrivacyNoticeModal({
                     필요가 없어요.
                   </li>
                   <li>
-                    이용자님의 이름, 연락처, 이메일 등의{' '}
-                    <span className="text-[#1F72EF]">
-                      개인정보를 별도로 수집하거나 저장하지 않아요.
+                    <span aria-hidden="true">
+                      이용자님의 이름, 연락처, 이메일 등의{' '}
+                      <span className="text-[#1F72EF]">
+                        개인정보를 별도로 수집하거나 저장하지 않아요.
+                      </span>
+                    </span>
+                    <span className="sr-only">
+                      {
+                        '이용자님의 이름, 연락처, 이메일 등의 개인정보를 별도로 수집하거나 저장하지 않아요.'
+                      }
                     </span>
                   </li>
                   <li>
-                    청첩장에 사용되는 사진과 자료는 이용자님의{' '}
-                    <span className="text-[#1F72EF]">
-                      Google Drive 계정에 직접 업로드
+                    <span aria-hidden="true">
+                      청첩장에 사용되는 사진과 자료는 이용자님의{' '}
+                      <span className="text-[#1F72EF]">
+                        Google Drive 계정에 직접 업로드
+                      </span>
+                      되며, 직접 보관하고 관리할 수 있어요.
                     </span>
-                    되며, 직접 보관하고 관리할 수 있어요.
+                    <span className="sr-only">
+                      {
+                        '청첩장에 사용되는 사진과 자료는 이용자님의 Google Drive 계정에 직접 업로드되며, 직접 보관하고 관리할 수 있어요.'
+                      }
+                    </span>
                     <div className="mt-2.5 rounded-lg border border-black/5 bg-[#F8F9FA] p-3 text-[12px] sm:text-[13px] leading-[18px] sm:leading-[19px] text-[#4B5563]">
                       <div className="flex items-start gap-2">
                         <span
@@ -170,11 +195,18 @@ function PrivacyNoticeModal({
                         </span>
                         <div className="flex-1 space-y-1.5">
                           <p>
-                            현재 로그인된 Google Drive의{' '}
-                            <strong className="font-semibold text-text-primary">
-                              ‘모바일 초대장 invia’
-                            </strong>{' '}
-                            폴더에 우리 청첩장이 안전하게 저장돼요.
+                            <span aria-hidden="true">
+                              현재 로그인된 Google Drive의{' '}
+                              <strong className="font-semibold text-text-primary">
+                                ‘모바일 초대장 invia’
+                              </strong>{' '}
+                              폴더에 우리 청첩장이 안전하게 저장돼요.
+                            </span>
+                            <span className="sr-only">
+                              {
+                                '현재 로그인된 Google Drive의 ‘모바일 초대장 invia’ 폴더에 우리 청첩장이 안전하게 저장돼요.'
+                              }
+                            </span>
                           </p>
                           <a
                             href="https://drive.google.com/drive/my-drive"
