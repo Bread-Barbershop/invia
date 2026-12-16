@@ -11,7 +11,6 @@ import { useConfirm } from '@/shared/hooks/useConfirm';
 import { useToast } from '@/shared/hooks/useToast';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useConfirmStore } from '@/shared/store/useConfirmStore';
-import { replacePosterExampleDates } from '@/widgets/editor/preview/components/posterExampleText';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 import {
   preloadFonts,
@@ -22,6 +21,7 @@ const CANVAS_OBJECT_PROPERTIES = [
   'filters',
   'id',
   'name',
+  'posterReviewField',
   'stickerId',
   'isLocked',
   'lockMovementX',
@@ -123,26 +123,6 @@ const collectBlockImageIds = (
   });
 };
 
-/** 본문에 입력한 행사일(예식일시)을 찾는다. 표지 예시 날짜를 실제 날짜로 맞추는 데 쓴다. */
-const getInvitationEventDate = (): string | undefined => {
-  const blocks = useEditorStore.getState().block;
-  // 블록 순서와 무관하게 캘린더 date를 우선하고, 없을 때만 카운트다운을 쓴다.
-  for (const component of ['calendar', 'countdown'] as const) {
-    for (const block of blocks) {
-      if (block.component !== component) continue;
-      const props = block.props as unknown as Record<string, unknown>;
-      const candidate =
-        component === 'calendar'
-          ? props.date
-          : typeof props.eventDateTime === 'string'
-            ? props.eventDateTime.slice(0, 10)
-            : undefined;
-      if (typeof candidate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(candidate))
-        return candidate;
-    }
-  }
-  return undefined;
-};
 
 const cloneCanvasJson = (json: Record<string, unknown>) =>
   JSON.parse(JSON.stringify(json)) as Record<string, unknown>;
@@ -283,12 +263,6 @@ export function useInvitationTemplate({
         });
 
         const posterJson = cloneCanvasJson(prepared.posterJson);
-        if (options.posterOnly) {
-          // 표지만 교체할 때는 본문의 예식일을 유지하므로, 템플릿 예시 날짜가
-          // 실제 예식일과 어긋나지 않도록 적용 전에 날짜만 맞춰 넣는다.
-          const eventDate = getInvitationEventDate();
-          if (eventDate) replacePosterExampleDates(posterJson, eventDate);
-        }
 
         try {
           await runHistoryTransaction(

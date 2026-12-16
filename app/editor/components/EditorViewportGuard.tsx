@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
+import { ScreenTransitionLoader } from '@/components/molecules/screen-transition-loader';
 import { EditorViewportBlockedContext } from '@/features/editor/EditorViewportBlockedContext';
 import DashboardNavigation from '@/features/session/components/DashboardNavigation';
 import FooterPolicyLink from '@/features/session/components/FooterPolicyLink';
@@ -208,11 +209,17 @@ function EditorViewportGuard({ children }: { children: ReactNode }) {
         inert={shouldShowDesktopNotice ? true : undefined}
         aria-hidden={shouldShowDesktopNotice ? true : undefined}
       >
-        {shouldMountEditor && (
+        {shouldMountEditor ? (
           <EditorViewportBlockedContext.Provider value={shouldShowDesktopNotice}>
             {children}
           </EditorViewportBlockedContext.Provider>
-        )}
+        ) : viewportWidth === null ? (
+          // 폭을 아직 모르는 구간(서버 렌더·하이드레이션 전)에는 빈 본문 대신
+          // 준비 안내를 그린다. 서버와 첫 클라이언트 렌더가 모두 이 자리표시자라
+          // 하이드레이션 불일치가 없고, 폭이 확인되면 편집기나 데스크톱 안내로
+          // 바로 넘어간다. 좁은 화면에서는 편집기를 마운트하지 않는 규칙도 그대로다.
+          <ScreenTransitionLoader label="에디터를 준비하는 중" />
+        ) : null}
       </div>
       {shouldShowDesktopNotice && (
         <EditorDesktopNotice

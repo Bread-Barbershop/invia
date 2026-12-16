@@ -99,12 +99,6 @@ function Cta({ initialIsLoggedIn }: CtaProps) {
               무료로 제작하기
             </span>
           </Link>
-          <Link
-            href="/wedding"
-            className="pointer-events-auto inline-flex min-h-11 items-center rounded-md px-2 text-[1.25em] font-semibold text-text-plain underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            모바일 청첩장
-          </Link>
         </div>
       </section>
       <LoginModal

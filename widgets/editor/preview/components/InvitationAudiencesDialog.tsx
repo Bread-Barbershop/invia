@@ -19,6 +19,9 @@ import LoadingSpinner from '@/shared/assets/icons/loadingSpinner.svg';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { cn } from '@/shared/utils/cn';
+import { useOptionalFabricViewContext } from '@/widgets/mainPoster/context/FabricContext';
+
+import { useSaveReview } from '../hooks/useSaveReview';
 
 import type { useInvitationUpload } from '../hooks/useInvitationUpload';
 
@@ -55,7 +58,7 @@ const SAVE_ERROR = '현재 초대장을 저장하지 못했어요. 다시 시도
 const FIELD_CLASS =
   'block h-10 w-full rounded-lg border border-border-neutral bg-bg-base px-3 text-sm text-text-primary placeholder:text-neutral-500 transition-colors focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary aria-invalid:border-status-error aria-invalid:focus-visible:border-status-error aria-invalid:focus-visible:outline-status-error disabled:cursor-not-allowed disabled:bg-bg-sub disabled:text-text-secondary';
 const PRIMARY_BUTTON =
-  'inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-btn-disabled disabled:text-text-secondary';
+  'inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-black px-4 text-sm font-semibold text-white transition-colors hover:bg-[#202020] active:bg-[#0D0D0D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-btn-disabled disabled:text-text-secondary';
 const SECONDARY_BUTTON =
   'inline-flex min-h-10 items-center justify-center rounded-lg border border-border-neutral bg-bg-base px-3 text-sm font-semibold text-text-primary transition-colors hover:bg-btn-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-bg-sub disabled:text-text-secondary';
 const DESTRUCTIVE_BUTTON = cn(
@@ -85,6 +88,10 @@ export default function InvitationAudiencesDialog({
   onOpenEditor,
 }: Props) {
   const folderId = useEditorStore(state => state.invitationFolderId);
+  const { reviewBeforeSave, reviewDialog } = useSaveReview(
+    useOptionalFabricViewContext()?.canvas,
+    onClose
+  );
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -218,6 +225,7 @@ export default function InvitationAudiencesDialog({
     try {
       const editor = useEditorStore.getState();
       if (action.type === 'firstSave' || editor.isDirty) {
+        if (!(await reviewBeforeSave())) return;
         fallback = SAVE_ERROR;
         setOperation('saving');
         const saved = await upload.handleUpload({
@@ -827,6 +835,7 @@ export default function InvitationAudiencesDialog({
           </p>
         )}
       </section>
+      {reviewDialog}
     </dialog>,
     document.body
   );

@@ -1,0 +1,321 @@
+import { Canvas, Textbox } from 'fabric';
+
+import splitDate from '@/public/templates/json/wedding_05.v1.json';
+
+import { applyCoverChanges, collectSaveReview } from './saveReview';
+
+const calendar = {
+  component: 'calendar',
+  id: 'cal',
+  props: { date: '2027-01-02', time: '오후 02:30' },
+};
+const place = {
+  component: 'place',
+  id: 'place',
+  props: {
+    placeName: '호텔 예식장',
+    placeDetail: '1층',
+    placeAddress: '서울시 강남구',
+  },
+};
+const share = { title: '결혼식에 초대합니다' };
+const cover = (...texts: string[]) => ({
+  getObjects: () => texts.map(text => ({ text })),
+});
+
+it.each([
+  ['SAT 3:00PM', 'SAT 2:30PM'],
+  ['TUE 15:00, August 11', 'SAT 14:30, January 2'],
+  ['8TH AUGUST 2026', '2ND JANUARY 2027'],
+  ['2027. 05. 16 SUN 11:00', '2027. 01. 02 SAT 14:30'],
+  [
+    '2027년 1월 3일 일요일 · 오전 10시 30분',
+    '2027년 1월 2일 토요일 · 오후 2시 30분',
+  ],
+  ['토요일 낮 12시', '토요일 오후 2시 30분'],
+  ['15:00', '14:30'],
+  ['2026-12-03', '2027-01-02'],
+  ['2027. 02. 27 sat 7:30 pm', '2027. 01. 02 sat 2:30 pm'],
+  ['서원 예식당', '호텔 예식장'],
+  ['2층 예식홀', '1층'],
+  ['서울 강남구 테헤란로 1길 19 000홀', '서울시 강남구 호텔 예식장 1층'],
+])('%s의 형식을 살려 %s로 제안한다', (before, after) => {
+  const result = collectSaveReview(cover(before), [calendar, place], share);
+  expect(result.changes).toEqual([expect.objectContaining({ before, after })]);
+  expect(result.manual).toEqual([]);
+  expect(result.notices).toEqual([]);
+});
+
+it('일자가 별도 레이어인 원본은 월 및 요일과 일자를 모두 제안한다', () => {
+  const result = collectSaveReview(
+    { getObjects: () => splitDate.objects },
+    [calendar, place],
+    share
+  );
+  expect(result.changes.map(c => c.after)).toEqual([
+    '02',
+    'January 2027\nSAT 14:30',
+  ]);
+});
+
+it('중복된 일정은 합치고 서로 다른 일정은 비교 기준으로 사용하지 않는다', () => {
+  const countdown = {
+    component: 'countdown',
+    props: { eventDateTime: '2027-01-02T14:30' },
+  };
+  const poster = cover('SAT 2:30PM', '2027.01.02', '14:30');
+  expect(
+    collectSaveReview(poster, [calendar, place, countdown], share)
+  ).toEqual({ changes: [], manual: [], notices: [] });
+  const result = collectSaveReview(
+    poster,
+    [
+      calendar,
+      place,
+      { ...countdown, props: { eventDateTime: '2028-01-03T09:30' } },
+    ],
+    share
+  );
+  expect(result.changes).toEqual([]);
+  expect(result.manual).toHaveLength(3);
+  expect(result.notices.map(n => n.text).join(' ')).toMatch(
+    /2028-01-03.*09:30/
+  );
+});
+
+it('보이는 그룹 안의 예시만 모으며 날짜만으로 시간이 맞는다고 판단하지 않는다', () => {
+  const nested = {
+    getObjects: () => [
+      { text: '15:00' },
+      { text: '15:00' },
+      { text: '박민성', opacity: 0 },
+      { text: '김아현', visible: false },
+    ],
+  };
+  const result = collectSaveReview(
+    {
+      getObjects: () => [
+        nested,
+        { text: '서원 예식당', isOnScreen: () => false },
+      ],
+    },
+    [{ ...calendar, props: { date: '2027-01-02' } }, place],
+    share
+  );
+  expect(result.manual).toEqual(['15:00']);
+  expect(result.changes).toEqual([]);
+});
+
+it('자유 문장과 전화번호는 건드리지 않고 마감일, 기간, 영문 이름은 직접 확인한다', () => {
+  const manual = [
+    'RSVP BY 05.15',
+    '2026. 12. 05 — 12. 20',
+    'MINSUNG PARK',
+    'AHHYUN KIM',
+  ];
+  const result = collectSaveReview(
+    cover(...manual, '17.03.2026 우리 결혼해요', '010-2026-1234', '하객 11명'),
+    [calendar, place],
+    share
+  );
+  expect(result.changes).toEqual([]);
+  expect(result.manual).toEqual(manual);
+});
+
+it('배경 이미지와 색상을 표지로 인정하고 비어 있는 인사말과 기본 제목은 따로 확인한다', () => {
+  const greeting = {
+    component: 'greeting',
+    id: 'hello',
+    props: { messageJson: { content: [{ type: 'paragraph' }] } },
+  };
+  for (const background of [
+    { backgroundImage: {} },
+    { backgroundColor: '#123456' },
+  ]) {
+    const review = collectSaveReview(
+      { ...cover(), ...background },
+      [calendar, place, greeting],
+      {}
+    );
+    expect(review.notices.map(n => n.target)).toEqual(['shareUrl', 'hello']);
+  }
+});
+
+describe('장소 블록 저장 전 검토', () => {
+  const placeNotice = (blocks: Parameters<typeof collectSaveReview>[1]) =>
+    collectSaveReview(cover('표지'), [calendar, ...blocks], share).notices;
+
+  it('주소만 있고 지도를 켠 장소는 지도 표시가 안 되는 이유와 편집 대상을 알린다', () => {
+    const id = 'address-only-place';
+    const notices = placeNotice([
+      {
+        ...place,
+        id,
+        props: {
+          ...place.props,
+          openMap: true,
+          lng: 0,
+          lat: 0,
+        },
+      },
+    ]);
+
+    expect(notices).toEqual([
+      expect.objectContaining({
+        text: '지도에 표시할 위치가 정해지지 않았어요. 주소를 검색해 위치를 선택해 주세요.',
+        target: id,
+        action: '장소 편집',
+      }),
+    ]);
+  });
+
+  it('장소명만 있고 지도를 켠 블록은 주소와 위치를 한 번만 안내한다', () => {
+    const id = 'name-only-place';
+    const notices = placeNotice([
+      {
+        ...place,
+        id,
+        props: {
+          placeName: '서울숲',
+          placeAddress: '',
+          openMap: true,
+          lng: 0,
+          lat: 0,
+        },
+      },
+    ]);
+    const placeNotices = notices.filter(notice => notice.target === id);
+
+    expect(placeNotices).toEqual([
+      expect.objectContaining({
+        text: '행사장 주소가 없어요. 주소를 입력하고 검색해 위치를 선택해 주세요.',
+        target: id,
+        action: '장소 편집',
+      }),
+    ]);
+  });
+
+  it('지도 사용 여부와 관계없이 주소 누락을 해당 장소 블록으로 안내한다', () => {
+    const id = 'missing-address-place';
+    const notices = placeNotice([
+      {
+        ...place,
+        id,
+        props: { placeName: '서울숲', placeAddress: '', openMap: false },
+      },
+    ]);
+
+    expect(notices).toEqual([
+      expect.objectContaining({
+        text: '행사장 주소가 입력되지 않았어요. 장소 블록에서 주소를 추가해 주세요.',
+        target: id,
+        action: '주소 입력',
+      }),
+    ]);
+  });
+
+  it('좌표가 있어도 행사장 주소가 빠지면 주소 입력으로 연결한다', () => {
+    const id = 'mapped-without-address';
+    const notices = placeNotice([
+      {
+        ...place,
+        id,
+        props: {
+          placeName: '서울숲',
+          placeAddress: '',
+          openMap: true,
+          lng: 127.04,
+          lat: 37.54,
+        },
+      },
+    ]);
+
+    expect(notices).toEqual([
+      expect.objectContaining({
+        text: '행사장 주소가 입력되지 않았어요. 장소 블록에서 주소를 추가해 주세요.',
+        target: id,
+        action: '주소 입력',
+      }),
+    ]);
+  });
+
+  it('지도 사용을 끈 정상 블록과 주소·좌표가 있는 블록은 경고하지 않는다', () => {
+    expect(
+      placeNotice([
+        {
+          ...place,
+          props: { ...place.props, openMap: false, lng: 0, lat: 0 },
+        },
+        {
+          ...place,
+          id: 'mapped-place',
+          props: { ...place.props, openMap: true, lng: 127.04, lat: 37.54 },
+        },
+      ])
+    ).toEqual([]);
+  });
+
+  it('주소 누락 안내를 각 장소 블록으로 한 번씩 연결한다', () => {
+    const notices = placeNotice([
+      {
+        ...place,
+        id: 'place-one',
+        props: { placeName: '첫 장소', placeAddress: '', openMap: false },
+      },
+      {
+        ...place,
+        id: 'place-two',
+        props: { placeName: '둘 장소', placeAddress: '', openMap: false },
+      },
+    ]);
+
+    expect(
+      notices
+        .filter(notice => notice.action === '주소 입력')
+        .map(notice => notice.target)
+    ).toEqual(['place-one', 'place-two']);
+  });
+});
+
+it('검토는 캔버스를 그대로 두고, 적용 이후 저장된 이름과 날짜도 다시 비교한다', async () => {
+  const canvas = new Canvas(document.createElement('canvas'), {
+    width: 375,
+    height: 812,
+  });
+  try {
+    const groom = new Textbox('박민성'),
+      day = new Textbox('2026.03.03');
+    canvas.add(groom, day);
+    const couple = {
+      component: 'coupleIntroduction',
+      props: { groom: '홍길동' },
+    };
+    const review = collectSaveReview(canvas, [calendar, place, couple], share);
+    expect(groom.text).toBe('박민성');
+    expect(day.text).toBe('2026.03.03');
+    const modified = jest.fn();
+    canvas.on('object:modified', modified);
+    expect(applyCoverChanges(canvas, review.changes)).toBe(true);
+    expect(modified).toHaveBeenCalledTimes(1);
+    expect(groom.text).toBe('홍길동');
+    expect(day.text).toBe('2027.01.02');
+    const saved = canvas.toObject(['posterReviewField']);
+    await canvas.loadFromJSON(saved);
+    expect(
+      collectSaveReview(canvas, [calendar, place, couple], share).changes
+    ).toHaveLength(0);
+    const next = collectSaveReview(
+      canvas,
+      [
+        { ...calendar, props: { date: '2028-04-01' } },
+        place,
+        { ...couple, props: { groom: '김민준' } },
+      ],
+      share
+    );
+    expect(next.changes.map(c => c.after)).toEqual(['김민준', '2028.04.01']);
+    expect(applyCoverChanges(canvas, review.changes)).toBe(false);
+  } finally {
+    await canvas.dispose();
+  }
+});

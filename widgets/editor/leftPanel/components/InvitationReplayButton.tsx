@@ -55,7 +55,7 @@ export function InvitationReplayButton() {
         !canReplay
           ? 'cursor-not-allowed border-black/5 bg-white/70 text-text-secondary opacity-50'
           : isHighlighted
-            ? 'cursor-pointer border-primary bg-primary text-white shadow-[0_2px_8px_rgba(31,114,239,0.28)] hover:bg-[#1963D6] active:scale-[0.98]'
+            ? 'cursor-pointer border-black bg-black text-white hover:bg-[#202020] active:bg-[#0D0D0D] active:scale-[0.98]'
             : 'cursor-pointer border-black/8 bg-white text-text-primary shadow-xs hover:bg-[#FAFAFB] active:bg-[#F5F8FF]'
       )}
     >
