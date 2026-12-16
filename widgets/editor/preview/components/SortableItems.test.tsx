@@ -75,9 +75,9 @@ describe('SortableItems 컴포넌트', () => {
   it('긴 라벨은 그립·삭제 버튼 영역을 비우는 여백 안에 들어간다', () => {
     render(<SortableItems {...defaultProps} />);
 
-    const label = screen.getByText('인사말 1');
-    expect(label.closest('span')).toHaveClass('px-5');
-    expect(label.closest('span')).toHaveClass('break-keep');
+    const row = screen.getByText('인사말 1');
+    expect(row).toHaveClass('px-5');
+    expect(row).toHaveClass('break-keep');
   });
 
   it('다른 카테고리의 공용 블록도 순서 목록에서 이름을 표시한다', () => {
