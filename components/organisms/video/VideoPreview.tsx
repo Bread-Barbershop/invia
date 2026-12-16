@@ -83,8 +83,8 @@ export const VideoPreview = ({
               </p>
             </div>
           )
-        ) : !checkThumbnail ? (
-          /* 2. 썸네일 사용 안 함 -> 바로 영상 노출 */
+        ) : !checkThumbnail || (isGuestPage && !image?.[0]) ? (
+          /* 하객에게는 썸네일이 없어도 영상을 재생할 수 있게 한다. */
           <iframe
             src={embedUrl as string}
             className="absolute inset-0 w-full h-full border-0"
@@ -92,12 +92,13 @@ export const VideoPreview = ({
             title="동영상 플레이어"
           />
         ) : !thumbnail ? (
-          /* 3. 썸네일 사용함 + 썸네일 이미지 없음 */
-          <div className="absolute inset-0 flex items-center justify-center bg-border-neutral border border-dashed border-border-divider rounded-lg">
-            <p className="text-text-secondary text-sm">
-              썸네일을 업로드해 주세요.
-            </p>
-          </div>
+          !isGuestPage && (
+            <div className="absolute inset-0 flex items-center justify-center bg-border-neutral border border-dashed border-border-divider rounded-lg">
+              <p className="text-text-secondary text-sm">
+                썸네일을 업로드해 주세요.
+              </p>
+            </div>
+          )
         ) : isPlaying ? (
           /* 4. 썸네일 사용함 + 재생 중 */
           <iframe

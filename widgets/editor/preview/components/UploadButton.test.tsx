@@ -171,3 +171,27 @@ it('제목 입력을 누르면 공유 설정으로 이동하고 저장을 멈춘
   expect(useEditorStore.getState().selectedId).toBe('shareUrl');
   expect(upload.handleUpload).not.toHaveBeenCalled();
 });
+
+it('빈 블록만 있어도 확인 목록을 열고 선택한 블록으로 이동하거나 그대로 저장한다', async () => {
+  mockGetObjects.mockReturnValue([{ text: '결혼식' }]);
+  const editor = useEditorStore.getState();
+  editor.addBlock('wedding', 'gallery', 'gallery-empty', { images: [] });
+  editor.addBlock('wedding', 'faq', 'faq-empty', { items: [] });
+  editor.selectedBlock('date');
+  render(<UploadButton upload={upload} />);
+  const save = screen.getByRole('button', { name: '모두 저장하기' });
+  fireEvent.click(save);
+  expect(screen.getByRole('heading', { name: '내용이 비어 있는 블록 2개' })).toBeVisible();
+  expect(screen.getByRole('button', { name: '갤러리 사진 추가하기' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: '자주 묻는 질문 답변 입력하기' }));
+  expect(useEditorStore.getState().selectedId).toBe('faq-empty');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(upload.handleUpload).not.toHaveBeenCalled();
+
+  fireEvent.click(save);
+  fireEvent.click(screen.getByRole('button', { name: '그대로 저장' }));
+  await waitFor(() => expect(upload.handleUpload).toHaveBeenCalledTimes(1));
+  expect(useEditorStore.getState().block.map(item => item.id)).toEqual(
+    expect.arrayContaining(['gallery-empty', 'faq-empty'])
+  );
+});
