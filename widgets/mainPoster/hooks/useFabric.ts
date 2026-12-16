@@ -12,6 +12,7 @@ import {
 import { ActiveObject } from '../types/fabric';
 import { containsFrameTarget, isFrameTarget } from '../utils/imageSlot';
 import { POSTER_BACKGROUND_VERSION } from '../utils/legacyPosterBackground';
+import { posterFieldForText } from '../utils/posterReviewFields';
 import { exportPosterImage } from '../utils/previewExport';
 export const useFabric = () => {
   const [canvas, setCanvas] = useState<Canvas | null>(null);
@@ -85,6 +86,7 @@ export const useFabric = () => {
         'filters',
         'id',
         'name',
+        'posterReviewField',
         'stickerId',
         'isLocked',
         'fontSize',
@@ -243,9 +245,16 @@ export const useFabric = () => {
       }
     };
 
+    // 템플릿 이름이나 장소를 직접 편집해도 다음 저장에서 비교할 수 있게 한다.
+    const rememberField = ({ target }: { target: IText }) => {
+      const field = posterFieldForText(target.text);
+      if (field && !target.get('posterReviewField')) target.set('posterReviewField', field);
+    };
+    canvas.on('text:editing:entered', rememberField);
     canvas.on('text:editing:exited', deleteEmptyShape);
 
     return () => {
+      canvas.off('text:editing:entered', rememberField);
       canvas.off('text:editing:exited', deleteEmptyShape);
     };
   }, []);
@@ -699,6 +708,7 @@ export const useFabric = () => {
       'filters',
       'id',
       'name',
+      'posterReviewField',
       'stickerId',
       'isLocked',
       'lockMovementX',

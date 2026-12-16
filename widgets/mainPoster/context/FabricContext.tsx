@@ -164,8 +164,10 @@ export const FabricProvider = ({
   );
 };
 
+export const useOptionalFabricViewContext = () => useContext(FabricViewContext);
+
 export const useFabricViewContext = () => {
-  const context = useContext(FabricViewContext);
+  const context = useOptionalFabricViewContext();
   if (!context) {
     throw new Error(
       'useFabricViewContext must be used within a FabricProvider'

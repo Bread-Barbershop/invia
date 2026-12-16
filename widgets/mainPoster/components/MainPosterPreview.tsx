@@ -72,7 +72,6 @@ export const MainPosterPreview = () => {
   const pendingSlotRef = useRef<string | null>(null);
   const suppressSelectionClearedRef = useRef(false);
   const suppressOutsideClickRef = useRef(false);
-  const [isCanvasLoading, setIsCanvasLoading] = useState(false);
   // 캔버스에서 빈 사진 슬롯을 눌러 바로 올리는 경로도 같은 준비 파이프라인을 쓴다.
   const {
     preparing: isPreparingPhoto,
@@ -84,6 +83,7 @@ export const MainPosterPreview = () => {
     activeTab,
     block,
     isApplyingPosterTemplate,
+    isCanvasLoading,
     selectedId,
     selectedBlock,
     setActiveTab,
@@ -93,6 +93,7 @@ export const MainPosterPreview = () => {
       activeTab: state.activeTab,
       block: state.block,
       isApplyingPosterTemplate: state.isApplyingPosterTemplate,
+      isCanvasLoading: state.isLoadingPoster,
       selectedId: state.selectedId,
       selectedBlock: state.selectedBlock,
       setActiveTab: state.setActiveTab,
@@ -236,7 +237,6 @@ export const MainPosterPreview = () => {
 
     if (!initialData) {
       isInitialLoadDoneRef.current = true;
-      setIsCanvasLoading(false);
       return;
     }
 
@@ -244,7 +244,7 @@ export const MainPosterPreview = () => {
     const { signal } = controller;
     const loadData = async () => {
       try {
-        setIsCanvasLoading(true);
+        useEditorStore.setState({ isLoadingPoster: true });
         const savedPoster =
           typeof initialData === 'string'
             ? JSON.parse(initialData)
@@ -299,13 +299,16 @@ export const MainPosterPreview = () => {
       } finally {
         if (!signal.aborted) {
           isInitialLoadDoneRef.current = true;
-          setIsCanvasLoading(false);
+          useEditorStore.setState({ isLoadingPoster: false });
         }
       }
     };
 
     void loadData();
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      useEditorStore.setState({ isLoadingPoster: false });
+    };
   }, [canvas, initialData]);
 
   useEffect(() => {

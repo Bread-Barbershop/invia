@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import type { SaveFailureInfo } from '@/features/invitation/save/saveInvitationFlow';
@@ -9,9 +9,12 @@ import { useAuthGate } from '@/features/session/hooks/useAuthGate';
 import { useConfirm } from '@/shared/hooks/useConfirm';
 import { useFabricViewContext } from '@/widgets/mainPoster/context/FabricContext';
 
-import { SAVE_SHORTCUT_ARIA_KEYS, useSaveShortcut } from '../hooks/useSaveShortcut';
+import { useSaveReview } from '../hooks/useSaveReview';
+import {
+  SAVE_SHORTCUT_ARIA_KEYS,
+  useSaveShortcut,
+} from '../hooks/useSaveShortcut';
 
-import { getPosterExampleText } from './posterExampleText';
 import { SaveModal } from './SaveModal';
 
 import type { useInvitationUpload } from '../hooks/useInvitationUpload';
@@ -23,11 +26,7 @@ type UploadButtonState = Omit<
   failureKind?: SaveFailureInfo['kind'] | null;
 };
 
-function UploadButton({
-  upload,
-}: {
-  upload: UploadButtonState;
-}) {
+function UploadButton({ upload }: { upload: UploadButtonState }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const tabRef = useRef<HTMLDivElement>(null);
   const saveButtonRef = useRef<HTMLButtonElement>(null);
@@ -46,6 +45,7 @@ function UploadButton({
   } = upload;
   const { confirm } = useConfirm();
   const { canvas } = useFabricViewContext();
+  const { reviewBeforeSave, reviewDialog } = useSaveReview(canvas);
   const auth = useAuthGate();
 
   const handleClose = () => {
@@ -66,37 +66,20 @@ function UploadButton({
     auth.isDrivePermissionRequiredOpen;
 
   // 버튼 클릭과 Ctrl+S / ⌘+S 가 완전히 같은 경로로 저장을 시작하도록 한곳에 모은다.
-  const requestSave = useCallback(async () => {
-    const examples = getPosterExampleText(canvas?.getObjects() ?? []);
-    const shown = examples.slice(0, 3).map(text => `“${text}”`);
-    if (examples.length > shown.length) {
-      shown.push(`외 ${examples.length - shown.length}개`);
-    }
-    const isConfirm = await confirm({
-      ...(examples.length
-        ? {
-            message: [
-              '표지에 예시 문구가 남아 있어요.',
-              ...shown,
-              '본문을 바꿔도 표지 문구는 그대로 발행돼요. 이대로 저장할까요?',
-            ].join('\n'),
-            confirmText: '그대로 저장',
-            cancelText: '돌아가기',
-          }
-        : {
-            message: '저장하시겠습니까?\n다소 시간이 소요될 수 있습니다.',
-          }),
-      variant: 'white',
-      xPosition: 'center',
-      yPosition: 'center',
-    });
-    if (!isConfirm) {
-      return;
-    }
+  const requestSave = async () => {
+    const isConfirm = await reviewBeforeSave(() =>
+      confirm({
+        message: '저장하시겠습니까?\n다소 시간이 소요될 수 있습니다.',
+        variant: 'white',
+        xPosition: 'center',
+        yPosition: 'center',
+      })
+    );
+    if (!isConfirm) return;
 
     void handleUpload();
     setIsModalOpen(true);
-  }, [canvas, confirm, handleUpload]);
+  };
 
   // 저장 중이거나, 정리 중이거나, 저장/로그인 안내 창이 떠 있으면 단축키로 또 저장하지 않는다.
   useSaveShortcut({
@@ -124,6 +107,7 @@ function UploadButton({
         </kbd>
       </button>
       <EditorHelpCallout calloutId="upload-button" targetRef={saveButtonRef} />
+      {reviewDialog}
       {isModalOpen && (
         <SaveModal
           ref={modalRef}
