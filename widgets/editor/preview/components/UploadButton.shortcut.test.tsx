@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
+import { prepareEditorForSave } from './fixtures/saveReview';
 import UploadButton from './UploadButton';
 
 const mockConfirm = jest.fn();
@@ -50,6 +51,7 @@ const pressSaveShortcut = (init: {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  prepareEditorForSave();
   mockGetObjects.mockReturnValue([{ text: '고관우 · 라니' }]);
   document.body.innerHTML = '';
 });
@@ -75,14 +77,9 @@ it('Ctrl+S 로 버튼과 같은 확인 절차를 거쳐 저장한다', async () 
   const event = pressSaveShortcut({ key: 's', ctrlKey: true });
 
   expect(event.defaultPrevented).toBe(true);
-  await waitFor(() =>
-    expect(mockConfirm).toHaveBeenCalledWith(
-      expect.objectContaining({
-        confirmText: '그대로 저장',
-        message: expect.stringContaining('표지에 예시 문구가 남아 있어요'),
-      })
-    )
-  );
+  expect(screen.getByText('표지와 본문 정보가 달라요')).toBeVisible();
+  expect(upload.handleUpload).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'그대로 저장'}));
   await waitFor(() => expect(upload.handleUpload).toHaveBeenCalledTimes(1));
 });
 

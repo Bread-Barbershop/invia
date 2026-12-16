@@ -12,16 +12,17 @@ beforeEach(() => {
   mockedTrack.mockClear();
 });
 
-it('모바일 홈에서 청첩장 안내, 갤러리와 FAQ로 이동하는 링크를 제공한다', () => {
+it('모바일 홈에서 갤러리와 FAQ로 이동하는 링크를 제공한다', () => {
   render(<MobileHomeQuickLinks />);
 
-  const wedding = screen.getByRole('link', { name: '모바일 청첩장' });
   const gallery = screen.getByRole('link', { name: '갤러리 둘러보기' });
   const faq = screen.getByRole('link', { name: '자주 묻는 질문' });
-  expect(wedding).toHaveAttribute('href', '/wedding');
 
   expect(gallery).toHaveAttribute('href', '/gallery');
   expect(faq).toHaveAttribute('href', '/faq');
+  expect(
+    screen.queryByRole('link', { name: '모바일 청첩장' })
+  ).not.toBeInTheDocument();
   expect(
     screen.getByRole('navigation', { name: '둘러보기' })
   ).toBeInTheDocument();

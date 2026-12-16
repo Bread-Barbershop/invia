@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
     return [
       { source: '/privacy', destination: '/policy', permanent: true },
       { source: '/create', destination: '/editor', permanent: true },
+      {
+        source: '/wedding',
+        destination: '/gallery?category=wedding',
+        permanent: true,
+      },
     ];
   },
 
