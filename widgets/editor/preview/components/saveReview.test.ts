@@ -66,7 +66,7 @@ it('중복된 일정은 합치고 서로 다른 일정은 비교 기준으로 �
   const poster = cover('SAT 2:30PM', '2027.01.02', '14:30');
   expect(
     collectSaveReview(poster, [calendar, place, countdown], share)
-  ).toEqual({ changes: [], manual: [], notices: [] });
+  ).toEqual({ changes: [], manual: [], notices: [], hiddenBlocks: [] });
   const result = collectSaveReview(
     poster,
     [
@@ -318,4 +318,28 @@ it('검토는 캔버스를 그대로 두고, 적용 이후 저장된 이름과 �
   } finally {
     await canvas.dispose();
   }
+});
+
+it('빈 블록만 본문 순서대로 안내하고 같은 종류의 블록은 위치를 구분한다', () => {
+  const blocks = [
+    { id: 'full', component: 'gallery', props: { images: ['a.jpg'] } },
+    { id: 'video', component: 'video', props: { image: ['cover.jpg'] } },
+    { id: 'empty', component: 'gallery', props: { images: [] } },
+    {
+      id: 'answer',
+      component: 'faq',
+      props: { items: [{ question: '주차', answer: '무료' }] },
+    },
+    {
+      id: 'family',
+      component: 'myFamilyWedding',
+      props: { brideFamily: [{ name: '김영희' }] },
+    },
+    { id: 'rsvp', component: 'rsvp', props: { formUrl: '' } },
+  ];
+  expect(collectSaveReview(cover('표지'), blocks, share).hiddenBlocks).toEqual([
+    { label: '동영상', target: 'video', action: '영상 추가하기' },
+    { label: '갤러리 2', target: 'empty', action: '사진 추가하기' },
+    { label: '참석 여부', target: 'rsvp', action: '응답 링크 입력하기' },
+  ]);
 });

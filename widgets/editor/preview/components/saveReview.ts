@@ -1,5 +1,7 @@
+import { hasGuestBlockContent } from '@/app/guest/[id]/components/hasGuestBlockContent';
 import { parseCalendarClock } from '@/components/organisms/calendar/utils/utils';
 import { hasPlaceCoordinates } from '@/components/organisms/place/placeCoordinates';
+import { getBlockDisplayName } from '@/shared/utils/blockManagement';
 import { eventShareFallback } from '@/shared/utils/invitationTitle';
 import { readShareTitleInputs } from '@/shared/utils/shareUrlDefaults';
 import { canvasHasPosterContent } from '@/widgets/mainPoster/utils/posterContent';
@@ -33,7 +35,42 @@ export type SaveReview = {
   changes: Change[];
   manual: string[];
   notices: Notice[];
+  hiddenBlocks: { label: string; target: string; action: string }[];
 };
+
+const editAction: Record<string, string> = {
+  gallery: '사진 추가하기',
+  video: '영상 추가하기',
+  faq: '답변 입력하기',
+  rsvp: '응답 링크 입력하기',
+  myFamilyWedding: '이름 입력하기',
+  transportation: '교통편 입력하기',
+  afterParty: '안내 입력하기',
+  checklist: '항목 추가하기',
+  eventGuide: '안내 입력하기',
+  interview: '인터뷰 작성하기',
+};
+
+function collectHiddenBlocks(
+  blocks: readonly Block[]
+): SaveReview['hiddenBlocks'] {
+  const seen = new Map<string, number>();
+  const hidden: SaveReview['hiddenBlocks'] = [];
+  for (const block of blocks) {
+    const { component, id } = block;
+    const position = (seen.get(component) ?? 0) + 1;
+    seen.set(component, position);
+    if (!id || hasGuestBlockContent(block)) continue;
+
+    const name = getBlockDisplayName(component);
+    hidden.push({
+      label: position === 1 ? name : name + ' ' + position,
+      target: id,
+      action: editAction[component] ?? '내용 입력하기',
+    });
+  }
+  return hidden;
+}
 
 const clean = (value: unknown) =>
   typeof value === 'string' ? value.trim() : '';
@@ -308,7 +345,12 @@ export function collectSaveReview(
           action: '인사말 입력',
         });
   }
-  return { changes, manual: [...manual], notices };
+  return {
+    changes,
+    manual: [...manual],
+    notices,
+    hiddenBlocks: collectHiddenBlocks(blocks),
+  };
 }
 
 export function applyCoverChanges(canvas: Canvas, changes: Change[]) {

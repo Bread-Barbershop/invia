@@ -30,7 +30,7 @@ function FamilyLine({
     <p className="max-w-full break-words whitespace-pre-wrap text-sm text-text-primary [[data-invitation-dark]_&]:text-white">
       {namedMembers.map((member, index) => (
         <Fragment key={index}>
-          {index > 0 && ' · '}
+          {index > 0 && '·'}
           {member.flower && (
             <Flower
               role="img"
@@ -38,7 +38,6 @@ function FamilyLine({
               className="inline-block align-middle"
             />
           )}
-          {member.relation?.trim() ? `${member.relation.trim()} ` : ''}
           {member.name.trim()}
         </Fragment>
       ))}
@@ -53,21 +52,15 @@ export const MyFamilyWeddingPreview = ({
   blockInfo,
   ...rest
 }: Props) => {
-  const {
-    title,
-    brideFamily,
-    groomFamily,
-    brideFamilySuffix,
-    groomFamilySuffix,
-  } = blockInfo.props;
+  const { brideFamily, groomFamily, brideFamilySuffix, groomFamilySuffix } =
+    blockInfo.props;
   const { fontFamily } = useBodyFontInfo();
 
   return (
     <MiddlePreviewWrapper
       className={className}
       subTitle="MY FAMILY"
-      mainTitle={title}
-      mainTitleDefault="가족 소개"
+      noTitle={true}
       titleClassName={titleClassName}
       childClassName="w-full flex flex-col gap-1"
       style={{ fontFamily }}

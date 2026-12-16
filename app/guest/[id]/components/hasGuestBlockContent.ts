@@ -3,7 +3,10 @@ import { normalizeChecklistItems } from '@/components/organisms/checklist/checkl
 import { normalizeEventGuideItems } from '@/components/organisms/eventGuide/eventGuideItems';
 import { getInterviewCard } from '@/components/organisms/interview/interviewContent';
 import { safeRsvpFormUrl } from '@/components/organisms/rsvp/rsvpFormUrl';
+import { safeNavigationUrl } from '@/components/organisms/transportation/navigationUrl';
+import { buildTransportationSummary } from '@/components/organisms/transportation/transportationSummary';
 import type { EditorBlock } from '@/shared/types/block';
+import { getEmbedUrl } from '@/shared/utils/media/getEmbedUrl';
 
 import type { GuestBlock } from '../types/guestTypes';
 
@@ -17,7 +20,10 @@ const hasText = (value: unknown) =>
 
 const hasMedia = (value: unknown) =>
   Array.isArray(value) &&
-  value.some(item => (typeof item === 'string' ? hasText(item) : Boolean(item)));
+  value.some(
+    item =>
+      hasText(item) || (typeof File !== 'undefined' && item instanceof File)
+  );
 
 function hasProfileContent(profile: Profile) {
   if (profile.image?.[0]) return true;
@@ -26,7 +32,13 @@ function hasProfileContent(profile: Profile) {
   return Boolean(html.replace(/<[^>]*>|&(?:nbsp|#160|#xa0);/gi, '').trim());
 }
 
-export function hasGuestBlockContent(block: GuestBlock) {
+// 편집 중인 원본 블록과 공개용 블록에 같은 표시 기준을 적용한다.
+export function hasGuestBlockContent(
+  block: Pick<
+    GuestBlock,
+    'component' | 'props' | 'privacyPlaceholder' | 'privacyMediaHidden'
+  >
+) {
   if (block.privacyPlaceholder || block.privacyMediaHidden) return true;
   switch (block.component) {
     case 'organizerInformation': {
@@ -77,14 +89,18 @@ export function hasGuestBlockContent(block: GuestBlock) {
     }
     case 'video': {
       const props = block.props as EditorBlock<'video'>['props'];
-      return hasText(props.videoUrl) || hasMedia(props.image);
+      return (
+        typeof props.videoUrl === 'string' &&
+        Boolean(getEmbedUrl(props.videoUrl))
+      );
     }
     case 'faq': {
       // 하객 화면은 답변까지 있는 질문만 그린다(FaqPreview). 기본 질문만
       // 있고 답변이 비면 제목만 남으므로 빈 블록으로 본다.
       const props = block.props as EditorBlock<'faq'>['props'];
       return Boolean(
-        props.items?.some(
+        Array.isArray(props.items) &&
+        props.items.some(
           item => item && hasText(item.question) && hasText(item.answer)
         )
       );
@@ -96,32 +112,21 @@ export function hasGuestBlockContent(block: GuestBlock) {
         props.venue,
         props.address,
         props.dateTime,
-        props.mapUrl,
+        safeNavigationUrl(props.mapUrl),
         props.feeInfo,
         props.attendanceNote,
       ].some(hasText);
     }
     case 'transportation': {
       const props = block.props as EditorBlock<'transportation'>['props'];
-      return [
-        props.subwayLine,
-        props.subwayStation,
-        props.subwayExit,
-        props.subwayWalk,
-        props.busRoutes,
-        props.shuttleStop,
-        props.shuttleInterval,
-        props.parkingHours,
-        props.alternativeParking,
-        props.navigationUrl,
-      ].some(hasText);
+      return Boolean(buildTransportationSummary(props));
     }
     case 'myFamilyWedding': {
       const props = block.props as EditorBlock<'myFamilyWedding'>['props'];
-      return Boolean(
-        [...(props.groomFamily ?? []), ...(props.brideFamily ?? [])].some(
-          member => member && hasText(member.name)
-        )
+      return [props.groomFamily, props.brideFamily].some(
+        members =>
+          Array.isArray(members) &&
+          members.some(member => hasText(member?.name))
       );
     }
     default:
