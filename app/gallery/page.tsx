@@ -23,7 +23,8 @@ import GalleryTitleBox from './components/GalleryTitleBox';
 import type { Metadata } from 'next';
 
 const DEFAULT_GALLERY_CONTENT: GallerySeoContent = {
-  title: '초대장 갤러리',
+  title: '무료 모바일 초대장 만들기',
+  heading: '초대장 갤러리',
   description:
     '청첩장·돌잔치·생일·세미나 등 다양한 초대장 디자인을 미리 보고 원하는 템플릿으로 바로 시작하세요.',
   intro: '다양한 디자인을 둘러보고 원하는 초대장으로 시작할 수 있어요.',
@@ -95,7 +96,7 @@ export default async function GalleryPage({
         data-gallery-scroll
         className="fixed inset-x-0 bottom-10 top-14 overflow-y-auto overflow-x-hidden px-5 pb-24 motion-safe:scroll-smooth xl:px-10 xl:pt-[20vh] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black/20 [&::-webkit-scrollbar-track]:bg-transparent"
       >
-        <GalleryTitleBox heading={content.title} description={content.intro} />
+        <GalleryTitleBox heading={content.heading} description={content.intro} />
 
         <section className="relative z-20 flex justify-start pb-1 xl:mt-6 xl:py-0 xl:sticky xl:top-[max(-154px,-20vh)]">
           <div
