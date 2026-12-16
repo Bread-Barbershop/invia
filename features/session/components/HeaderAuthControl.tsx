@@ -99,7 +99,28 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
   };
 
   if (publicSession && publicSession.isLoggedIn === null) {
-    if (!publicSession.failed) return null;
+    if (!publicSession.failed) {
+      // 세션 확인 전에도 로그인 상태 버튼과 같은 크기의 자리를 유지해
+      // 버튼이 뒤늦게 나타나며 헤더가 흔들리지 않게 한다.
+      return (
+        <>
+          <span
+            role="status"
+            aria-label="로그인 상태 확인 중"
+            aria-busy="true"
+            className={`${HEADER_ACTION_CLASS} invisible`}
+          >
+            My Page
+          </span>
+          <span
+            aria-hidden="true"
+            className={`${HEADER_ACTION_CLASS} invisible`}
+          >
+            Logout
+          </span>
+        </>
+      );
+    }
 
     return (
       <button
@@ -119,6 +140,7 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
           type="button"
           onClick={handleDashboardClick}
           disabled={isBusy}
+          aria-busy={isBusy}
           aria-label="My Page (마이페이지로 이동)"
           className={HEADER_ACTION_CLASS}
         >
