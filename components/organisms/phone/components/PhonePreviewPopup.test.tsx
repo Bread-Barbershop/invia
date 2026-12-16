@@ -1,19 +1,42 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import type { ComponentPropsWithoutRef, PropsWithChildren } from 'react';
 
 import PhonePreviewPopup from './PhonePreviewPopup';
 
 jest.mock('framer-motion', () => {
-  const React = require('react');
-  const strip = ({ initial, animate, exit, transition, ...props }: any) =>
-    props;
+  const reactRuntime = jest.requireActual<typeof import('react')>('react');
+  const animationProps = new Set(['initial', 'animate', 'exit', 'transition']);
+  type MotionProps = {
+    initial?: unknown;
+    animate?: unknown;
+    exit?: unknown;
+    transition?: unknown;
+  };
+  const strip = <T extends MotionProps>(props: T) =>
+    Object.fromEntries(
+      Object.entries(props).filter(([key]) => !animationProps.has(key))
+    ) as Omit<T, keyof MotionProps>;
+
+  function MockMotionSection(
+    props: ComponentPropsWithoutRef<'section'> & MotionProps
+  ) {
+    return reactRuntime.createElement('section', strip(props));
+  }
+
   return {
-    AnimatePresence: ({ children }: any) => <>{children}</>,
+    AnimatePresence: ({ children }: PropsWithChildren) =>
+      reactRuntime.createElement(reactRuntime.Fragment, null, children),
     motion: {
-      dialog: React.forwardRef((props: any, ref: any) =>
-        React.createElement('dialog', { ...strip(props), ref })
-      ),
-      section: (props: any) =>
-        React.createElement('section', strip(props)),
+      dialog: reactRuntime.forwardRef<
+        HTMLDialogElement,
+        ComponentPropsWithoutRef<'dialog'> & MotionProps
+      >(function MockMotionDialog(props, ref) {
+        return reactRuntime.createElement('dialog', {
+          ...strip(props),
+          ref,
+        });
+      }),
+      section: MockMotionSection,
     },
   };
 });
@@ -31,16 +54,12 @@ jest.mock('@/shared/hooks/useTitleFontInfo', () => ({
 }));
 
 beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = jest.fn(function (
-    this: HTMLDialogElement
-  ) {
+  HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
-  });
-  HTMLDialogElement.prototype.close = jest.fn(function (
-    this: HTMLDialogElement
-  ) {
+  };
+  HTMLDialogElement.prototype.close = function () {
     this.open = false;
-  });
+  };
 });
 
 describe('연락처 모달', () => {
@@ -63,13 +82,26 @@ describe('연락처 모달', () => {
 
     const close = screen.getByRole('button', { name: '연락처 닫기' });
     expect(close.className).toContain('size-11');
+    expect(close.querySelector('svg')).toHaveClass('size-5');
+    expect(screen.getByRole('dialog', { name: '연락처' })).toBeInTheDocument();
+    expect(screen.getByText('신랑측').className).toContain('break-keep');
+    expect(close.parentElement).toHaveClass('shrink-0');
+    expect(close.closest('section')).toHaveClass(
+      'max-h-[calc(100dvh-32px)]',
+      'overflow-hidden'
+    );
+    expect(close.closest('section')?.querySelector('ul')).toHaveClass(
+      'min-h-0',
+      'overflow-y-auto'
+    );
     // 큰 글씨에서 폰트만 커져도 줄이 겹치지 않도록 고정 line-height를 쓰지 않는다.
-    expect(screen.getByText('아주 긴 명칭의 연락처').className).toContain(
-      'leading-[1.4]'
-    );
-    expect(screen.getByText('010-1234-5678').className).toContain(
-      'leading-[1.4]'
-    );
+    for (const text of ['아주 긴 명칭의 연락처', '010-1234-5678']) {
+      expect(screen.getByText(text).className).toContain('leading-[1.4]');
+      expect(screen.getByText(text).className).not.toContain('truncate');
+      expect(screen.getByText(text).className).toContain(
+        '[overflow-wrap:anywhere]'
+      );
+    }
 
     fireEvent.click(close);
     expect(

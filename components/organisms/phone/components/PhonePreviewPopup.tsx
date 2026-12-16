@@ -1,9 +1,9 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { ModalCloseButton } from '@/components/atoms/modal-close-button/ModalCloseButton';
 import MessageIcon from '@/shared/assets/icons/message.svg';
 import PhoneActionIcon from '@/shared/assets/icons/phone.svg';
 import PhoneIcon from '@/shared/assets/icons/phoneIcon.svg';
@@ -28,10 +28,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const closePopup = () => {
-    setIsPopupOpen(false);
-    triggerRef.current?.focus();
-  };
+  const closePopup = () => setIsPopupOpen(false);
   const backdropDismiss = useBackdropDismiss<HTMLDialogElement>(closePopup);
   const visibleGroups = groups
     .map(group => ({
@@ -48,6 +45,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
     if (!isPopupOpen) return;
 
     const dialog = dialogRef.current;
+    const trigger = triggerRef.current;
     if (!dialog || dialog.open) return;
 
     dialog.showModal();
@@ -56,6 +54,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
       if (dialog.open) {
         dialog.close();
       }
+      trigger?.focus();
     };
   }, [isPopupOpen]);
 
@@ -88,7 +87,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
             {...backdropDismiss}
           >
             <motion.section
-              className={`w-[min(320px,calc(100dvw-32px))] rounded-lg bg-white shadow-edit ${
+              className={`flex max-h-[calc(100dvh-32px)] w-[min(320px,calc(100dvw-32px))] flex-col overflow-hidden rounded-lg bg-white shadow-edit ${
                 isEmpty ? '' : 'pb-[14px]'
               }`}
               style={{ fontFamily, color }}
@@ -98,19 +97,15 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
               transition={{ duration: 0.2, ease: 'easeInOut' }}
               onClick={event => event.stopPropagation()}
             >
-              <div className="flex items-center justify-between pl-5 pr-1 pt-1">
+              <div className="flex shrink-0 items-center justify-between pl-5 pr-1 pt-1">
                 <p className="text-sm font-bold text-text-secondary">연락처</p>
-                <button
-                  type="button"
+                <ModalCloseButton
                   aria-label="연락처 닫기"
                   onClick={closePopup}
-                  className="flex size-11 items-center justify-center rounded-full text-text-secondary hover:bg-black/5 active:bg-black/10"
-                >
-                  <X className="size-5" aria-hidden="true" />
-                </button>
+                />
               </div>
               <ul
-                className={`max-h-120 overflow-y-auto flex flex-col gap-1.5 pr-1 ${
+                className={`max-h-120 min-h-0 overflow-y-auto flex flex-col gap-1.5 pr-1 ${
                   isEmpty ? 'min-h-[72px] justify-center pr-0 py-3' : ''
                 }`}
               >
@@ -125,7 +120,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
                 {visibleGroups.map((group, groupIndex) => (
                   <li key={group.id} className="flex flex-col gap-1.5">
                     <p
-                      className="min-h-11 flex items-center justify-center px-3 py-1.5 text-sm font-normal leading-[1.4] text-text-secondary text-center"
+                      className="min-h-11 flex items-center justify-center px-3 py-1.5 text-sm font-normal leading-[1.4] text-text-secondary text-center whitespace-normal break-keep [overflow-wrap:anywhere]"
                       style={{ color: titleColor, fontFamily }}
                     >
                       {group.name.trim() || `그룹${groupIndex + 1}`}
@@ -143,11 +138,11 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
                           key={contact.id}
                           className="min-h-11 flex items-center justify-between gap-3 py-1.5 pl-5 pr-[7px]"
                         >
-                          <div className="min-w-0 flex flex-col justify-center gap-1.5 text-left">
-                            <p className="truncate text-[13px] font-normal leading-[1.4] text-black">
+                          <div className="min-w-0 flex-1 flex flex-col justify-center gap-1.5 text-left">
+                            <p className="whitespace-normal break-keep text-[13px] font-normal leading-[1.4] text-black [overflow-wrap:anywhere]">
                               {contact.label || `연락처 ${contactIndex + 1}`}
                             </p>
-                            <p className="truncate text-xs font-normal leading-[1.4] text-black">
+                            <p className="whitespace-normal text-xs font-normal leading-[1.4] text-black [overflow-wrap:anywhere]">
                               {hideActions
                                 ? contact.number
                                 : formatPhoneNumber(contact.number)}

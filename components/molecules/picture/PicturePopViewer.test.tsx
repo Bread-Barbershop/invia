@@ -195,6 +195,10 @@ describe('PicturePopViewer (오버레이 이미지 뷰어 캐러셀 및 스와�
     );
 
     const closeButton = screen.getByRole('button', { name: '닫기' });
+    expect(closeButton.className).toContain('size-11');
+    expect(closeButton.className).toContain('bg-black/40');
+    expect(closeButton).toHaveClass('top-4', 'right-4');
+    expect(closeButton.querySelector('svg')).toHaveClass('size-5');
     fireEvent.click(closeButton);
     expect(mockOnClose).toHaveBeenCalledTimes(1);
   });
@@ -389,6 +393,35 @@ describe('PicturePopViewer (오버레이 이미지 뷰어 캐러셀 및 스와�
     expect(closeButton).toHaveFocus();
 
     unmount();
+    expect(opener).toHaveFocus();
+    opener.remove();
+  });
+
+  it('열린 상태에서 isOpen이 false가 되면 이전 요소로 포커스가 돌아온다', () => {
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    opener.focus();
+
+    const { rerender } = render(
+      <PicturePopViewer
+        isOpen={true}
+        images={mockImages}
+        startIndex={0}
+        ratio="1:1"
+        onClose={mockOnClose}
+      />
+    );
+
+    rerender(
+      <PicturePopViewer
+        isOpen={false}
+        images={mockImages}
+        startIndex={0}
+        ratio="1:1"
+        onClose={mockOnClose}
+      />
+    );
+
     expect(opener).toHaveFocus();
     opener.remove();
   });

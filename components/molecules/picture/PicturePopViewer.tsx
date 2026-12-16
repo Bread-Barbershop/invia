@@ -3,6 +3,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
+import { ModalCloseButton } from '@/components/atoms/modal-close-button/ModalCloseButton';
 import { GalleryImage } from '@/components/organisms/gallery/components/GalleryImage';
 import GalleryNavButtons from '@/components/organisms/gallery/components/GalleryNavButtons';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
@@ -161,31 +162,16 @@ export const PicturePopViewer = ({
       )}
       {...backdropDismiss}
     >
-      {/* 닫기 (X) 버튼 */}
-      <button
+      <ModalCloseButton
         ref={closeButtonRef}
-        type="button"
         aria-label="닫기"
+        appearance="dark"
         onClick={e => {
           e.stopPropagation();
           onClose();
         }}
-        className="absolute top-4 right-4 z-50 p-2 rounded-full bg-black/40 hover:bg-black/70 text-white/80 hover:text-white transition-all cursor-pointer"
-      >
-        <svg
-          className="w-5 h-5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M6 18L18 6M6 6l12 12"
-          />
-        </svg>
-      </button>
+        className="absolute top-4 right-4 z-50"
+      />
 
       {/* 이미지 뷰어 컨테이너 */}
       <div
