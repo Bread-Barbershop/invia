@@ -8,7 +8,11 @@ import type { EditorBlock } from '@/shared/types/block';
 import { cn } from '@/shared/utils/cn';
 import { copyClipboardText } from '@/shared/utils/copyClipboardText';
 
-import { buildStationMapSearchUrl, safeNavigationUrl } from './navigationUrl';
+import {
+  buildStationMapSearchUrl,
+  getStationMapSearchKeyword,
+  safeNavigationUrl,
+} from './navigationUrl';
 import { sanitizeTransportationText } from './sanitizeTransportationText';
 import styles from './transportationPreview.module.css';
 import { buildTransportationSummary } from './transportationSummary';
@@ -42,7 +46,11 @@ export function TransportationPreview({
     {
       label: '지하철',
       lines: [
-        [text(props.subwayLine), text(props.subwayStation), text(props.subwayExit)]
+        [
+          text(props.subwayLine),
+          text(props.subwayStation),
+          text(props.subwayExit),
+        ]
           .filter(Boolean)
           .join(' · '),
         text(props.subwayWalk),
@@ -54,7 +62,9 @@ export function TransportationPreview({
     },
     {
       label: '셔틀버스',
-      lines: [text(props.shuttleStop), text(props.shuttleInterval)].filter(Boolean),
+      lines: [text(props.shuttleStop), text(props.shuttleInterval)].filter(
+        Boolean
+      ),
     },
     {
       label: '자가용 / 주차',
@@ -67,6 +77,9 @@ export function TransportationPreview({
   const stationSearchUrl = navigationUrl
     ? null
     : buildStationMapSearchUrl(props.subwayStation);
+  const stationSearchKeyword = navigationUrl
+    ? null
+    : getStationMapSearchKeyword(props.subwayStation);
   const summaryText = buildTransportationSummary(props);
 
   // 같은 문구를 연달아 안내할 때도 스크린리더가 다시 읽도록 키를 갱신합니다.
@@ -99,7 +112,9 @@ export function TransportationPreview({
       {...rest}
     >
       {sections.length === 0 && !navigationUrl && !isGuestPage ? (
-        <p className="text-xs text-text-tertiary">교통·주차 정보를 입력해 주세요.</p>
+        <p className="text-xs text-text-tertiary">
+          교통·주차 정보를 입력해 주세요.
+        </p>
       ) : (
         <div className="flex w-full flex-col gap-3 text-left">
           {sections.map(section => (
@@ -138,7 +153,7 @@ export function TransportationPreview({
                   내비게이션 바로가기
                 </a>
               )}
-              {stationSearchUrl && (
+              {stationSearchUrl && stationSearchKeyword && (
                 <a
                   href={stationSearchUrl}
                   target="_blank"
@@ -148,7 +163,7 @@ export function TransportationPreview({
                     'rounded-md border px-4 py-3 text-center text-sm font-semibold'
                   )}
                 >
-                  지도에서 찾기
+                  하차역 지도에서 보기 · {stationSearchKeyword}
                 </a>
               )}
               {summaryText && (

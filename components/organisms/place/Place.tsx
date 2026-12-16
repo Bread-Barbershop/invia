@@ -147,7 +147,10 @@ export function Place({ blockInfo, id }: Props) {
               placeholder: 'LOCATION',
               value: subTitle ?? '',
               onChange: e =>
-                handleUpdateBlock('subTitle', sanitizeEnglishTitleInput(e.target)),
+                handleUpdateBlock(
+                  'subTitle',
+                  sanitizeEnglishTitleInput(e.target)
+                ),
             }}
             className="w-full py-1.5 text-center"
           />
@@ -193,7 +196,8 @@ export function Place({ blockInfo, id }: Props) {
               onKeyDown={event => {
                 if (
                   event.key === 'Enter' &&
-                  (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229)
+                  (event.nativeEvent.isComposing ||
+                    event.nativeEvent.keyCode === 229)
                 ) {
                   event.preventDefault();
                 }
@@ -357,8 +361,11 @@ export function Place({ blockInfo, id }: Props) {
                 role="alert"
                 className="rounded-md bg-bg-sub px-3 py-2 text-xs text-text-secondary"
               >
-                주소를 검색해야 지도가 표시됩니다. 지금 상태로 저장하면 공유
-                페이지에 지도와 내비 버튼이 나오지 않아요.
+                {placeAddress?.trim()
+                  ? '지도에 표시할 위치가 정해지지 않았어요. 주소를 검색해 위치를 선택해 주세요.'
+                  : placeName?.trim()
+                    ? '장소명만 입력되어 있어요. 행사장 주소를 입력하고 검색해 위치를 선택해 주세요.'
+                    : '행사장 주소를 입력하고 검색해 위치를 선택해 주세요.'}
               </p>
             )}
           </div>

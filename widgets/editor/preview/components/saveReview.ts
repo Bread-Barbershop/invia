@@ -1,4 +1,5 @@
 import { parseCalendarClock } from '@/components/organisms/calendar/utils/utils';
+import { hasPlaceCoordinates } from '@/components/organisms/place/placeCoordinates';
 import { eventShareFallback } from '@/shared/utils/invitationTitle';
 import { readShareTitleInputs } from '@/shared/utils/shareUrlDefaults';
 import { canvasHasPosterContent } from '@/widgets/mainPoster/utils/posterContent';
@@ -271,14 +272,34 @@ export function collectSaveReview(
         target: schedule[0]?.id,
         action: '일정 입력',
       });
-    if (
-      !places.some(b => clean(b.props.placeName) || clean(b.props.placeAddress))
-    )
+    if (!places.length)
       notices.push({
         text: '본문에 행사 장소가 없어요.',
-        target: places[0]?.id,
-        action: '장소 입력',
       });
+    for (const placeBlock of places) {
+      const hasAddress = Boolean(clean(placeBlock.props.placeAddress));
+      const hasCoordinates = hasPlaceCoordinates(
+        placeBlock.props.lng,
+        placeBlock.props.lat
+      );
+      const mapEnabled = placeBlock.props.openMap === true;
+
+      if (mapEnabled && !hasCoordinates) {
+        notices.push({
+          text: hasAddress
+            ? '지도에 표시할 위치가 정해지지 않았어요. 주소를 검색해 위치를 선택해 주세요.'
+            : '행사장 주소가 없어요. 주소를 입력하고 검색해 위치를 선택해 주세요.',
+          target: placeBlock.id,
+          action: '장소 편집',
+        });
+      } else if (!hasAddress) {
+        notices.push({
+          text: '행사장 주소가 입력되지 않았어요. 장소 블록에서 주소를 추가해 주세요.',
+          target: placeBlock.id,
+          action: '주소 입력',
+        });
+      }
+    }
     for (const b of ofType('greeting'))
       if (!hasGreeting(b.props))
         notices.push({

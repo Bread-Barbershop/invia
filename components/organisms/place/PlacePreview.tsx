@@ -17,6 +17,7 @@ import { NaverMapScript } from './NaverMapScript';
 import { Navigation } from './Navigation';
 import { hasPlaceCoordinates } from './placeCoordinates';
 import { PlaceMap } from './PlaceMap';
+import { buildPlaceMapSearchUrl } from './placeMapSearchUrl';
 import { SketchErrorBoundary } from './sketch/SketchErrorBoundary';
 import { SketchMapSvg } from './sketch/SketchMapSvg';
 import { resolvePlaceSketchProps } from './sketch/sketchOptionsModel';
@@ -26,6 +27,8 @@ interface Props extends HTMLAttributes<HTMLDivElement> {
   className: string;
   titleClassName?: string;
   hideActions?: boolean;
+  /** 하객 화면에서 지도 좌표가 없을 때만 주소 검색 안내와 링크를 제공한다. */
+  isGuestPage?: boolean;
   /**
    * 전화번호를 `tel:` 링크로 만들지 정한다.
    * 편집기 캔버스처럼 블록을 고르는 화면에서는 끈다.
@@ -38,6 +41,7 @@ export const PlacePreview = ({
   className,
   titleClassName,
   hideActions,
+  isGuestPage = false,
   enablePhoneLink = true,
   ...rest
 }: Props) => {
@@ -59,6 +63,12 @@ export const PlacePreview = ({
   // 지도를 켰는데 좌표가 없으면 지도·내비가 조용히 사라지지 않도록 안내를 남긴다.
   const mapUnavailable = blockInfo.props.openMap && !hasCoordinates;
   const trimmedAddress = placeAddress?.trim() ?? '';
+  const trimmedPlaceName = placeName?.trim() ?? '';
+  const trimmedPlaceDetail = placeDetail?.trim() ?? '';
+  const placeDescription = [trimmedPlaceName, trimmedPlaceDetail]
+    .filter(Boolean)
+    .join(', ');
+  const addressSearchUrl = buildPlaceMapSearchUrl(trimmedAddress);
   const sketchProps = resolvePlaceSketchProps(blockInfo.props);
   const currentSketch =
     sketchProps.mapStyle === 'sketch' &&
@@ -107,14 +117,7 @@ export const PlacePreview = ({
         style={detailStyle}
       >
         <p className="font-normal">{placeAddress}</p>
-        <p
-          className="font-normal"
-          aria-label={[placeName, placeDetail].filter(Boolean).join(', ')}
-        >
-          <span aria-hidden="true">
-            {placeName} {placeDetail}
-          </span>
-        </p>
+        <p className="font-normal">{placeDescription}</p>
       </section>
       {checkedPlaceTel && Boolean(placeTel?.trim()) && (
         <p className="font-normal text-text-tertiary" style={detailStyle}>
@@ -154,21 +157,25 @@ export const PlacePreview = ({
         />
       )}
 
-      {mapUnavailable && (
+      {mapUnavailable && (!isGuestPage || Boolean(addressSearchUrl)) && (
         <div className="flex w-full flex-col items-center gap-2">
           <p role="status" className="text-center text-sm text-text-secondary">
-            {trimmedAddress
-              ? '지도 위치를 확인할 수 없어요. 아래 주소로 찾아와 주세요.'
-              : '장소 주소가 아직 입력되지 않았어요.'}
+            {isGuestPage
+              ? '지도에서 행사장 위치를 확인해 주세요.'
+              : trimmedAddress
+                ? '지도에 표시할 위치가 정해지지 않았어요. 주소를 검색해 위치를 선택해 주세요.'
+                : trimmedPlaceName
+                  ? '장소명만 입력되어 있어요. 행사장 주소를 입력해 검색해야 지도를 표시할 수 있어요.'
+                  : '행사장 주소를 입력하고 검색해 위치를 선택해 주세요.'}
           </p>
-          {trimmedAddress && (
+          {isGuestPage && addressSearchUrl && (
             <a
-              href={`https://map.naver.com/v5/search/${encodeURIComponent(trimmedAddress)}`}
+              href={addressSearchUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-md border px-4 py-2 text-center text-sm font-semibold"
             >
-              지도에서 찾기
+              행사장 주소로 지도에서 찾기
             </a>
           )}
         </div>

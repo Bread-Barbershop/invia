@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
-import { SKETCH_MAP_VERSION, type SketchMapData } from '@/shared/map/sketch/sketchTypes';
+import {
+  SKETCH_MAP_VERSION,
+  type SketchMapData,
+} from '@/shared/map/sketch/sketchTypes';
 import type { EditorBlock } from '@/shared/types/block';
 
 jest.mock('@/components/organisms/wrapper/MiddlePreviewWrapper', () => ({
@@ -15,7 +18,11 @@ jest.mock('@/shared/hooks/useBodyFontInfo', () => ({
 }));
 
 jest.mock('./NaverMapScript', () => ({
-  NaverMapScript: function MockNaverMapScript({ onReady }: { onReady: () => void }) {
+  NaverMapScript: function MockNaverMapScript({
+    onReady,
+  }: {
+    onReady: () => void;
+  }) {
     const { useEffect }: typeof import('react') = jest.requireActual('react');
     useEffect(() => onReady(), [onReady]);
     return <div data-testid="naver-map-script" />;
@@ -24,7 +31,9 @@ jest.mock('./NaverMapScript', () => ({
 
 jest.mock('./PlaceMap', () => ({
   PlaceMap: ({ lat, lng }: { lat: number; lng: number }) => (
-    <div data-testid="naver-map">{lat}, {lng}</div>
+    <div data-testid="naver-map">
+      {lat}, {lng}
+    </div>
   ),
 }));
 
@@ -71,40 +80,131 @@ describe('PlacePreview', () => {
     },
   });
 
-  it.each([[0, 0], [181, 37], [127, NaN]])('미확정 좌표(%s, %s)에는 길찾기를 숨긴다', (lng, lat) => {
-    render(<PlacePreview blockInfo={createBlock({ lng, lat, openMap: true, openNavi: true })} className="" />);
+  it.each([
+    [0, 0],
+    [181, 37],
+    [127, NaN],
+  ])('미확정 좌표(%s, %s)에는 길찾기를 숨긴다', (lng, lat) => {
+    render(
+      <PlacePreview
+        blockInfo={createBlock({ lng, lat, openMap: true, openNavi: true })}
+        className=""
+      />
+    );
     expect(screen.queryByText('길찾기')).not.toBeInTheDocument();
   });
 
-  it('좌표 없이 지도를 켜면 주소 안내와 지도 검색 링크를 보여 준다', () => {
+  it('하객 화면에서 주소만 있고 좌표가 없으면 지도 안내와 주소 검색 링크 하나를 보여 준다', () => {
     render(
       <PlacePreview
-        blockInfo={createBlock({ openMap: true, openNavi: true, lng: 0, lat: 0 })}
+        blockInfo={createBlock({
+          openMap: true,
+          openNavi: true,
+          lng: 0,
+          lat: 0,
+        })}
         className="test-place"
+        isGuestPage
       />
     );
-    expect(screen.getByRole('status')).toHaveTextContent('지도 위치를 확인할 수 없어요');
-    expect(screen.getByRole('link', { name: '지도에서 찾기' })).toHaveAttribute(
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '지도에서 행사장 위치를 확인해 주세요.'
+    );
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAccessibleName('행사장 주소로 지도에서 찾기');
+    expect(links[0]).toHaveAttribute(
       'href',
-      `https://map.naver.com/v5/search/${encodeURIComponent('서울특별시 성동구 뚝섬로 273')}`
+      `https://map.naver.com/p/search/${encodeURIComponent('서울특별시 성동구 뚝섬로 273')}`
     );
     expect(screen.queryByText('길찾기')).not.toBeInTheDocument();
   });
 
-  it('주소도 좌표도 없이 지도를 켜면 주소 미입력 안내를 보여 준다', () => {
+  it('하객 화면에서 장소명만 있고 주소와 좌표가 없으면 미완성 안내를 노출하지 않는다', () => {
     render(
       <PlacePreview
-        blockInfo={createBlock({ openMap: true, lng: 0, lat: 0, placeAddress: '' })}
+        blockInfo={createBlock({
+          openMap: true,
+          lng: 0,
+          lat: 0,
+          placeAddress: '',
+        })}
+        className="test-place"
+        isGuestPage
+      />
+    );
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByText('서울숲, 중앙광장')).toBeVisible();
+  });
+
+  it('장소명과 상세 위치를 보이는 텍스트로 읽을 수 있다', () => {
+    render(<PlacePreview blockInfo={createBlock()} className="test-place" />);
+    expect(screen.getByText('서울숲, 중앙광장')).toBeVisible();
+  });
+
+  it.each([
+    ['서울숲', ''],
+    ['', '중앙광장'],
+  ])(
+    '장소명/상세 중 하나만 있으면 쉼표 없이 표시한다',
+    (placeName, placeDetail) => {
+      render(
+        <PlacePreview
+          blockInfo={createBlock({ placeName, placeDetail })}
+          className="test-place"
+        />
+      );
+
+      expect(screen.getByText(placeName || placeDetail)).toBeVisible();
+      expect(screen.queryByText(/,/)).not.toBeInTheDocument();
+    }
+  );
+
+  it('편집기 미리보기에서는 주소 미입력과 주소만 입력된 경우를 구분해 안내한다', () => {
+    const { rerender } = render(
+      <PlacePreview
+        blockInfo={createBlock({
+          openMap: true,
+          lng: 0,
+          lat: 0,
+          placeAddress: '',
+        })}
         className="test-place"
       />
     );
-    expect(screen.getByRole('status')).toHaveTextContent('장소 주소가 아직 입력되지 않았어요');
-    expect(screen.queryByRole('link', { name: '지도에서 찾기' })).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '장소명만 입력되어 있어요'
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('주소를 입력해 검색');
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+
+    rerender(
+      <PlacePreview
+        blockInfo={createBlock({ openMap: true, lng: 0, lat: 0 })}
+        className="test-place"
+      />
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '지도에 표시할 위치가 정해지지 않았어요'
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '주소를 검색해 위치를 선택'
+    );
   });
 
-  it('장소명과 상세를 접근성 이름에서 구분해 읽는다', () => {
-    render(<PlacePreview blockInfo={createBlock()} className="test-place" />);
-    expect(screen.getByLabelText('서울숲, 중앙광장')).toBeInTheDocument();
+  it('지도를 끄면 주소가 있어도 지도 검색 링크를 자동으로 만들지 않는다', () => {
+    render(
+      <PlacePreview
+        blockInfo={createBlock({ openMap: false, openNavi: true })}
+        className="test-place"
+        isGuestPage
+      />
+    );
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('naver-map')).not.toBeInTheDocument();
+    expect(screen.queryByText('길찾기')).not.toBeInTheDocument();
   });
 
   it('does not render TEL when checkedPlaceTel is false by default', () => {
@@ -115,7 +215,10 @@ describe('PlacePreview', () => {
   it('renders TEL when checkedPlaceTel is true and placeTel is provided', () => {
     render(
       <PlacePreview
-        blockInfo={createBlock({ checkedPlaceTel: true, placeTel: '01012345678' })}
+        blockInfo={createBlock({
+          checkedPlaceTel: true,
+          placeTel: '01012345678',
+        })}
         className="test-place"
       />
     );
@@ -125,21 +228,26 @@ describe('PlacePreview', () => {
   it('하객 화면에서는 전화번호를 tel: 링크로 건다', () => {
     render(
       <PlacePreview
-        blockInfo={createBlock({ checkedPlaceTel: true, placeTel: '010-1234-5678' })}
+        blockInfo={createBlock({
+          checkedPlaceTel: true,
+          placeTel: '010-1234-5678',
+        })}
         className="test-place"
       />
     );
 
-    expect(screen.getByRole('link', { name: 'TEL. 010-1234-5678' })).toHaveAttribute(
-      'href',
-      'tel:01012345678'
-    );
+    expect(
+      screen.getByRole('link', { name: 'TEL. 010-1234-5678' })
+    ).toHaveAttribute('href', 'tel:01012345678');
   });
 
   it('편집기 캔버스에서는 전화번호를 링크로 만들지 않는다', () => {
     render(
       <PlacePreview
-        blockInfo={createBlock({ checkedPlaceTel: true, placeTel: '01012345678' })}
+        blockInfo={createBlock({
+          checkedPlaceTel: true,
+          placeTel: '01012345678',
+        })}
         className="test-place"
         enablePhoneLink={false}
       />
@@ -152,7 +260,10 @@ describe('PlacePreview', () => {
   it('전화번호를 숨긴 상태에서는 링크를 만들지 않는다', () => {
     render(
       <PlacePreview
-        blockInfo={createBlock({ checkedPlaceTel: true, placeTel: '01012345678' })}
+        blockInfo={createBlock({
+          checkedPlaceTel: true,
+          placeTel: '01012345678',
+        })}
         className="test-place"
         hideActions
       />
@@ -204,7 +315,9 @@ describe('PlacePreview', () => {
     );
 
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
-    expect(screen.getByTestId('naver-map')).toHaveTextContent('37.5402, 127.04');
+    expect(screen.getByTestId('naver-map')).toHaveTextContent(
+      '37.5402, 127.04'
+    );
     expect(screen.getByText('길찾기')).toBeInTheDocument();
   });
 
