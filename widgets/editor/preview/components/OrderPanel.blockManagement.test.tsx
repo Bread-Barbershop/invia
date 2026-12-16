@@ -184,6 +184,18 @@ describe('순서 패널 블록 관리', () => {
     expect(getBlockIds()).toEqual(['greeting-1', 'transportation-1']);
   });
 
+  it('맨 위 블록을 더 올리려 하면 옮길 수 없다고 알린다', () => {
+    act(() => useEditorStore.getState().selectedBlock('greeting-1'));
+    render(<OrderPanel />);
+
+    fireEvent.keyDown(window, { key: 'ArrowUp', altKey: true });
+
+    expect(getBlockIds()).toEqual(['greeting-1', 'transportation-1']);
+    expect(screen.getByTestId('order-announcement')).toHaveTextContent(
+      '이미 맨 위라 더 옮길 수 없어요.'
+    );
+  });
+
   it('포스터를 선택했을 때는 단축키로 복제하지 않는다', () => {
     act(() => useEditorStore.getState().selectedBlock('mainPoster'));
     render(<OrderPanel />);

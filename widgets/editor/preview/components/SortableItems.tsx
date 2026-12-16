@@ -106,9 +106,13 @@ const SortableItems = React.memo(
           >
             <GripVertical size={14} aria-hidden="true" />
           </span>
-          <BlockLabel component={blockInfo.component}>
-            <ItemContent contents={componentName?.contents} />
-          </BlockLabel>
+          {/* 그립 핸들(왼쪽)과 삭제 버튼(오른쪽)이 절대 위치라, 라벨이 그 아래로
+              파고들지 않도록 양쪽 여백을 비워 두고 긴 이름은 두 줄로 접는다. */}
+          <span className="block min-w-0 px-5 text-center leading-snug break-keep">
+            <BlockLabel component={blockInfo.component}>
+              <ItemContent contents={componentName?.contents} />
+            </BlockLabel>
+          </span>
           {!isDragging && onDeleteRequest && (
             <button
               type="button"
