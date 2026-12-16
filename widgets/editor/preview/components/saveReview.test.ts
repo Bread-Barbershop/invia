@@ -141,6 +141,142 @@ it('배경 이미지와 색상을 표지로 인정하고 비어 있는 인사말
   }
 });
 
+describe('장소 블록 저장 전 검토', () => {
+  const placeNotice = (blocks: Parameters<typeof collectSaveReview>[1]) =>
+    collectSaveReview(cover('표지'), [calendar, ...blocks], share).notices;
+
+  it('주소만 있고 지도를 켠 장소는 지도 표시가 안 되는 이유와 편집 대상을 알린다', () => {
+    const id = 'address-only-place';
+    const notices = placeNotice([
+      {
+        ...place,
+        id,
+        props: {
+          ...place.props,
+          openMap: true,
+          lng: 0,
+          lat: 0,
+        },
+      },
+    ]);
+
+    expect(notices).toEqual([
+      expect.objectContaining({
+        text: '지도에 표시할 위치가 정해지지 않았어요. 주소를 검색해 위치를 선택해 주세요.',
+        target: id,
+        action: '장소 편집',
+      }),
+    ]);
+  });
+
+  it('장소명만 있고 지도를 켠 블록은 주소와 위치를 한 번만 안내한다', () => {
+    const id = 'name-only-place';
+    const notices = placeNotice([
+      {
+        ...place,
+        id,
+        props: {
+          placeName: '서울숲',
+          placeAddress: '',
+          openMap: true,
+          lng: 0,
+          lat: 0,
+        },
+      },
+    ]);
+    const placeNotices = notices.filter(notice => notice.target === id);
+
+    expect(placeNotices).toEqual([
+      expect.objectContaining({
+        text: '행사장 주소가 없어요. 주소를 입력하고 검색해 위치를 선택해 주세요.',
+        target: id,
+        action: '장소 편집',
+      }),
+    ]);
+  });
+
+  it('지도 사용 여부와 관계없이 주소 누락을 해당 장소 블록으로 안내한다', () => {
+    const id = 'missing-address-place';
+    const notices = placeNotice([
+      {
+        ...place,
+        id,
+        props: { placeName: '서울숲', placeAddress: '', openMap: false },
+      },
+    ]);
+
+    expect(notices).toEqual([
+      expect.objectContaining({
+        text: '행사장 주소가 입력되지 않았어요. 장소 블록에서 주소를 추가해 주세요.',
+        target: id,
+        action: '주소 입력',
+      }),
+    ]);
+  });
+
+  it('좌표가 있어도 행사장 주소가 빠지면 주소 입력으로 연결한다', () => {
+    const id = 'mapped-without-address';
+    const notices = placeNotice([
+      {
+        ...place,
+        id,
+        props: {
+          placeName: '서울숲',
+          placeAddress: '',
+          openMap: true,
+          lng: 127.04,
+          lat: 37.54,
+        },
+      },
+    ]);
+
+    expect(notices).toEqual([
+      expect.objectContaining({
+        text: '행사장 주소가 입력되지 않았어요. 장소 블록에서 주소를 추가해 주세요.',
+        target: id,
+        action: '주소 입력',
+      }),
+    ]);
+  });
+
+  it('지도 사용을 끈 정상 블록과 주소·좌표가 있는 블록은 경고하지 않는다', () => {
+    expect(
+      placeNotice([
+        {
+          ...place,
+          props: { ...place.props, openMap: false, lng: 0, lat: 0 },
+        },
+        {
+          ...place,
+          id: 'mapped-place',
+          props: { ...place.props, openMap: true, lng: 127.04, lat: 37.54 },
+        },
+      ])
+    ).toEqual([]);
+  });
+
+  it('주소 누락 안내를 각 장소 블록으로 한 번씩 연결한다', () => {
+    const notices = placeNotice([
+      {
+        ...place,
+        id: 'place-one',
+        props: { placeName: '첫 장소', placeAddress: '', openMap: false },
+      },
+      {
+        ...place,
+        id: 'place-two',
+        props: { placeName: '둘 장소', placeAddress: '', openMap: false },
+      },
+    ]);
+
+    expect(
+      notices
+        .filter(notice => notice.action === '주소 입력')
+        .map(notice => notice.target)
+    ).toEqual(['place-one', 'place-two']);
+  });
+});
+
 it('검토는 캔버스를 그대로 두고, 적용 이후 저장된 이름과 날짜도 다시 비교한다', async () => {
   const canvas = new Canvas(document.createElement('canvas'), {
     width: 375,

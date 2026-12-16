@@ -18,13 +18,19 @@ const STATION_KEYWORD =
   /([가-힣A-Za-z0-9][가-힣A-Za-z0-9.\s]{0,24}?(?:역|정류장|터미널|Station|station))(?=\s|$|[(),·])/;
 
 export function safeNavigationUrl(input: unknown): string | null {
-  if (typeof input !== 'string' || input.trim().length === 0 || input.length > 2048) return null;
+  if (
+    typeof input !== 'string' ||
+    input.trim().length === 0 ||
+    input.length > 2048
+  )
+    return null;
   try {
     const url = new URL(input);
     if (
       url.protocol !== 'https:' ||
       !ALLOWED_HOSTS.includes(url.hostname.toLowerCase()) ||
-      (url.username || url.password)
+      url.username ||
+      url.password
     ) {
       return null;
     }
@@ -34,11 +40,8 @@ export function safeNavigationUrl(input: unknown): string | null {
   }
 }
 
-/**
- * 호스트가 내비게이션 링크를 직접 넣지 않아도, 하객이 하차 역·정류장을
- * 한 번에 지도에서 찾아볼 수 있도록 네이버 지도 검색 링크를 만듭니다.
- */
-export function buildStationMapSearchUrl(station: unknown): string | null {
+/** 하차 역·정류장 설명에서 검색 가능한 이름만 추출한다. */
+export function getStationMapSearchKeyword(station: unknown): string | null {
   if (typeof station !== 'string') return null;
   const value = station.trim();
   if (!value || value.length > 80) return null;
@@ -47,7 +50,11 @@ export function buildStationMapSearchUrl(station: unknown): string | null {
     .match(STATION_KEYWORD)?.[1]
     ?.replace(/\s+/g, ' ')
     .trim();
-  if (!keyword) return null;
+  return keyword || null;
+}
 
+export function buildStationMapSearchUrl(station: unknown): string | null {
+  const keyword = getStationMapSearchKeyword(station);
+  if (!keyword) return null;
   return `https://map.naver.com/p/search/${encodeURIComponent(keyword)}`;
 }
