@@ -55,8 +55,12 @@ function GuestInvitationView({
   openingDesign,
 }: GuestInvitationViewProps) {
   const allowLargeText = payload.bulkData.allowLargeText !== false;
-  const { largeText, toggleReadingMode, bodyRef } =
-    useReadingMode(allowLargeText);
+  // 공유 화면은 서버가 해시한 초대장 범위로 큰 글씨 선택을 기억한다.
+  // 범위가 없는 대시보드·초안 미리보기는 기억하지 않는다.
+  const { largeText, toggleReadingMode, bodyRef } = useReadingMode(
+    allowLargeText,
+    checklistStorageScope
+  );
   const rootRef = useRef<HTMLElement>(null);
   const preventZoom = payload.bulkData.isZoom;
   useEffect(() => {
