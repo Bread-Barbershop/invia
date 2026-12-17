@@ -148,8 +148,15 @@ function EditorDesktopNotice({
         <FooterPolicyLink className="text-text-secondary" />
 
         <div className="text-text-secondary">
-          © {new Date().getFullYear()}{' '}
-          <span className="font-semibold">Invia</span>. All rights reserved.
+          {/* 노드 경계에서 공백이 사라져 "© 2026Invia" 로 읽히지 않도록
+              화면용 문구는 숨기고 완전한 문장을 따로 준다. */}
+          <span aria-hidden="true">
+            © {new Date().getFullYear()}{' '}
+            <span className="font-semibold">Invia</span>. All rights reserved.
+          </span>
+          <span className="sr-only">
+            {`© ${new Date().getFullYear()} Invia. All rights reserved.`}
+          </span>
         </div>
       </footer>
     </div>

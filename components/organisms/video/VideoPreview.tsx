@@ -37,6 +37,48 @@ const ratioVariants = cva('', {
   },
 });
 
+interface ThumbnailVideoPlayerProps {
+  embedUrl: string;
+  thumbnail: string;
+}
+
+const ThumbnailVideoPlayer = ({
+  embedUrl,
+  thumbnail,
+}: ThumbnailVideoPlayerProps) => {
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  if (isPlaying) {
+    return (
+      <iframe
+        src={`${embedUrl}&autoplay=1&mute=1`}
+        className="absolute inset-0 w-full h-full border-0"
+        {...youtubeIframeSecurityProps}
+        title="동영상 플레이어"
+      />
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      className="absolute inset-0 w-full h-full cursor-pointer group"
+      onClick={() => setIsPlaying(true)}
+      title="동영상 재생하기"
+    >
+      <Image
+        src={thumbnail}
+        alt="동영상 썸네일"
+        fill
+        className="object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+      <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors">
+        <Play size={48} color={ThemeColor} />
+      </div>
+    </button>
+  );
+};
+
 export const VideoPreview = ({
   blockInfo,
   className,
@@ -52,7 +94,6 @@ export const VideoPreview = ({
     checkedSubTitle,
     subTitle,
   } = blockInfo.props;
-  const [isPlaying, setIsPlaying] = useState(false);
 
   const preview = useResolvedImageSources(image);
   const thumbnail = preview.length > 0 ? preview[0] : null;
@@ -99,32 +140,12 @@ export const VideoPreview = ({
               </p>
             </div>
           )
-        ) : isPlaying ? (
-          /* 4. 썸네일 사용함 + 재생 중 */
-          <iframe
-            src={embedUrl as string}
-            className="absolute inset-0 w-full h-full border-0"
-            {...youtubeIframeSecurityProps}
-            title="동영상 플레이어"
-          />
         ) : (
-          /* 5. 썸네일 사용함 + 재생 전 (썸네일 노출) */
-          <button
-            type="button"
-            className="absolute inset-0 w-full h-full cursor-pointer group"
-            onClick={() => setIsPlaying(true)}
-            title="동영상 재생하기"
-          >
-            <Image
-              src={thumbnail}
-              alt="동영상 썸네일"
-              fill
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors">
-              <Play size={48} color={ThemeColor} />
-            </div>
-          </button>
+          <ThumbnailVideoPlayer
+            key={JSON.stringify([videoUrl, thumbnail])}
+            embedUrl={embedUrl}
+            thumbnail={thumbnail}
+          />
         )}
       </div>
     </MiddlePreviewWrapper>
