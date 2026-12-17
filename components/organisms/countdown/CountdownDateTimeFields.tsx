@@ -39,6 +39,7 @@ const inputClassName =
   'h-10 w-full min-w-0 rounded-md border border-border-divider bg-bg-base px-2 text-sm text-text-primary focus:border-primary';
 
 function splitDateTime(value: string): CountdownDateTimeDraft {
+  if (parseStrictDate(value)) return { ...EMPTY_DRAFT, date: value };
   if (!isValidDateTimeLocal(value)) return EMPTY_DRAFT;
   const [date, time] = value.split('T');
   const [hour, minute] = time.split(':');
@@ -69,17 +70,22 @@ export function CountdownDateTimeFields({ value, draft, onChange }: Props) {
   const showDateError =
     !validDate &&
     (date.length >= 10 || (dateBlurred && !!date) || (!date && hasTimeInput));
-  const showTimeError = validDate && !(period && hour && minute);
+  const showTimeError =
+    validDate && hasTimeInput && !(period && hour && minute);
 
   function update(next: CountdownDateTimeDraft) {
     const hour24 = (Number(next.hour) % 12) + (next.period === '오후' ? 12 : 0);
     const combined = `${next.date}T${String(hour24).padStart(2, '0')}:${next.minute}`;
     const complete =
       !!next.hour && !!next.period && isValidDateTimeLocal(combined);
+    const dateOnly =
+      !next.period && !next.hour && !next.minute && parseStrictDate(next.date);
     onChange({
-      eventDateTime: complete ? combined : '',
+      eventDateTime: complete ? combined : dateOnly ? next.date : '',
       eventDateTimeDraft:
-        complete || !Object.values(next).some(Boolean) ? null : next,
+        complete || dateOnly || !Object.values(next).some(Boolean)
+          ? null
+          : next,
     });
   }
 
@@ -123,7 +129,7 @@ export function CountdownDateTimeFields({ value, draft, onChange }: Props) {
       </div>
       <fieldset className="w-full min-w-0">
         <legend className="mb-1 text-sm text-text-primary">
-          행사 시간 (한국 시간)
+          행사 시간 (선택, 한국 시간)
         </legend>
         <div className="grid grid-cols-3 gap-2">
           {timeSelectors.map(({ key, label, options }) => (
@@ -149,10 +155,9 @@ export function CountdownDateTimeFields({ value, draft, onChange }: Props) {
             시간을 선택해 주세요.
           </p>
         )}
-        {validDate && !(period && hour && minute) && (
+        {validDate && !hasTimeInput && (
           <p className="mt-1 text-xs text-text-secondary">
-            시간을 입력하지 않으면 하객 화면에는 남은 일수(D-day)만
-            표시됩니다.
+            시간을 입력하지 않으면 하객 화면에는 남은 일수(D-day)만 표시됩니다.
           </p>
         )}
       </fieldset>

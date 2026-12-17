@@ -7,7 +7,7 @@ import { MONTH_NAMES_EN } from '../constants/calendar';
 import { getFormattedTimeStr, parseCalendarClock } from '../utils/utils';
 
 import styles from './calendarCard.module.css';
-import { CalendarDayOffset } from './CalendarDayOffset';
+import { CalendarDayOffset, useCalendarDayOffset } from './CalendarDayOffset';
 
 import type { CalendarDayInfo } from '../types/calendar';
 
@@ -103,6 +103,8 @@ export function CalendarCard({
   showDday,
   monthGridLabel,
 }: Props) {
+  const offsetDays = useCalendarDayOffset(date, showDday);
+  const showOffset = showDday && offsetDays !== null && offsetDays >= 0;
   const selected = calendarDays.find(day => day.isTargetDate);
   if (!selected) return null;
   const target = selected.originalDate;
@@ -138,9 +140,9 @@ export function CalendarCard({
       selectedLabel={dayName}
     />
   );
-  const offset = showDday && (
+  const offset = showOffset && (
     <CalendarDayOffset
-      date={date}
+      days={offsetDays}
       eventName={eventName}
       language={language}
       expanded={template === 'calendarType9'}
@@ -172,7 +174,7 @@ export function CalendarCard({
             {englishMonth}
           </h3>
           {grid}
-          {showDday && (
+          {showOffset && (
             <footer>
               {offset}
               <span aria-hidden="true"> ♥</span>
@@ -196,7 +198,7 @@ export function CalendarCard({
             </span>
           </div>
           {grid}
-          {(showStringDate || showDday) && (
+          {(showStringDate || showOffset) && (
             <footer>
               {showStringDate && (
                 <span>
@@ -280,7 +282,7 @@ export function CalendarCard({
             {showStringDate && <p>{when}</p>}
           </header>
           {grid}
-          {showDday && <footer>{offset}</footer>}
+          {showOffset && <footer>{offset}</footer>}
         </>
       );
       break;

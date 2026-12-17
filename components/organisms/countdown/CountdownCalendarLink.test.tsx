@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 
@@ -7,7 +7,11 @@ import { countdownSchema } from './Countdown.schema';
 
 import type { EditorBlock } from '@/shared/types/block';
 
-jest.mock('@/shared/data/registry/registry', () => ({ blockRegistry: {} }));
+jest.mock('@/shared/data/registry/registry', () => ({
+  blockRegistry: {
+    countdown: jest.requireActual('./Countdown.schema').countdownSchema,
+  },
+}));
 
 const calendarBlock: EditorBlock<'calendar'> = {
   id: 'calendar-1',
@@ -57,23 +61,30 @@ function Editor() {
 function savedCountdown() {
   return useEditorStore
     .getState()
-    .block.find(block => block.component === 'countdown') as EditorBlock<'countdown'>;
+    .block.find(
+      block => block.component === 'countdown'
+    ) as EditorBlock<'countdown'>;
 }
 
 describe('D-Day 행사 일시와 달력 예식 일시 연동', () => {
   beforeEach(() => useEditorStore.getState().reset());
 
   it('달력에 예식 일시가 있으면 D-Day 기본값으로 채운다', () => {
-    useEditorStore.getState().setBlock([calendarBlock, countdownBlock()]);
+    useEditorStore.getState().setBlock([calendarBlock]);
+    useEditorStore.getState().addBlock('wedding', 'countdown', 'countdown-1');
     render(<Editor />);
 
     expect(screen.getByLabelText('행사 날짜')).toHaveValue('2026-12-17');
-    expect(screen.getByRole('combobox', { name: '오전/오후' })).toHaveTextContent('오후');
-    expect(screen.getByRole('combobox', { name: '시' })).toHaveTextContent('1시');
+    expect(
+      screen.getByRole('combobox', { name: '오전/오후' })
+    ).toHaveTextContent('오후');
+    expect(screen.getByRole('combobox', { name: '시' })).toHaveTextContent(
+      '1시'
+    );
     expect(savedCountdown().props.eventDateTime).toBe('2026-12-17T13:00');
   });
 
-  it('사용자가 이미 입력한 값은 덮어쓰지 않고 차이를 알려 준다', () => {
+  it('이미 입력한 값은 유지하고 편집기에 불일치 안내를 중복 표시하지 않는다', () => {
     useEditorStore.getState().setBlock([
       calendarBlock,
       countdownBlock({
@@ -91,16 +102,19 @@ describe('D-Day 행사 일시와 달력 예식 일시 연동', () => {
 
     expect(screen.getByLabelText('행사 날짜')).toHaveValue('2026-12-18');
     expect(savedCountdown().props.eventDateTime).toBe('2026-12-18T10:00');
-    expect(
-      screen.getByText(/달력의 예식 일시\(2026-12-17 오후 1:00\)와 D-Day 일시가 다릅니다/)
-    ).toBeInTheDocument();
+    expect(screen.queryByText(/D-Day 일시가 다릅니다/)).toBeNull();
   });
 
   it('날짜만 입력해 둔 상태도 사용자 입력으로 보고 자동 채움하지 않는다', () => {
     useEditorStore.getState().setBlock([
       calendarBlock,
       countdownBlock({
-        eventDateTimeDraft: { date: '2026-12-20', period: '', hour: '', minute: '' },
+        eventDateTimeDraft: {
+          date: '2026-12-20',
+          period: '',
+          hour: '',
+          minute: '',
+        },
       }),
     ]);
 
@@ -110,10 +124,48 @@ describe('D-Day 행사 일시와 달력 예식 일시 연동', () => {
     expect(savedCountdown().props.eventDateTime).toBe('');
   });
 
+  it('D-Day 날짜를 지우고 다시 열어도 입력한 대로 유지한다', () => {
+    const store = useEditorStore.getState();
+    store.setBlock([calendarBlock]);
+    store.addBlock('wedding', 'countdown', 'countdown-1');
+    const editor = render(<Editor />);
+    fireEvent.change(screen.getByLabelText('행사 날짜'), {
+      target: { value: '' },
+    });
+    expect(savedCountdown().props.eventDateTime).toBe('');
+    editor.unmount();
+    render(<Editor />);
+    expect(screen.getByLabelText('행사 날짜')).toHaveValue('');
+  });
+
+  it('달력에 시간이 없으면 날짜만 복사하고 새 블록에 지정한 날짜를 존중한다', () => {
+    const store = useEditorStore.getState();
+    store.setBlock([
+      { ...calendarBlock, props: { ...calendarBlock.props, time: '' } },
+    ]);
+    store.addBlock('wedding', 'countdown', 'first');
+    expect(savedCountdown().props.eventDateTime).toBe('2026-12-17');
+    store.deleteBlock('first');
+    store.addBlock('wedding', 'countdown', 'second', {
+      eventDateTime: '2026-12-22',
+    });
+    expect(savedCountdown().props.eventDateTime).toBe('2026-12-22');
+  });
+
+  it('달력이 여러 개면 임의로 선택하지 않는다', () => {
+    const store = useEditorStore.getState();
+    store.setBlock([calendarBlock, { ...calendarBlock, id: 'second' }]);
+    store.addBlock('wedding', 'countdown', 'new');
+    expect(savedCountdown().props.eventDateTime).toBe('');
+  });
+
   it('달력에 날짜가 없으면 D-Day 를 비워 둔다', () => {
     useEditorStore
       .getState()
-      .setBlock([{ ...calendarBlock, props: { ...calendarBlock.props, date: '' } }, countdownBlock()]);
+      .setBlock([
+        { ...calendarBlock, props: { ...calendarBlock.props, date: '' } },
+      ]);
+    useEditorStore.getState().addBlock('wedding', 'countdown', 'new');
 
     render(<Editor />);
 

@@ -1,8 +1,12 @@
 import { hasGuestBlockContent } from '@/app/guest/[id]/components/hasGuestBlockContent';
-import { parseCalendarClock } from '@/components/organisms/calendar/utils/utils';
 import { hasPlaceCoordinates } from '@/components/organisms/place/placeCoordinates';
 import { getBlockDisplayName } from '@/shared/utils/blockManagement';
+import {
+  getCountdownEventDateTime,
+  parseCalendarClock,
+} from '@/shared/utils/eventDateTime';
 import { eventShareFallback } from '@/shared/utils/invitationTitle';
+import { isJsonRecord } from '@/shared/utils/json';
 import { readShareTitleInputs } from '@/shared/utils/shareUrlDefaults';
 import { canvasHasPosterContent } from '@/widgets/mainPoster/utils/posterContent';
 import { posterFieldForText } from '@/widgets/mainPoster/utils/posterReviewFields';
@@ -160,16 +164,33 @@ export function collectSaveReview(
   const couples = ofType('coupleIntroduction');
   const dates = new Set<string>();
   const times = new Set<string>();
+  const scheduleLabels: string[] = [];
 
-  for (const { component, props } of schedule) {
+  for (const { component, id, props } of schedule) {
+    const draft = props.eventDateTimeDraft;
+    if (
+      component === 'countdown' &&
+      isJsonRecord(draft) &&
+      (draft.period || draft.hour || draft.minute) &&
+      !(draft.period && draft.hour && draft.minute)
+    ) {
+      notices.push({
+        text: 'D-Day 시간 입력이 끝나지 않았어요. 시간을 모두 선택하거나 비워 주세요.',
+        target: id,
+        action: 'D-Day 확인',
+      });
+    }
     const [date, time] =
       component === 'calendar'
         ? [clean(props.date), clean(props.time)]
-        : clean(props.eventDateTime).split('T');
+        : getCountdownEventDateTime(props).split('T');
     if (!date || !parseEventDate(date)) continue;
     dates.add(date);
     const clock = parseCalendarClock(time);
-    if (clock) times.add(pad(clock.hour) + ':' + pad(clock.minute));
+    const clockText = clock ? pad(clock.hour) + ':' + pad(clock.minute) : '';
+    if (clockText) times.add(clockText);
+    const label = component === 'calendar' ? '달력' : 'D-Day';
+    scheduleLabels.push([label, date, clockText].filter(Boolean).join(' '));
   }
 
   const single = (values: Set<string>, label: string, group: Block[]) => {
@@ -191,8 +212,23 @@ export function collectSaveReview(
       label,
       group
     );
-  const date = parseEventDate(single(dates, '날짜', schedule));
-  const clock = single(times, '시간', schedule);
+  const countdown = schedule.find(block => block.component === 'countdown');
+  const calendar = schedule.find(block => block.component === 'calendar');
+  const mismatch = dates.size > 1 || times.size > 1;
+  const comparePair = Boolean(
+    calendar && countdown && schedule.length === 2 && mismatch
+  );
+  if (comparePair) {
+    notices.push({
+      text: '달력과 D-Day의 일정이 달라요. ' + scheduleLabels.join(' / '),
+      target: countdown?.id,
+      action: 'D-Day 확인',
+    });
+  }
+  const date = parseEventDate(
+    comparePair ? '' : single(dates, '날짜', schedule)
+  );
+  const clock = comparePair ? '' : single(times, '시간', schedule);
   const groom = field(couples, 'groom', '신랑 이름');
   const bride = field(couples, 'bride', '신부 이름');
   const place = field(places, 'placeName', '장소');

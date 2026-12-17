@@ -9,7 +9,10 @@ import { isDarkInvitationBackground } from '@/shared/utils/invitationBackgroundC
 
 import { MiddlePreviewWrapper } from '../wrapper/MiddlePreviewWrapper';
 
-import { getCalendarMessageHtml } from './calendarMessage';
+import {
+  getCalendarMessageHtml,
+  getCalendarTodayMessage,
+} from './calendarMessage';
 import styles from './calendarPreview.module.css';
 import { CalendarTemplates, DDayCountdown } from './components';
 import { CalendarCard } from './components/CalendarCard';
@@ -157,9 +160,9 @@ export function CalendarPreview({
               date={date}
               time={time}
               showCountdown={showDday}
-              seoulTime={Boolean(cardType)}
               isDefaultMessage={!hasSavedMessage}
               messageHtml={getCalendarMessageHtml(blockInfo)}
+              todayMessage={getCalendarTodayMessage(blockInfo.type)}
             />
           )}
         </>

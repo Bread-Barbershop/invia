@@ -131,59 +131,62 @@ describe('초대장 설정', () => {
     });
   });
 
-  it('자동으로 표시하는 날짜는 개인정보 설정을 바꾼 뒤에도 일정 변경을 따른다', () => {
-    const countdown: EditorBlock<'countdown'> = {
-      id: 'countdown-1',
-      component: 'countdown',
-      type: 'wedding',
-      props: {
-        title: countdownSchema.fields.title.default,
-        eventDateTime: '2027-05-15T13:00',
-        onDayMessage: countdownSchema.fields.onDayMessage.default,
-        afterMessage: countdownSchema.fields.afterMessage.default,
-      },
-    };
-    useEditorStore.setState({
-      invitationPrivacy: undefined,
-      block: [countdown],
-    });
-    render(<InvitationSettingsButton />);
-    fireEvent.click(screen.getByRole('button', { name: '초대장 설정' }));
-    const privacy = screen.getByRole('switch', {
-      name: '일정이 끝나면 개인정보 가리기',
-    });
-    expect(privacy).not.toBeChecked();
-
-    fireEvent.click(privacy);
-    expect(
-      screen.getByRole('button', { name: '일정이 끝나는 날' })
-    ).toHaveAccessibleDescription('2027년 5월 15일');
-    fireEvent.click(screen.getByRole('switch', { name: '전화번호' }));
-    fireEvent.click(screen.getByRole('button', { name: '적용' }));
-    expect(useEditorStore.getState().invitationPrivacy).toEqual({
-      enabled: true,
-      eventDate: '',
-      fields: INVITATION_PRIVACY_FIELDS.map(({ key }) => key).filter(
-        key => key !== 'phone'
-      ),
-    });
-
-    useEditorStore.setState({
-      block: [
-        {
-          ...countdown,
-          props: { ...countdown.props, eventDateTime: '2027-05-16T13:00' },
+  it.each(['2027-05-15T13:00', '2027-05-15'])(
+    'D-Day %s의 날짜는 개인정보 설정을 바꾼 뒤에도 일정 변경을 따른다',
+    eventDateTime => {
+      const countdown: EditorBlock<'countdown'> = {
+        id: 'countdown-1',
+        component: 'countdown',
+        type: 'wedding',
+        props: {
+          title: countdownSchema.fields.title.default,
+          eventDateTime,
+          onDayMessage: countdownSchema.fields.onDayMessage.default,
+          afterMessage: countdownSchema.fields.afterMessage.default,
         },
-      ],
-    });
-    fireEvent.click(screen.getByRole('button', { name: '초대장 설정' }));
-    fireEvent.click(
-      screen.getByRole('button', { name: '가릴 정보 옵션 펼치기' })
-    );
-    expect(
-      screen.getByRole('button', { name: '일정이 끝나는 날' })
-    ).toHaveAccessibleDescription('2027년 5월 16일');
-  });
+      };
+      useEditorStore.setState({
+        invitationPrivacy: undefined,
+        block: [countdown],
+      });
+      render(<InvitationSettingsButton />);
+      fireEvent.click(screen.getByRole('button', { name: '초대장 설정' }));
+      const privacy = screen.getByRole('switch', {
+        name: '일정이 끝나면 개인정보 가리기',
+      });
+      expect(privacy).not.toBeChecked();
+
+      fireEvent.click(privacy);
+      expect(
+        screen.getByRole('button', { name: '일정이 끝나는 날' })
+      ).toHaveAccessibleDescription('2027년 5월 15일');
+      fireEvent.click(screen.getByRole('switch', { name: '전화번호' }));
+      fireEvent.click(screen.getByRole('button', { name: '적용' }));
+      expect(useEditorStore.getState().invitationPrivacy).toEqual({
+        enabled: true,
+        eventDate: '',
+        fields: INVITATION_PRIVACY_FIELDS.map(({ key }) => key).filter(
+          key => key !== 'phone'
+        ),
+      });
+
+      useEditorStore.setState({
+        block: [
+          {
+            ...countdown,
+            props: { ...countdown.props, eventDateTime: '2027-05-16T13:00' },
+          },
+        ],
+      });
+      fireEvent.click(screen.getByRole('button', { name: '초대장 설정' }));
+      fireEvent.click(
+        screen.getByRole('button', { name: '가릴 정보 옵션 펼치기' })
+      );
+      expect(
+        screen.getByRole('button', { name: '일정이 끝나는 날' })
+      ).toHaveAccessibleDescription('2027년 5월 16일');
+    }
+  );
 
   it('스페이스 키로 스위치를 전환한 뒤 취소하면 변경을 버리고 버튼으로 돌아간다', async () => {
     const user = userEvent.setup();

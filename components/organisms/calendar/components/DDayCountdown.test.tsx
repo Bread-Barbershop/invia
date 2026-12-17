@@ -18,7 +18,7 @@ describe('일정 카운트다운', () => {
   });
 
   it('이미 종료된 일정은 카운트다운과 남은 일수 대신 종료 문구만 표시한다', () => {
-    jest.setSystemTime(new Date(2028, 2, 1));
+    jest.setSystemTime(new Date('2028-03-01T00:00:00+09:00'));
     render(
       <DDayCountdown
         date="2028-02-29"
@@ -30,7 +30,10 @@ describe('일정 카운트다운', () => {
     );
     advance();
 
-    expect(screen.getByText('종료된 일정이에요')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('group', { name: '디데이 카운트다운' })
+    ).toBeNull();
+    expect(screen.queryByText('종료된 일정이에요')).toBeNull();
     expect(screen.queryByText('DAYS')).not.toBeInTheDocument();
     expect(screen.queryByText(/남았습니다/)).not.toBeInTheDocument();
   });
@@ -42,34 +45,42 @@ describe('일정 카운트다운', () => {
     ['1:00 PM', 13],
     [undefined, 12],
     ['25:61', 12],
-  ])('%s 시간이 되는 순간 열린 화면에서도 종료 문구로 바뀐다', (time, hour) => {
-    const target = new Date(2028, 1, 29, hour);
-    jest.setSystemTime(target.getTime() - 500);
-    render(
-      <DDayCountdown
-        date="2028-02-29"
-        time={time}
-        showCountdown
-        isDefaultMessage
-        messageHtml="<p>(D-Day)일 남았습니다.</p>"
-      />
-    );
-    advance();
+  ])(
+    '%s 시작 시각이 되면 숫자가 사라지고 당일 안내가 유지된다',
+    (time, hour) => {
+      const target = new Date(
+        Date.parse('2028-02-29T00:00:00+09:00') + hour * 3600000
+      );
+      jest.setSystemTime(target.getTime() - 500);
+      render(
+        <DDayCountdown
+          date="2028-02-29"
+          time={time}
+          showCountdown
+          isDefaultMessage
+          messageHtml="<p>(D-Day)일 남았습니다.</p>"
+        />
+      );
+      advance();
 
-    expect(screen.getByText('DAYS')).toBeInTheDocument();
-    expect(
-      screen.getByText(`${hour === 0 ? 1 : 0}일 남았습니다.`)
-    ).toBeInTheDocument();
+      expect(screen.getByText('DAYS')).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          hour === 0 ? '1일 남았습니다.' : '기다려온 오늘이 왔어요'
+        )
+      ).toBeVisible();
 
-    advance(500);
+      advance(500);
 
-    expect(screen.getByText('종료된 일정이에요')).toBeInTheDocument();
-    expect(screen.queryByText('DAYS')).not.toBeInTheDocument();
-    expect(screen.queryByText(/남았습니다/)).not.toBeInTheDocument();
-  });
+      expect(screen.getByText('기다려온 오늘이 왔어요')).toBeVisible();
+      expect(screen.queryByText('종료된 일정이에요')).toBeNull();
+      expect(screen.queryByText('DAYS')).not.toBeInTheDocument();
+      expect(screen.queryByText(/남았습니다/)).not.toBeInTheDocument();
+    }
+  );
 
   it('열린 화면에서 자정이 지나면 디데이 문구의 남은 날짜를 갱신한다', () => {
-    jest.setSystemTime(new Date(2028, 1, 28, 23, 59, 59));
+    jest.setSystemTime(new Date('2028-02-28T23:59:59+09:00'));
     render(
       <DDayCountdown
         date="2028-02-29"
@@ -84,14 +95,15 @@ describe('일정 카운트다운', () => {
 
     advance(1000);
 
-    expect(screen.getByText('0일이 남았습니다.')).toBeInTheDocument();
+    expect(screen.getByText('기다려온 오늘이 왔어요')).toBeVisible();
+    expect(screen.queryByText(/남았습니다/)).toBeNull();
     expect(screen.getByText('DAYS')).toBeInTheDocument();
   });
 
-  it('DAYS 세그먼트와 (D-Day) 문구가 같은 달력일을 쓴다', () => {
+  it('남은 22시간 30분과 D-1을 구분한다', () => {
     // 예식 2026-12-17 13:00, 현재 2026-12-16 14:30.
     // 남은 시간은 22시간 30분이지만 달력일은 1일이다.
-    jest.setSystemTime(new Date(2026, 11, 16, 14, 30));
+    jest.setSystemTime(new Date('2026-12-16T14:30:00+09:00'));
     render(
       <DDayCountdown
         date="2026-12-17"
@@ -104,15 +116,136 @@ describe('일정 카운트다운', () => {
     advance();
 
     const countdown = screen.getByRole('group', { name: '디데이 카운트다운' });
-    expect(within(countdown).getByText('01')).toBeInTheDocument();
+    expect(within(countdown).queryByText('01')).toBeNull();
     expect(within(countdown).getByText('22')).toBeInTheDocument();
     expect(within(countdown).getByText('30')).toBeInTheDocument();
-    // 같은 블록의 문구도 같은 일수를 읽어야 한다(예전에는 DAYS 00 / 문구 1일).
     expect(screen.getByText('1일이 남았습니다.')).toBeInTheDocument();
   });
 
+  it.each([
+    ['09:00:00', 'DAYS00HOUR04MIN00SEC00'],
+    ['12:59:59', 'DAYS00HOUR00MIN00SEC01'],
+    ['13:00:00', null],
+    ['13:01:00', null],
+  ])('오후 1시 예식 당일 %s의 달력 표시를 검증한다', (at, timer) => {
+    jest.setSystemTime(new Date('2026-12-17T' + at + '+09:00'));
+    render(
+      <DDayCountdown
+        date="2026-12-17"
+        time="오후 01:00"
+        showCountdown
+        isDefaultMessage
+        messageHtml="<p>(D-Day)일이 남았습니다.</p>"
+      />
+    );
+    advance();
+    expect(screen.getByText('기다려온 오늘이 왔어요')).toBeVisible();
+    expect(screen.queryByText('종료된 일정이에요')).toBeNull();
+    expect(screen.queryByText(/남았습니다/)).toBeNull();
+    if (timer) {
+      expect(screen.getByRole('group')).toHaveTextContent(timer);
+    } else {
+      expect(screen.queryByText('DAYS')).toBeNull();
+    }
+  });
+
+  it('예식이 시작된 뒤 열어 둔 달력도 다음 날 한국 자정에 카운트다운 그룹을 숨긴다', () => {
+    jest.setSystemTime(new Date('2026-12-17T13:01:00+09:00'));
+    render(
+      <DDayCountdown
+        date="2026-12-17"
+        time="오후 01:00"
+        showCountdown
+        isDefaultMessage
+        messageHtml="<p>(D-Day)일이 남았습니다.</p>"
+      />
+    );
+    advance();
+    const midnight = Date.parse('2026-12-18T00:00:00+09:00');
+    advance(midnight - Date.now() - 1);
+    expect(screen.getByText('기다려온 오늘이 왔어요')).toBeVisible();
+    expect(
+      screen.getByRole('group', { name: '디데이 카운트다운' })
+    ).toBeVisible();
+    advance(1);
+    expect(
+      screen.queryByRole('group', { name: '디데이 카운트다운' })
+    ).toBeNull();
+    expect(screen.queryByText('기다려온 오늘이 왔어요')).toBeNull();
+    expect(screen.queryByText('종료된 일정이에요')).toBeNull();
+    expect(screen.queryByText('DAYS')).toBeNull();
+  });
+
+  it('행사 당일에는 전달받은 카테고리 문구를 사용한다', () => {
+    jest.setSystemTime(new Date('2026-12-17T09:00:00+09:00'));
+    render(
+      <DDayCountdown
+        date="2026-12-17"
+        time="오후 01:00"
+        showCountdown
+        isDefaultMessage
+        todayMessage="오늘, 저희 결혼합니다"
+        messageHtml="<p>(D-Day)일이 남았습니다.</p>"
+      />
+    );
+    advance();
+
+    expect(screen.getByText('오늘, 저희 결혼합니다')).toBeVisible();
+    expect(screen.getByText('DAYS')).toBeInTheDocument();
+    expect(screen.queryByText(/남았습니다/)).toBeNull();
+  });
+
+  it('행사 당일부터 토큰 문구를 숨기고 일반 문구는 유지한다', () => {
+    jest.setSystemTime(new Date('2026-12-17T09:00:00+09:00'));
+    const { rerender } = render(
+      <DDayCountdown
+        date="2026-12-17"
+        time="오후 01:00"
+        showCountdown
+        isDefaultMessage={false}
+        messageHtml="<p>함께해 주세요 · (D-Day)일</p>"
+      />
+    );
+    advance();
+
+    expect(
+      screen.getByRole('group', { name: '디데이 카운트다운' })
+    ).toBeVisible();
+    expect(screen.queryByText(/함께해 주세요/)).toBeNull();
+
+    rerender(
+      <DDayCountdown
+        date="2026-12-17"
+        time="오후 01:00"
+        showCountdown
+        isDefaultMessage={false}
+        messageHtml="<p>다음 만남도 기다릴게요</p>"
+      />
+    );
+    expect(screen.getByText('다음 만남도 기다릴게요')).toBeVisible();
+  });
+
+  it('카운트다운을 끈 직접 문구의 D-Day 토큰은 기존처럼 날짜 수로 바꾼다', () => {
+    jest.setSystemTime(new Date('2026-12-18T09:00:00+09:00'));
+    render(
+      <DDayCountdown
+        date="2026-12-17"
+        time="오후 01:00"
+        showCountdown={false}
+        isDefaultMessage={false}
+        messageHtml="<p>다음 만남까지 (D-Day)일</p>"
+      />
+    );
+    advance();
+
+    expect(screen.getByText('다음 만남까지 0일')).toBeVisible();
+    expect(
+      screen.queryByRole('group', { name: '디데이 카운트다운' })
+    ).toBeNull();
+  });
+
   it('화면 낭독기에는 카운트다운 숫자 한 벌만 문장으로 읽힌다', () => {
-    jest.setSystemTime(new Date(2026, 11, 16, 14, 30));
+    jest.setSystemTime(new Date('2026-12-16T14:30:00+09:00'));
     render(
       <DDayCountdown
         date="2026-12-17"
@@ -127,11 +260,11 @@ describe('일정 카운트다운', () => {
     const countdown = screen.getByRole('group', { name: '디데이 카운트다운' });
     const summaries = within(countdown).getAllByText(/디데이 남은 시간/);
     expect(summaries).toHaveLength(1);
-    expect(summaries[0]).toHaveTextContent('디데이 남은 시간: 1일 22시간 30분');
+    expect(summaries[0]).toHaveTextContent('디데이 남은 시간: 0일 22시간 30분');
 
     // 화면에 보이는 숫자 그리드는 접근성 트리에서 한 번만 읽히도록 숨긴다.
     const hiddenDigits = countdown.querySelector('[aria-hidden="true"]');
     expect(hiddenDigits).not.toBeNull();
-    expect(hiddenDigits).toHaveTextContent('DAYS01HOUR22MIN30SEC');
+    expect(hiddenDigits).toHaveTextContent('DAYS00HOUR22MIN30SEC');
   });
 });
