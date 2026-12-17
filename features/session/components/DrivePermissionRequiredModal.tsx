@@ -79,7 +79,7 @@ function DrivePermissionRequiredModal({
   return createPortal(
     <div
       ref={modalRef}
-      className={`fixed inset-0 z-9999 flex items-center justify-center transition-opacity duration-200 ${
+      className={`fixed inset-0 z-[45000] flex items-center justify-center transition-opacity duration-200 ${
         isClosing ? 'opacity-0' : 'animate-[fade-in_180ms_ease-out] opacity-100'
       }`}
       {...backdropDismiss}
