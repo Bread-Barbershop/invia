@@ -34,6 +34,8 @@ export async function prepareTemplateEditorData(
   templateId: string
 ): Promise<SavedData> {
   const prepared = await createInvitationTemplate(templateId);
+  // 표지 문구는 저장 전 검토에서 사용자가 선택한 경우에만 본문과 맞춘다.
+  // 생성 시점 본문은 템플릿 기본값이라 여기서 맞추면 이후 사용자 입력과 다시 어긋난다.
   return {
     blocks: prepared.blocks as PersistedEditorBlock[],
     bulkData: {

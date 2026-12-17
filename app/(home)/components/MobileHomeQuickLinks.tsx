@@ -19,9 +19,6 @@ export default function MobileHomeQuickLinks() {
     >
       {/* 모바일 홈에는 푸터가 없어, 둘러보기 묶음에 문서 구조상 제목을 준다. */}
       <h2 className="sr-only">인비아 둘러보기</h2>
-      <Link href="/wedding" className={LINK_CLASS}>
-        모바일 청첩장
-      </Link>
       <Link
         href="/gallery"
         className={LINK_CLASS}

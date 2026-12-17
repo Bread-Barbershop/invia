@@ -13,7 +13,7 @@ import { getCalendarMessageHtml } from './calendarMessage';
 import styles from './calendarPreview.module.css';
 import { CalendarTemplates, DDayCountdown } from './components';
 import { CalendarCard } from './components/CalendarCard';
-import { KOR_DAYS } from './constants/calendar';
+import { getCalendarTitleDefaults, KOR_DAYS } from './constants/calendar';
 import { useCalendarData } from './hooks/useCalendarData';
 
 import type { CSSProperties } from 'react';
@@ -49,9 +49,8 @@ export function CalendarPreview({
   const cardType = isCalendarCardType(template) ? template : undefined;
   const largeText = useInvitationStyleContext()?.largeText === true;
   const language = requestedLanguage ?? (cardType ? 'ko' : 'en');
-  const defaultTitle = blockInfo.type === 'wedding' ? '예식 일시' : '행사일시';
-  const defaultSubTitle =
-    blockInfo.type === 'wedding' ? 'THE WEDDING CEREMONY' : 'Date & Time';
+  const { title: defaultTitle, subTitle: defaultSubTitle } =
+    getCalendarTitleDefaults(blockInfo.type);
 
   const {
     currentYear,

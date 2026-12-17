@@ -4,18 +4,12 @@ import {
   SHOWCASE_CATEGORY_LABELS,
   SHOWCASE_INVITATIONS,
 } from '@/shared/data/showcaseInvitations';
-import type { InvitationType } from '@/shared/types/block';
 
-const CATEGORY_ORDER: Exclude<InvitationType, 'etc'>[] = [
-  'wedding',
-  'birthday',
-  'seminar',
-  'firstBirthday',
-  'bridalShower',
-  'homeParty',
-  'exhibition',
-  'yearEnd',
-];
+import { GALLERY_CATEGORIES, type GalleryCategoryValue } from './galleryCategories';
+
+const CATEGORY_ORDER: GalleryCategoryValue[] = GALLERY_CATEGORIES.flatMap(
+  ({ value }) => (value === 'all' ? [] : [value])
+);
 
 /**
  * 갤러리 카드 아래에 붙는 템플릿 이름 목록.
@@ -24,12 +18,17 @@ const CATEGORY_ORDER: Exclude<InvitationType, 'etc'>[] = [
  * 검색로봇과 화면 낭독기에는 디자인 이름과 `/showcase/*` 주소가 보이지 않았다.
  * 이 목록을 서버에서 그려 초기 HTML에 템플릿 이름·설명·상세 링크를 남긴다.
  */
-export default function GalleryTemplateIndex() {
-  const groups = CATEGORY_ORDER.map(type => ({
+export default function GalleryTemplateIndex({
+  category,
+}: {
+  category?: GalleryCategoryValue;
+}) {
+  const categories = category ? [category] : CATEGORY_ORDER;
+  const groups = categories.map(type => ({
     type,
     label: SHOWCASE_CATEGORY_LABELS[type],
     designs: SHOWCASE_INVITATIONS.filter(design => design.type === type),
-  })).filter(group => group.designs.length > 0);
+  }));
 
   return (
     <section

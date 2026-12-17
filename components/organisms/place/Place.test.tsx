@@ -23,20 +23,27 @@ jest.mock('@/components/molecules/selector', () => ({
   Selector: () => <div data-testid="selector" />,
 }));
 
-jest.mock('react-daum-postcode', () =>
-  function MockPostcode({ defaultQuery, onComplete }: {
-    defaultQuery: string;
-    onComplete: Dispatch<{ address: string }>;
-  }) {
-    return (
-      <>
-        <input aria-label="우편번호 검색어" defaultValue={defaultQuery} />
-        <button onClick={() => onComplete({ address: '서울 성동구 성수이로 10' })}>
-          주소 선택
-        </button>
-      </>
-    );
-  }
+jest.mock(
+  'react-daum-postcode',
+  () =>
+    function MockPostcode({
+      defaultQuery,
+      onComplete,
+    }: {
+      defaultQuery: string;
+      onComplete: Dispatch<{ address: string }>;
+    }) {
+      return (
+        <>
+          <input aria-label="우편번호 검색어" defaultValue={defaultQuery} />
+          <button
+            onClick={() => onComplete({ address: '서울 성동구 성수이로 10' })}
+          >
+            주소 선택
+          </button>
+        </>
+      );
+    }
 );
 
 jest.mock('./PlaceMap', () => ({
@@ -105,27 +112,55 @@ describe('Place', () => {
     },
   });
 
-  it.each(['엔터', '검색 버튼'])('%s로 입력한 한글 검색어 전체를 전달한다', async method => {
-    const user = userEvent.setup();
-    render(<Place blockInfo={createBlock()} id="place-block-1" />);
-    const input = screen.getByRole('textbox', { name: '주소' });
-    await user.type(input, '성수이로');
+  it.each(['엔터', '검색 버튼'])(
+    '%s로 입력한 한글 검색어 전체를 전달한다',
+    async method => {
+      const user = userEvent.setup();
+      render(<Place blockInfo={createBlock()} id="place-block-1" />);
+      const input = screen.getByRole('textbox', { name: '주소' });
+      await user.type(input, '성수이로');
 
-    expect(screen.queryByLabelText('우편번호 검색어')).not.toBeInTheDocument();
-    if (method === '엔터') await user.keyboard('{Enter}');
-    else await user.click(screen.getByRole('button', { name: '주소 검색' }));
+      expect(
+        screen.queryByLabelText('우편번호 검색어')
+      ).not.toBeInTheDocument();
+      if (method === '엔터') await user.keyboard('{Enter}');
+      else await user.click(screen.getByRole('button', { name: '주소 검색' }));
 
-    expect(screen.getByLabelText('우편번호 검색어')).toHaveValue('성수이로');
-    expect(mockUpdateBlock).not.toHaveBeenCalled();
-  });
+      expect(screen.getByLabelText('우편번호 검색어')).toHaveValue('성수이로');
+      expect(mockUpdateBlock).not.toHaveBeenCalled();
+    }
+  );
 
   it('한글 조합을 확정하는 엔터로는 검색을 시작하지 않는다', () => {
     render(<Place blockInfo={createBlock()} id="place-block-1" />);
     const input = screen.getByRole('textbox', { name: '주소' });
 
-    expect(fireEvent.keyDown(input, { key: 'Enter', isComposing: true })).toBe(false);
-    expect(fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 })).toBe(false);
+    expect(fireEvent.keyDown(input, { key: 'Enter', isComposing: true })).toBe(
+      false
+    );
+    expect(fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 })).toBe(
+      false
+    );
     expect(screen.queryByLabelText('우편번호 검색어')).not.toBeInTheDocument();
+  });
+
+  it('좁은 패널에서도 검색 버튼 글자가 잘리지 않게 줄바꿈을 막는다', () => {
+    render(<Place blockInfo={createBlock()} id="place-block-1" />);
+    expect(screen.getByRole('button', { name: '주소 검색' })).toHaveClass(
+      'whitespace-nowrap'
+    );
+  });
+
+  it('주소 검색 팝업이 뜨면 로딩 안내를 먼저 보여 준다', async () => {
+    const user = userEvent.setup();
+    render(<Place blockInfo={createBlock()} id="place-block-1" />);
+    await user.type(
+      screen.getByRole('textbox', { name: '주소' }),
+      '성수{Enter}'
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '주소 검색을 불러오는 중이에요'
+    );
   });
 
   it('검색을 취소하면 검색어가 유지되고 고쳐 다시 검색할 수 있다', async () => {
@@ -164,11 +199,14 @@ describe('Place', () => {
     expect(screen.getByLabelText('우편번호 검색어')).toHaveValue(placeAddress);
   });
 
-  it('검색 결과를 선택하면 주소와 지도 좌표가 함께 반영된다', async () => {    const user = userEvent.setup();
+  it('검색 결과를 선택하면 주소와 지도 좌표가 함께 반영된다', async () => {
+    const user = userEvent.setup();
     const roadAddress = '서울 성동구 성수이로 10';
-    const geocode = jest.fn((_request, resolve) => resolve('OK', {
-      v2: { addresses: [{ roadAddress, x: '127.05', y: '37.54' }] },
-    }));
+    const geocode = jest.fn((_request, resolve) =>
+      resolve('OK', {
+        v2: { addresses: [{ roadAddress, x: '127.05', y: '37.54' }] },
+      })
+    );
     Object.defineProperty(window, 'naver', {
       configurable: true,
       value: { maps: { Service: { Status: { OK: 'OK' }, geocode } } },
@@ -176,14 +214,62 @@ describe('Place', () => {
     try {
       const block = createBlock();
       render(<Place blockInfo={block} id={block.id} />);
-      await user.type(screen.getByRole('textbox', { name: '주소' }), '성수{Enter}');
+      await user.type(
+        screen.getByRole('textbox', { name: '주소' }),
+        '성수{Enter}'
+      );
       await user.click(screen.getByRole('button', { name: '주소 선택' }));
 
-      expect(geocode).toHaveBeenCalledWith({ query: roadAddress }, expect.any(Function));
+      expect(geocode).toHaveBeenCalledWith(
+        { query: roadAddress },
+        expect.any(Function)
+      );
       expect(mockUpdateBlock).toHaveBeenCalledWith(block.id, {
-        placeAddress: roadAddress, lng: 127.05, lat: 37.54,
+        placeAddress: roadAddress,
+        lng: 127.05,
+        lat: 37.54,
       });
-      expect(screen.queryByLabelText('우편번호 검색어')).not.toBeInTheDocument();
+      expect(
+        screen.queryByLabelText('우편번호 검색어')
+      ).not.toBeInTheDocument();
+    } finally {
+      Reflect.deleteProperty(window, 'naver');
+    }
+  });
+
+  it('geocode 주소에 건물명이 붙어도 팝업에서 고른 주소를 저장한다', async () => {
+    const user = userEvent.setup();
+    const geocode = jest.fn((_request, resolve) =>
+      resolve('OK', {
+        v2: {
+          addresses: [
+            {
+              roadAddress: '서울 성동구 성수이로 10 성수빌딩',
+              jibunAddress: '서울 성동구 성수동 1 성수빌딩',
+              x: '127.05',
+              y: '37.54',
+            },
+          ],
+        },
+      })
+    );
+    Object.defineProperty(window, 'naver', {
+      configurable: true,
+      value: { maps: { Service: { Status: { OK: 'OK' }, geocode } } },
+    });
+    try {
+      const block = createBlock();
+      render(<Place blockInfo={block} id={block.id} />);
+      await user.type(
+        screen.getByRole('textbox', { name: '주소' }),
+        '성수{Enter}'
+      );
+      await user.click(screen.getByRole('button', { name: '주소 선택' }));
+      expect(mockUpdateBlock).toHaveBeenCalledWith(block.id, {
+        placeAddress: '서울 성동구 성수이로 10',
+        lng: 127.05,
+        lat: 37.54,
+      });
     } finally {
       Reflect.deleteProperty(window, 'naver');
     }
@@ -193,7 +279,9 @@ describe('Place', () => {
     const user = userEvent.setup();
     const roadAddress = '서울 성동구 성수이로 10';
     const geocode = jest.fn((_request, resolve) =>
-      resolve('OK', { v2: { addresses: [{ roadAddress, x: '127.05', y: '37.54' }] } })
+      resolve('OK', {
+        v2: { addresses: [{ roadAddress, x: '127.05', y: '37.54' }] },
+      })
     );
     Object.defineProperty(window, 'naver', {
       configurable: true,
@@ -203,7 +291,10 @@ describe('Place', () => {
     });
     try {
       render(<PlaceWithLiveBlock props={createBlock().props} />);
-      await user.type(screen.getByRole('textbox', { name: '주소' }), '성수{Enter}');
+      await user.type(
+        screen.getByRole('textbox', { name: '주소' }),
+        '성수{Enter}'
+      );
       await user.click(screen.getByRole('button', { name: '주소 선택' }));
 
       expect(screen.getByRole('textbox', { name: '주소' })).toHaveValue(
@@ -224,11 +315,16 @@ describe('Place', () => {
       </>
     );
 
-    await user.type(screen.getByRole('textbox', { name: '주소' }), '성수{Enter}');
+    await user.type(
+      screen.getByRole('textbox', { name: '주소' }),
+      '성수{Enter}'
+    );
     await user.click(screen.getByRole('button', { name: '주소 선택' }));
 
     expect(
-      screen.getByText('지도를 아직 불러오는 중이에요. 잠시 후 다시 검색해 주세요.')
+      screen.getByText(
+        '지도를 아직 불러오는 중이에요. 잠시 후 다시 검색해 주세요.'
+      )
     ).toBeVisible();
     expect(alertSpy).not.toHaveBeenCalled();
     alertSpy.mockRestore();
@@ -304,14 +400,55 @@ describe('Place', () => {
   });
 
   it('지도를 켰을 때 지도/미니멀 약도 탭을 보여 준다', () => {
-    render(<Place blockInfo={createBlock({ openMap: true })} id="place-block-1" />);
+    render(
+      <Place blockInfo={createBlock({ openMap: true })} id="place-block-1" />
+    );
 
     expect(screen.getByRole('tab', { name: '지도' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: '미니멀 약도' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('tab', { name: '미니멀 약도' })
+    ).toBeInTheDocument();
+  });
+
+  it('좌표 없이 지도를 켜면 주소 검색 경고를 보여 준다', () => {
+    render(
+      <Place
+        blockInfo={createBlock({ openMap: true, lng: 0, lat: 0 })}
+        id="place-block-1"
+      />
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '장소명만 입력되어 있어요'
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '주소를 입력하고 검색해 위치를 선택'
+    );
+  });
+
+  it('주소만 입력되고 좌표가 없으면 주소 검색을 완료하도록 안내한다', () => {
+    render(
+      <Place
+        blockInfo={createBlock({
+          openMap: true,
+          placeAddress: '서울특별시 성동구 뚝섬로 273',
+          lng: 0,
+          lat: 0,
+        })}
+        id="place-block-1"
+      />
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '지도에 표시할 위치가 정해지지 않았어요'
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '주소를 검색해 위치를 선택'
+    );
   });
 
   it('미니멀 약도 탭을 누르면 mapStyle을 sketch로 저장한다', () => {
-    render(<Place blockInfo={createBlock({ openMap: true })} id="place-block-1" />);
+    render(
+      <Place blockInfo={createBlock({ openMap: true })} id="place-block-1" />
+    );
 
     fireEvent.click(screen.getByRole('tab', { name: '미니멀 약도' }));
 
@@ -321,8 +458,12 @@ describe('Place', () => {
   });
 
   it('지도가 꺼져 있으면 약도 탭을 노출하지 않는다', () => {
-    render(<Place blockInfo={createBlock({ openMap: false })} id="place-block-1" />);
+    render(
+      <Place blockInfo={createBlock({ openMap: false })} id="place-block-1" />
+    );
 
-    expect(screen.queryByRole('tab', { name: '미니멀 약도' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('tab', { name: '미니멀 약도' })
+    ).not.toBeInTheDocument();
   });
 });

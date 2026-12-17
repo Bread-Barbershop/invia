@@ -48,6 +48,9 @@ export function PlaceMap({
   const [isLocked, setIsLocked] = useState(locked);
   const isLockedRef = useRef(locked);
   const [mapFailed, setMapFailed] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
+  const centerRef = useRef<{ lat: number; lng: number }>({ lat, lng });
+  const hadValidSizeRef = useRef(false);
 
   const disposeMap = useCallback(() => {
     const currentMarker = marker.current;
@@ -116,6 +119,7 @@ export function PlaceMap({
       return;
     }
 
+    centerRef.current = { lat, lng };
     try {
       const center = new maps.LatLng(lat, lng);
       if (mapInstance.current) {
@@ -142,6 +146,10 @@ export function PlaceMap({
         map: mapInstance.current,
         position: center,
       });
+      // 타일이 실제로 그려지기 전에는 회색 빈 영역 대신 로딩 안내를 보여 준다.
+      maps.Event?.addListener?.(mapInstance.current, 'tilesloaded', () => {
+        setMapReady(true);
+      });
       updateMapStatus(false);
     } catch (error) {
       showMapError(error);
@@ -149,6 +157,44 @@ export function PlaceMap({
   }, [lng, lat, showMapError, updateMapStatus]);
 
   useEffect(() => disposeMap, [disposeMap]);
+
+  // 컨테이너 크기가 확정되기 전에 지도가 생성되면 전국 단위로 축소돼 그려진다.
+  // 크기가 처음 유효해지는 순간 리사이즈를 알리고 중심·줌을 다시 잡는다.
+  useEffect(() => {
+    const container = mapRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') return;
+
+    const observer = new ResizeObserver(entries => {
+      const { width, height } = entries[0]?.contentRect ?? { width: 0, height: 0 };
+      const hasValidSize = width > 0 && height > 0;
+      if (!hasValidSize) {
+        hadValidSizeRef.current = false;
+        return;
+      }
+      if (hadValidSizeRef.current) return;
+      hadValidSizeRef.current = true;
+
+      const map = mapInstance.current;
+      const maps = window.naver?.maps;
+      if (!map || !maps) return;
+      try {
+        maps.Event?.trigger?.(map, 'resize');
+        map.setCenter(new maps.LatLng(centerRef.current.lat, centerRef.current.lng));
+        map.setZoom?.(15);
+      } catch (error) {
+        showMapError(error);
+      }
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [showMapError]);
+
+  // tilesloaded 가 오지 않는 환경에서도 로딩 안내가 지도를 계속 가리지 않게 한다.
+  useEffect(() => {
+    if (mapReady || mapFailed) return;
+    const timer = setTimeout(() => setMapReady(true), 4000);
+    return () => clearTimeout(timer);
+  }, [mapReady, mapFailed]);
 
   useEffect(() => {
     const container = mapRef.current;
@@ -188,6 +234,14 @@ export function PlaceMap({
       </Label>
       <div className="relative isolate z-0 h-64.5 w-full overflow-hidden rounded-lg">
         <div ref={mapRef} className="h-full w-full" />
+        {!mapReady && !mapFailed && (
+          <p
+            role="status"
+            className="pointer-events-none absolute inset-0 grid animate-pulse place-items-center bg-bg-sub px-4 text-center text-sm text-text-secondary"
+          >
+            지도를 불러오는 중이에요.
+          </p>
+        )}
         {mapFailed && (
           <p
             role="status"

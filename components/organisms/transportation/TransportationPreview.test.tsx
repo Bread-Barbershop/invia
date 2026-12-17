@@ -81,7 +81,9 @@ describe('교통·주차 안내 미리보기', () => {
     });
     const copied = writeText.mock.calls[0][0] as string;
     expect(copied).toContain('오시는 길');
-    expect(copied).toContain('지하철: 3호선 · 압구정역 · 2번 출구 (정문에서 도보 5분)');
+    expect(copied).toContain(
+      '지하철: 3호선 · 압구정역 · 2번 출구 (정문에서 도보 5분)'
+    );
     expect(copied).toContain('버스: 143 · 401');
     expect(copied).toContain('자가용/주차: 무료 2시간');
     expect(screen.getByRole('status')).toHaveTextContent(
@@ -92,7 +94,9 @@ describe('교통·주차 안내 미리보기', () => {
   it('내비게이션 링크가 없으면 하차 역으로 지도 검색을 열 수 있다', () => {
     renderPreview();
 
-    const stationSearch = screen.getByRole('link', { name: '지도에서 찾기' });
+    const stationSearch = screen.getByRole('link', {
+      name: '하차역 지도에서 보기 · 압구정역',
+    });
     expect(stationSearch).toHaveAttribute(
       'href',
       `https://map.naver.com/p/search/${encodeURIComponent('압구정역')}`
@@ -108,7 +112,10 @@ describe('교통·주차 안내 미리보기', () => {
 
     expect(
       screen.getByRole('link', { name: '내비게이션 바로가기' })
-    ).toHaveAttribute('href', new URL('https://map.kakao.com/?q=압구정').toString());
+    ).toHaveAttribute(
+      'href',
+      new URL('https://map.kakao.com/?q=압구정').toString()
+    );
     expect(
       screen.queryByRole('link', { name: '지도에서 찾기' })
     ).not.toBeInTheDocument();
