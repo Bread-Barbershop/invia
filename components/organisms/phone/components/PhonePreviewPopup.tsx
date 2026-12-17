@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 
-import { ModalCloseButton } from '@/components/atoms/modal-close-button/ModalCloseButton';
+import { AccessibleCloseButton } from '@/components/atoms/accessible-close-button/AccessibleCloseButton';
 import MessageIcon from '@/shared/assets/icons/message.svg';
 import PhoneActionIcon from '@/shared/assets/icons/phone.svg';
 import PhoneIcon from '@/shared/assets/icons/phoneIcon.svg';
@@ -49,6 +49,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
     if (!dialog || dialog.open) return;
 
     dialog.showModal();
+    dialog.focus();
 
     return () => {
       if (dialog.open) {
@@ -97,13 +98,11 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
               transition={{ duration: 0.2, ease: 'easeInOut' }}
               onClick={event => event.stopPropagation()}
             >
-              <div className="flex shrink-0 items-center justify-between pl-5 pr-1 pt-1">
-                <p className="text-sm font-bold text-text-secondary">연락처</p>
-                <ModalCloseButton
-                  aria-label="연락처 닫기"
-                  onClick={closePopup}
-                />
-              </div>
+              <AccessibleCloseButton
+                aria-label="연락처 닫기"
+                onClick={closePopup}
+                className="focus-visible:absolute focus-visible:right-2 focus-visible:top-2 focus-visible:z-10 focus-visible:bg-white focus-visible:text-black focus-visible:shadow focus-visible:outline-text-secondary"
+              />
               <ul
                 className={`max-h-120 min-h-0 overflow-y-auto flex flex-col gap-1.5 pr-1 ${
                   isEmpty ? 'min-h-[72px] justify-center pr-0 py-3' : ''

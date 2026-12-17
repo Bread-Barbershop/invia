@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ComponentPropsWithoutRef, PropsWithChildren } from 'react';
 
 import PhonePreviewPopup from './PhonePreviewPopup';
@@ -55,6 +55,7 @@ jest.mock('@/shared/hooks/useTitleFontInfo', () => ({
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function () {
+    this.tabIndex = -1;
     this.open = true;
   };
   HTMLDialogElement.prototype.close = function () {
@@ -63,7 +64,7 @@ beforeAll(() => {
 });
 
 describe('연락처 모달', () => {
-  it('닫기 버튼으로 닫으면 포커스가 연락처 버튼으로 돌아온다', () => {
+  it('상단 헤더 없이 그룹부터 표시하고 닫으면 포커스가 연락처 버튼으로 돌아온다', () => {
     render(
       <PhonePreviewPopup
         groups={[
@@ -80,12 +81,15 @@ describe('연락처 모달', () => {
     const trigger = screen.getByRole('button', { name: '연락처' });
     fireEvent.click(trigger);
 
+    const dialog = screen.getByRole('dialog', { name: '연락처' });
     const close = screen.getByRole('button', { name: '연락처 닫기' });
-    expect(close.className).toContain('size-11');
-    expect(close.querySelector('svg')).toHaveClass('size-5');
-    expect(screen.getByRole('dialog', { name: '연락처' })).toBeInTheDocument();
+    expect(dialog).toHaveFocus();
+    expect(close).toHaveClass('sr-only', 'focus-visible:not-sr-only');
+    expect(close).toHaveTextContent('닫기');
+    expect(close.querySelector('svg')).not.toBeInTheDocument();
+    expect(dialog.querySelector('section')?.firstElementChild).toBe(close);
+    expect(within(dialog).queryByText('연락처', { exact: true })).not.toBeInTheDocument();
     expect(screen.getByText('신랑측').className).toContain('break-keep');
-    expect(close.parentElement).toHaveClass('shrink-0');
     expect(close.closest('section')).toHaveClass(
       'max-h-[calc(100dvh-32px)]',
       'overflow-hidden'
