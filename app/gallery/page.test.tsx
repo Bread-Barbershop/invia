@@ -1,8 +1,9 @@
 import { render, screen, within } from '@testing-library/react';
 
 import { SHOWCASE_INVITATIONS } from '@/shared/data/showcaseInvitations';
+import { SERVICE_NAME } from '@/shared/config/seo';
 
-import GalleryPage from './page';
+import GalleryPage, { generateMetadata } from './page';
 
 import type { ReactNode } from 'react';
 
@@ -21,6 +22,74 @@ describe('갤러리 전체 템플릿 목록', () => {
   ) {
     render(await GalleryPage({ searchParams: Promise.resolve(searchParams) }));
   }
+
+  it.each([
+    {
+      category: undefined,
+      seoTitle: '무료 모바일 초대장 만들기',
+      heading: '초대장 갤러리',
+    },
+    {
+      category: 'wedding',
+      seoTitle: '무료 모바일 청첩장 만들기',
+      heading: '모바일 청첩장',
+    },
+    {
+      category: 'birthday',
+      seoTitle: '무료 생일 초대장 만들기',
+      heading: '생일 초대장',
+    },
+    {
+      category: 'seminar',
+      seoTitle: '무료 세미나 초대장 만들기',
+      heading: '세미나 초대장',
+    },
+    {
+      category: 'firstBirthday',
+      seoTitle: '무료 돌잔치 초대장 만들기',
+      heading: '돌잔치 초대장',
+      intro: '아이의 첫 생일을 함께 기억할 특별한 초대장을 만들어 보세요.',
+    },
+    {
+      category: 'bridalShower',
+      seoTitle: '무료 브라이덜샤워 초대장 만들기',
+      heading: '브라이덜샤워 초대장',
+    },
+    {
+      category: 'homeParty',
+      seoTitle: '무료 홈파티 초대장 만들기',
+      heading: '홈파티 초대장',
+    },
+    {
+      category: 'exhibition',
+      seoTitle: '무료 전시·팝업 초대장 만들기',
+      heading: '전시·팝업 초대장',
+    },
+    {
+      category: 'yearEnd',
+      seoTitle: '무료 송년회·신년회 초대장 만들기',
+      heading: '송년회·신년회 초대장',
+    },
+  ])(
+    'SEO·소셜 제목과 화면 H1을 분리한다 (%j)',
+    async ({ category, seoTitle, heading, intro }) => {
+      const searchParams = category ? { category } : {};
+      const metadata = await generateMetadata({
+        searchParams: Promise.resolve(searchParams),
+      });
+      const socialTitle = `${seoTitle} | ${SERVICE_NAME}`;
+
+      expect(metadata.title).toBe(seoTitle);
+      expect(metadata.openGraph?.title).toBe(socialTitle);
+      expect(metadata.twitter?.title).toBe(socialTitle);
+
+      await renderPage(searchParams);
+      expect(
+        screen.getByRole('heading', { level: 1, name: heading })
+      ).toBeVisible();
+      if (intro) expect(screen.getByText(intro)).toBeVisible();
+    }
+  );
 
   it('기본 갤러리에서 쇼케이스 상세 링크를 서버 렌더링한다', async () => {
     await renderPage({ category: 'all', q: '  ' });
@@ -56,7 +125,7 @@ describe('갤러리 전체 템플릿 목록', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: '무료 모바일 청첩장 만들기',
+        name: '모바일 청첩장',
       })
     ).toBeVisible();
     expect(
