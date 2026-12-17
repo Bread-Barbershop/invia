@@ -36,11 +36,14 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
     const poster = screen.getByRole('img', {
       name: '편지 쓰는 겨울 포스터 미리보기',
     });
-    const toggle = screen.getByRole('button', { name: '큰 글씨' });
+    const toggle = screen.getByRole('button', { name: '큰 글씨로 보기' });
 
     for (const largeText of [true, false]) {
       fireEvent.click(toggle);
-      expect(toggle).toHaveAttribute('aria-pressed', String(largeText));
+      expect(toggle).not.toHaveAttribute('aria-pressed');
+      expect(toggle).toHaveAccessibleName(
+        largeText ? '기본 글씨로 보기' : '큰 글씨로 보기'
+      );
       expect(jest.mocked(GuestRenderer).mock.lastCall?.[0].largeText).toBe(
         largeText
       );

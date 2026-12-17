@@ -50,7 +50,7 @@ describe('편집기 전역 배경음악 미리보기', () => {
     const toolbar = within(
       screen.getByRole('group', { name: '초대장 보기 설정' })
     );
-    expect(toolbar.getByRole('button', { name: '큰 글씨' })).toBeVisible();
+    expect(toolbar.getByRole('button', { name: '큰 글씨로 보기' })).toBeVisible();
     fireEvent.click(toolbar.getByRole('button', { name: '배경음악 켜기' }));
     expect(play).toHaveBeenCalledTimes(1);
     const [audio]: HTMLAudioElement[] = play.mock.contexts;
@@ -65,7 +65,7 @@ describe('편집기 전역 배경음악 미리보기', () => {
     ).toBeVisible();
 
     act(() => useEditorStore.getState().setAllowLargeText(false));
-    expect(screen.queryByRole('button', { name: '큰 글씨' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '큰 글씨로 보기' })).toBeNull();
     expect(screen.getByRole('button', { name: '배경음악 끄기' })).toBeVisible();
     expect(audio.getAttribute('src')).toBe(track.src);
     expect(play).toHaveBeenCalledTimes(1);
@@ -116,16 +116,16 @@ describe('편집기 큰 글씨 미리보기', () => {
     const body = inlineText.closest('[data-invitation-rich-text]');
     const poster = screen.getByText('대표 포스터 문구');
     const toolbar = screen.getByRole('group', { name: '초대장 보기 설정' });
-    const toggle = within(toolbar).getByRole('button', { name: '큰 글씨' });
+    const toggle = within(toolbar).getByRole('button', { name: '큰 글씨로 보기' });
     expect(within(toolbar).getAllByRole('button')).toEqual([toggle]);
-    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(toggle).not.toHaveAttribute('aria-pressed');
     expect(title).toHaveStyle({ fontSize: '20px' });
     expect(body).toHaveStyle({ fontSize: '14px' });
 
     fireEvent.click(toggle);
 
     expect(toggle).toHaveTextContent('기본 글씨');
-    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(toggle).toHaveAccessibleName('기본 글씨로 보기');
     expect(title).toHaveStyle({ fontSize: '26px' });
     expect(body).toHaveStyle({ fontSize: '20px' });
     expect(body?.innerHTML).toBe(messageHtml);
@@ -171,12 +171,12 @@ describe('편집기 큰 글씨 미리보기', () => {
       fireEvent.click(settings);
       fireEvent.click(screen.getByRole('switch', { name: '큰 글씨 제공' }));
       fireEvent.click(screen.getByRole('button', { name: '취소' }));
-      expect(screen.queryByRole('button', { name: '큰 글씨' })).toBeNull();
+      expect(screen.queryByRole('button', { name: '큰 글씨로 보기' })).toBeNull();
 
       fireEvent.click(settings);
       fireEvent.click(screen.getByRole('switch', { name: '큰 글씨 제공' }));
       fireEvent.click(screen.getByRole('button', { name: '적용' }));
-      fireEvent.click(screen.getByRole('button', { name: '큰 글씨' }));
+      fireEvent.click(screen.getByRole('button', { name: '큰 글씨로 보기' }));
       expect(container.querySelector('[data-invia-large-text]')).not.toBeNull();
 
       fireEvent.click(settings);
@@ -184,7 +184,7 @@ describe('편집기 큰 글씨 미리보기', () => {
       expect(container.querySelector('[data-invia-large-text]')).not.toBeNull();
       fireEvent.click(screen.getByRole('button', { name: '적용' }));
 
-      expect(screen.queryByRole('button', { name: '기본 글씨' })).toBeNull();
+      expect(screen.queryByRole('button', { name: '기본 글씨로 보기' })).toBeNull();
       expect(container.querySelector('[data-invia-large-text]')).toBeNull();
     } finally {
       HTMLDialogElement.prototype.showModal = originalOpen;

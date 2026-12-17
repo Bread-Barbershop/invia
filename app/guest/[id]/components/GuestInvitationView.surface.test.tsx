@@ -101,7 +101,7 @@ describe('GuestInvitationView - 하객 표면', () => {
       );
       const body = screen.getByText('하객 표면 본문');
 
-      fireEvent.click(screen.getByRole('button', { name: '큰 글씨' }));
+      fireEvent.click(screen.getByRole('button', { name: '큰 글씨로 보기' }));
       expect(body).toHaveAttribute('data-invia-large-text', 'true');
 
       rerender(<GuestInvitationView mode={mode} payload={disabled} />);
@@ -111,10 +111,8 @@ describe('GuestInvitationView - 하객 표면', () => {
       expect(body).not.toHaveAttribute('data-invia-large-text');
 
       rerender(<GuestInvitationView mode={mode} payload={allowed} />);
-      expect(screen.getByRole('button', { name: '기본 글씨' })).toHaveAttribute(
-        'aria-pressed',
-        'true'
-      );
+      const toggle = screen.getByRole('button', { name: '기본 글씨로 보기' });
+      expect(toggle).not.toHaveAttribute('aria-pressed');
       expect(body).toHaveAttribute('data-invia-large-text', 'true');
     }
   );
@@ -192,7 +190,7 @@ describe('GuestInvitationView - 하객 표면', () => {
     const poster = screen.getByRole('img');
     expect(screen.queryByRole('button', { name: '원본 표지 확대' })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: '큰 글씨' }));
+    fireEvent.click(screen.getByRole('button', { name: '큰 글씨로 보기' }));
     expect(poster).toBeVisible();
     expect(screen.queryByRole('button', { name: '원본 표지 확대' })).toBeNull();
     fireEvent.click(poster);
@@ -215,8 +213,8 @@ describe('GuestInvitationView - 하객 표면', () => {
     ];
 
     render(<GuestInvitationView payload={payload} />);
-    fireEvent.click(screen.getByRole('button', { name: '큰 글씨' }));
-    expect(screen.getByRole('button', { name: '기본 글씨' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: '큰 글씨로 보기' }));
+    expect(screen.getByRole('button', { name: '기본 글씨로 보기' })).toBeVisible();
     expect(screen.queryByText('비공개 이름')).toBeNull();
     expect(screen.queryByText('비공개 장소')).toBeNull();
   });
