@@ -3,6 +3,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
+import { AccessibleCloseButton } from '@/components/atoms/accessible-close-button/AccessibleCloseButton';
 import { GalleryImage } from '@/components/organisms/gallery/components/GalleryImage';
 import GalleryNavButtons from '@/components/organisms/gallery/components/GalleryNavButtons';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
@@ -48,7 +49,7 @@ export const PicturePopViewer = ({
     watchDrag: true,
   });
 
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   // Embla 상태를 직접 구독해 시작 위치와 페이지 번호를 항상 일치시킨다.
   const subscribeToSelection = useCallback(
@@ -77,7 +78,7 @@ export const PicturePopViewer = ({
   useEffect(() => {
     if (!isOpen || !isClient) return;
     const previousFocus = document.activeElement;
-    closeButtonRef.current?.focus();
+    dialogRef.current?.focus();
     return () => {
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
         previousFocus.focus();
@@ -120,22 +121,28 @@ export const PicturePopViewer = ({
       } else if (e.key === 'ArrowRight') {
         emblaApi?.scrollNext();
       } else if (e.key === 'Tab') {
-        const dialog = closeButtonRef.current?.closest('[role="dialog"]');
+        const dialog = dialogRef.current;
         const buttons = dialog?.querySelectorAll<HTMLButtonElement>(
           'button:not([disabled])'
         );
         if (!buttons?.length) return;
         const first = buttons[0];
         const last = buttons[buttons.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
+        if (
+          e.shiftKey &&
+          (document.activeElement === first || document.activeElement === dialog)
+        ) {
           e.preventDefault();
           last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
+        } else if (
+          !e.shiftKey &&
+          (document.activeElement === last || document.activeElement === dialog)
+        ) {
           e.preventDefault();
           first.focus();
         } else if (!dialog?.contains(document.activeElement)) {
           e.preventDefault();
-          first.focus();
+          (e.shiftKey ? last : first).focus();
         }
       }
     };
@@ -155,37 +162,22 @@ export const PicturePopViewer = ({
       role="dialog"
       aria-modal="true"
       aria-label="사진 확대 보기"
+      ref={dialogRef}
+      tabIndex={-1}
       className={cn(
         'inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex justify-center items-center flex-col px-4 select-none',
         pathname?.startsWith('/editor') ? 'absolute' : 'fixed'
       )}
       {...backdropDismiss}
     >
-      {/* 닫기 (X) 버튼 */}
-      <button
-        ref={closeButtonRef}
-        type="button"
+      <AccessibleCloseButton
         aria-label="닫기"
         onClick={e => {
           e.stopPropagation();
           onClose();
         }}
-        className="absolute top-4 right-4 z-50 p-2 rounded-full bg-black/40 hover:bg-black/70 text-white/80 hover:text-white transition-all cursor-pointer"
-      >
-        <svg
-          className="w-5 h-5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M6 18L18 6M6 6l12 12"
-          />
-        </svg>
-      </button>
+        className="focus-visible:fixed focus-visible:top-4 focus-visible:right-4 focus-visible:z-50 focus-visible:bg-black/80 focus-visible:text-white focus-visible:shadow-lg focus-visible:outline-white"
+      />
 
       {/* 이미지 뷰어 컨테이너 */}
       <div

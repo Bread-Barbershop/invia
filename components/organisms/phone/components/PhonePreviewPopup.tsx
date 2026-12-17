@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 
+import { AccessibleCloseButton } from '@/components/atoms/accessible-close-button/AccessibleCloseButton';
 import MessageIcon from '@/shared/assets/icons/message.svg';
 import PhoneActionIcon from '@/shared/assets/icons/phone.svg';
 import PhoneIcon from '@/shared/assets/icons/phoneIcon.svg';
@@ -25,6 +26,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
   const titleColor = useTitleFontInfo().mainStyle.color;
   const { fontFamily, color } = useBodyFontInfo();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const closePopup = () => setIsPopupOpen(false);
   const backdropDismiss = useBackdropDismiss<HTMLDialogElement>(closePopup);
@@ -43,20 +45,24 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
     if (!isPopupOpen) return;
 
     const dialog = dialogRef.current;
+    const trigger = triggerRef.current;
     if (!dialog || dialog.open) return;
 
     dialog.showModal();
+    dialog.focus();
 
     return () => {
       if (dialog.open) {
         dialog.close();
       }
+      trigger?.focus();
     };
   }, [isPopupOpen]);
 
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         className="flex justify-center items-center py-2 px-10 rounded-lg border border-[#e5e5e8] bg-[#FFFFFF] hover:bg-gray-50 hover:border-gray-300 cursor-pointer"
         onClick={() => setIsPopupOpen(true)}
@@ -82,7 +88,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
             {...backdropDismiss}
           >
             <motion.section
-              className={`w-[280px] rounded-lg bg-white shadow-edit ${
+              className={`flex max-h-[calc(100dvh-32px)] w-[min(320px,calc(100dvw-32px))] flex-col overflow-hidden rounded-lg bg-white shadow-edit ${
                 isEmpty ? '' : 'pb-[14px]'
               }`}
               style={{ fontFamily, color }}
@@ -92,9 +98,14 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
               transition={{ duration: 0.2, ease: 'easeInOut' }}
               onClick={event => event.stopPropagation()}
             >
+              <AccessibleCloseButton
+                aria-label="연락처 닫기"
+                onClick={closePopup}
+                className="focus-visible:absolute focus-visible:right-2 focus-visible:top-2 focus-visible:z-10 focus-visible:bg-white focus-visible:text-black focus-visible:shadow focus-visible:outline-text-secondary"
+              />
               <ul
-                className={`max-h-120 overflow-y-auto flex flex-col gap-1.5 pr-1 ${
-                  isEmpty ? 'h-[72px] justify-center pr-0' : ''
+                className={`max-h-120 min-h-0 overflow-y-auto flex flex-col gap-1.5 pr-1 ${
+                  isEmpty ? 'min-h-[72px] justify-center pr-0 py-3' : ''
                 }`}
               >
                 {isEmpty && (
@@ -108,7 +119,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
                 {visibleGroups.map((group, groupIndex) => (
                   <li key={group.id} className="flex flex-col gap-1.5">
                     <p
-                      className="h-11 flex items-center justify-center px-3 text-sm font-normal text-text-secondary text-center"
+                      className="min-h-11 flex items-center justify-center px-3 py-1.5 text-sm font-normal leading-[1.4] text-text-secondary text-center whitespace-normal break-keep [overflow-wrap:anywhere]"
                       style={{ color: titleColor, fontFamily }}
                     >
                       {group.name.trim() || `그룹${groupIndex + 1}`}
@@ -116,7 +127,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
 
                     <ul className="flex flex-col gap-1.5">
                       {group.contacts.length === 0 && (
-                        <li className="h-11 flex items-center justify-center px-3 text-sm text-text-secondary text-center">
+                        <li className="min-h-11 flex items-center justify-center px-3 py-1.5 text-sm leading-[1.4] text-text-secondary text-center">
                           표시할 연락처가 없습니다.
                         </li>
                       )}
@@ -124,13 +135,13 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
                       {group.contacts.map((contact, contactIndex) => (
                         <li
                           key={contact.id}
-                          className="h-11 flex items-center justify-between gap-3 pl-5 pr-[7px]"
+                          className="min-h-11 flex items-center justify-between gap-3 py-1.5 pl-5 pr-[7px]"
                         >
-                          <div className="min-w-0 flex flex-col justify-center gap-1.5 text-left">
-                            <p className="truncate text-[13px] font-normal leading-[13px] text-black">
+                          <div className="min-w-0 flex-1 flex flex-col justify-center gap-1.5 text-left">
+                            <p className="whitespace-normal break-keep text-[13px] font-normal leading-[1.4] text-black [overflow-wrap:anywhere]">
                               {contact.label || `연락처 ${contactIndex + 1}`}
                             </p>
-                            <p className="truncate text-xs font-normal leading-3 text-black">
+                            <p className="whitespace-normal text-xs font-normal leading-[1.4] text-black [overflow-wrap:anywhere]">
                               {hideActions
                                 ? contact.number
                                 : formatPhoneNumber(contact.number)}
