@@ -22,6 +22,16 @@ import {
 } from './carouselTypes';
 import CarouselController from './controller/CarouselController';
 
+function haveSameCardIds(
+  previousIds: readonly string[],
+  nextIds: readonly string[]
+) {
+  return (
+    previousIds.length === nextIds.length &&
+    previousIds.every((id, index) => id === nextIds[index])
+  );
+}
+
 type CarouselBaseProps = {
   items: CarouselCardItem[];
   startIndex?: number;
@@ -71,24 +81,18 @@ function CarouselBase({
   getVisibilityError,
 }: CarouselBaseProps) {
   const [selectedIndex, setSelectedIndex] = useState(startIndex);
-  const hasHandledInitialLayoutRef = useRef(false);
   const focusedCardIdRef = useRef<string | null>(null);
-  // 바로 전 렌더에서 보던 카드. 목록이 줄거나 늘었을 때 돌아갈 자리를 정하는 데 쓴다.
-  const previousSelectionRef = useRef<{ id: string | null; index: number }>({
-    id: null,
-    index: startIndex,
-  });
-  const currentSelection = {
-    id: items[selectedIndex]?.id ?? null,
-    index: selectedIndex,
-  };
+  const [initialStartIndex] = useState(startIndex);
+  const previousItemIdsRef = useRef(items.map(item => item.id));
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: 'center',
     containScroll: false,
     duration: 40,
     loop: false,
     slidesToScroll: 1,
-    startIndex,
+    // 카드 목록은 ID 순서 변경 effect에서 직접 재초기화한다.
+    watchSlides: false,
+    startIndex: initialStartIndex,
   });
 
   useEffect(() => {
@@ -111,36 +115,30 @@ function CarouselBase({
   useEffect(() => {
     if (!emblaApi) return;
 
-    if (!hasHandledInitialLayoutRef.current) {
-      hasHandledInitialLayoutRef.current = true;
-      return;
-    }
+    const ids = items.map(item => item.id);
+    const previousIds = previousItemIdsRef.current;
+    if (haveSameCardIds(previousIds, ids)) return;
 
+    const previousIndex = emblaApi.selectedScrollSnap();
+    const previousSelectedId = previousIds[previousIndex] ?? null;
+    previousItemIdsRef.current = ids;
+    // Embla의 자동 슬라이드 감지는 끄고, 카드 ID 순서가 바뀐 경우에만 재초기화한다.
     emblaApi.reInit();
 
-    if (items.length === 0) {
-      return;
-    }
+    if (ids.length === 0) return;
 
-    // 목록 길이만 보고 목록 끝으로 이동하면, 초대장을 지울 때마다 선택이 마지막 카드로
-    // 튄다. 보던 카드(없으면 같은 순번)를 유지한다. 아직 고른 카드가 없는 첫 로드 때는
-    // 지금까지처럼 startIndex(가장 최근 초대장)로 이동한다.
-    const previous = previousSelectionRef.current;
-    const nextIndex = previous.id
-      ? resolveIndexAfterItemsChange({
-          previousIndex: previous.index,
-          previousSelectedId: previous.id,
-          ids: items.map(item => item.id),
-        })
-      : Math.max(0, Math.min(startIndex, items.length - 1));
+    // 보던 카드가 남아 있으면 ID로 찾고, 삭제됐으면 같은 순번을 유지한다.
+    // 빈 목록에서 첫 카드들이 들어온 경우에만 startIndex(가장 최근 카드)를 사용한다.
+    const nextIndex =
+      previousIds.length === 0
+        ? Math.max(0, Math.min(startIndex, ids.length - 1))
+        : resolveIndexAfterItemsChange({
+            previousIndex,
+            previousSelectedId,
+            ids,
+          });
     emblaApi.scrollTo(nextIndex, true);
   }, [emblaApi, items, startIndex]);
-
-  useEffect(() => {
-    previousSelectionRef.current = currentSelection;
-    // currentSelection 은 items·selectedIndex 에서 계산되므로 이 둘만 보면 된다.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, selectedIndex]);
 
   useEffect(() => {
     if (!emblaApi || !focusCardId || focusedCardIdRef.current === focusCardId) {
