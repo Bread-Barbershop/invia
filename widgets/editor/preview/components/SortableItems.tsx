@@ -89,7 +89,9 @@ const SortableItems = React.memo(
           onKeyDown={handleKeyDown}
           onClick={() => onSelect(id)}
           className={cn(
-            'group/order-item flex-center py-2 cursor-pointer rounded-sm w-24 transition-colors duration-200 select-none relative',
+            // 양쪽 px-5는 절대 위치 그립 핸들·삭제 버튼 자리다. 라벨이 그 아래로
+            // 파고들지 않게 비워 두고, 긴 이름은 break-keep으로 두 줄로 접는다.
+            'group/order-item flex-center px-5 py-2 cursor-pointer rounded-sm w-24 text-center leading-snug break-keep transition-colors duration-200 select-none relative',
             isSelected ? 'bg-[#DBE8FC]' : '',
             isDragging && 'cursor-grabbing'
           )}

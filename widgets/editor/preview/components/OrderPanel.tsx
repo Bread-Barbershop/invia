@@ -266,20 +266,31 @@ function OrderPanel() {
 
   const handleMove = useCallback(
     (id: string, direction: BlockMoveDirection) => {
-      const indexes = getReorderIndexes(block, id, direction);
-      if (!indexes) return;
+      // 렌더 시점의 block이 아니라 최신 스토어 상태를 기준으로 옮긴다.
+      // 연속 이동(키 반복·메뉴 연속 클릭) 때 낡은 인덱스로 옮기면 패널 목록이
+      // 실제 순서와 어긋나 보인다.
+      const currentBlocks = useEditorStore.getState().block;
+      const indexes = getReorderIndexes(currentBlocks, id, direction);
+      if (!indexes) {
+        announce(
+          direction === 'up'
+            ? '이미 맨 위라 더 옮길 수 없어요.'
+            : '이미 맨 아래라 더 옮길 수 없어요.'
+        );
+        return;
+      }
 
       moveBlock(indexes.from, indexes.to);
       selectedBlock(id);
 
-      const movedBlock = block.find(item => item.id === id);
+      const movedBlock = currentBlocks.find(item => item.id === id);
       announce(
         `${movedBlock ? getBlockDisplayName(movedBlock.component) : '블록'} ${
           direction === 'up' ? '위' : '아래'
         }로 옮겼어요.`
       );
     },
-    [announce, block, moveBlock, selectedBlock]
+    [announce, moveBlock, selectedBlock]
   );
 
   const handleMenuAction = useCallback(
@@ -435,8 +446,10 @@ function OrderPanel() {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
-    const oldIndex = block.findIndex(b => b.id === active.id);
-    const newIndex = block.findIndex(b => b.id === over.id);
+    const currentBlocks = useEditorStore.getState().block;
+    const oldIndex = currentBlocks.findIndex(b => b.id === active.id);
+    const newIndex = currentBlocks.findIndex(b => b.id === over.id);
+    if (oldIndex < 0 || newIndex < 0) return;
     moveBlock(oldIndex, newIndex);
 
     // 끌어서 옮긴 순서는 화면 낭독기에서 보이지 않으므로 결과를 말해 준다.
@@ -483,6 +496,18 @@ function OrderPanel() {
       onDragEnd={handleDragEnd}
       onDragCancel={() => setIsDrag(false)}
       onDragStart={handlePageSelect}
+      accessibility={{
+        screenReaderInstructions: {
+          draggable:
+            'Alt+위쪽 방향키 또는 Alt+아래쪽 방향키로 블록 순서를 바꿀 수 있어요. 끌어서 옮길 수도 있어요.',
+        },
+        announcements: {
+          onDragStart: () => '블록을 잡았어요.',
+          onDragOver: () => '블록을 옮기는 중이에요.',
+          onDragEnd: () => '블록을 놓았어요.',
+          onDragCancel: () => '순서 변경을 취소했어요.',
+        },
+      }}
     >
       <div
         ref={containerRef}

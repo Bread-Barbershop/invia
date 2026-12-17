@@ -158,6 +158,11 @@ describe('공개 페이지 세션', () => {
     );
 
     expect(screen.queryByRole('button', { name: 'Supporters' })).toBeNull();
+    // 세션 확인 전에도 버튼 자리가 남아 헤더가 흔들리지 않는다.
+    expect(
+      screen.getByRole('status', { name: '로그인 상태 확인 중' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /My Page/ })).toBeNull();
     await act(async () => {
       request.resolve({ ok: false, status: 500 } as Response);
       await request.promise;
