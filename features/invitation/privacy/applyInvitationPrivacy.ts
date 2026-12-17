@@ -2,6 +2,7 @@ import type {
   GuestBlock,
   GuestPayload,
 } from '@/app/guest/[id]/types/guestTypes';
+import { getCountdownEventDateTime } from '@/shared/utils/eventDateTime';
 import { formatPhoneNumber } from '@/shared/utils/phoneNumber';
 
 import { createBirthdateRedactor } from './redactLabeledBirthdates';
@@ -290,7 +291,7 @@ export function applyInvitationPrivacy(
             const data = record(props);
             if (component === 'calendar') return [string(data.date)];
             if (component === 'countdown')
-              return [string(data.eventDateTime).slice(0, 10)];
+              return [getCountdownEventDateTime(data).slice(0, 10)];
             return [];
           }),
         ]

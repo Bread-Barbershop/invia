@@ -83,6 +83,86 @@ it('중복된 일정은 합치고 서로 다른 일정은 비교 기준으로 �
   );
 });
 
+it.each([
+  { eventDateTime: '2027-01-03' },
+  {
+    eventDateTime: '',
+    eventDateTimeDraft: {
+      date: '2027-01-03',
+      period: '',
+      hour: '',
+      minute: '',
+    },
+  },
+])('날짜만 있는 D-Day도 달력과 비교한다 %j', props => {
+  const countdown = { id: 'timer', component: 'countdown', props };
+  const poster = cover('2027.01.03');
+  expect(collectSaveReview(poster, [countdown, place], share).notices).toEqual(
+    []
+  );
+  const result = collectSaveReview(poster, [calendar, countdown, place], share);
+  expect(result.notices).toHaveLength(1);
+  expect(result.notices[0]).toMatchObject({
+    text: expect.stringMatching(/달력 2027-01-02.*D-Day 2027-01-03/),
+    target: 'timer',
+    action: 'D-Day 확인',
+  });
+  expect(result.changes).toEqual([]);
+});
+
+it('날짜가 같고 시각만 다르면 두 시각을 한 번에 안내한다', () => {
+  const countdown = {
+    id: 'timer',
+    component: 'countdown',
+    props: { eventDateTime: '2027-01-02T09:30' },
+  };
+  const result = collectSaveReview(
+    cover('2027.01.02'),
+    [countdown, calendar, place],
+    share
+  );
+  expect(result.notices).toEqual([
+    expect.objectContaining({
+      target: 'timer',
+      text: expect.stringMatching(
+        /D-Day 2027-01-02 09:30.*달력 2027-01-02 14:30/
+      ),
+    }),
+  ]);
+});
+
+it('D-Day 시간은 선택 사항이고 일부만 입력하면 확인을 안내한다', () => {
+  const countdown = {
+    id: 'timer',
+    component: 'countdown',
+    props: { eventDateTime: '2027-01-02' },
+  };
+  const poster = cover('2027.01.02');
+  expect(
+    collectSaveReview(poster, [calendar, countdown, place], share).notices
+  ).toEqual([]);
+  const draft = {
+    ...countdown,
+    props: {
+      eventDateTime: '',
+      eventDateTimeDraft: {
+        date: '2027-01-02',
+        period: '오후',
+        hour: '',
+        minute: '',
+      },
+    },
+  };
+  expect(
+    collectSaveReview(poster, [calendar, draft, place], share).notices
+  ).toEqual([
+    expect.objectContaining({
+      target: 'timer',
+      text: expect.stringContaining('시간 입력'),
+    }),
+  ]);
+});
+
 it('보이는 그룹 안의 예시만 모으며 날짜만으로 시간이 맞는다고 판단하지 않는다', () => {
   const nested = {
     getObjects: () => [

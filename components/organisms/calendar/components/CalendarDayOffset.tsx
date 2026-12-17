@@ -22,50 +22,45 @@ function subscribeToMidnight(notify: () => void) {
   return () => clearTimeout(timer);
 }
 
+function subscribeToNothing() {
+  return () => {};
+}
+
 const getToday = () => startOfSeoulDay(Date.now());
 const getServerDay = () => null;
 
-export function CalendarDayOffset({
-  date,
-  eventName,
-  language,
-  expanded = false,
-}: {
-  date: string;
-  eventName: string;
-  language: 'ko' | 'en';
-  expanded?: boolean;
-}) {
+export function useCalendarDayOffset(date: string, enabled = true) {
   const today = useSyncExternalStore(
-    subscribeToMidnight,
-    getToday,
+    enabled ? subscribeToMidnight : subscribeToNothing,
+    enabled ? getToday : getServerDay,
     getServerDay
   );
   const target = parseSeoulDateTimeToTimestamp(`${date}T00:00`);
   if (today === null || target === null) return null;
-  const days = (target - today) / DAY_MS;
-  if (!expanded)
-    return (
-      <span>
-        {days === 0 ? 'D-Day' : `D${days > 0 ? '−' : '+'}${Math.abs(days)}`}
-      </span>
-    );
+  return (target - today) / DAY_MS;
+}
+
+export function CalendarDayOffset({
+  days,
+  eventName,
+  language,
+  expanded = false,
+}: {
+  days: number;
+  eventName: string;
+  language: 'ko' | 'en';
+  expanded?: boolean;
+}) {
+  if (days < 0) return null;
+  if (days === 0) return <span>D-Day</span>;
+  if (!expanded) return <span>D−{days}</span>;
   if (language === 'en') {
-    if (days === 0) return <span>{eventName} day is today</span>;
     return (
       <span>
-        {Math.abs(days)} {Math.abs(days) === 1 ? 'day' : 'days'}{' '}
-        {days > 0 ? 'until' : 'since'} the {eventName.toLowerCase()}
+        {Math.abs(days)} {Math.abs(days) === 1 ? 'day' : 'days'} until the{' '}
+        {eventName.toLowerCase()}
       </span>
     );
   }
-  return (
-    <span>
-      {days === 0
-        ? `오늘이 ${eventName}일입니다`
-        : days > 0
-          ? `${eventName}까지 ${days}일`
-          : `${eventName} 후 ${-days}일`}
-    </span>
-  );
+  return <span>{`${eventName}까지 ${days}일`}</span>;
 }

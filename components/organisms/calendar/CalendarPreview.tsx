@@ -9,7 +9,10 @@ import { isDarkInvitationBackground } from '@/shared/utils/invitationBackgroundC
 
 import { MiddlePreviewWrapper } from '../wrapper/MiddlePreviewWrapper';
 
-import { getCalendarMessageHtml } from './calendarMessage';
+import {
+  getCalendarMessageHtml,
+  getCalendarTodayMessage,
+} from './calendarMessage';
 import styles from './calendarPreview.module.css';
 import { CalendarTemplates, DDayCountdown } from './components';
 import { CalendarCard } from './components/CalendarCard';
@@ -61,6 +64,7 @@ export function CalendarPreview({
     headerDays,
     timeInfo,
     monthText,
+    monthGridLabel,
     targetLabel,
     timeLabel,
   } = useCalendarData({ date, time, language, template, type: blockInfo.type });
@@ -132,6 +136,7 @@ export function CalendarPreview({
                 isWedding={blockInfo.type === 'wedding'}
                 showStringDate={showStringDate}
                 showDday={showDday}
+                monthGridLabel={monthGridLabel}
               />
             ) : (
               <TemplateComponent
@@ -143,6 +148,7 @@ export function CalendarPreview({
                 timeInfo={timeInfo}
                 language={language}
                 monthText={monthText}
+                monthGridLabel={monthGridLabel}
                 targetLabel={targetLabel}
                 timeLabel={timeLabel}
                 accentColor={mainStyle.color}
@@ -154,9 +160,9 @@ export function CalendarPreview({
               date={date}
               time={time}
               showCountdown={showDday}
-              seoulTime={Boolean(cardType)}
               isDefaultMessage={!hasSavedMessage}
               messageHtml={getCalendarMessageHtml(blockInfo)}
+              todayMessage={getCalendarTodayMessage(blockInfo.type)}
             />
           )}
         </>

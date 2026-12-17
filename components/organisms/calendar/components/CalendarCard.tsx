@@ -7,7 +7,7 @@ import { MONTH_NAMES_EN } from '../constants/calendar';
 import { getFormattedTimeStr, parseCalendarClock } from '../utils/utils';
 
 import styles from './calendarCard.module.css';
-import { CalendarDayOffset } from './CalendarDayOffset';
+import { CalendarDayOffset, useCalendarDayOffset } from './CalendarDayOffset';
 
 import type { CalendarDayInfo } from '../types/calendar';
 
@@ -37,6 +37,7 @@ interface Props {
   isWedding: boolean;
   showStringDate: boolean;
   showDday: boolean;
+  monthGridLabel?: string;
 }
 
 function MonthGrid({
@@ -100,7 +101,10 @@ export function CalendarCard({
   isWedding,
   showStringDate,
   showDday,
+  monthGridLabel,
 }: Props) {
+  const offsetDays = useCalendarDayOffset(date, showDday);
+  const showOffset = showDday && offsetDays !== null && offsetDays >= 0;
   const selected = calendarDays.find(day => day.isTargetDate);
   if (!selected) return null;
   const target = selected.originalDate;
@@ -127,17 +131,18 @@ export function CalendarCard({
   const when = isKorean
     ? koreanDateTime
     : [weekday, englishTime].filter(Boolean).join(' · ');
+  const gridLabel = monthGridLabel ?? monthLabel;
   const grid = (
     <MonthGrid
       days={calendarDays}
       headings={headerDays}
-      label={monthLabel}
+      label={gridLabel}
       selectedLabel={dayName}
     />
   );
-  const offset = showDday && (
+  const offset = showOffset && (
     <CalendarDayOffset
-      date={date}
+      days={offsetDays}
       eventName={eventName}
       language={language}
       expanded={template === 'calendarType9'}
@@ -169,7 +174,7 @@ export function CalendarCard({
             {englishMonth}
           </h3>
           {grid}
-          {showDday && (
+          {showOffset && (
             <footer>
               {offset}
               <span aria-hidden="true"> ♥</span>
@@ -193,7 +198,7 @@ export function CalendarCard({
             </span>
           </div>
           {grid}
-          {(showStringDate || showDday) && (
+          {(showStringDate || showOffset) && (
             <footer>
               {showStringDate && (
                 <span>
@@ -235,7 +240,7 @@ export function CalendarCard({
               )}
             </div>
           )}
-          <ol className={styles.week} aria-label={monthLabel}>
+          <ol className={styles.week} aria-label={gridLabel}>
             {calendarDays.map(({ num, originalDate, isTargetDate }, i) => (
               <li
                 key={originalDate.getTime()}
@@ -277,7 +282,7 @@ export function CalendarCard({
             {showStringDate && <p>{when}</p>}
           </header>
           {grid}
-          {showDday && <footer>{offset}</footer>}
+          {showOffset && <footer>{offset}</footer>}
         </>
       );
       break;

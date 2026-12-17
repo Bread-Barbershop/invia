@@ -153,7 +153,7 @@ it('표지 로딩 중에는 빈 표지로 판단하거나 저장하지 않는다
   useEditorStore.setState({ isLoadingPoster: true });
   try {
     render(<UploadButton upload={upload} />);
-    fireEvent.click(screen.getByRole('button', {name: '모두 저장하기'}));
+    fireEvent.click(screen.getByRole('button', { name: '모두 저장하기' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(mockConfirm).not.toHaveBeenCalled();
     expect(upload.handleUpload).not.toHaveBeenCalled();
@@ -164,12 +164,37 @@ it('표지 로딩 중에는 빈 표지로 판단하거나 저장하지 않는다
 
 it('제목 입력을 누르면 공유 설정으로 이동하고 저장을 멈춘다', () => {
   useEditorStore.getState().updateShareUrl({ title: '' });
-  mockGetObjects.mockReturnValue([{text: '결혼식'}]);
+  mockGetObjects.mockReturnValue([{ text: '결혼식' }]);
   render(<UploadButton upload={upload} />);
-  fireEvent.click(screen.getByRole('button', {name: '모두 저장하기'}));
-  fireEvent.click(screen.getByRole('button', {name: '제목 입력'}));
+  fireEvent.click(screen.getByRole('button', { name: '모두 저장하기' }));
+  fireEvent.click(screen.getByRole('button', { name: '제목 입력' }));
   expect(useEditorStore.getState().selectedId).toBe('shareUrl');
   expect(upload.handleUpload).not.toHaveBeenCalled();
+});
+
+it('달력과 다른 날짜만 입력한 D-Day를 저장 전에 확인하고 해당 블록으로 이동한다', async () => {
+  mockGetObjects.mockReturnValue([{ text: '결혼식' }]);
+  const editor = useEditorStore.getState();
+  editor.addBlock('wedding', 'countdown', 'timer', {
+    eventDateTime: '2027-05-23',
+  });
+  render(<UploadButton upload={upload} />);
+  const save = screen.getByRole('button', { name: '모두 저장하기' });
+  fireEvent.click(save);
+  expect(
+    screen.getByText(/달력 2027-05-22 16:00.*D-Day 2027-05-23/)
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'D-Day 확인' }));
+  expect(useEditorStore.getState().selectedId).toBe('timer');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(upload.handleUpload).not.toHaveBeenCalled();
+
+  fireEvent.click(save);
+  fireEvent.click(screen.getByRole('button', { name: '그대로 저장' }));
+  await waitFor(() => expect(upload.handleUpload).toHaveBeenCalledTimes(1));
+  expect(
+    useEditorStore.getState().block.find(block => block.id === 'timer')?.props
+  ).toMatchObject({ eventDateTime: '2027-05-23' });
 });
 
 it('빈 블록만 있어도 확인 목록을 열고 선택한 블록으로 이동하거나 그대로 저장한다', async () => {
@@ -181,9 +206,15 @@ it('빈 블록만 있어도 확인 목록을 열고 선택한 블록으로 이�
   render(<UploadButton upload={upload} />);
   const save = screen.getByRole('button', { name: '모두 저장하기' });
   fireEvent.click(save);
-  expect(screen.getByRole('heading', { name: '내용이 비어 있는 블록 2개' })).toBeVisible();
-  expect(screen.getByRole('button', { name: '갤러리 사진 추가하기' })).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: '자주 묻는 질문 답변 입력하기' }));
+  expect(
+    screen.getByRole('heading', { name: '내용이 비어 있는 블록 2개' })
+  ).toBeVisible();
+  expect(
+    screen.getByRole('button', { name: '갤러리 사진 추가하기' })
+  ).toBeVisible();
+  fireEvent.click(
+    screen.getByRole('button', { name: '자주 묻는 질문 답변 입력하기' })
+  );
   expect(useEditorStore.getState().selectedId).toBe('faq-empty');
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(upload.handleUpload).not.toHaveBeenCalled();
