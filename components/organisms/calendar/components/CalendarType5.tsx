@@ -3,16 +3,21 @@ import { Fragment } from 'react/jsx-runtime';
 import { cn } from '@/shared/utils/cn';
 
 import { CalendarTemplateProps } from '../types/calendar';
+import { getMonthGridLabel } from '../utils/utils';
 
 export function CalendarType5({
   currentYear,
+  currentMonth,
   calendarDays,
   headerDays,
   monthText,
   targetLabel,
   timeLabel,
   accentColor,
+  monthGridLabel,
 }: CalendarTemplateProps) {
+  const gridLabel =
+    monthGridLabel ?? getMonthGridLabel(currentYear, currentMonth);
   return (
     <div className="w-full flex flex-col font-lineseed gap-1">
       <div className="flex flex-col items-center">
@@ -31,13 +36,18 @@ export function CalendarType5({
         </div>
       </div>
 
-      <div className="w-full flex flex-col gap-1">
+      <div
+        role="group"
+        aria-label={gridLabel}
+        className="w-full flex flex-col gap-1"
+      >
         {calendarDays.map((dayObj, idx) => {
           const isTarget = dayObj.isTargetDate;
           return (
             <Fragment key={dayObj.num + '-' + idx}>
               <div
                 key={idx}
+                aria-hidden="true"
                 className={cn(
                   'w-full h-11 shrink-0 flex items-center justify-between text-[color:var(--calendar-text,#1f2937)]',
                   isTarget && 'text-text-wedding'

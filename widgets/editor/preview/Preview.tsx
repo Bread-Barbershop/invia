@@ -93,6 +93,7 @@ function Preview({
     titleData,
     bodyData,
     allowLargeText,
+    invitationFolderId,
     stylePresetId,
     scrollAnimation,
     invitationEffects,
@@ -110,6 +111,7 @@ function Preview({
       titleData: state.titleData,
       bodyData: state.bodyData,
       allowLargeText: state.allowLargeText,
+      invitationFolderId: state.invitationFolderId,
       stylePresetId: state.stylePresetId,
       scrollAnimation: state.scrollAnimation,
       invitationEffects: state.invitationEffects,
@@ -118,8 +120,11 @@ function Preview({
       moveBlock: state.moveBlock,
     }))
   );
-  const { largeText, toggleReadingMode, bodyRef } =
-    useReadingMode(allowLargeText);
+  // 저장된 초대장은 그 초대장 단위로 기억하고, 코드 없는 초안은 기억하지 않는다.
+  const { largeText, toggleReadingMode, bodyRef } = useReadingMode(
+    allowLargeText,
+    invitationFolderId ? `editor:${invitationFolderId}` : undefined
+  );
   const effective = effectiveStylePreset(
     {
       backgroundColor: baseBackgroundColor,

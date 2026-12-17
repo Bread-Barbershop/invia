@@ -1,5 +1,23 @@
 import { tiptapJsonToHtmlUniversal } from '@/components/molecules/text-editor/utils/tiptapJsonToHtml';
-import type { EditorBlock } from '@/shared/types/block';
+import type { EditorBlock, InvitationType } from '@/shared/types/block';
+
+const TODAY_MESSAGES: Record<InvitationType, string> = {
+  wedding: '오늘, 저희 결혼합니다',
+  firstBirthday: '오늘, 우리 아이의 첫 생일이에요',
+  birthday: '오늘은 특별한 생일이에요',
+  bridalShower: '오늘, 설레는 축하가 시작돼요',
+  homeParty: '오늘, 우리 만나요',
+  yearEnd: '오늘, 함께 한 해를 마무리해요',
+  exhibition: '오늘, 전시가 시작됩니다',
+  seminar: '오늘, 세미나가 열립니다',
+  etc: '기다려온 오늘이 왔어요',
+};
+
+export function getCalendarTodayMessage(type: string) {
+  return Object.hasOwn(TODAY_MESSAGES, type)
+    ? TODAY_MESSAGES[type as InvitationType]
+    : '기다려온 오늘이 왔어요';
+}
 
 export function getCalendarMessageHtml({
   type,

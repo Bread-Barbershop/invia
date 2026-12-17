@@ -1,4 +1,5 @@
 import { act, render, screen, within } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import { SaveModal } from '@/widgets/editor/preview/components/SaveModal';
@@ -12,6 +13,11 @@ jest.mock('@/shared/store/useEditorCalloutStore', () => ({
     (selector as CallableFunction)({
       hideAllCallouts: mockHideAllCallouts,
     }),
+}));
+
+jest.mock('@/shared/assets/logo/invia-logo.svg', () => ({
+  __esModule: true,
+  default: () => null,
 }));
 
 jest.mock('next/navigation', () => ({
@@ -70,6 +76,43 @@ describe('EditorViewportGuard & SaveModal layering', () => {
       screen.queryByRole('region', { name: '데스크톱 브라우저 권장 안내' })
     ).not.toBeInTheDocument();
     expect(mockHideAllCallouts).not.toHaveBeenCalled();
+  });
+
+  it('폭을 모르는 서버 렌더에서는 빈 본문 대신 준비 안내를 한 번만 그린다', () => {
+    const html = renderToString(
+      <EditorViewportGuard>
+        <div data-testid="editor-content">Editor Body</div>
+      </EditorViewportGuard>
+    );
+
+    expect(html).toContain('에디터를 준비하는 중');
+    expect(html.match(/role="status"/g)).toHaveLength(1);
+    expect(html).not.toContain('Editor Body');
+    expect(html).not.toContain('데스크톱 브라우저 권장 안내');
+  });
+
+  it('폭이 확인되면 준비 안내 없이 편집기나 데스크톱 안내로 넘어간다', () => {
+    window.innerWidth = 1440;
+    const { unmount } = render(
+      <EditorViewportGuard>
+        <div data-testid="editor-content">Editor Body</div>
+      </EditorViewportGuard>
+    );
+    expect(screen.getByTestId('editor-content')).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    unmount();
+
+    window.innerWidth = 390;
+    render(
+      <EditorViewportGuard>
+        <div data-testid="editor-content">Editor Body</div>
+      </EditorViewportGuard>
+    );
+    expect(
+      screen.getByRole('region', { name: '데스크톱 브라우저 권장 안내' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('editor-content')).not.toBeInTheDocument();
   });
 
   it('좁은 화면으로 들어오면 편집기를 마운트하지 않아 숨은 초안 다이얼로그가 DOM에 남지 않는다', () => {

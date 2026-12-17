@@ -21,6 +21,9 @@ const mockCalendarView = jest.fn((props: Record<string, unknown>) =>
 const mockPictureView = jest.fn((props: Record<string, unknown>) =>
   React.createElement('div', { 'data-testid': 'picture-view' }, props.className)
 );
+const mockPlaceView = jest.fn((props: Record<string, unknown>) =>
+  React.createElement('div', { 'data-testid': 'place-view' }, props.className)
+);
 const mockGuestbookView = jest.fn(() =>
   React.createElement('div', null, '축하 메시지 작성하기')
 );
@@ -44,6 +47,9 @@ jest.mock('@/shared/data/registry/registry', () => ({
     },
     picture: {
       viewComponent: (props: Record<string, unknown>) => mockPictureView(props),
+    },
+    place: {
+      viewComponent: (props: Record<string, unknown>) => mockPlaceView(props),
     },
     bgm: { viewComponent: () => <div data-testid="legacy-bgm-view" /> },
     guestbook: { viewComponent: () => mockGuestbookView() },
@@ -346,10 +352,16 @@ describe('GuestRenderer', () => {
       component: 'picture',
       props: {},
     } as NormalizedGuestPayload['blocks'][number];
+    const placeBlock = {
+      id: 'place-block',
+      type: 'wedding',
+      component: 'place',
+      props: { placeName: '서울숲', placeAddress: '서울시 성동구' },
+    } as NormalizedGuestPayload['blocks'][number];
 
     render(
       <GuestRenderer
-        blocks={[calendarBlock, pictureBlock]}
+        blocks={[calendarBlock, pictureBlock, placeBlock]}
         bulkData={bulkData}
       />
     );
@@ -357,6 +369,7 @@ describe('GuestRenderer', () => {
     await waitFor(() => {
       expect(mockCalendarView).toHaveBeenCalled();
       expect(mockPictureView).toHaveBeenCalled();
+      expect(mockPlaceView).toHaveBeenCalled();
     });
 
     expect(mockCalendarView.mock.calls[0][0]).toHaveProperty(
@@ -367,6 +380,7 @@ describe('GuestRenderer', () => {
       'isGuestPage',
       true
     );
+    expect(mockPlaceView.mock.calls[0][0]).toHaveProperty('isGuestPage', true);
   });
 
   it('본문을 바로 표시하고 선택한 글꼴의 굵기는 브라우저가 필요할 때 불러온다', () => {

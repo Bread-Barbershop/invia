@@ -50,21 +50,7 @@ export const parseTimeInfo = (timeStr?: string) => {
   return { ampm, timeText };
 };
 
-/** Saved invitations can contain either a 24-hour time or a Korean/English period. */
-export function parseCalendarClock(time?: string) {
-  const match = time?.trim().match(
-    /^(?:(오전|오후|am|pm)\s*)?(\d{1,2}):(\d{2})(?:\s*(오전|오후|am|pm))?$/i
-  );
-  if (!match) return null;
-  const [, prefix, rawHour, rawMinute, suffix] = match;
-  const period = (prefix || suffix)?.toLowerCase();
-  const hour = Number(rawHour);
-  const minute = Number(rawMinute);
-  const validHour = period ? hour >= 1 && hour <= 12 : hour <= 23;
-  if ((prefix && suffix) || !validHour || minute > 59) return null;
-  const isPM = period === '오후' || period === 'pm';
-  return { hour: period ? (hour % 12) + (isPM ? 12 : 0) : hour, minute };
-}
+export { parseCalendarClock } from '@/shared/utils/eventDateTime';
 
 /**
  * 하이픈 추가 (20250309 -> 2025-03-09)
@@ -76,10 +62,24 @@ export const addHyphenToDate = (value: string) => {
   return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`;
 };
 
-export const createCalendarDate = (year: number, month: number, day: number) => {
+export const createCalendarDate = (
+  year: number,
+  month: number,
+  day: number
+) => {
   const date = new Date(2000, 0, 1);
   date.setFullYear(year, month, day);
   return date;
+};
+
+/**
+ * 달력 그리드의 접근성 이름. 화면 낭독기가 날짜 숫자를 낱개로 읽지 않고
+ * "2026년 12월, 날짜 1~31"처럼 한 번에 읽도록 월과 말일을 함께 만든다.
+ * month는 1부터 시작한다.
+ */
+export const getMonthGridLabel = (year: number, month: number) => {
+  const lastDay = createCalendarDate(year, month, 0).getDate();
+  return `${year}년 ${month}월, 날짜 1~${lastDay}`;
 };
 
 /**
@@ -166,8 +166,7 @@ export const generateDateRange = (
 
 /**
  * KO: "2026년 3월 9일 월요일"
- */
-export const getFormattedStringDate = (
+ */ export const getFormattedStringDate = (
   year: number,
   month: number,
   day: number

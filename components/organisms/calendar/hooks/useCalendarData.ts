@@ -9,6 +9,7 @@ import {
   getFormattedStringDate,
   getFormattedTimeLabel,
   getFormattedTimeStr,
+  getMonthGridLabel,
   getMonthText,
   parseDateInfo,
   parseTargetDate,
@@ -86,6 +87,12 @@ export function useCalendarData({
     [currentMonth, language, template]
   );
 
+  // 달력 그리드 접근성 이름 — 날짜 숫자를 낱개로 읽지 않고 월·말일을 한 번에 읽는다.
+  const monthGridLabel = useMemo(
+    () => getMonthGridLabel(currentYear, currentMonth),
+    [currentYear, currentMonth]
+  );
+
   const targetLabel =
     type === 'wedding'
       ? language === 'ko'
@@ -107,6 +114,7 @@ export function useCalendarData({
     headerDays,
     timeInfo: useMemo(() => parseTimeInfo(time), [time]),
     monthText,
+    monthGridLabel,
     targetLabel,
     timeLabel,
   };

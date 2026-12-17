@@ -63,7 +63,12 @@ const bulkData: NormalizedGuestPayload['bulkData'] = {
     isDefault: false,
   },
   isZoom: false,
-  scrollAnimation: { animationType: 'fade-up', triggerMode: 'down-only', animationDurationMs: 700, animationEasing: 'natural' },
+  scrollAnimation: {
+    animationType: 'fade-up',
+    triggerMode: 'down-only',
+    animationDurationMs: 700,
+    animationEasing: 'natural',
+  },
 };
 
 const emptyTransportationBlock = {
@@ -79,23 +84,30 @@ describe('교통 안내 게스트 페이지 통합 렌더링', () => {
   });
 
   it.each(['/guest/id', '/i/yaKg'])(
-    '공개 경로 %s에서 빈 안내 문구를 숨긴다',
+    '공개 경로 %s에서 빈 블록의 제목과 안내를 숨기고 입력한 교통편은 유지한다',
     async pathname => {
       mockUsePathname.mockReturnValue(pathname);
 
       render(
         <GuestRenderer
-          blocks={[emptyTransportationBlock]}
+          blocks={[
+            emptyTransportationBlock,
+            {
+              ...emptyTransportationBlock,
+              id: 'with-info',
+              props: { title: '셔틀 안내', shuttleStop: '서울역 1번 출구' },
+            } as NormalizedGuestPayload['blocks'][number],
+          ]}
           bulkData={bulkData}
         />
       );
 
-      await waitFor(() => {
-        expect(
-          screen.queryByText('교통·주차 정보를 입력해 주세요.')
-        ).not.toBeInTheDocument();
-        expect(screen.getByText('오시는 길 안내')).toBeInTheDocument();
-      });
+      expect(await screen.findByText('서울역 1번 출구')).toBeVisible();
+      expect(screen.getByText('셔틀 안내')).toBeVisible();
+      expect(screen.queryByText('오시는 길 안내')).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('교통·주차 정보를 입력해 주세요.')
+      ).not.toBeInTheDocument();
     }
   );
 

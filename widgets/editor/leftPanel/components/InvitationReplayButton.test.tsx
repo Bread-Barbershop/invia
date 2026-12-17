@@ -52,7 +52,7 @@ describe('처음부터 보기 버튼 배치 및 활성화 강조', () => {
         .updateInvitationEffects({ openingMessage: '초대합니다' });
     });
     expect(replayButton).toHaveAttribute('data-replay-pending', 'true');
-    expect(replayButton).toHaveClass('bg-primary', 'text-white');
+    expect(replayButton).toHaveClass('bg-black', 'text-white');
 
     fireEvent.click(replayButton);
     expect(useEditorStore.getState().invitationEffectsReplay).toBe(1);
@@ -63,7 +63,7 @@ describe('처음부터 보기 버튼 배치 및 활성화 강조', () => {
       useEditorStore.getState().setIsDirty(true);
     });
     expect(replayButton).toHaveAttribute('data-replay-pending', 'true');
-    expect(replayButton).toHaveClass('bg-primary', 'text-white');
+    expect(replayButton).toHaveClass('bg-black', 'text-white');
   });
 
   it('스크롤 애니메이션만 설정해도 처음부터 보기가 활성화되고 수정 시 강조된다', () => {

@@ -5,14 +5,16 @@ import {
 } from '@/shared/config/seo';
 import { getShowcaseIndexableEntries } from '@/shared/data/showcaseIndexable';
 
+import { GALLERY_CATEGORIES } from './gallery/components/galleryCategories';
+
 import type { MetadataRoute } from 'next';
 
 /**
  * 사이트맵.
  *
- * - 대표 페이지와 검색에 연 대표 템플릿(`SHOWCASE_INDEXABLE_IDS`).
+ * - 대표 페이지, 갤러리 분류, 검색에 연 대표 템플릿(`SHOWCASE_INDEXABLE_IDS`).
  * - `lastmod`는 실제 내용을 고친 날을 쓴다.
- * - 카테고리(`/gallery?category=...`)는 `/gallery`의 canonical로 모으므로 넣지 않는다.
+ * - 검색어 등 임의 필터 주소는 넣지 않는다.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const pageUpdatedAt = new Date(CONTENT_UPDATED_AT);
@@ -44,11 +46,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'yearly',
       priority: 0.4,
     },
-    {
-      url: `${SITE_URL}/wedding`,
-      lastModified: pageUpdatedAt,
-    },
   ];
+
+  const galleryCategories: MetadataRoute.Sitemap = GALLERY_CATEGORIES.filter(
+    category => category.value !== 'all'
+  ).map(category => ({
+    url: `${SITE_URL}/gallery?category=${category.value}`,
+    lastModified: pageUpdatedAt,
+    changeFrequency: 'weekly',
+    priority: 0.7,
+  }));
 
   const showcases: MetadataRoute.Sitemap = getShowcaseIndexableEntries().map(
     design => ({
@@ -59,5 +66,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })
   );
 
-  return [...pages, ...showcases];
+  return [...pages, ...galleryCategories, ...showcases];
 }

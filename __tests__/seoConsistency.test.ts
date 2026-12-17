@@ -1,18 +1,20 @@
 import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
 import { buildShowcaseMetadata } from '@/app/showcase/[id]/showcaseMetadata';
-import { SITE_URL } from '@/shared/config/seo';
+import { SERVICE_NAME, SITE_URL } from '@/shared/config/seo';
 import {
   isShowcaseIndexable,
   SHOWCASE_INDEXABLE_IDS,
 } from '@/shared/data/showcaseIndexable';
 import { SHOWCASE_INVITATIONS } from '@/shared/data/showcaseInvitations';
+import { GALLERY_CATEGORIES } from '@/app/gallery/components/galleryCategories';
+import { GALLERY_SEO_CONTENT } from '@/app/gallery/components/gallerySeo';
 
 import { metadata as faqMetadata } from '@/app/faq/page';
-import { metadata as galleryMetadata } from '@/app/gallery/page';
+import { generateMetadata as generateGalleryMetadata } from '@/app/gallery/page';
 import { metadata as policyMetadata } from '@/app/policy/page';
-import { metadata as weddingMetadata } from '@/app/wedding/page';
 
+jest.mock('server-only', () => ({}));
 jest.mock('@/features/session/components/DashboardShell', () => () => null);
 
 /**
@@ -21,8 +23,8 @@ jest.mock('@/features/session/components/DashboardShell', () => () => null);
  * 정책(PR #642, 2026-12-03 네이버 기술 SEO P0):
  * - 쇼케이스는 대표 템플릿 allowlist(`SHOWCASE_INDEXABLE_IDS`)만 색인하고
  *   나머지는 `noindex, follow`로 둔다. sitemap도 같은 allowlist에서 파생된다.
- * - 갤러리 필터 주소(`/gallery?category=...`, `?q=...`)는 별도 문서로 열지 않고
- *   canonical·og:url을 `/gallery`로 통합한다.
+ * - 유효한 갤러리 분류는 분류별 canonical·og:url과 sitemap 주소를 쓴다.
+ *   검색 결과와 잘못된 분류는 noindex로 두고 허용된 대표 주소를 사용한다.
  *
  * 각 파일이 같은 상수를 우연히 공유하는 데 기대지 않고, 세 산출물이
  * 서로 어긋나면 이 테스트가 실패하도록 교차 검증한다.
@@ -32,25 +34,32 @@ describe('SEO 정합성 (sitemap ↔ robots ↔ canonical)', () => {
   const sitemapUrlSet = new Set(sitemapUrls);
 
   const staticPages = [
-    { path: '/gallery', metadata: galleryMetadata },
     { path: '/faq', metadata: faqMetadata },
     { path: '/policy', metadata: policyMetadata },
-    { path: '/wedding', metadata: weddingMetadata },
   ];
 
-  it('sitemap URL 집합은 정적 공개 페이지 + allowlist 쇼케이스와 정확히 같다', () => {
+  const galleryCategoryPaths = GALLERY_CATEGORIES.filter(
+    category => category.value !== 'all'
+  ).map(category => `/gallery?category=${category.value}`);
+
+  it('sitemap URL 집합은 공개 페이지, 8개 갤러리 분류, allowlist 쇼케이스와 같다', () => {
     const expected = new Set([
       SITE_URL,
+      `${SITE_URL}/gallery`,
       ...staticPages.map(page => `${SITE_URL}${page.path}`),
+      ...galleryCategoryPaths.map(path => `${SITE_URL}${path}`),
       ...SHOWCASE_INDEXABLE_IDS.map(id => `${SITE_URL}/showcase/${id}`),
     ]);
 
     expect(sitemapUrlSet).toEqual(expected);
-    // 중복·쿼리 주소(필터 주소)가 sitemap에 자기 주소로 남지 않는다.
     expect(sitemapUrls).toHaveLength(expected.size);
+    const sitemapCategoryPaths = galleryCategoryPaths.map(
+      path => `${SITE_URL}${path}`
+    );
     sitemapUrls.forEach(url => {
-      expect(url).not.toContain('?');
+      if (url.includes('?')) expect(sitemapCategoryPaths).toContain(url);
     });
+    expect(sitemapUrlSet.has(`${SITE_URL}/wedding`)).toBe(false);
   });
 
   it('sitemap의 모든 쇼케이스는 색인 허용 + self-canonical이다', () => {
@@ -102,17 +111,86 @@ describe('SEO 정합성 (sitemap ↔ robots ↔ canonical)', () => {
     });
   });
 
-  it('갤러리 canonical·og:url은 필터 쿼리와 무관하게 /gallery로 통합된다', () => {
-    // 메타데이터는 searchParams를 받지 않는 고정값이라
-    // ?category=... / ?q=... 로 들어와도 자기 주소가 남지 않는다.
-    expect(galleryMetadata.alternates?.canonical).toBe('/gallery');
-    expect(galleryMetadata.openGraph?.url).toBe('/gallery');
-    expect(String(galleryMetadata.alternates?.canonical)).not.toContain('?');
-    expect(String(galleryMetadata.openGraph?.url)).not.toContain('?');
-    sitemapUrls.forEach(url => {
-      expect(url).not.toContain('/gallery?');
-    });
+  it('각 갤러리 분류는 고유 메타데이터와 사이트맵 canonical을 쓴다', async () => {
+    const categories = GALLERY_CATEGORIES.flatMap(category =>
+      category.value === 'all' ? [] : [category]
+    );
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+
+    expect(categories).toHaveLength(8);
+    for (const category of categories) {
+      const content = GALLERY_SEO_CONTENT[category.value];
+      const metadata = await generateGalleryMetadata({
+        searchParams: Promise.resolve({ category: category.value }),
+      });
+      const canonical = `/gallery?category=${category.value}`;
+      const socialTitle = `${content.title} | ${SERVICE_NAME}`;
+
+      expect(metadata.title).toBe(content.title);
+      expect(metadata.description).toBe(content.description);
+      expect(metadata.alternates?.canonical).toBe(canonical);
+      expect(metadata.openGraph?.url).toBe(canonical);
+      expect(metadata.openGraph?.title).toBe(socialTitle);
+      expect(metadata.openGraph?.description).toBe(content.description);
+      expect(metadata.twitter?.title).toBe(socialTitle);
+      expect(metadata.twitter?.description).toBe(content.description);
+      expect(sitemapUrlSet.has(`${SITE_URL}${canonical}`)).toBe(true);
+      expect(metadata.robots).toBeUndefined();
+      titles.add(content.title);
+      descriptions.add(content.description);
+    }
+
+    expect(titles.size).toBe(8);
+    expect(descriptions.size).toBe(8);
   });
+
+  it('기본·전체 갤러리는 /gallery를 대표 주소로 쓴다', async () => {
+    for (const searchParams of [{}, { category: 'all' }]) {
+      const metadata = await generateGalleryMetadata({
+        searchParams: Promise.resolve(searchParams),
+      });
+
+      expect(metadata.alternates?.canonical).toBe('/gallery');
+      expect(metadata.openGraph?.url).toBe('/gallery');
+      expect(metadata.robots).toBeUndefined();
+    }
+  });
+
+  it('검색어는 색인에서 제외하고 대표 분류 주소와 무관한 쿼리는 메타데이터에 넣지 않는다', async () => {
+    const searchMetadata = await generateGalleryMetadata({
+      searchParams: Promise.resolve({
+        category: 'wedding',
+        q: '정원',
+        source: 'shared',
+        utm_campaign: 'spring',
+      }),
+    });
+
+    expect(searchMetadata.robots).toEqual({ index: false, follow: true });
+    expect(searchMetadata.alternates?.canonical).toBe('/gallery?category=wedding');
+    expect(searchMetadata.openGraph?.url).toBe('/gallery?category=wedding');
+    expect(JSON.stringify(searchMetadata)).not.toContain('정원');
+    expect(JSON.stringify(searchMetadata)).not.toContain('shared');
+    expect(JSON.stringify(searchMetadata)).not.toContain('spring');
+  });
+
+  it.each([
+    { category: 'unknown' },
+    { category: 'constructor' },
+    { category: ['constructor', 'wedding'] },
+  ])(
+    '모르는 분류 값은 예외 없이 noindex·follow와 /gallery로 정규화한다 (%j)',
+    async searchParams => {
+      const metadata = await generateGalleryMetadata({
+        searchParams: Promise.resolve(searchParams),
+      });
+
+      expect(metadata.robots).toEqual({ index: false, follow: true });
+      expect(metadata.alternates?.canonical).toBe('/gallery');
+      expect(metadata.openGraph?.url).toBe('/gallery');
+    }
+  );
 
   it('robots.txt disallow에 공개 색인 대상 경로가 없고 sitemap을 선언한다', () => {
     const result = robots();
@@ -125,6 +203,8 @@ describe('SEO 정합성 (sitemap ↔ robots ↔ canonical)', () => {
 
     const indexablePaths = [
       '/',
+      '/gallery',
+      ...galleryCategoryPaths,
       ...staticPages.map(page => page.path),
       ...SHOWCASE_INDEXABLE_IDS.map(id => `/showcase/${id}`),
     ];

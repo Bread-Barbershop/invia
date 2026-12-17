@@ -194,3 +194,33 @@ describe.each([
     }
   );
 });
+
+describe('CalendarPreview 제목 기본값', () => {
+  beforeEach(() => useEditorStore.getState().reset());
+
+  it.each([
+    {
+      type: 'wedding' as const,
+      title: '예식 일시',
+      subTitle: 'THE WEDDING CEREMONY',
+    },
+    { type: 'etc' as const, title: '행사일시', subTitle: 'Date & Time' },
+  ])(
+    '$type 빈 제목은 편집 패널 안내문과 같은 기본값으로 그린다',
+    ({ type, title, subTitle }) => {
+      renderPreview({
+        ...block,
+        type,
+        props: {
+          ...block.props,
+          title: '',
+          subTitle: '',
+          date: '2026-03-09',
+        },
+      });
+
+      expect(screen.getAllByText(title).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(subTitle).length).toBeGreaterThan(0);
+    }
+  );
+});
