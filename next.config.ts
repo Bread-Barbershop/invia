@@ -1,3 +1,6 @@
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
+
 import type { NextConfig } from 'next';
 
 import { getShowcaseFontAssetUrl } from './shared/data/showcaseFontAssets';
@@ -13,11 +16,34 @@ for (const { fontFamilies } of Object.values(SHOWCASE_ORIGINAL_TEMPLATES)) {
   }
 }
 
+function listFiles(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    const filePath = path.join(directory, entry.name).replaceAll(path.sep, '/');
+    return entry.isDirectory() ? listFiles(filePath) : [`./${filePath}`];
+  });
+}
+
+const showcaseJsonFiles = new Set(
+  Object.values(SHOWCASE_ORIGINAL_TEMPLATES).map(template => `./public${template.jsonUrl}`)
+);
+const unusedFontFiles = listFiles('public/font').filter(file => !showcaseFontFiles.has(file));
+const unusedImageFiles = listFiles('public/images').filter(
+  file => !file.startsWith('./public/images/showcase/')
+);
 const showcasePosterAssets = [
-  './public/templates/json/*.json',
+  ...showcaseJsonFiles,
   './public/templates/artwork/**',
   './public/images/showcase/**',
   ...showcaseFontFiles,
+];
+const showcasePosterExcludes = [
+  './public/audio/**',
+  './public/samples/**',
+  './public/assets/**',
+  './public/templates/thumbnails/**',
+  './public/templates/manifest.json',
+  ...unusedFontFiles,
+  ...unusedImageFiles,
 ];
 
 const nextConfig: NextConfig = {
@@ -25,6 +51,10 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/showcase/*/poster': showcasePosterAssets,
     '/showcase/*/cover': showcasePosterAssets,
+  },
+  outputFileTracingExcludes: {
+    '/showcase/*/poster': showcasePosterExcludes,
+    '/showcase/*/cover': showcasePosterExcludes,
   },
   async redirects() {
     return [
