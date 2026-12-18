@@ -485,14 +485,14 @@ export function schedulePoster(
     .map(object => (typeof object.text === 'string' ? object.text : ''))
     .filter(text => text && !/\brsvp\b|까지\s*회신/i.test(text))
     .map(parseSourceEventDate)
-    .find((candidate): candidate is Date => Boolean(candidate));
+    .find((candidate): candidate is Date => Boolean(candidate)) ?? null;
   const rangeDuration = objects
     .map(object =>
       typeof object.text === 'string'
         ? posterDateRangeDuration(object.text)
         : null
     )
-    .find((duration): duration is number => duration !== null);
+    .find((duration): duration is number => duration !== null) ?? null;
 
   for (const object of objects) {
     if (typeof object.text !== 'string') continue;
