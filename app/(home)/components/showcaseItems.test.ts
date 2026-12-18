@@ -11,8 +11,7 @@ describe('홈 쇼케이스 카드 이름표 (NEW-09)', () => {
       const invitation = getShowcaseInvitation(item.id);
       expect(invitation).toBeDefined();
 
-      const categoryLabel =
-        SHOWCASE_CATEGORY_LABELS[invitation!.type] ?? '';
+      const categoryLabel = SHOWCASE_CATEGORY_LABELS[invitation!.type] ?? '';
 
       expect(item.alt).toBe(item.alt.trim());
       expect(item.alt.endsWith('초대장')).toBe(true);
@@ -31,5 +30,12 @@ describe('홈 쇼케이스 카드 이름표 (NEW-09)', () => {
 
     const city = showcaseItems.find(item => item.id === 'showcase-24');
     expect(city?.alt).toBe('브릭 시티 웨딩 초대장');
+  });
+
+  it('모든 홈 카드가 동적으로 행사 일정이 적용된 포스터를 불러온다', () => {
+    expect(showcaseItems).toHaveLength(75);
+    expect(
+      showcaseItems.every(item => item.image === `/showcase/${item.id}/poster`)
+    ).toBe(true);
   });
 });

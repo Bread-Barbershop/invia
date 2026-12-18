@@ -11,6 +11,7 @@ import {
 } from '@/shared/data/showcaseInvitations';
 import { showcaseOpeningSample } from '@/shared/data/showcaseOpeningSamples';
 import { showcaseStampCrop } from '@/shared/data/showcaseOpeningStampCrops';
+import { showcaseEventDate } from '@/shared/data/showcaseSchedule';
 import { DEFAULT_SHOWCASE_COUPLE } from '@/shared/data/showcaseSections';
 import {
   AMBIENT_EFFECT_OPTIONS,
@@ -114,7 +115,8 @@ export default function ShowcaseGalleryEffects({
   design: ShowcaseInvitation;
   iframeRef: RefObject<HTMLIFrameElement | null>;
 }) {
-  const sample = showcaseOpeningSample(design.id);
+  const eventDate = showcaseEventDate();
+  const sample = showcaseOpeningSample(design.id, eventDate);
   const recommendedOpening = sample.opening;
   const [opening, setOpening] = useState<InvitationOpening>(
     recommendedOpening ?? 'envelope'
@@ -274,7 +276,7 @@ export default function ShowcaseGalleryEffects({
             posterTitle={posterTitle}
             posterNames={names.length ? names : undefined}
             posterOccasion={posterOccasion}
-            posterDate={sample?.posterDate ?? design.date}
+            posterDate={sample?.posterDate ?? eventDate}
             posterEventType={design.type}
             posterPhotoCrop={sample?.posterPhotoCrop}
             stampCrop={postal ? showcaseStampCrop(design.id) : undefined}

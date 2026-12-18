@@ -16,9 +16,17 @@ export const studioCollection: ShowcaseInvitation[] = [
     font: 'Noto Serif KR',
     sectionStyle: 'paper',
     id: 'showcase-51',
+    poster: {
+      filename: 'seminar_10',
+      fontFamilies: [
+        'Pretendard',
+        'Noto Serif KR',
+      ],
+    },
+    bgmId: 'memory-in-motion',
     type: 'seminar',
     message: [
-      '12월 5일부터 20일까지, 망원동의 작은 스튜디오에서 사진전을 엽니다. 두 해 동안 아무 일도 일어나지 않는 오후의 빛을 찍었습니다.',
+      '{{eventDate}}부터 {{eventDate+15}}까지, 망원동의 작은 스튜디오에서 사진전을 엽니다. 두 해 동안 아무 일도 일어나지 않는 오후의 빛을 찍었습니다.',
       '오프닝 날에는 차 한 잔과 함께 몇 장을 골라 이야기하니, 편한 시간에 잠깐 들러 주세요.',
     ],
     sections: [

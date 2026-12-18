@@ -185,13 +185,16 @@ async function decodeToBitmap(
   }
 }
 
-function loadImageElement(
+export function loadImageElement(
   src: string,
-  signal: AbortSignal
+  signal: AbortSignal,
+  decode = false
 ): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new window.Image();
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
     const settle = () => {
+      clearTimeout(timeoutId);
       signal.removeEventListener('abort', abort);
       image.onload = null;
       image.onerror = null;
@@ -203,12 +206,13 @@ function loadImageElement(
     };
     if (signal.aborted) return abort();
     signal.addEventListener('abort', abort, { once: true });
+    if (decode) timeoutId = setTimeout(abort, IMAGE_DECODE_TIMEOUT_MS);
 
-    image.onload = () => {
+    const loaded = () => {
       settle();
       resolve(image);
     };
-    image.onerror = () => {
+    const failed = () => {
       settle();
       reject(
         new ImagePreparationError(
@@ -217,7 +221,14 @@ function loadImageElement(
         )
       );
     };
-    image.src = src;
+    if (decode && typeof image.decode === 'function') {
+      image.src = src;
+      void image.decode().then(loaded, failed);
+    } else {
+      image.onload = loaded;
+      image.onerror = failed;
+      image.src = src;
+    }
   });
 }
 

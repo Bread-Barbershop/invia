@@ -14,6 +14,7 @@ import { EditMenu } from './EditMenu';
 interface Props {
   index: number;
   member: {
+    id: string;
     relation: string;
     name: string;
     image: (File | string)[];
@@ -21,9 +22,9 @@ interface Props {
   };
   onRelationChange: (index: number, value: string) => void;
   onNameChange: (index: number, e: ChangeEvent<HTMLInputElement>) => void;
-  onImageChange: (index: number, value: (File | string)[]) => void;
-  onImageDelete: (index: number) => void;
-  onDelete: (index: number) => void;
+  onImageChange: (memberId: string, value: (File | string)[]) => void;
+  onImageDelete: (memberId: string) => void;
+  onDelete: (memberId: string) => void;
   onFlowerChange: (index: number, value: boolean) => void;
   isOpen: boolean;
   onToggle: (index: number) => void;
@@ -84,7 +85,7 @@ export const Member = ({
           menu={
             <EditMenu
               onFlowerChange={value => onFlowerChange(index, value)}
-              onDelete={() => onDelete(index)}
+              onDelete={() => onDelete(member.id)}
               onToggle={() => onToggle(index)}
               member={member}
             />
@@ -96,8 +97,8 @@ export const Member = ({
         className="w-full py-1.5 text-center"
         multiple={false}
         value={member.image}
-        onChange={value => onImageChange(index, value)}
-        onDelete={() => onImageDelete(index)}
+        onChange={value => onImageChange(member.id, value)}
+        onDelete={() => onImageDelete(member.id)}
         loadingCount={loadingCount}
       />
     </div>

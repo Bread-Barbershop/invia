@@ -9,11 +9,14 @@ import { isDarkInvitationBackground } from '@/shared/utils/invitationBackgroundC
 
 import { MiddlePreviewWrapper } from '../wrapper/MiddlePreviewWrapper';
 
-import { getCalendarMessageHtml } from './calendarMessage';
+import {
+  getCalendarMessageHtml,
+  getCalendarTodayMessage,
+} from './calendarMessage';
 import styles from './calendarPreview.module.css';
 import { CalendarTemplates, DDayCountdown } from './components';
 import { CalendarCard } from './components/CalendarCard';
-import { KOR_DAYS } from './constants/calendar';
+import { getCalendarTitleDefaults, KOR_DAYS } from './constants/calendar';
 import { useCalendarData } from './hooks/useCalendarData';
 
 import type { CSSProperties } from 'react';
@@ -49,9 +52,8 @@ export function CalendarPreview({
   const cardType = isCalendarCardType(template) ? template : undefined;
   const largeText = useInvitationStyleContext()?.largeText === true;
   const language = requestedLanguage ?? (cardType ? 'ko' : 'en');
-  const defaultTitle = blockInfo.type === 'wedding' ? '예식 일시' : '행사일시';
-  const defaultSubTitle =
-    blockInfo.type === 'wedding' ? 'THE WEDDING CEREMONY' : 'Date & Time';
+  const { title: defaultTitle, subTitle: defaultSubTitle } =
+    getCalendarTitleDefaults(blockInfo.type);
 
   const {
     currentYear,
@@ -62,6 +64,7 @@ export function CalendarPreview({
     headerDays,
     timeInfo,
     monthText,
+    monthGridLabel,
     targetLabel,
     timeLabel,
   } = useCalendarData({ date, time, language, template, type: blockInfo.type });
@@ -133,6 +136,7 @@ export function CalendarPreview({
                 isWedding={blockInfo.type === 'wedding'}
                 showStringDate={showStringDate}
                 showDday={showDday}
+                monthGridLabel={monthGridLabel}
               />
             ) : (
               <TemplateComponent
@@ -144,6 +148,7 @@ export function CalendarPreview({
                 timeInfo={timeInfo}
                 language={language}
                 monthText={monthText}
+                monthGridLabel={monthGridLabel}
                 targetLabel={targetLabel}
                 timeLabel={timeLabel}
                 accentColor={mainStyle.color}
@@ -155,9 +160,9 @@ export function CalendarPreview({
               date={date}
               time={time}
               showCountdown={showDday}
-              seoulTime={Boolean(cardType)}
               isDefaultMessage={!hasSavedMessage}
               messageHtml={getCalendarMessageHtml(blockInfo)}
+              todayMessage={getCalendarTodayMessage(blockInfo.type)}
             />
           )}
         </>

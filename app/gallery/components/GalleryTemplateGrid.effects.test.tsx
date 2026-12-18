@@ -15,6 +15,8 @@ import {
   INVITATION_OPENINGS,
   type InvitationOpening,
 } from '@/shared/utils/invitationOpenings';
+import { showcaseEventDate } from '@/shared/data/showcaseSchedule';
+import { formatExampleDateForIso } from '@/shared/data/invitationTemplates/posterDate';
 
 import GalleryTemplateGrid from './GalleryTemplateGrid';
 
@@ -268,9 +270,7 @@ describe('갤러리 초대장 효과 체험', () => {
 
   it('오프닝, 배경, 재생 순서로 이동하며 두 효과를 독립적으로 고른다', async () => {
     const user = userEvent.setup();
-    const preview = within(
-      await openPreview(user, 'wedding', '클래식 모먼트')
-    );
+    const preview = within(await openPreview(user, 'wedding', '클래식 모먼트'));
     const controls = within(
       preview.getByRole('group', { name: '초대장 효과 체험' })
     );
@@ -319,7 +319,10 @@ describe('갤러리 초대장 효과 체험', () => {
       expect(jest.mocked(mountOpeningPlayer).mock.lastCall?.[2]).toMatchObject({
         kind: 'birthdayCandle',
         posterOccasion: '콩이의 첫 생일',
-        posterDate: '2026.12.20 · 17:00',
+        posterDate: formatExampleDateForIso(
+          '2026.12.20 · 17:00',
+          showcaseEventDate()
+        ),
         posterNames: [],
         photoUrl: '/images/showcase/dog-cover.webp',
       })
@@ -335,7 +338,7 @@ describe('갤러리 초대장 효과 체험', () => {
         kind: 'birthdayPost',
         posterTitle: '콩이의 첫 생일',
         posterNames: [],
-        posterUrl: '/templates/thumbnails/birthday_14.webp',
+        posterUrl: '/showcase/showcase-68/poster',
         stampCrop: { x: 28.5 / 375, width: 318 / 375 },
       })
     );

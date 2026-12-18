@@ -17,6 +17,7 @@ import {
   createInvitationTemplate,
   getInvitationTemplates,
   INVITATION_TEMPLATES,
+  schedulePoster,
 } from './index';
 
 const originalFetch = global.fetch;
@@ -102,9 +103,9 @@ afterAll(() => {
 
 describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
   it('그림엽서 마켓은 개막일과 그 이후에 사흘간의 운영 일정을 표시한다', async () => {
-    const editor = await createInvitationTemplate('showcase-67');
+    const editor = await createInvitationTemplate('showcase-67', '2026-12-18');
     const schedule =
-      '2026년 12월 18일(금)부터 20일(일)까지\n매일 낮 12시부터 저녁 7시까지';
+      '12월 18일 금요일부터 12월 20일 일요일까지\n매일 낮 12시부터 저녁 7시까지';
 
     expect(
       editor.blocks.find(block => block.component === 'countdown')?.props
@@ -145,7 +146,9 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     const originalTemplateUrls = Object.values(SHOWCASE_ORIGINAL_TEMPLATES).map(
       template => template.jsonUrl
     );
-    expect(new Set(originalTemplateUrls).size).toBe(originalTemplateUrls.length);
+    expect(new Set(originalTemplateUrls).size).toBe(
+      originalTemplateUrls.length
+    );
     expect(SHOWCASE_ORIGINAL_TEMPLATES['showcase-72']?.jsonUrl).toBe(
       '/templates/json/exhibition_05.v1.json'
     );
@@ -155,14 +158,16 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
       'showcase-53',
       'showcase-54',
     ]);
-    expect(getInvitationTemplates('bridalShower').map(item => item.id)).toEqual([
-      'showcase-70',
-      'showcase-45',
-      'showcase-46',
-      'showcase-47',
-      'showcase-50',
-      'showcase-77',
-    ]);
+    expect(getInvitationTemplates('bridalShower').map(item => item.id)).toEqual(
+      [
+        'showcase-70',
+        'showcase-45',
+        'showcase-46',
+        'showcase-47',
+        'showcase-50',
+        'showcase-77',
+      ]
+    );
     expect(getInvitationTemplates('exhibition').map(item => item.id)).toEqual([
       'showcase-67',
       'showcase-55',
@@ -183,11 +188,9 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     );
 
     for (const template of INVITATION_TEMPLATES) {
-      expect(
-        existsSync(
-          join(process.cwd(), 'public', template.posterImage.replace(/^\//, ''))
-        )
-      ).toBe(true);
+      expect(template.posterImage === `/showcase/${template.id}/poster`).toBe(
+        true
+      );
       expect(
         existsSync(
           join(
@@ -202,7 +205,9 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
 
   it('은퇴한 디자인은 공개 카탈로그·조회·제작에서 사용할 수 없다', async () => {
     const retiredIds = ['showcase-42', 'showcase-43', 'showcase-44'];
-    const catalogIds = new Set(getInvitationTemplates('all').map(item => item.id));
+    const catalogIds = new Set(
+      getInvitationTemplates('all').map(item => item.id)
+    );
     const homeIds = new Set(showcaseItems.map(item => item.id));
 
     for (const id of retiredIds) {
@@ -283,10 +288,11 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
   it.each(SHOWCASE_INVITATIONS)(
     '$name의 원본 포스터와 본문을 편집해 저장 후 복원한다',
     async design => {
+      const eventDate = '2031-09-23';
       const original = SHOWCASE_ORIGINAL_TEMPLATES[design.id];
       const sourcePoster = readOriginal(original.jsonUrl);
-      const preview = buildShowcaseInvitation(design);
-      const editor = await createInvitationTemplate(design.id);
+      const preview = buildShowcaseInvitation(design, eventDate);
+      const editor = await createInvitationTemplate(design.id, eventDate);
       const template = INVITATION_TEMPLATES.find(
         item => item.id === design.id
       )!;
@@ -331,7 +337,7 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
       );
       const originalObjects = sourcePoster.objects as Record<string, unknown>[];
       const expectedNames = expectedOpeningTextNames[original.jsonUrl];
-      const expectedPoster = expectedNames
+      const namedPoster = expectedNames
         ? {
             ...sourcePoster,
             objects: originalObjects.map(object => {
@@ -342,6 +348,7 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
             }),
           }
         : sourcePoster;
+      const expectedPoster = schedulePoster(namedPoster, eventDate);
 
       expect(editor.posterJson.objects).toHaveLength(originalObjects.length);
       expect(withoutFreshIds(editor.posterJson)).toEqual(
@@ -437,6 +444,109 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
         secondObjects.find(object => object.id === 'background-layer')?.id
       );
     }
+  });
+
+  it('원본 JSON과 교체된 Fabric ID 모두에서 포스터 일정을 복제해 바꾼다', () => {
+    const source = readOriginal('/templates/json/wedding_05.v1.json');
+    const pristine = JSON.stringify(source);
+    const sourceObjects = source.objects as Record<string, unknown>[];
+    const day = sourceObjects.find(object => object.text === '11')!;
+    const splitDate = sourceObjects.find(object =>
+      String(object.text).startsWith('August 2026')
+    )!;
+    const rawResult = schedulePoster(source, '2031-09-23');
+    const renewedIds = {
+      ...source,
+      objects: sourceObjects.map((object, index) => ({
+        ...object,
+        ...(object.id ? { id: `renewed-${index}` } : {}),
+      })),
+    };
+    const renewedResult = schedulePoster(renewedIds, '2031-09-23');
+    const rawObjects = rawResult.objects as Record<string, unknown>[];
+    const renewedObjects = renewedResult.objects as Record<string, unknown>[];
+
+    expect(JSON.stringify(source)).toBe(pristine);
+    expect(rawObjects.find(object => object.text === '23')).toMatchObject({
+      posterReviewField: 'day',
+    });
+    expect(
+      rawObjects.find(object => object.text === 'September 2031\nTUE 15:00')
+    ).toMatchObject({ posterReviewField: 'schedule' });
+    expect(renewedObjects.map(object => object.text)).toEqual(
+      rawObjects.map(object => object.text)
+    );
+    expect(renewedObjects.map(object => object.id)).toEqual(
+      (renewedIds.objects as Record<string, unknown>[]).map(object => object.id)
+    );
+    expect(day.text).toBe('11');
+    expect(splitDate.text).toBe('August 2026\nTUE 15:00');
+  });
+
+  it('전시 기간과 RSVP 기한을 상대적인 간격으로 새 일정에 맞춘다', () => {
+    const eventDate = '2031-09-24';
+    const exhibition = schedulePoster(
+      readOriginal('/templates/json/exhibition_04.v1.json'),
+      eventDate
+    );
+    const homeParty = schedulePoster(
+      readOriginal('/templates/json/homeParty_03.v1.json'),
+      eventDate
+    );
+    const koreanRsvp = schedulePoster(
+      {
+        width: 375,
+        objects: [
+          { type: 'Textbox', text: '2027.01.17' },
+          { type: 'Textbox', text: '스무 자리 · 1월 10일까지 회신' },
+        ],
+      },
+      eventDate
+    );
+    const yearEnd = schedulePoster(
+      readOriginal('/templates/json/yearEnd_02.v1.json'),
+      eventDate
+    );
+    const datedTitles = [
+      schedulePoster(
+        readOriginal('/templates/json/homeParty_01.v1.json'),
+        eventDate
+      ),
+      schedulePoster(
+        readOriginal('/templates/json/homeParty_02.v1.json'),
+        eventDate
+      ),
+      schedulePoster(
+        readOriginal('/templates/json/homeParty_04.v1.json'),
+        eventDate
+      ),
+      schedulePoster(
+        readOriginal('/templates/json/yearEnd_01.v1.json'),
+        eventDate
+      ),
+      schedulePoster(
+        readOriginal('/templates/json/yearEnd_03.v1.json'),
+        eventDate
+      ),
+    ];
+    const texts = (poster: Record<string, unknown>) =>
+      (poster.objects as Record<string, unknown>[]).map(object => object.text);
+
+    expect(texts(exhibition)).toContain('09.24 — 09.26');
+    expect(texts(exhibition)).toContain(
+      '수 · 목 · 금  12:00 — 19:00  ·  입장 무료'
+    );
+    expect(texts(homeParty)).toContain('RSVP BY 09.17');
+    expect(texts(koreanRsvp)).toContain('스무 자리 · 9월 17일까지 회신');
+    expect(texts(yearEnd)).toContain('BYE, 2031 — SEE YOU AT MIDNIGHT');
+    expect(texts(yearEnd)).toContain('MIDNIGHT · CHAMPAGNE · 2032');
+    expect(texts(datedTitles[0])).toContain('수요일의 긴 점심');
+    expect(texts(datedTitles[1])).toContain('WEDNESDAY NIGHT · MANGWON');
+    expect(texts(datedTitles[2])).toContain('9월의 수요일 · 저녁 여섯 시');
+    expect(texts(datedTitles[3])).toContain('9월의\n마지막 병');
+    expect(texts(datedTitles[4])).toContain(
+      '북촌의 수요일, 마당에 식탁을 폅니다'
+    );
   });
 
   it('유효하지 않은 템플릿으로 빈 편집기를 만들지 않는다', async () => {

@@ -1,8 +1,8 @@
 import {
   getTodayKstDateString,
-  isValidDateTimeLocal,
   parseStrictDate,
 } from '@/shared/utils/dateValidation';
+import { getCountdownEventDateTime } from '@/shared/utils/eventDateTime';
 import { isJsonRecord } from '@/shared/utils/json';
 import type { OpeningCustomization } from '@/shared/utils/openingCustomization';
 
@@ -84,7 +84,7 @@ function findPrivacyEventDate(blocks: unknown) {
       continue;
     }
 
-    const { date, eventDateTime } = block.props;
+    const { date } = block.props;
     if (
       block.component === 'calendar' &&
       typeof date === 'string' &&
@@ -92,13 +92,8 @@ function findPrivacyEventDate(blocks: unknown) {
     ) {
       return date;
     }
-    if (
-      !countdownDate &&
-      block.component === 'countdown' &&
-      typeof eventDateTime === 'string' &&
-      isValidDateTimeLocal(eventDateTime)
-    ) {
-      countdownDate = eventDateTime.slice(0, 10);
+    if (!countdownDate && block.component === 'countdown') {
+      countdownDate = getCountdownEventDateTime(block.props).slice(0, 10);
     }
   }
   return countdownDate;

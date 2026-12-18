@@ -19,6 +19,15 @@ export const birthdayCollection: ShowcaseInvitation[] = [
     font: 'SUIT',
     sectionStyle: 'outlined',
     id: 'showcase-32',
+    poster: {
+      filename: 'birthday_05',
+      fontFamilies: [
+        'SUIT',
+        'Anton',
+        'DM Serif Display',
+      ],
+    },
+    bgmId: 'slow-burn-tonight',
     type: 'birthday',
     message: [
       '올해 생일에는 각자 좋아하는 노래 한 곡씩 가져와요. 턴테이블 옆에 케이크를 놓고 다 같이 B면까지 들을게요.',
@@ -149,6 +158,15 @@ export const birthdayCollection: ShowcaseInvitation[] = [
     font: '고운 바탕',
     sectionStyle: 'rounded',
     id: 'showcase-33',
+    poster: {
+      filename: 'birthday_06',
+      fontFamilies: [
+        'Bodoni Moda',
+        '고운 바탕',
+        'SUIT',
+      ],
+    },
+    bgmId: 'honey-in-blue',
     type: 'birthday',
     message: [
       '생일 아침에 레몬 타르트를 구울 거예요. 정원 테라스에 찬 레모네이드도 준비할 테니 점심 먹으러 와요.',
@@ -276,6 +294,16 @@ export const birthdayCollection: ShowcaseInvitation[] = [
     font: 'SUIT',
     sectionStyle: 'paper',
     id: 'showcase-34',
+    poster: {
+      filename: 'birthday_07',
+      fontFamilies: [
+        'SUIT',
+        'Anton',
+        'Noto Serif KR',
+        'Barlow Condensed',
+      ],
+    },
+    bgmId: 'in-the-arms-of-a-violin',
     type: 'birthday',
     message: [
       '오래 좋아한 영화를 친구들과 다시 보고 싶어서 작은 극장을 빌렸어요. 생일 저녁, 팝콘은 제가 쏩니다.',
@@ -397,6 +425,15 @@ export const birthdayCollection: ShowcaseInvitation[] = [
     font: 'Noto Serif KR',
     sectionStyle: 'plain',
     id: 'showcase-35',
+    poster: {
+      filename: 'birthday_08',
+      fontFamilies: [
+        'Cormorant Garamond',
+        '고운 바탕',
+        'SUIT',
+      ],
+    },
+    bgmId: 'before-the-first-light',
     type: 'birthday',
     message: [
       '새벽 꽃시장에서 고른 꽃을 한 통 가득 가져올게요. 빵을 나눠 먹고 집에 갈 때는 다 같이 꽃 한 다발씩 안고 가요.',
@@ -531,6 +568,15 @@ export const birthdayCollection: ShowcaseInvitation[] = [
     font: 'LINESeedKR',
     sectionStyle: 'outlined',
     id: 'showcase-36',
+    poster: {
+      filename: 'birthday_09',
+      fontFamilies: [
+        'SUIT',
+        'LINESeedKR',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'slow-afternoon-light',
     type: 'birthday',
     message: [
       '올해는 별이 보이는 곳에서 생일을 보낼래요. 솔숲 사이트에 랜턴을 달고 따뜻한 수프를 올려 둘게요.',
@@ -673,19 +719,25 @@ export const birthdayCollection: ShowcaseInvitation[] = [
     bodyFont: 'LINESeedKR',
     sectionStyle: 'paper',
     id: 'showcase-49',
+    poster: {
+      filename: 'birthday_13',
+      fontFamilies: [
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'december-music-box',
     type: 'birthday',
     message: [
-      '12월 20일 저녁, 집에서 작은 저녁을 차립니다.',
+      '{{eventDate}} 저녁, 집에서 작은 저녁을 차립니다.',
       '한 해 동안 각자의 자리에서 애쓴 것들, 잠깐 내려놓고 따뜻한 것 먹으면서 이야기 나누면 좋겠어요.',
       '화려한 자리는 아니고요. 제가 좋아하는 것들로 천천히 준비해 두겠습니다.',
-      '와인은 제가 고른 걸로 몇 병, 나머지는 편하게 오세요. 사람이 많지 않으니 부담 갖지 마시고, 오실 수 있는 분은 12월 10일까지 알려주세요.',
+      '와인은 제가 고른 걸로 몇 병, 나머지는 편하게 오세요. 사람이 많지 않으니 부담 갖지 마시고, 오실 수 있는 분은 {{eventDate-10}}까지 알려주세요.',
     ],
     sections: [
       { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'countdown',
         title: '우리의 마지막 식탁',
-        eventDateTime: '2026-12-20T19:00',
         onDayMessage: '오늘, 식탁에 앉아 주셔서 고맙습니다.',
         afterMessage: '함께해 주셔서 고맙습니다. 내년에도 또 봬요.',
       },
@@ -805,7 +857,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'closingComment',
-        message: '12월 20일, 식탁에서 기다릴게요.',
+        message: '{{eventDate}}, 식탁에서 기다릴게요.',
       },
     ],
   },
@@ -827,9 +879,18 @@ export const birthdayCollection: ShowcaseInvitation[] = [
     bodyFont: '나눔 스퀘어 네오',
     sectionStyle: 'paper',
     id: 'showcase-80',
+    poster: {
+      filename: 'birthday_15',
+      fontFamilies: [
+        '나눔 스퀘어 네오',
+        'Hahmlet',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'quiet-step-to-forever',
     type: 'birthday',
     message: [
-      '12월 26일 토요일 저녁 여섯 시, 북촌 골목 안 한식당의 작은 방 하나를 빌렸습니다. 어머니의 예순 번째 생일을 가족끼리 조용히 앉아 보려 합니다.',
+      '{{eventDate:weekday}} 저녁 여섯 시, 북촌 골목 안 한식당의 작은 방 하나를 빌렸습니다. 어머니의 예순 번째 생일을 가족끼리 조용히 앉아 보려 합니다.',
       '어머니는 큰 자리를 좋아하지 않으십니다. 그래서 사람도 여덟 명, 목소리도 크지 않은 방으로 골랐습니다. 대신 예순 해 동안 우리 집 밥상에 올랐던 것들을 한 상에 올리기로 했어요.',
       '하고 싶은 말이 있다면 길지 않게 준비해 주세요. 손주들 노래도 한 곡 있습니다. 어머니는 아직 아무것도 모르고 계시고, 그날 저녁에만 알게 하려 합니다.',
       '이번 주 안으로 오실 수 있는지 알려 주세요. 방과 상을 그 수에 맞춰 잡겠습니다. 늦으셔도 괜찮습니다. — 큰딸 미경',
@@ -1005,7 +1066,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
         items: [
           {
             label: '참석 여부',
-            note: '12월 20일까지 알려 주세요. 어른 수만 세면 됩니다.',
+            note: '{{eventDate-6}}까지 알려 주세요. 어른 수만 세면 됩니다.',
           },
           {
             label: '한 줄 편지',

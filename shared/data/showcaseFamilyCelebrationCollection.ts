@@ -5,6 +5,14 @@ import type { ShowcaseInvitation } from './showcaseInvitations';
 export const familyCelebrationCollection: ShowcaseInvitation[] = [
   {
     id: 'showcase-41',
+    poster: {
+      filename: 'birthday_10',
+      fontFamilies: [
+        '고운 바탕',
+        'SUIT',
+      ],
+    },
+    bgmId: 'warm-hands-long-table',
     type: 'birthday',
     name: '생신 꽃편지',
     description: '꽃을 곁들인 편지로 어머니의 생신 모임에 가족을 초대해요.',

@@ -8,7 +8,7 @@ import {
   useMotionValue,
 } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import Image, { StaticImageData } from 'next/image';
+import Image from 'next/image';
 import {
   type CSSProperties,
   useCallback,
@@ -24,7 +24,7 @@ import InvitationTemplatePoster from '@/widgets/editor/preview/components/Invita
 
 type CardData = {
   id: string;
-  image: StaticImageData;
+  image: string;
   alt: string;
 };
 

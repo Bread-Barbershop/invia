@@ -41,6 +41,5 @@
 
 - 포스터 JSON(`public/templates/json/*.v1.json`)의 사진 슬롯 `src`를 Drive 주소로 바꾸고,
   슬롯 프레임 좌표는 그대로 두어 기존 레이아웃이 유지됩니다.
-- 썸네일(`public/templates/thumbnails/*.webp`)은 포스터 프레임 영역만 새 사진으로 다시 채워
-  글자·테두리 등 나머지 디자인은 그대로입니다.
+- 현재 쇼케이스는 포스터 JSON에서 표지를 생성합니다. [템플릿 관리 방법](./usable-invitation-collection.md)에 따라 사진 슬롯을 수정하면 미리보기에도 반영됩니다.
 - 위 파일들은 더 이상 참조되지 않아 `public/images/showcase/`에서 삭제했습니다.

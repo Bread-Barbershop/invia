@@ -38,6 +38,7 @@ function NavMenu({ onNavigate }: { onNavigate?: () => void }) {
       window.location.search === ''
     ) {
       e.preventDefault();
+      onNavigate?.();
       return;
     }
 

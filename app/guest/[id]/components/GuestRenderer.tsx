@@ -50,6 +50,7 @@ const GUEST_PAGE_PROP_COMPONENTS = new Set<GuestRendererBlock['component']>([
   'myChild',
   'myFamily',
   'organizerInformation',
+  'place',
   'picture',
   'spacer',
   'speakerInformation',

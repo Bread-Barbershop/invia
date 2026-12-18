@@ -27,7 +27,10 @@ type Props = ReturnType<typeof buildShowcaseInvitation> & {
 };
 
 export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
-  const { largeText, toggleReadingMode, bodyRef } = useReadingMode();
+  const { largeText, toggleReadingMode, bodyRef } = useReadingMode(
+    true,
+    `showcase:${design.id}`
+  );
   const template = INVITATION_TEMPLATES.find(item => item.id === design.id)!;
   // 갤러리·홈 미리보기 모달(iframe)에는 바깥에 이미 제작 링크가 있으므로
   // 안쪽 초대장에는 제작 CTA를 두지 않는다.

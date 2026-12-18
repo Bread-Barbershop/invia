@@ -1,10 +1,11 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useShallow } from 'zustand/shallow';
 
+import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import CapacityIcon from '@/shared/assets/icons/capacity.svg';
 import CellularConnectionIcon from '@/shared/assets/icons/cellular-connection.svg';
 import PlusIcon from '@/shared/assets/icons/plus.svg';
@@ -56,6 +57,7 @@ const useImageObjectUrl = (image?: File | string) => {
 
 // --- 메인 컴포넌트: 공유 썸네일 버튼 ---
 export const ShareUrlButton = () => {
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [previewContainer, setPreviewContainer] = useState<HTMLElement | null>(
     null
   );
@@ -93,6 +95,7 @@ export const ShareUrlButton = () => {
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         className={cn(
           'w-full h-11 rounded-lg shadow-edit flex-center text-sm font-semibold transition-all duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
@@ -105,6 +108,10 @@ export const ShareUrlButton = () => {
       >
         공유 썸네일
       </button>
+      <EditorHelpCallout
+        calloutId="share-url-button"
+        targetRef={triggerRef}
+      />
 
       {previewContainer &&
         createPortal(

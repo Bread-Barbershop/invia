@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import { EditorSwitch } from '@/components/molecules/switch/EditorSwitch';
 import {
   INVITATION_PRIVACY_FIELDS,
@@ -274,6 +275,7 @@ export default function InvitationSettingsButton() {
       >
         초대장 설정
       </button>
+      <EditorHelpCallout calloutId="settings-button" targetRef={triggerRef} />
       {isOpen && <InvitationSettingsModal onClose={() => setIsOpen(false)} />}
     </>
   );

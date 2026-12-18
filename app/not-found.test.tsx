@@ -63,6 +63,16 @@ it('404 본문 카드의 시각적 설명문은 그대로 보인다', () => {
   expect(screen.getByText('Invia 메인 페이지로 이동합니다.')).toBeInTheDocument();
 });
 
+it('로카피라이트는 공백이 살아 있는 완전한 문장으로 읽힌다', () => {
+  render(<NotFound />);
+
+  const year = new Date().getFullYear();
+  // 화면 낭독기·추출 도구가 읽는 문구는 한 문장으로 준다. ("© 2026Invia" 방지)
+  expect(
+    screen.getByText(`© ${year} Invia. All rights reserved.`)
+  ).toBeInTheDocument();
+});
+
 it('404 헤더 메뉴는 다른 화면과 같은 내비게이션을 보여준다', () => {
   render(<NotFound />);
 

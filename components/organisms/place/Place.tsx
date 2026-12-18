@@ -40,6 +40,8 @@ interface Props {
 export function Place({ blockInfo, id }: Props) {
   const [addressQuery, setAddressQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState<string | null>(null);
+  const [isPostcodeReady, setIsPostcodeReady] = useState(false);
+  const [isPostcodeSlow, setIsPostcodeSlow] = useState(false);
   const geocodeRequest = useRef(0);
   const [isScriptLoaded, setIsScriptLoaded] = useState(false);
   const { warning, error } = useToast();
@@ -80,9 +82,20 @@ export function Place({ blockInfo, id }: Props) {
   const closeAddressSearch = () => {
     geocodeRequest.current += 1;
     setSubmittedQuery(null);
+    setIsPostcodeReady(false);
+    setIsPostcodeSlow(false);
   };
 
-  const searchAddress = (query: string) => {
+  // 외부 스크립트로 불러오는 주소 검색 UI가 뜨기 전 빈 화면만 보이지 않게 한다.
+  useEffect(() => {
+    if (submittedQuery === null || isPostcodeReady) return;
+    const timer = setTimeout(() => setIsPostcodeSlow(true), 8000);
+    return () => clearTimeout(timer);
+  }, [submittedQuery, isPostcodeReady]);
+
+  // 우편번호 팝업에서 고른 주소를 저장값으로 쓰고, geocode 는 좌표만 가져온다.
+  // geocode 응답 주소를 저장하면 건물명이 주소 뒤에 붙어 표시될 수 있다.
+  const searchAddress = (query: string, selectedAddress?: string) => {
     if (!isScriptLoaded || !window.naver) {
       warning('지도를 아직 불러오는 중이에요. 잠시 후 다시 검색해 주세요.');
       return;
@@ -99,7 +112,8 @@ export function Place({ blockInfo, id }: Props) {
       if (x === undefined || y === undefined) return;
 
       updateBlock(id, {
-        placeAddress: addr.roadAddress || addr.jibunAddress,
+        placeAddress:
+          selectedAddress?.trim() || addr.roadAddress || addr.jibunAddress,
         lng: Number(x),
         lat: Number(y),
       });
@@ -133,13 +147,16 @@ export function Place({ blockInfo, id }: Props) {
               placeholder: 'LOCATION',
               value: subTitle ?? '',
               onChange: e =>
-                handleUpdateBlock('subTitle', sanitizeEnglishTitleInput(e.target)),
+                handleUpdateBlock(
+                  'subTitle',
+                  sanitizeEnglishTitleInput(e.target)
+                ),
             }}
             className="w-full py-1.5 text-center"
           />
         )}
         <Divider className="w-full" />
-        <section className="flex flex-row gap-2 w-full py-1.5">
+        <section className="flex flex-row flex-wrap gap-2 w-full py-1.5">
           <Label
             htmlFor="address"
             className="font-semibold shrink-0 text-center"
@@ -147,7 +164,7 @@ export function Place({ blockInfo, id }: Props) {
             주소
           </Label>
           <Selector
-            className="w-[72px]"
+            className="w-[72px] shrink-0"
             ariaLabel="국내·국외 주소"
             placeholder="국내"
             options={[
@@ -158,9 +175,11 @@ export function Place({ blockInfo, id }: Props) {
             selected={country ? { label: country, value: country } : null}
           />
           <form
-            className="flex min-w-0 flex-1 items-center gap-1"
+            className="flex min-w-[200px] flex-1 items-center gap-1"
             onSubmit={event => {
               event.preventDefault();
+              setIsPostcodeReady(false);
+              setIsPostcodeSlow(false);
               setSubmittedQuery((addressQuery || placeAddress || '').trim());
             }}
           >
@@ -177,14 +196,19 @@ export function Place({ blockInfo, id }: Props) {
               onKeyDown={event => {
                 if (
                   event.key === 'Enter' &&
-                  (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229)
+                  (event.nativeEvent.isComposing ||
+                    event.nativeEvent.keyCode === 229)
                 ) {
                   event.preventDefault();
                 }
               }}
-              className="min-w-0 text-left"
+              className="min-w-0 flex-1 text-left"
             />
-            <UtilityButton type="submit" className="shrink-0" aria-label="주소 검색">
+            <UtilityButton
+              type="submit"
+              className="shrink-0 whitespace-nowrap"
+              aria-label="주소 검색"
+            >
               검색
             </UtilityButton>
           </form>
@@ -194,15 +218,29 @@ export function Place({ blockInfo, id }: Props) {
               popupTitle="주소 검색"
               wrapperClassName="max-w-[480px] h-[640px]"
             >
-              <DaumPostcode
-                scriptUrl="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"
-                defaultQuery={submittedQuery}
-                onComplete={data => {
-                  searchAddress(data.address);
-                }}
-                autoClose={false}
-                style={{ height: '560px' }}
-              />
+              <div className="relative">
+                {!isPostcodeReady && (
+                  <p
+                    role="status"
+                    className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-bg-sub px-4 py-3 text-center text-sm text-text-secondary"
+                  >
+                    {isPostcodeSlow
+                      ? '주소 검색을 불러오지 못했어요. 닫고 다시 열어 주세요.'
+                      : '주소 검색을 불러오는 중이에요…'}
+                  </p>
+                )}
+                <DaumPostcode
+                  scriptUrl="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"
+                  defaultQuery={submittedQuery}
+                  onComplete={data => {
+                    searchAddress(data.address, data.address);
+                  }}
+                  onResize={() => setIsPostcodeReady(true)}
+                  onSearch={() => setIsPostcodeReady(true)}
+                  autoClose={false}
+                  style={{ height: '560px' }}
+                />
+              </div>
             </Popup>
           )}
         </section>
@@ -314,11 +352,21 @@ export function Place({ blockInfo, id }: Props) {
                 props={sketchProps}
                 onChange={patch => updateBlock(id, patch)}
               />
-            ) : (
-              isScriptLoaded &&
-              hasPlaceCoordinates(lng, lat) && (
+            ) : hasPlaceCoordinates(lng, lat) ? (
+              isScriptLoaded && (
                 <PlaceMap lng={lng} lat={lat} locked={Boolean(mapLocked)} />
               )
+            ) : (
+              <p
+                role="alert"
+                className="rounded-md bg-bg-sub px-3 py-2 text-xs text-text-secondary"
+              >
+                {placeAddress?.trim()
+                  ? '지도에 표시할 위치가 정해지지 않았어요. 주소를 검색해 위치를 선택해 주세요.'
+                  : placeName?.trim()
+                    ? '장소명만 입력되어 있어요. 행사장 주소를 입력하고 검색해 위치를 선택해 주세요.'
+                    : '행사장 주소를 입력하고 검색해 위치를 선택해 주세요.'}
+              </p>
             )}
           </div>
         )}

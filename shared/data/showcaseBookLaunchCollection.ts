@@ -11,6 +11,14 @@ export const bookLaunchCollection: ShowcaseInvitation[] = [
   {
     type: 'seminar',
     id: 'showcase-71',
+    poster: {
+      filename: 'seminar_14',
+      fontFamilies: [
+        'Nanum Square Neo',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'quiet-signal',
     name: '책이 나왔습니다',
     tags: ['출간기념', '낭독회'],
     description: '작은 서점 2층에서 처음 책을 펴고, 두 편을 읽습니다.',
@@ -157,7 +165,7 @@ export const bookLaunchCollection: ShowcaseInvitation[] = [
         items: [
           {
             label: '참석 여부',
-            note: '1월 10일까지 알려 주시면 자리를 잡아 두겠습니다.',
+            note: '{{eventDate-7}}까지 알려 주시면 자리를 잡아 두겠습니다.',
           },
           {
             label: '가지고 오실 것',
@@ -233,7 +241,7 @@ export const bookLaunchCollection: ShowcaseInvitation[] = [
       {
         component: 'closingComment',
         message:
-          '책을 덮은 뒤에도 한참 앉아 계셔도 좋습니다. 1월 17일, 서점 문장에서 기다리겠습니다. 지우 올림',
+          '책을 덮은 뒤에도 한참 앉아 계셔도 좋습니다. {{eventDate}}, 서점 문장에서 기다리겠습니다. 지우 올림',
       },
     ],
   },

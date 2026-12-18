@@ -244,8 +244,8 @@ describe('GuestPage 서버 컴포넌트 테스트', () => {
     expect(html).toContain('max-w-[430px]');
     expect(html).toContain('min-w-0');
     expect(html).not.toContain('min-w-[375px]');
-    expect(html).toContain('aria-pressed="false"');
-    expect(html).toContain('큰 글씨');
+    expect(html).not.toContain('aria-pressed');
+    expect(html).toContain('aria-label="큰 글씨로 보기"');
   });
 
   it('큰 글씨를 끈 공개 초대장은 첫 화면부터 전환 버튼을 숨긴다', async () => {

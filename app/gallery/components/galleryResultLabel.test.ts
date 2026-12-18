@@ -32,10 +32,12 @@ describe('갤러리 결과 안내 문구', () => {
   });
 
   it('모르는 분류 값은 결과 범위로 표시하지 않는다', () => {
-    expect(galleryResultScope({ category: 'unknown' })).toBe('');
-    expect(
-      galleryResultCountLabel({ category: 'unknown', query: '' }, 0)
-    ).toBe('총 0개 템플릿');
+    ['unknown', 'constructor', '__proto__'].forEach(category => {
+      expect(galleryResultScope({ category })).toBe('');
+      expect(galleryResultCountLabel({ category, query: '' }, 0)).toBe(
+        '총 0개 템플릿'
+      );
+    });
   });
 
   it('검색 결과가 없으면 전체 또는 선택 분류 범위를 먼저 알려 준다', () => {

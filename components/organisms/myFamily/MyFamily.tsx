@@ -38,20 +38,18 @@ export const MyFamily = ({ blockInfo, id }: Props) => {
   const { warning } = useToast();
 
   const [openMenuIndex, setOpenMenuIndex] = useState<number | null>(null);
-  // 가족 구성원 index별로 독립적으로 로딩 상태를 추적한다.
-  // 단일 loadingIndex 값으로 관리하면 여러 구성원의 이미지를 연달아
-  // 업로드할 때 나중 업로드가 이전 업로드의 로딩 상태를 덮어써서
-  // 이미지가 실제로 들어오기 전에 스피너가 먼저 사라지는 문제가 생긴다.
-  const [loadingIndices, setLoadingIndices] = useState<Set<number>>(
+  // 구성원 순서가 바뀌거나 앞 구성원이 삭제되어도 로딩 상태가 다른 구성원에게
+  // 옮겨 붙지 않도록 안정적인 id로 추적한다.
+  const [loadingMemberIds, setLoadingMemberIds] = useState<Set<string>>(
     new Set()
   );
-  const setIndexLoading = (index: number, loading: boolean) => {
-    setLoadingIndices(prev => {
+  const setMemberLoading = (memberId: string, loading: boolean) => {
+    setLoadingMemberIds(prev => {
       const next = new Set(prev);
       if (loading) {
-        next.add(index);
+        next.add(memberId);
       } else {
-        next.delete(index);
+        next.delete(memberId);
       }
       return next;
     });
@@ -121,12 +119,17 @@ export const MyFamily = ({ blockInfo, id }: Props) => {
     updateBlock(id, { family: newFamily });
   };
 
-  const handleDeleteFamily = (index: number) => {
-    const deleteId = family?.[index].id ?? '';
+  const handleDeleteFamily = (memberId: string) => {
+    const latestBlock = useEditorStore.getState()
+      .block as EditorBlock<'myFamily'>[];
+    const latestFamily = latestBlock.find(b => b.id === id)?.props.family ?? [];
+    if (!latestFamily.some(member => member.id === memberId)) return;
+
     updateBlock(id, {
-      family: family?.filter((_, i) => i !== index),
+      family: latestFamily.filter(member => member.id !== memberId),
     });
-    updateImage(deleteId, []);
+    updateImage(memberId, []);
+    setMemberLoading(memberId, false);
   };
 
   const handleCheckedChange = (
@@ -149,10 +152,10 @@ export const MyFamily = ({ blockInfo, id }: Props) => {
   };
 
   const handleImageChange = async (
-    index: number,
+    memberId: string,
     value: (File | string)[]
   ) => {
-    setIndexLoading(index, true);
+    setMemberLoading(memberId, true);
     try {
       const files = value.filter((f): f is File => f instanceof File);
       const compressedFiles = await compressImages(files);
@@ -168,33 +171,41 @@ export const MyFamily = ({ blockInfo, id }: Props) => {
         .block as EditorBlock<'myFamily'>[];
       const latestFamily =
         latestBlock.find(b => b.id === id)?.props.family ?? [];
-      const selectId = latestFamily[index]?.id ?? '';
+      const memberIndex = latestFamily.findIndex(
+        member => member.id === memberId
+      );
+      // 구성원이 처리 중 삭제되었다면 업로드 결과를 다른 구성원에게 적용하지 않는다.
+      if (memberIndex === -1) return;
       const newFamily = latestFamily.map((member, i) =>
-        i === index ? { ...member, image: compressed } : member
+        i === memberIndex ? { ...member, image: compressed } : member
       );
 
       updateBlock(id, {
         family: newFamily,
       });
-      updateImage(selectId, compressed);
+      updateImage(memberId, compressed);
     } catch (error) {
       console.error('[MyFamily] 이미지 압축 실패:', error);
       warning('이미지 처리 중 문제가 발생했어요. 다시 시도해주세요.');
     } finally {
-      setIndexLoading(index, false);
+      setMemberLoading(memberId, false);
     }
   };
 
-  const handleImageDelete = (index: number) => {
-    const newFamily = (family || []).map((member, i) =>
-      i === index ? { ...member, image: [] } : member
+  const handleImageDelete = (memberId: string) => {
+    const latestBlock = useEditorStore.getState()
+      .block as EditorBlock<'myFamily'>[];
+    const latestFamily = latestBlock.find(b => b.id === id)?.props.family ?? [];
+    if (!latestFamily.some(member => member.id === memberId)) return;
+
+    const newFamily = latestFamily.map(member =>
+      member.id === memberId ? { ...member, image: [] } : member
     );
-    const deleteId = family?.[index].id ?? '';
 
     updateBlock(id, {
       family: newFamily,
     });
-    updateImage(deleteId, []);
+    updateImage(memberId, []);
   };
 
   useEffect(() => {
@@ -254,7 +265,7 @@ export const MyFamily = ({ blockInfo, id }: Props) => {
               onFlowerChange={handleFlowerChange}
               isOpen={openMenuIndex === index}
               onToggle={handleMenuToggle}
-              loadingCount={loadingIndices.has(index) ? 1 : 0}
+              loadingCount={loadingMemberIds.has(member.id) ? 1 : 0}
             />
           </div>
         ))}

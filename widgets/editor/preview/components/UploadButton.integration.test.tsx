@@ -10,6 +10,7 @@ import { getFileKey } from '@/shared/utils/fileUtils';
 
 import { mockBgmSaveApi } from '../hooks/fixtures/bgmSave';
 import { useInvitationUpload } from '../hooks/useInvitationUpload';
+import { prepareEditorForSave } from './fixtures/saveReview';
 import UploadButton from './UploadButton';
 
 jest.mock('@/features/invitation/save/uploadFileToDrive');
@@ -23,7 +24,7 @@ jest.mock('@/shared/hooks/useConfirm', () => ({
   useConfirm: () => ({ confirm: async () => true }),
 }));
 jest.mock('@/widgets/mainPoster/context/FabricContext', () => ({
-  useFabricViewContext: () => ({ canvas: { getObjects: () => [] } }),
+  useFabricViewContext: () => ({ canvas: { getObjects: () => [], backgroundColor: "#444" } }),
   useFabricContext: () => ({
     exportIntersectedJSON: () => null,
     exportCanvasPreview: () => null,
@@ -39,6 +40,7 @@ const tick = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
 
 describe('모두 저장하기 진행 단계', () => {
   beforeEach(() => {
+    prepareEditorForSave();
     jest.useFakeTimers();
     jest.mocked(uploadFileToDrive).mockReset();
     jest.mocked(updateFileToDrive).mockImplementation(async () => {

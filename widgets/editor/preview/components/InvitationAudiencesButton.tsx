@@ -2,6 +2,7 @@
 
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
 
+import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import type { AudienceGroup } from '@/features/invitation/audiences/model';
 
 import InvitationAudiencesDialog from './InvitationAudiencesDialog';
@@ -45,6 +46,10 @@ export default function InvitationAudiencesButton({
       >
         하객별 구분
       </button>
+      <EditorHelpCallout
+        calloutId="audiences-button"
+        targetRef={triggerRef}
+      />
       {audienceName && (
         <p
           title={`${audienceName} 편집 중`}

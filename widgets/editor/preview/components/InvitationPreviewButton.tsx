@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import { useEditorBgmPlayer } from '@/components/organisms/bgm/context/EditorBgmPlayerContext';
 import InvitationPreviewModal from '@/features/invitation/preview/InvitationPreviewModal';
 import {
@@ -32,6 +33,7 @@ export default function InvitationPreviewButton() {
     'closed' | 'preparing' | 'error' | PreviewSnapshot
   >('closed');
   const frameRef = useRef<number | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const resourceRef = useRef<ReturnType<typeof createPreviewSnapshot> | null>(
     null
   );
@@ -99,6 +101,7 @@ export default function InvitationPreviewButton() {
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         disabled={!canvas}
         aria-haspopup="dialog"
@@ -111,6 +114,10 @@ export default function InvitationPreviewButton() {
       >
         미리보기
       </button>
+      <EditorHelpCallout
+        calloutId="preview-button"
+        targetRef={triggerRef}
+      />
       {preview !== 'closed' && (
         <InvitationPreviewModal
           snapshot={typeof preview === 'object' ? preview : null}

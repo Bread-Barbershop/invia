@@ -1,5 +1,9 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
+import { useToastStore } from '@/shared/store/useToastStore';
+import { registerPendingPhotoReplacement } from '@/shared/utils/pendingPhotoReplacement';
+
+import { prepareEditorForSave } from './fixtures/saveReview';
 import UploadButton from './UploadButton';
 
 const mockConfirm = jest.fn();
@@ -50,6 +54,8 @@ const pressSaveShortcut = (init: {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  useToastStore.setState({ message: null, isVisible: false });
+  prepareEditorForSave();
   mockGetObjects.mockReturnValue([{ text: '고관우 · 라니' }]);
   document.body.innerHTML = '';
 });
@@ -75,14 +81,9 @@ it('Ctrl+S 로 버튼과 같은 확인 절차를 거쳐 저장한다', async () 
   const event = pressSaveShortcut({ key: 's', ctrlKey: true });
 
   expect(event.defaultPrevented).toBe(true);
-  await waitFor(() =>
-    expect(mockConfirm).toHaveBeenCalledWith(
-      expect.objectContaining({
-        confirmText: '그대로 저장',
-        message: expect.stringContaining('표지에 예시 문구가 남아 있어요'),
-      })
-    )
-  );
+  expect(screen.getByText('표지와 본문 정보가 달라요')).toBeVisible();
+  expect(upload.handleUpload).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'그대로 저장'}));
   await waitFor(() => expect(upload.handleUpload).toHaveBeenCalledTimes(1));
 });
 
@@ -116,6 +117,27 @@ it('이미 저장 중이면 단축키로 다시 저장하지 않는다', () => {
   expect(event.defaultPrevented).toBe(true);
   expect(mockConfirm).not.toHaveBeenCalled();
   expect(upload.handleUpload).not.toHaveBeenCalled();
+});
+
+it('사진 처리 중 Ctrl+S는 저장하지 않고 안내한다', () => {
+  const upload = createUpload();
+  const release = registerPendingPhotoReplacement();
+  try {
+    render(<UploadButton upload={upload} />);
+
+    const event = pressSaveShortcut({ key: 's', ctrlKey: true });
+    const commandEvent = pressSaveShortcut({ key: 's', metaKey: true });
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(commandEvent.defaultPrevented).toBe(true);
+    expect(mockConfirm).not.toHaveBeenCalled();
+    expect(upload.handleUpload).not.toHaveBeenCalled();
+    expect(useToastStore.getState().message).toBe(
+      '사진을 처리하고 있어요. 잠시 후 다시 저장해 주세요.'
+    );
+  } finally {
+    release();
+  }
 });
 
 it('다른 모달이 열려 있으면 단축키로 저장하지 않는다', () => {

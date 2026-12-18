@@ -1,6 +1,7 @@
 import { JSONContent } from '@tiptap/core';
 
 import { calendarTemplate } from '@/shared/data/template/componentTemplate';
+import { DAY_MS, getTodayKstDateString } from '@/shared/utils/dateValidation';
 
 export const calendarSchema = {
   type: calendarTemplate,
@@ -14,14 +15,7 @@ export const calendarSchema = {
       required: true,
     },
     date: {
-      default: (() => {
-        const date = new Date();
-        date.setDate(date.getDate() + 7);
-        const y = date.getFullYear();
-        const m = String(date.getMonth() + 1).padStart(2, '0');
-        const d = String(date.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
-      })(),
+      default: () => getTodayKstDateString(Date.now() + 7 * DAY_MS),
       required: true,
     },
     time: {

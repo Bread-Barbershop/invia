@@ -25,6 +25,7 @@ import { sanitizeEnglishTitleInput } from '@/shared/utils/stringUtils';
 import { LeftEditorWrapper } from '../wrapper/LeftEditorWrapper';
 
 import { getCalendarMessageHtml } from './calendarMessage';
+import { getCalendarTitleDefaults } from './constants/calendar';
 
 interface Props {
   blockInfo: EditorBlock<'calendar'>;
@@ -118,7 +119,7 @@ export function Calendar({ blockInfo, id }: Props) {
         key={`title-${id}`}
         label="제목"
         inputProps={{
-          placeholder: blockInfo.type === 'wedding' ? '예식 일시' : '행사 일시',
+          placeholder: getCalendarTitleDefaults(blockInfo.type).title,
           defaultValue: blockInfo.props.title,
           onChange: handleTitleChange,
         }}
@@ -130,10 +131,7 @@ export function Calendar({ blockInfo, id }: Props) {
           key={`english-title-${id}`}
           label="영문제목"
           inputProps={{
-            placeholder:
-              blockInfo.type === 'wedding'
-                ? 'THE WEDDING DATE'
-                : 'THE EVENT DATE',
+            placeholder: getCalendarTitleDefaults(blockInfo.type).subTitle,
             defaultValue: blockInfo.props.subTitle,
             onChange: handleSubTitleChange,
           }}

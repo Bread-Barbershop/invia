@@ -19,6 +19,13 @@ export const PAPER_BOUNDS = {
   height: PAPER_HEIGHT,
 };
 
+const SHOWCASE_ID_BY_POSTER: Record<string, string> = {
+  '/templates/thumbnails/wedding_01.webp': 'showcase-1',
+  '/templates/thumbnails/wedding_02_kor.webp': 'showcase-2',
+  '/templates/thumbnails/wedding_03.webp': 'showcase-3',
+  '/templates/thumbnails/firstBirthday_09.webp': 'showcase-31',
+};
+
 export function createPaperScene(context: CanvasRenderingContext2D) {
   const paint = createCanvasPainter(context, createRandom());
   const sampleScale = WIDTH / PAPER_WIDTH;
@@ -71,7 +78,16 @@ export function drawPosterSlice(
 
 export function matchesGalleryPoster(poster: HTMLImageElement, path: string) {
   const url = new URL(poster.currentSrc || poster.src, window.location.href);
-  return url.origin === window.location.origin && url.pathname === path;
+  if (url.origin !== window.location.origin) return false;
+  if (url.pathname === path) return true;
+
+  // Opening scenes retain their legacy asset keys while gallery posters now
+  // render from the scheduled endpoint. Keep this small mapping local so the
+  // opening bundle does not import the full showcase catalog.
+  const showcaseId = SHOWCASE_ID_BY_POSTER[path];
+  return (
+    Boolean(showcaseId) && url.pathname === `/showcase/${showcaseId}/poster`
+  );
 }
 
 export function paperDate(date?: string) {
