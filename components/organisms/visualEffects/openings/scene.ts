@@ -1,3 +1,8 @@
+import type {
+  OpeningTextStyle,
+  OpeningCustomization,
+} from '@/shared/utils/openingCustomization';
+
 export const WIDTH = 750;
 export const HEIGHT = 1624;
 export const CENTER_X = WIDTH / 2;
@@ -17,10 +22,18 @@ export type SceneFrame = {
   bounds: SceneBounds;
   poster: HTMLImageElement | null;
   photo: HTMLImageElement | null;
+  photos?: readonly HTMLImageElement[];
 };
 export type SceneOptions = {
   color?: string;
   message?: string;
+  subtitle?: string;
+  textStyle?: OpeningTextStyle;
+  backgroundColor?: string;
+  texture?: OpeningCustomization['texture'];
+  sealText?: string;
+  filmCountdown?: boolean;
+  photoCrop?: SceneBounds;
   posterNames?: readonly string[];
   posterTitle?: string;
   posterDate?: string;
@@ -161,21 +174,16 @@ export function fitImage(
 export function getPublicPhoto(
   poster: HTMLImageElement | null,
   photo: HTMLImageElement | null,
-  crop?: SceneBounds
+  crop?: SceneBounds,
+  galleryCrop?: SceneBounds
 ): PublicPhoto | null {
-  // Gallery samples can supply a standalone published photo. Guest openings get
-  // only a validated photograph region of the flattened, public cover.
-  if (photo?.naturalWidth && photo.naturalHeight) {
-    return {
-      image: photo,
-      x: 0,
-      y: 0,
-      width: photo.naturalWidth,
-      height: photo.naturalHeight,
-    };
-  }
-  if (!poster?.naturalWidth || !poster.naturalHeight || !crop) return null;
-  const { x, y, width, height } = crop;
+  const hasPhoto = photo?.naturalWidth && photo.naturalHeight;
+  const image = hasPhoto ? photo : poster;
+  const region = hasPhoto
+    ? (galleryCrop ?? { x: 0, y: 0, width: 1, height: 1 })
+    : crop;
+  if (!image?.naturalWidth || !image.naturalHeight || !region) return null;
+  const { x, y, width, height } = region;
   if (
     ![x, y, width, height].every(Number.isFinite) ||
     x < 0 ||
@@ -188,11 +196,11 @@ export function getPublicPhoto(
     return null;
   }
   return {
-    image: poster,
-    x: x * poster.naturalWidth,
-    y: y * poster.naturalHeight,
-    width: width * poster.naturalWidth,
-    height: height * poster.naturalHeight,
+    image,
+    x: x * image.naturalWidth,
+    y: y * image.naturalHeight,
+    width: width * image.naturalWidth,
+    height: height * image.naturalHeight,
   };
 }
 

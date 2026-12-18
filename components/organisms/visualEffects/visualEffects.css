@@ -13,6 +13,30 @@
 .invia-effect-inline {
   z-index: 0;
 }
+.invia-effect-opening {
+  position: absolute;
+  z-index: 1;
+}
+.invia-effect-opening.invia-effect-poster-range {
+  inset-inline: 0;
+  width: min(100%, 46.2dvh);
+  margin-inline: auto;
+}
+.invia-effect-layer[data-invia-suspended] *,
+.invia-effect-layer[data-invia-paused] *,
+body:has(dialog[data-invia-opening-dialog][open], dialog.invia-intro[open])
+  .invia-effect-layer[data-invia-ambient-phase='body']:not(.invia-effect-inline)
+  * {
+  animation-play-state: paused !important;
+}
+.invia-intro:has(.invia-effect-opening) > :not(.invia-effect-opening) {
+  z-index: 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .invia-effect-layer {
+    display: none;
+  }
+}
 .invia-effect-particle {
   position: absolute;
   top: -24px;
@@ -173,6 +197,9 @@
     linear-gradient(var(--intro-paper-color), var(--intro-paper-color));
   padding: 24px;
   color: #354435;
+  outline: none;
+  animation: invia-intro-fade var(--intro-duration) var(--motion-easing)
+    forwards;
 }
 .invia-intro:not([open]):not(.invia-intro-preview) {
   display: none;
@@ -180,9 +207,6 @@
 .invia-intro[data-invia-intro-dark] {
   --intro-highlight: #fff2;
   color: #f8f5ee;
-}
-.invia-intro[data-invia-intro-dark] .invia-intro-button:focus-visible {
-  outline-color: #f8f5ee;
 }
 .invia-intro-preview {
   position: absolute;
@@ -193,28 +217,13 @@
     italic 28px/1.25 Georgia,
     serif;
 }
-.invia-intro-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border-radius: 99px;
-  padding: 10px 22px;
-  background: #354435;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-}
-.invia-intro-button:focus-visible {
-  outline: 2px solid #354435;
-  outline-offset: 4px;
-}
 .invia-intro-card {
   position: relative;
   isolation: isolate;
   width: min(300px, 84%);
   aspect-ratio: 1.65;
   border-radius: 4px;
-  margin: 26px 0 22px;
+  margin-top: 26px;
   background: linear-gradient(140deg, #a3af94, #d8dfcd);
   perspective: 600px;
   filter: drop-shadow(0 8px 7px #55462724);
@@ -239,6 +248,8 @@
   background: linear-gradient(155deg, #e0e7d6, #becbb0);
   transform-origin: top center;
   backface-visibility: hidden;
+  animation: invia-envelope-flap calc(var(--intro-duration) * 0.72)
+    var(--motion-easing) forwards;
 }
 .invia-intro-seal {
   position: absolute;
@@ -256,20 +267,23 @@
     inset 0 0 0 4px #bd7b6b,
     1px 2px 3px #65382855;
   color: #f4d1ba;
-  transition: opacity 160ms;
-}
-.invia-intro-opening .invia-intro-seal {
-  opacity: 0;
-}
-.invia-intro-opening .invia-intro-flap {
-  animation: invia-envelope-flap calc(var(--intro-duration) * 0.72)
+  animation: invia-envelope-seal calc(var(--intro-duration) * 0.4)
     var(--motion-easing) forwards;
 }
-.invia-intro-opening {
-  animation: invia-intro-fade var(--intro-duration) var(--motion-easing)
-    forwards;
+@keyframes invia-envelope-seal {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 @keyframes invia-envelope-flap {
+  0%,
+  18% {
+    transform: rotateX(0deg);
+  }
   to {
     transform: rotateX(180deg);
   }
@@ -288,8 +302,9 @@
   .invia-effect-layer {
     display: none;
   }
-  .invia-intro-opening,
-  .invia-intro-opening .invia-intro-flap {
+  .invia-intro,
+  .invia-intro-flap,
+  .invia-intro-seal {
     animation-duration: 0.01ms !important;
   }
 }

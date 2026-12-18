@@ -136,8 +136,8 @@ function MobileHomeHero() {
         />
 
         {/* 다른 화면과 같은 헤더를 두어 모바일 홈에서도 메뉴로 이동할 수 있게 한다. */}
-        <header className="relative z-20 mb-2 flex h-14 w-full items-center justify-between self-start px-4">
-          <HomeButton className="px-0" />
+        <header className="relative z-20 mb-2 flex h-14 w-full items-center justify-between self-start px-4 lg:justify-start lg:gap-8 lg:px-10">
+          <HomeButton className="max-lg:px-0" />
           <DashboardNavigation responsive />
         </header>
 
@@ -155,7 +155,7 @@ function MobileHomeHero() {
           >
             <div className="flex min-w-0 flex-col items-start gap-2 text-left text-text-plain [@media(max-height:740px)]:gap-1.5">
               <p className="select-none text-[13px] font-medium leading-none tracking-[-0.01em] [@media(max-height:740px)]:text-[12px]">
-                Signature Invitation
+                제작부터 공유까지 무료
               </p>
               <p
                 aria-hidden="true"
@@ -165,12 +165,16 @@ function MobileHomeHero() {
                 <br />첫 시작은 초대장으로
               </p>
               <p className="max-w-full select-none text-balance break-keep text-[12px] font-medium leading-[1.5] tracking-[-0.01em]">
-                폰트·컬러·레이아웃까지, 우리만의 시그니처로 마무리해요.
+                초대장과 사진은 내 Google Drive에 저장돼요.
               </p>
             </div>
           </section>
 
-          <h2 className="sr-only">대표 초대장 디자인</h2>
+          {/*
+           * 문서당 h2는 하나만 둔다. 모바일 분기는 데스크톱 분기와 함께 DOM에 있으므로
+           * 같은 h2를 또 두면 문서 개요가 중복되고, 화면에 보이지 않는 분기 때문에
+           * 제목 목록에도 같은 말이 두 번 생긴다. 카드 묶음은 role=group의 이름으로 묶는다. (NEW-45)
+           */}
           <MobileShowcaseCardStack
             cards={showcaseCards}
             onPreview={openPreview}
@@ -262,7 +266,7 @@ function MobileHomeHero() {
                 className="mt-1.5 min-h-11 leading-none"
                 onClick={closePcGuide}
               >
-                닫기
+                알겠어요
               </NoticeConfirmButton>
             </motion.div>
           </motion.div>

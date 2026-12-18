@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { AMBIENT_EFFECT_OPTIONS } from '@/shared/utils/invitationEffects';
+import { isAmbientEffect } from '@/shared/utils/invitationAmbient';
 
 export const SHOWCASE_AMBIENT_ATTRIBUTE = 'data-showcase-ambient-preview';
 
@@ -16,7 +16,7 @@ function readAmbientOverride() {
   const value = document.documentElement.getAttribute(
     SHOWCASE_AMBIENT_ATTRIBUTE
   );
-  return AMBIENT_EFFECT_OPTIONS.find(option => option.value === value)?.value;
+  return isAmbientEffect(value) ? value : undefined;
 }
 
 const subscribeToNothing = () => () => {};

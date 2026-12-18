@@ -11,6 +11,73 @@ jest.mock('@/shared/data/registry/blockAvailability', () => ({
 }));
 
 describe('오프닝 포스터 데이터', () => {
+  it('콜라주는 공개 사진에서 선택한 한 장과 다른 사진 최대 세 장을 가져온다', () => {
+    const blocks = [
+      {
+        id: 'first',
+        component: 'gallery',
+        props: {
+          images: [
+            '/a.webp',
+            '/b.webp',
+            '/a.webp',
+            '/c.webp',
+            '/d.webp',
+            '/e.webp',
+          ],
+        },
+      },
+      {
+        id: 'hidden',
+        component: 'gallery',
+        privacyMediaHidden: true,
+        props: { images: ['/hidden.webp'] },
+      },
+    ];
+    const poster = resolveSavedOpeningPoster(
+      {
+        blocks,
+        bulkData: {
+          invitationEffects: {
+            openingCustomization: {
+              photoSource: 'gallery',
+              photoSelection: { blockId: 'first', index: 1 },
+            },
+          },
+        },
+        mainPoster: { thumbnailFileId: '/poster.webp' },
+      },
+      'memoryCollage'
+    );
+    expect(poster.photoUrl).toBe('/b.webp');
+    expect(poster.photoUrls).toEqual(['/a.webp', '/c.webp', '/d.webp']);
+  });
+
+  it('미디어 비공개일 때 콜라주와 직접 지정한 공개 사진을 내보내지 않는다', () => {
+    const poster = resolveSavedOpeningPoster(
+      {
+        activePrivacyFields: ['media'],
+        blocks: [
+          {
+            id: 'images',
+            component: 'gallery',
+            props: { images: ['/a.webp'] },
+          },
+        ],
+        bulkData: {
+          invitationEffects: {
+            openingCustomization: {
+              photoSource: 'gallery',
+              photoSelection: { blockId: 'images', index: 0 },
+            },
+          },
+        },
+        mainPoster: { thumbnailFileId: '/poster.webp' },
+      },
+      'memoryCollage'
+    );
+    expect(JSON.stringify(poster)).not.toMatch(/\/a\.webp|\/poster\.webp/);
+  });
   const coverSlot = {
     type: 'Image',
     slot: { filled: true, aspectMode: 'cover', order: 1 },

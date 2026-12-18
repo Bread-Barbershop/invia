@@ -14,6 +14,7 @@ export const useTitleFontInfo = () => {
   const presetId = useEditorStore(state => state.stylePresetId);
   const preset = presetId ? getStylePreset(presetId) : undefined;
   const scoped = useInvitationStyleContext();
+  const largeText = scoped?.largeText === true;
   const titleData = useMemo(
     () =>
       scoped
@@ -31,7 +32,9 @@ export const useTitleFontInfo = () => {
       font: titleData.font,
       resolvedFontFamily,
       mainStyle: toStyle(titleData, true),
-      subStyle: toStyle(titleData, true, true),
+      subStyle: largeText
+        ? { ...toStyle(titleData, true, true), fontSize: '20px' }
+        : toStyle(titleData, true, true),
     };
-  }, [titleData]);
+  }, [titleData, largeText]);
 };

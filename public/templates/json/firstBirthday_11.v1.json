@@ -22,10 +22,10 @@
       "originY": "top",
       "left": 28,
       "top": 28,
-      "width": 638,
-      "height": 760,
-      "scaleX": 0.5,
-      "scaleY": 0.5,
+      "width": 1276,
+      "height": 1520,
+      "scaleX": 0.25,
+      "scaleY": 0.25,
       "src": "/images/showcase/baekil-cover.webp"
     },
     {

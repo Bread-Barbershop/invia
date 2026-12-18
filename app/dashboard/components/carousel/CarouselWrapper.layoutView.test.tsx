@@ -60,7 +60,7 @@ describe('대시보드 레이아웃 선택', () => {
     delete window.matchMedia;
   });
 
-  it('데스크톱 폭에서는 지금의 캐러셀 스테이지를 그린다', () => {
+  it('데스크톱 캐러셀을 별도 스크롤 영역 없이 표시한다', () => {
     mockViewportMatches(true);
 
     const { container } = render(
@@ -69,7 +69,7 @@ describe('대시보드 레이아웃 선택', () => {
 
     expect(
       container.querySelector('[data-dashboard-desktop-view]')
-    ).toBeInTheDocument();
+    ).toHaveClass('hidden', 'min-[1340px]:contents');
     expect(
       container.querySelector('[data-dashboard-mobile-view]')
     ).not.toBeInTheDocument();

@@ -2,17 +2,21 @@ import { cn } from '@/shared/utils/cn';
 import { getContrastingTextColor } from '@/shared/utils/invitationBackgroundColor';
 
 import { CalendarTemplateProps } from '../types/calendar';
-import { parseCalendarClock } from '../utils/utils';
+import { getMonthGridLabel, parseCalendarClock } from '../utils/utils';
 
 export function CalendarType3({
   currentYear,
+  currentMonth,
   calendarDays,
   headerDays,
   time,
   language = 'ko',
   monthText,
   accentColor,
+  monthGridLabel,
 }: CalendarTemplateProps) {
+  const gridLabel =
+    monthGridLabel ?? getMonthGridLabel(currentYear, currentMonth);
   const selectedDayStyle = {
     backgroundColor: accentColor,
     color: getContrastingTextColor(accentColor),
@@ -28,12 +32,19 @@ export function CalendarType3({
         {currentYear}
       </p>
       <div className="flex items-center justify-start h-17 px-3">
-        <span className="text-[44px] font-bold text-[color:var(--calendar-text,#111827)] leading-none tracking-tight">
+        <span
+          data-calendar-month
+          className="text-[44px] font-bold text-[color:var(--calendar-text,#111827)] leading-none tracking-tight"
+        >
           {monthText}
         </span>
       </div>
 
-      <div className="grid grid-cols-7 gap-y-1">
+      <div
+        role="group"
+        aria-label={gridLabel}
+        className="grid grid-cols-7 gap-y-1"
+      >
         {headerDays.map((day, idx) => (
           <div
             key={`${day}-${idx}`}
@@ -47,6 +58,7 @@ export function CalendarType3({
           return (
             <div
               key={idx}
+              aria-hidden="true"
               className={cn(
                 'relative flex flex-col items-center justify-start text-sm font-lineseed z-1 h-11.5',
                 dayObj.isCurrentMonth
@@ -59,7 +71,8 @@ export function CalendarType3({
               {dayObj.isTargetDate && clock && (
                 <div className="bottom-1 w-full text-center flex flex-col items-center">
                   <span className="text-[11px] font-sans leading-[1.1] block">
-                    {clock.hour % 12 || 12}:{String(clock.minute).padStart(2, '0')}
+                    {clock.hour % 12 || 12}:
+                    {String(clock.minute).padStart(2, '0')}
                   </span>
                   <span className="text-[11px] font-sans leading-[1.1] block">
                     {clock.hour < 12 ? amLabel : pmLabel}

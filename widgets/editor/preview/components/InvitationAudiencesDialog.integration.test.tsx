@@ -492,6 +492,26 @@ describe('하객별 구분', () => {
     expect(openEditor).not.toHaveBeenCalled();
   });
 
+  it('첫 하객 그룹 저장 전에 표지를 확인하고, 취소하면 그룹 작업도 멈춘다', async () => {
+    const user = userEvent.setup();
+    useEditorStore.setState({ invitationFolderId: '' });
+    render(
+      <FabricProvider>
+        <MainPosterPreview />
+        <Dialog />
+      </FabricProvider>
+    );
+    await user.click(screen.getByRole('button', { name: '저장 후 계속' }));
+    expect(await screen.findByRole('button', { name: '표지 고르기' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: '돌아가기' }));
+    expect(save).not.toHaveBeenCalled();
+    expect(openEditor).not.toHaveBeenCalled();
+    expect(close).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: '저장 후 계속' }));
+    await user.click(screen.getByRole('button', { name: '그대로 저장' }));
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
   it('저장된 가족 포스터를 열고 기본을 선택하면 저장 확인 없이 바로 전환한다', async () => {
     const user = userEvent.setup();
     const restoreObjects = jest.spyOn(Canvas.prototype, 'add');
@@ -538,9 +558,11 @@ describe('하객별 구분', () => {
     });
     const view = render(<Dialog showSettings />);
     if (editBgm) act(() => useBgmStore.getState().setVolume(0.35));
+    const initialPrivacy = useEditorStore.getState().invitationPrivacy;
     await user.click(screen.getByRole('button', { name: '초대장 설정' }));
     await user.click(screen.getByRole('button', { name: '적용' }));
-    expect(useEditorStore.getState().invitationPrivacy).toBeUndefined();
+    expect(useEditorStore.getState().invitationPrivacy).toBe(initialPrivacy);
+    expect(useEditorStore.getState().isDirty).toBe(editBgm);
 
     view.rerender(<Dialog />);
     await user.click(

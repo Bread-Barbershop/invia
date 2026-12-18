@@ -381,4 +381,417 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
       },
     ],
   },
+  // 2026-12-04 야간 신규 템플릿 2종 — 겨울밤 집들이와 캔들라이트 브라이덜 샤워.
+  // 66·67과 같은 이유로 이 파일 끝에 덧붙인다(쇼케이스 미리보기 순서 단언 보호).
+  {
+    name: '겨울밤 전 부치는 집',
+    tags: ['홈파티', '겨울밤'],
+    description: '12월의 토요일, 부침개와 막걸리로 사람을 부르는 작은 집.',
+    palette: ['#F7EFE3', '#9A4B3B', '#3A302A'],
+    eyebrow: 'A WINTER JEON NIGHT',
+    heading: '12월의 토요일, 전을 부칩니다',
+    date: '2026-12-19',
+    time: '18:00',
+    venue: '연희동 우리 집 · 3층 거실',
+    venueAddress: '서울 서대문구 연희로12길 34',
+    venueLat: 37.5716,
+    venueLng: 126.9312,
+    font: 'Noto Serif KR',
+    bodyFont: 'SUIT',
+    sectionStyle: 'paper',
+    id: 'showcase-69',
+    type: 'homeParty',
+    message: [
+      '12월이 되면 이상하게 전이 먹고 싶어집니다. 김치전 한 판, 해물파전 한 판, 동그랑땡까지 부쳐 놓고 막걸리 한 사발 옆에 두는 저녁이요.',
+      '이 집에 산 지는 이 년이 넘었는데, 문을 열어 두고 사람을 부른 건 손에 꼽습니다. 그래서 이번 토요일에는 부엌을 하루 내주기로 했습니다.',
+      '팬이 두 개뿐이라 한 번에 많이 나오지는 않습니다. 기다리는 동안 마루에 앉아 막걸리부터 드세요. 오래 계셔도 괜찮습니다.',
+      '유나 · 재현 올림',
+    ],
+    sections: [
+      {
+        component: 'greeting',
+        paragraphLayout: 'letter',
+      },
+      {
+        component: 'countdown',
+        title: '전 부치기까지',
+        onDayMessage: '오늘입니다. 팬부터 달궈 두었습니다.',
+        afterMessage: '와 주셔서 고맙습니다. 남은 전은 싸 드렸어요.',
+      },
+      {
+        component: 'calendar',
+        title: '12월의 토요일',
+        template: 'calendarType2',
+      },
+      {
+        component: 'gallery',
+        title: '오늘 부친 것들',
+        subTitle: 'WHAT WE FRY',
+        template: 'galleryType2',
+        ratio: '4:3',
+        images: [
+          SHOWCASE_PHOTOS.jeonTable,
+          SHOWCASE_PHOTOS.jeonHands,
+          SHOWCASE_PHOTOS.jeonWindow,
+        ],
+      },
+      {
+        component: 'picture',
+        title: '문을 여는 사람',
+        image: SHOWCASE_PHOTOS.jeonDoor,
+        caption:
+          '현관 벨을 누르면 유나가 나옵니다. 손에 전 부치는 냄새가 먼저 닿을 거예요. 신발은 문 앞에 두고 편하게 들어오세요.',
+      },
+      {
+        component: 'timeline',
+        title: '저녁의 순서',
+        items: [
+          {
+            time: '18:00',
+            title: '도착과 첫 사발',
+            description:
+              '문을 열어 두고 기다립니다. 막걸리와 탄산수 중에 골라 드세요.',
+          },
+          {
+            time: '18:40',
+            title: '첫 판',
+            description:
+              '김치전부터 부칩니다. 뜨거울 때 한 조각씩 나눠 드세요.',
+          },
+          {
+            time: '19:40',
+            title: '국물과 고기',
+            description:
+              '전만으로는 아쉬우니까요. 뚝배기 김치찌개와 구운 목살을 올립니다.',
+          },
+          {
+            time: '21:00',
+            title: '마루에서 마지막 잔',
+            description:
+              '식탁을 치우고 마루에 앉습니다. 담요를 챙겨 두었습니다.',
+          },
+        ],
+      },
+      {
+        component: 'mealMenu',
+        title: '오늘의 전',
+        subtitle: 'Jeon, Soup & Makgeolli',
+        style: 'bistro',
+        courses: [
+          {
+            name: '첫 판',
+            dishes: ['김치전', '동그랑땡과 간장'],
+          },
+          {
+            name: '두 번째 판',
+            dishes: [
+              { name: '해물파전', description: '쪽파 넉넉히' },
+              { name: '버섯전', description: '표고와 새송이' },
+            ],
+          },
+          {
+            name: '국물',
+            dishes: ['뚝배기 김치찌개', '구운 목살과 소금'],
+          },
+        ],
+        note: '막걸리는 생막걸리와 탄산수를 준비합니다. 술을 드시지 않아도 괜찮도록 보리차와 식혜를 넉넉히 둡니다.',
+      },
+      {
+        component: 'checklist',
+        title: '빈손으로 오세요',
+        description: '와 주시는 것만으로 충분합니다. 다만 몇 가지만 미리 알려 주세요.',
+        items: [
+          { label: '양말', note: '마루에 앉으니 따뜻한 양말을 신고 오시면 좋아요.' },
+          {
+            label: '막걸리 한 병',
+            note: '드실 술이 따로 있으면 한 병만 들고 오세요. 나머지는 제가 준비합니다.',
+          },
+          {
+            label: '주차',
+            note: '골목 안은 주차가 어려워요. 연희공원 공영주차장에서 걸어 6분입니다.',
+          },
+          {
+            label: '반려동물',
+            note: '아쉽지만 집에 고양이가 있어요. 아이들은 조용한 방에 있게 하겠습니다.',
+          },
+          {
+            label: '참석 알려 주기',
+            note: '인원에 맞춰 반죽을 준비하니, 오시는 분 수를 미리 알려 주세요.',
+          },
+        ],
+      },
+      {
+        component: 'notice',
+        title: '집 안에서',
+        heading: '미리 알려 드립니다',
+        preset: 'time',
+        message: [
+          {
+            label: '환기',
+            body: '전을 부치면 연기가 납니다. 창은 열어 두겠지만 얇은 겉옷을 하나 가져오시면 좋아요.',
+          },
+          {
+            label: '자리',
+            body: '식탁은 작고 마루가 넓습니다. 방석은 넉넉히 준비해 두었으니 아무 데나 앉으세요.',
+          },
+          {
+            label: '늦게 오셔도',
+            body: '열한 시쯤 마지막 판을 부칩니다. 늦어지면 미리 알려 주시면 그 시간에 맞춰 놓을게요.',
+          },
+        ],
+      },
+      {
+        component: 'place',
+        title: '오시는 곳',
+        subTitle: 'LOCATION',
+        detail: '· 3층, 엘리베이터 없음',
+      },
+      {
+        component: 'transportation',
+        title: '오시는 길',
+        subwayLine: '3호선',
+        subwayStation: '홍제역',
+        subwayExit: '3번 출구',
+        subwayWalk:
+          '홍제역 3번 출구에서 연희로를 따라 12분쯤 걸어오시면 됩니다. 초입의 작은 빵집을 지나 두 번째 골목에서 오른쪽입니다.',
+        busRoutes: '간선 701 · 지선 7017 (연희동성당 앞 하차, 도보 3분)',
+        parkingHours:
+          '건물 마당에는 한 대도 세울 수 없습니다. 아래 공영주차장을 이용해 주세요.',
+        alternativeParking:
+          '연희공원 공영주차장(도보 6분, 저녁 시간대 할인)을 권합니다. 초대를 오실 때 주차한 자리 번호를 알려 주시면 확인해 드릴게요.',
+      },
+      {
+        component: 'faq',
+        title: '자주 묻는 질문',
+        items: [
+          {
+            question: '몇 시까지 있어도 되나요?',
+            answer:
+              '막차 시간만 지키시면 됩니다. 열두 시가 넘으면 조용히 정리하지만, 재우고 가셔도 괜찮아요. 이불은 두 채 준비해 두었습니다.',
+          },
+          {
+            question: '음식 알레르기가 있어요.',
+            answer:
+              '미리 알려 주세요. 해물파전은 해물을 빼고 따로 부쳐 드릴 수 있습니다. 밀가루가 어려우시면 메밀 반죽으로 한 판 준비하겠습니다.',
+          },
+          {
+            question: '아이와 함께 가도 되나요?',
+            answer:
+              '괜찮습니다. 다만 마루에 뜨거운 팬이 오가지 않도록 아이는 안방 쪽에 앉히려 합니다. 유아용 의자와 그림책도 있어요.',
+          },
+        ],
+      },
+      {
+        component: 'closingComment',
+        message:
+          '12월 19일, 팬 달궈 놓고 기다릴게요. 유나 · 재현',
+      },
+    ],
+  },
+  {
+    name: '캔들라이트 브라이덜 샤워',
+    tags: ['브라이덜샤워', '겨울밤', '촛불'],
+    description: '촛불 켜진 작은 바에서, 신부의 마지막 미혼의 밤을 함께.',
+    palette: ['#F7F0EC', '#6B4453', '#2E2529'],
+    eyebrow: 'A BRIDAL SHOWER · WINTER NIGHT',
+    heading: '지유의 겨울밤에 초대합니다',
+    date: '2027-01-16',
+    time: '19:00',
+    venue: '바 보테 · 성수',
+    venueAddress: '서울 성동구 연무장길 21 1층',
+    venueLat: 37.5445,
+    venueLng: 127.0557,
+    font: '고운 바탕',
+    bodyFont: 'SUIT',
+    sectionStyle: 'outlined',
+    id: 'showcase-70',
+    type: 'bridalShower',
+    message: [
+      '3월에 결혼하는 지유가 요즘 자주 하는 말이 "조용히 한잔하고 싶다"였습니다. 그래서 결혼식 이야기는 잠시 접어 두고, 지유가 좋아하는 성수의 작은 바를 하룻밤 빌렸습니다.',
+      '촛불 켜고 작은 케이크 세 개 놓고, 잔은 다섯 개만 올립니다. 각자 지유에게 하고 싶은 말을 한 장 적어 오시면, 그걸 모아 봉투 하나에 담아 드릴게요.',
+      '선물은 정말 필요 없습니다. 신부는 실버나 아이보리 한 조각만 걸치고 오면 되고, 우리는 옆에서 사진이나 찍고 있겠습니다.',
+      '수아 · 민지 올림',
+    ],
+    sections: [
+      {
+        component: 'greeting',
+        paragraphLayout: 'letter',
+      },
+      {
+        component: 'countdown',
+        title: '샤워까지',
+        onDayMessage: '오늘 밤입니다. 촛불 켜 두었습니다.',
+        afterMessage: '어제 밤은 오래 기억할 것 같아요. 사진은 곧 보내 드립니다.',
+      },
+      {
+        component: 'calendar',
+        title: '겨울밤의 약속',
+        template: 'calendarType3',
+      },
+      {
+        component: 'picture',
+        title: '오늘의 신부, 지유',
+        image: SHOWCASE_PHOTOS.candleShowerBride,
+        caption:
+          '결혼 준비로 지친 날에도 이 자리에 앉으면 웃는 얼굴이 먼저 나옵니다. 오늘은 지유가 마지막으로 "미혼"이라는 말을 붙일 수 있는 밤이에요.',
+      },
+      {
+        component: 'gallery',
+        title: '잔을 들기 전',
+        subTitle: 'BEFORE THE FIRST GLASS',
+        template: 'galleryType5',
+        ratio: '4:3',
+        images: [
+          SHOWCASE_PHOTOS.candleShowerToast,
+          SHOWCASE_PHOTOS.candleShowerTable,
+          SHOWCASE_PHOTOS.candleShowerNotes,
+        ],
+      },
+      {
+        component: 'interview',
+        title: '신부에게 한 가지만 물었습니다',
+        question: '결혼을 앞두고 지금 가장 기다리는 순간은?',
+        answer:
+          '식이 끝나고 신랑과 둘이서 신발을 벗어 던지는 순간이요. 그때서야 진짜 끝났다는 생각이 들 것 같아요. 그 전까지는 아마 계속 뭔가를 확인하고 있을 거예요.',
+        image: SHOWCASE_PHOTOS.candleShowerCover,
+      },
+      {
+        component: 'timeline',
+        title: '밤의 순서',
+        items: [
+          {
+            time: '19:00',
+            title: '도착과 촛불',
+            description:
+              '문을 열면 바 안쪽에 작은 방이 있습니다. 그쪽으로 들어오시면 됩니다.',
+          },
+          {
+            time: '19:30',
+            title: '첫 잔과 편지',
+            description:
+              '샴페인을 따르고, 가져오신 편지를 한 장씩 읽습니다. 길지 않아도 괜찮아요.',
+          },
+          {
+            time: '20:30',
+            title: '케이크와 사진',
+            description:
+              '작은 케이크 세 개에 초를 꽂습니다. 다 같이 한 장, 지유 혼자 한 장.',
+          },
+          {
+            time: '22:00',
+            title: '바깥에서 마지막 잔',
+            description:
+              '바 앞 골목에서 마지막으로 한 잔 합니다. 겉옷 꼭 챙겨 오세요.',
+          },
+        ],
+      },
+      {
+        component: 'mealMenu',
+        title: '핑거 푸드와 샴페인',
+        subtitle: 'Finger Food & Champagne',
+        style: 'tasting',
+        courses: [
+          {
+            name: '잔과 함께',
+            dishes: ['올리브와 마리네이드 멜론', '그뤼에르 치즈와 크래커'],
+          },
+          {
+            name: '따뜻한 접시',
+            dishes: [
+              { name: '트러플 감자 스프', description: '작은 컵에 담아' },
+              '버터 갈릭 새우',
+            ],
+          },
+          {
+            name: '마지막에',
+            dishes: ['미니 케이크 세 종', '얼그레이 티와 민트'],
+          },
+        ],
+        note: '샴페인은 한 병 반쯤 준비합니다. 술을 드시지 않으면 같은 잔에 스파클링 사이다를 따라 드릴게요.',
+      },
+      {
+        component: 'dressCode',
+        title: '실버와 아이보리',
+        colors: ['#F2EDE6', '#C9C4C9', '#3E2C35'],
+        guidelines: [
+          '신부가 실버나 아이보리 한 조각을 걸치고 오기로 했습니다. 같은 계열로 맞춰 오시면 사진이 훨씬 예쁘게 나와요.',
+          '바가 좁고 조명이 낮습니다. 굽이 높은 신발보다 편한 구두나 부츠를 권합니다.',
+          '사진은 필름 카메라로 찍습니다. 번쩍이는 액세서리보다 매트한 소재가 잘 나옵니다.',
+        ],
+      },
+      {
+        component: 'checklist',
+        title: '와 주실 때',
+        description: '다섯 명이면 바가 꽉 찹니다. 그래서 몇 가지를 미리 정해 두었어요.',
+        items: [
+          {
+            label: '신부에게 쓰는 편지 한 장',
+            note: '얇은 봉투에 넣어 오시면 모아서 따로 드립니다. 길지 않아도 괜찮아요.',
+          },
+          {
+            label: '선물은 마음만',
+            note: '정말 아무것도 가져오지 마세요. 신혼집 목록은 따로 정리해서 나중에 공유할게요.',
+          },
+          {
+            label: '늦게 와도 괜찮아요',
+            note: '열한 시 전에만 오시면 됩니다. 늦어지면 메시지 한 줄 주세요.',
+          },
+          {
+            label: '사진 촬영',
+            note: '지유가 사진 찍히는 걸 좋아합니다. 필름 카메라와 폴라로이드는 저희가 준비합니다.',
+          },
+          {
+            label: '주차',
+            note: '골목 주차가 어렵습니다. 성수역 공영주차장이나 대중교통을 이용해 주세요.',
+          },
+        ],
+      },
+      {
+        component: 'place',
+        title: '오시는 곳',
+        subTitle: 'LOCATION',
+        detail: '· 1층, 바 안쪽 작은 방',
+      },
+      {
+        component: 'transportation',
+        title: '오시는 길',
+        subwayLine: '2호선',
+        subwayStation: '성수역',
+        subwayExit: '3번 출구',
+        subwayWalk:
+          '성수역 3번 출구에서 연무장길을 따라 8분쯤 걸어오시면 됩니다. 구부러진 골목 끝에 네온 없는 작은 간판이 있어요.',
+        busRoutes: '간선 2016 · 지선 2413 (성수사거리 하차, 도보 5분)',
+        parkingHours:
+          '가게 앞에는 주차할 수 없습니다. 성수역 공영주차장(도보 6분)을 이용해 주세요.',
+        alternativeParking:
+          '주말 저녁에는 골목이 막힙니다. 차를 가져오시면 성수역 지하주차장을 권하고, 대신 입구까지 마중 나가겠습니다.',
+      },
+      {
+        component: 'faq',
+        title: '자주 묻는 질문',
+        items: [
+          {
+            question: '신부는 이 자리를 알고 있나요?',
+            answer:
+              '네. 사실 지유가 이 바를 먼저 추천했어요. 다만 어떤 사람들이 오는지는 모릅니다. 다섯 명 모두 지유가 좋아하는 사람들이라는 것만 알아요.',
+          },
+          {
+            question: '남자친구나 남편도 함께 가도 되나요?',
+            answer:
+              '아쉽지만 이번은 신부와 여자 사람들 다섯 명으로 자리를 잡았습니다. 자리가 좁아서요. 다음 모임에는 함께 모시겠습니다.',
+          },
+          {
+            question: '결혼식이 3월인데 그 전에 따로 만날 수 있나요?',
+            answer:
+              '물론입니다. 2월에 신혼집 정리하는 날을 잡으려고 해요. 그때 편하게 또 뵙겠습니다.',
+          },
+        ],
+      },
+      {
+        component: 'closingComment',
+        message:
+          '1월 16일, 촛불 하나 켜 두고 기다릴게요. 수아 · 민지',
+      },
+    ],
+  },
 ];

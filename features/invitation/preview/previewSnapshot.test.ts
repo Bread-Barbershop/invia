@@ -22,6 +22,67 @@ describe('저장 전 초대장 미리보기 데이터', () => {
     URL.revokeObjectURL = originalRevoke;
   });
 
+  it('편집 중 음악을 변경해도 열린 미리보기의 음원은 미리보기를 닫을 때까지 유지한다', () => {
+    const file = new File(['music'], 'track.mp3', { type: 'audio/mpeg' });
+    const bgm = useBgmStore.getState();
+    createUrl
+      .mockReturnValueOnce('blob:editor-audio')
+      .mockReturnValueOnce('blob:preview-audio');
+    bgm.setUserFile(file, file.name, '02:10');
+    bgm.setSelectedBgmId('user-bgm');
+    bgm.setIsLoop(true);
+
+    const { snapshot, dispose } = createPreviewSnapshot(
+      'data:image/webp;base64,cover'
+    );
+    expect(parsePreviewSnapshot(snapshot)).toMatchObject({
+      payload: { blocks: [], bgm: { selectedBgmId: 'user-bgm', isLoop: true } },
+      localAudioSrc: 'blob:preview-audio',
+    });
+    bgm.clearUserFile();
+    expect(revokeUrl).toHaveBeenCalledWith('blob:editor-audio');
+    expect(revokeUrl).not.toHaveBeenCalledWith('blob:preview-audio');
+    dispose();
+    expect(revokeUrl).toHaveBeenCalledWith('blob:preview-audio');
+  });
+
+  it('오프닝이 꺼져 있으면 표지 이미지 외에 개별 표지 요소를 전달하지 않는다', () => {
+    const src = 'data:image/webp;base64,cover';
+    const { snapshot, dispose } = createPreviewSnapshot(
+      src,
+      [{ type: 'Textbox', id: 'wedding_02_kor-bride', text: 'Guest Two' }],
+      'wedding'
+    );
+    expect(JSON.stringify(snapshot)).not.toContain('Guest Two');
+    expect(parsePreviewSnapshot(snapshot)?.payload.mainPoster).toMatchObject({
+      thumbnailFileId: src,
+      objects: [],
+    });
+    dispose();
+  });
+
+  it('비공개 표지 정보는 오프닝 미리보기 전송과 수신 시 모두 제외한다', () => {
+    const state = useEditorStore.getState();
+    state.updateInvitationEffects({ opening: 'birthdayPost' });
+    state.setInvitationPrivacy({
+      enabled: true,
+      eventDate: '2020-01-01',
+      fields: ['poster'],
+    });
+    const { snapshot, dispose } = createPreviewSnapshot(
+      'data:image/webp;base64,cover',
+      [{ type: 'Textbox', id: 'firstBirthday_09-98', text: 'Private Family' }],
+      'firstBirthday'
+    );
+    expect(snapshot.openingDesign).toBeUndefined();
+    const parsed = parsePreviewSnapshot({
+      ...snapshot,
+      openingDesign: { posterTitle: 'Private Family' },
+    });
+    expect(parsed?.openingDesign).toBeUndefined();
+    dispose();
+  });
+
   it('본문이 없는 우편 미리보기에 표지 행사 종류와 수동 우표 영역을 전달한다', () => {
     const state = useEditorStore.getState();
     const crop = { x: 0.1, y: 0.2, width: 0.3, height: 0.4 };

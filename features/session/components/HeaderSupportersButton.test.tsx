@@ -67,4 +67,13 @@ describe('글꼴 제공처 안내', () => {
 
     expect(dialog).toHaveAttribute('open');
   });
+
+  it('대화상자 제목을 h2로 두지 않아 홈 문서의 h2가 중복되지 않는다 (NEW-45)', async () => {
+    const { dialog } = await setup();
+
+    expect(
+      screen.queryByRole('heading', { level: 2, name: 'Fonted By' })
+    ).not.toBeInTheDocument();
+    expect(dialog).toHaveAccessibleName('Fonted By');
+  });
 });

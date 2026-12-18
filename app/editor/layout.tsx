@@ -21,7 +21,11 @@ export default function EditorLayout({
 }>) {
   return (
     <DashboardShell variant="editor">
-      <EditorViewportGuard>{children}</EditorViewportGuard>
+      {initialIsLoggedIn => (
+        <EditorViewportGuard initialIsLoggedIn={initialIsLoggedIn}>
+          {children}
+        </EditorViewportGuard>
+      )}
     </DashboardShell>
   );
 }

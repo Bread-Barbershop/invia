@@ -5,16 +5,21 @@ import {
 import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
 import {
   getActivePrivacyFields,
+  hideCustomShareText,
   hideOpeningPosterArtwork,
+  normalizeInvitationPrivacy,
+  redactOpeningCustomization,
 } from '@/features/invitation/privacy/settings';
 import { getSavedAudioFileId } from '@/features/invitation/save/savedAudioFiles';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
 import {
   normalizeOpeningPosterDesign,
   projectOpeningPosterDesign,
   type OpeningPosterDesign,
 } from '@/shared/utils/invitationOpeningPoster';
 import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
+import { withoutLegacyInvitationSettingsBlocks } from '@/shared/utils/invitationSettingsBlocks';
 
 export const INVITATION_PREVIEW_PATH = '/preview/invitation';
 export const PREVIEW_MESSAGE = {
@@ -43,17 +48,38 @@ export type PreviewSnapshot = {
   openingDesign?: OpeningPosterDesign;
 };
 
+function publicPreviewDesign(
+  value: unknown,
+  fields: ReturnType<typeof getActivePrivacyFields>
+) {
+  if (fields.has('poster')) return;
+  const design = normalizeOpeningPosterDesign(value);
+  if (!design) return;
+  if (hideCustomShareText(fields)) {
+    return design.posterEventType
+      ? { posterEventType: design.posterEventType }
+      : undefined;
+  }
+  if (hideOpeningPosterArtwork(fields)) delete design.posterPhotoCrop;
+  return normalizeOpeningPosterDesign(design);
+}
+
 export function parsePreviewSnapshot(input: unknown): PreviewSnapshot | null {
   if (!input || typeof input !== 'object') return null;
   const value = input as Record<string, unknown>;
-  const parsed = parseGuestPayload(value.payload);
+  // The sender already resolved privacy against the editor's original blocks.
+  const parsed = parseGuestPayload(value.payload, { inferPrivacyDate: false });
   if (!parsed.ok || typeof value.previewFolderId !== 'string') return null;
   const audio =
     typeof value.localAudioSrc === 'string' &&
     value.localAudioSrc.startsWith('blob:')
       ? value.localAudioSrc
       : null;
-  const openingDesign = normalizeOpeningPosterDesign(value.openingDesign);
+  const fields = getActivePrivacyFields(
+    parsed.payload.bulkData.invitationPrivacy,
+    Date.now()
+  );
+  const openingDesign = publicPreviewDesign(value.openingDesign, fields);
   return {
     payload: parsed.payload,
     ...(openingDesign && { openingDesign }),
@@ -65,29 +91,42 @@ export function parsePreviewSnapshot(input: unknown): PreviewSnapshot | null {
 /** A disposable browser-only snapshot. Never saves, publishes, or changes editor data. */
 export function createPreviewSnapshot(
   posterDataUrl: string,
-  openingObjects?: readonly unknown[],
+  posterObjects?: readonly unknown[],
   openingTemplateType?: unknown
 ) {
   const editor = useEditorStore.getState();
   const bgm = useBgmStore.getState();
-  const effects = editor.invitationEffects;
+  const effects = normalizeInvitationEffects(
+    editor.invitationEffects,
+    editor.block
+  );
+  const invitationPrivacy = normalizeInvitationPrivacy(
+    editor.invitationPrivacy,
+    editor.block
+  );
+  const activeFields = getActivePrivacyFields(invitationPrivacy, Date.now());
   const hideStampCrop =
     effects?.opening === 'birthdayPost' &&
     effects.openingStampCrop &&
-    hideOpeningPosterArtwork(
-      getActivePrivacyFields(editor.invitationPrivacy, Date.now())
-    );
+    hideOpeningPosterArtwork(activeFields);
+  const openingCustomization = redactOpeningCustomization(
+    effects?.openingCustomization,
+    activeFields
+  );
   const objectUrls = new Map<Blob, string>();
   const dispose = () => {
     objectUrls.forEach(url => URL.revokeObjectURL(url));
     objectUrls.clear();
   };
+  const objectUrlFor = (file: Blob) => {
+    const existing = objectUrls.get(file);
+    if (existing) return existing;
+    const url = URL.createObjectURL(file);
+    objectUrls.set(file, url);
+    return url;
+  };
   const resolveFiles = (value: unknown): unknown => {
-    if (value instanceof Blob) {
-      if (!objectUrls.has(value))
-        objectUrls.set(value, URL.createObjectURL(value));
-      return objectUrls.get(value);
-    }
+    if (value instanceof Blob) return objectUrlFor(value);
     if (Array.isArray(value)) return value.map(resolveFiles);
     if (value && typeof value === 'object')
       return Object.fromEntries(
@@ -98,7 +137,7 @@ export function createPreviewSnapshot(
 
   try {
     const parsed = parseGuestPayload({
-      blocks: resolveFiles(editor.block),
+      blocks: resolveFiles(withoutLegacyInvitationSettingsBlocks(editor.block)),
       bulkData: {
         backgroundColor: editor.backgroundColor,
         backgroundTexture: editor.backgroundTexture,
@@ -107,11 +146,20 @@ export function createPreviewSnapshot(
         titleData: { ...editor.titleData },
         bodyData: { ...editor.bodyData },
         isZoom: editor.isZoom,
-        invitationPrivacy: editor.invitationPrivacy,
+        allowLargeText: editor.allowLargeText,
+        invitationPrivacy,
         scrollAnimation: editor.scrollAnimation,
-        invitationEffects: hideStampCrop
-          ? { ...effects, openingStampCrop: undefined }
-          : effects,
+        invitationEffects:
+          hideStampCrop ||
+          openingCustomization !== effects?.openingCustomization
+            ? {
+                ...effects,
+                openingStampCrop: hideStampCrop
+                  ? undefined
+                  : effects?.openingStampCrop,
+                openingCustomization,
+              }
+            : effects,
       },
       mainPoster: { version: '1', objects: [], thumbnailFileId: posterDataUrl },
       bgm: {
@@ -126,18 +174,24 @@ export function createPreviewSnapshot(
     if (!parsed.ok) throw new Error('Could not prepare invitation preview');
     const opening = parsed.payload.bulkData.invitationEffects?.opening;
     const openingDesign =
-      isAdvancedOpening(opening) && openingObjects
-        ? projectOpeningPosterDesign(
-            openingObjects,
-            opening,
-            openingTemplateType
+      isAdvancedOpening(opening) && posterObjects
+        ? publicPreviewDesign(
+            projectOpeningPosterDesign(
+              posterObjects,
+              opening,
+              openingTemplateType
+            ),
+            activeFields
           )
         : undefined;
     const snapshot: PreviewSnapshot = {
       ...(openingDesign && { openingDesign }),
       payload: parsed.payload,
       previewFolderId: editor.invitationFolderId,
-      localAudioSrc: bgm.userFileSrc,
+      localAudioSrc:
+        bgm.selectedBgmId === 'user-bgm' && bgm.userFile
+          ? objectUrlFor(bgm.userFile)
+          : null,
     };
     return { snapshot, dispose };
   } catch (error) {

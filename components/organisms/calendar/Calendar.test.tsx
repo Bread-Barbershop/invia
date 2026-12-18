@@ -147,3 +147,37 @@ describe('Calendar 날짜 입력', () => {
     expect(screen.queryByText('사진 저장 완료')).toBeNull();
   });
 });
+
+describe('Calendar 제목 안내문', () => {
+  it.each([
+    {
+      type: 'wedding' as const,
+      title: '예식 일시',
+      subTitle: 'THE WEDDING CEREMONY',
+    },
+    { type: 'etc' as const, title: '행사일시', subTitle: 'Date & Time' },
+  ])(
+    '$type 안내문은 캔버스·하객 기본값과 같다',
+    ({ type, title, subTitle }) => {
+      render(
+        <Calendar
+          blockInfo={{
+            ...block,
+            type,
+            props: { ...block.props, title: '', subTitle: '' },
+          }}
+          id={block.id}
+        />
+      );
+
+      expect(screen.getByLabelText('제목')).toHaveAttribute(
+        'placeholder',
+        title
+      );
+      expect(screen.getByLabelText('영문제목')).toHaveAttribute(
+        'placeholder',
+        subTitle
+      );
+    }
+  );
+});

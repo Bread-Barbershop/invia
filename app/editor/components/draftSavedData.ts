@@ -1,4 +1,10 @@
 import type { EditorDraftSnapshot } from '@/features/editor/draft/editorDraft';
+import {
+  DEFAULT_INVITATION_BGM,
+  normalizeEditorInvitationBgm,
+} from '@/shared/utils/invitationBgm';
+import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
+import { withoutLegacyInvitationSettingsBlocks } from '@/shared/utils/invitationSettingsBlocks';
 import { hydrateShareUrlState } from '@/shared/utils/shareUrlDefaults';
 
 import type { SavedData } from '../[id]/types/savedata';
@@ -14,14 +20,20 @@ export function toEditorDraftSavedData(draft: EditorDraftSnapshot): SavedData {
       titleData: draft.bulkData.titleData,
       bodyData: draft.bulkData.bodyData,
       isZoom: draft.bulkData.isZoom,
+      allowLargeText: draft.bulkData.allowLargeText,
       invitationPrivacy: draft.bulkData.invitationPrivacy,
       scrollAnimation: draft.bulkData.scrollAnimation,
-      invitationEffects: draft.bulkData.invitationEffects,
+      invitationEffects: normalizeInvitationEffects(
+        draft.bulkData.invitationEffects,
+        draft.blocks
+      ),
     },
-    blocks: draft.blocks,
+    blocks: withoutLegacyInvitationSettingsBlocks(draft.blocks),
     mainPoster: JSON.stringify(draft.mainPoster),
     bgm: {
-      bgmInfo: draft.bgm,
+      bgmInfo:
+        normalizeEditorInvitationBgm(draft.bgm, draft.blocks) ??
+        DEFAULT_INVITATION_BGM,
       bgmFile: draft.audioFile,
     },
     shareUrl: hydrateShareUrlState(draft.shareUrl),

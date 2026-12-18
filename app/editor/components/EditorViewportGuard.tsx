@@ -5,11 +5,12 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
+import { ScreenTransitionLoader } from '@/components/molecules/screen-transition-loader';
 import { EditorViewportBlockedContext } from '@/features/editor/EditorViewportBlockedContext';
+import DashboardNavigation from '@/features/session/components/DashboardNavigation';
 import FooterPolicyLink from '@/features/session/components/FooterPolicyLink';
 import HeaderPrivacyNoticeButton from '@/features/session/components/HeaderPrivacyNoticeButton';
 import HomeButton from '@/features/session/components/HomeButton';
-import { DASHBOARD_SHELL_NAV_MENU } from '@/features/session/config/dashboardShell.config';
 import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import { useEditorCalloutStore } from '@/shared/store/useEditorCalloutStore';
@@ -18,15 +19,14 @@ import MobileEditorShareButton from './MobileEditorShareButton';
 
 import type { ReactNode } from 'react';
 
-const HEADER_NAV_LINK_CLASS =
-  'flex items-center border-b border-transparent px-2 py-[6.5px] text-[16px] font-semibold text-text-plain transition-colors hover:border-black hover:text-black';
-
 function EditorDesktopNotice({
   viewportWidth,
   focusOnResize,
+  initialIsLoggedIn,
 }: {
   viewportWidth: number | null;
   focusOnResize: boolean;
+  initialIsLoggedIn?: boolean;
 }) {
   const homeLink = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
@@ -45,23 +45,14 @@ function EditorDesktopNotice({
         style={{ backgroundImage: `url(${homeBackgroundImage.src})` }}
       />
 
-      <header className="relative flex h-14 items-center justify-between bg-transparent px-10">
-        <div className="flex h-full items-center gap-8">
-          <HomeButton />
+      <header className="relative z-30 flex h-14 items-center justify-between bg-transparent px-4 lg:px-10">
+        <div className="flex h-full items-center gap-2 lg:gap-8">
+          <HomeButton className="max-lg:px-0" />
 
-          <nav className="hidden h-full items-center gap-6 sm:flex">
-            {DASHBOARD_SHELL_NAV_MENU.filter(menu => menu.href !== '/editor').map(
-              menu => (
-                <Link
-                  key={`${menu.title}-${menu.href}`}
-                  href={menu.href}
-                  className={HEADER_NAV_LINK_CLASS}
-                >
-                  {menu.title}
-                </Link>
-              )
-            )}
-          </nav>
+          <DashboardNavigation
+            initialIsLoggedIn={initialIsLoggedIn}
+            responsive
+          />
         </div>
 
         <HeaderPrivacyNoticeButton />
@@ -146,8 +137,15 @@ function EditorDesktopNotice({
         <FooterPolicyLink className="text-text-secondary" />
 
         <div className="text-text-secondary">
-          © {new Date().getFullYear()}{' '}
-          <span className="font-semibold">Invia</span>. All rights reserved.
+          {/* 노드 경계에서 공백이 사라져 "© 2026Invia" 로 읽히지 않도록
+              화면용 문구는 숨기고 완전한 문장을 따로 준다. */}
+          <span aria-hidden="true">
+            © {new Date().getFullYear()}{' '}
+            <span className="font-semibold">Invia</span>. All rights reserved.
+          </span>
+          <span className="sr-only">
+            {`© ${new Date().getFullYear()} Invia. All rights reserved.`}
+          </span>
         </div>
       </footer>
     </div>
@@ -166,7 +164,13 @@ const subscribeResize = (callback: () => void) => {
   return () => window.removeEventListener('resize', callback);
 };
 
-function EditorViewportGuard({ children }: { children: ReactNode }) {
+function EditorViewportGuard({
+  children,
+  initialIsLoggedIn,
+}: {
+  children: ReactNode;
+  initialIsLoggedIn?: boolean;
+}) {
   const viewportWidth = useSyncExternalStore(
     subscribeResize,
     () => (typeof window !== 'undefined' ? window.innerWidth : null),
@@ -207,16 +211,25 @@ function EditorViewportGuard({ children }: { children: ReactNode }) {
         inert={shouldShowDesktopNotice ? true : undefined}
         aria-hidden={shouldShowDesktopNotice ? true : undefined}
       >
-        {shouldMountEditor && (
-          <EditorViewportBlockedContext.Provider value={shouldShowDesktopNotice}>
+        {shouldMountEditor ? (
+          <EditorViewportBlockedContext.Provider
+            value={shouldShowDesktopNotice}
+          >
             {children}
           </EditorViewportBlockedContext.Provider>
-        )}
+        ) : viewportWidth === null ? (
+          // 폭을 아직 모르는 구간(서버 렌더·하이드레이션 전)에는 빈 본문 대신
+          // 준비 안내를 그린다. 서버와 첫 클라이언트 렌더가 모두 이 자리표시자라
+          // 하이드레이션 불일치가 없고, 폭이 확인되면 편집기나 데스크톱 안내로
+          // 바로 넘어간다. 좁은 화면에서는 편집기를 마운트하지 않는 규칙도 그대로다.
+          <ScreenTransitionLoader label="에디터를 준비하는 중" />
+        ) : null}
       </div>
       {shouldShowDesktopNotice && (
         <EditorDesktopNotice
           viewportWidth={viewportWidth}
           focusOnResize={hasMountedEditor}
+          initialIsLoggedIn={initialIsLoggedIn}
         />
       )}
     </>

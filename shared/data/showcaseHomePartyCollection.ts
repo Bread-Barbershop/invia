@@ -27,6 +27,7 @@ export const homePartyCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'countdown',
@@ -225,6 +226,7 @@ export const homePartyCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'picture',
@@ -430,6 +432,7 @@ export const homePartyCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'picture',

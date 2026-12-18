@@ -94,8 +94,14 @@ export function ChecklistPreview({
         <div className="flex w-full flex-col gap-3 text-left">
           <div className="flex items-center justify-between gap-3 px-1">
             <p className="text-xs font-semibold text-text-secondary [[data-invitation-dark]_&]:text-white/85">
-              <span style={{ color: accentColor }}>{doneCount}</span>
-              {` / ${items.length} 완료`}
+              {/* 숫자와 "/ 총개수"가 다른 노드로 나뉘면 화면 낭독기·추출 도구에서
+                  "0/ 2"처럼 공백이 빠져 읽힌다. 화면 문구는 공백을 살려 두고,
+                  낭독기에는 완전한 문장을 따로 준다(p 에는 aria-label 을 줄 수 없다). */}
+              <span aria-hidden="true" style={{ color: accentColor }}>
+                {doneCount}
+              </span>
+              <span aria-hidden="true">{` / ${items.length} 완료`}</span>
+              <span className="sr-only">{`${items.length}개 중 ${doneCount}개 완료`}</span>
             </p>
             <div
               role="progressbar"
@@ -103,6 +109,7 @@ export function ChecklistPreview({
               aria-valuemin={0}
               aria-valuemax={items.length}
               aria-valuenow={doneCount}
+              aria-valuetext={`${items.length}개 중 ${doneCount}개 완료`}
               className="h-1 w-24 overflow-hidden rounded-full bg-border-divider [[data-invitation-dark]_&]:bg-white/20"
             >
               <div

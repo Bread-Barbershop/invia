@@ -21,6 +21,9 @@ it('모바일 홈에서 갤러리와 FAQ로 이동하는 링크를 제공한다'
   expect(gallery).toHaveAttribute('href', '/gallery');
   expect(faq).toHaveAttribute('href', '/faq');
   expect(
+    screen.queryByRole('link', { name: '모바일 청첩장' })
+  ).not.toBeInTheDocument();
+  expect(
     screen.getByRole('navigation', { name: '둘러보기' })
   ).toBeInTheDocument();
 });

@@ -19,7 +19,7 @@ export function RsvpPreview({
   blockInfo,
   className = '',
   titleClassName,
-  isGuestPage: _isGuestPage,
+  isGuestPage = false,
   ...rest
 }: Props) {
   const { title, description, formUrl, buttonText } = blockInfo.props;
@@ -52,6 +52,12 @@ export function RsvpPreview({
           >
             {buttonText || '참석 여부 응답하기'}
           </a>
+        )}
+        {!url && !isGuestPage && (
+          <p className="text-center text-xs leading-relaxed text-text-tertiary [[data-invitation-dark]_&]:text-white/85">
+            Google 설문 응답 링크를 입력해야 하객에게 이 블록이 표시됩니다.
+            지금은 하객 화면에서 숨겨집니다.
+          </p>
         )}
         {url && (
           <p id={noteId} className={invitationActionNoteClassName}>

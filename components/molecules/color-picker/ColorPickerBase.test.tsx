@@ -34,4 +34,24 @@ describe('투명도 유지가 켜진 색상 선택기', () => {
       expect(screen.getByText(label)).toBeVisible();
     }
   );
+
+  it('RGB 입력 칸은 한국어 이름으로 읽힌다', () => {
+    render(
+      <ColorPickerBase
+        defaultValue={{ h: 0, s: 0, v: 100, a: 1 }}
+        preserveAlpha
+        onChange={jest.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('combobox', { name: '색상 입력 방식' }));
+    fireEvent.click(screen.getByRole('option', { name: 'RGB' }));
+
+    expect(screen.getByRole('textbox', { name: '빨강(R) 값' })).toBeVisible();
+    expect(screen.getByRole('textbox', { name: '초록(G) 값' })).toBeVisible();
+    expect(screen.getByRole('textbox', { name: '파랑(B) 값' })).toBeVisible();
+    expect(
+      screen.queryByRole('textbox', { name: /color value/i })
+    ).not.toBeInTheDocument();
+  });
 });

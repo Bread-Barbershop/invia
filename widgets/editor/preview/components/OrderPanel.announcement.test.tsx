@@ -87,11 +87,13 @@ describe('순서 패널 스크린리더 안내', () => {
     expect(announcement()).toHaveTextContent('');
   });
 
-  it('Delete 키로 블록을 지우면 삭제 안내를 남긴다', () => {
+  it('Delete 키로 확인 창을 열고 블록을 지우면 삭제 안내를 남긴다', () => {
     act(() => useEditorStore.getState().selectedBlock('transportation-1'));
     render(<OrderPanel />);
 
     fireEvent.keyDown(window, { key: 'Delete' });
+    expect(announcement()).toHaveTextContent('');
+    fireEvent.click(screen.getByRole('button', { name: '삭제 확인 모달' }));
 
     expect(announcement()).toHaveTextContent('교통 / 주차 블록을 삭제했어요.');
 
@@ -117,6 +119,7 @@ describe('순서 패널 스크린리더 안내', () => {
     render(<OrderPanel />);
 
     fireEvent.keyDown(window, { key: 'Delete' });
+    fireEvent.click(screen.getByRole('button', { name: '삭제 확인 모달' }));
     expect(announcement()).toHaveTextContent('갤러리 블록을 삭제했어요.');
     const firstAnnouncementNode = announcement().firstChild;
     expect(firstAnnouncementNode).not.toBeNull();
@@ -124,6 +127,7 @@ describe('순서 패널 스크린리더 안내', () => {
     act(() => jest.advanceTimersByTime(3000));
     act(() => useEditorStore.getState().selectedBlock('gallery-2'));
     fireEvent.keyDown(window, { key: 'Delete' });
+    fireEvent.click(screen.getByRole('button', { name: '삭제 확인 모달' }));
 
     expect(announcement()).toHaveTextContent('갤러리 블록을 삭제했어요.');
     expect(announcement().firstChild).not.toBe(firstAnnouncementNode);

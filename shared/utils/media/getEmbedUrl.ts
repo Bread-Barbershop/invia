@@ -51,5 +51,7 @@ export const getEmbedUrl = (url: string | undefined): string | null => {
   const id = getYouTubeVideoId(parsed);
   if (!id) return null;
 
-  return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0`;
+  // 자동 재생을 걸지 않는다. 초대장을 열자마자 소리·영상이 흐르지 않도록
+  // 사용자가 재생 버튼을 눌렀을 때만 재생한다(autoplay·mute 파라미터 제거).
+  return `https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0`;
 };

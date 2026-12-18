@@ -349,8 +349,7 @@ function CarouselWrapper({
     getVisibilityError,
   };
 
-  // 1340px 이상: 지금의 캐러셀 스테이지. 세로가 짧은 데스크톱에서도 카드가 잘리지 않도록
-  // 스테이지가 화면보다 커지면 이 영역만 세로로 스크롤된다.
+  // 캐러셀의 높이 비율은 대시보드 본문을 기준으로 계산한다.
   const desktopContent = isInitialLoading ? (
     <DashboardCarouselSkeleton />
   ) : items.length === 0 ? (
@@ -410,7 +409,7 @@ function CarouselWrapper({
       {isDesktopLayout ? (
         <div
           data-dashboard-desktop-view
-          className="hidden w-full min-[1340px]:block min-[1340px]:max-h-[calc(100dvh-6rem)] min-[1340px]:overflow-x-clip min-[1340px]:overflow-y-auto"
+          className="hidden min-[1340px]:contents"
         >
           {desktopContent}
         </div>

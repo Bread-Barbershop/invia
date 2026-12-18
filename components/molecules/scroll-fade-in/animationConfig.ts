@@ -5,7 +5,7 @@ import {
 } from '@/shared/utils/motionSettings';
 
 export const SCROLL_ANIMATION_OPTIONS = [
-  { value: 'none', label: '효과 없음' },
+  { value: 'none', label: '없음' },
   { value: 'fade-up', label: '아래에서 위로' },
   { value: 'fade-down', label: '위에서 아래로' },
   { value: 'fade', label: '페이드' },

@@ -6,6 +6,12 @@ import type {
   MainPosterData,
   UploadTask,
 } from '@/shared/types/invitationSave';
+import {
+  DEFAULT_INVITATION_BGM,
+  normalizeInvitationBgm,
+} from '@/shared/utils/invitationBgm';
+import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
+import { withoutLegacyInvitationSettingsBlocks } from '@/shared/utils/invitationSettingsBlocks';
 
 const DRAFT_DATABASE_NAME = 'invia-editor-drafts';
 const DRAFT_DATABASE_VERSION = 1;
@@ -262,11 +268,21 @@ export function createEditorDraftSnapshot(
     savedAt,
     revision:
       globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2),
-    bulkData: cloneForDraft(input.bulkData) as EditorDraftBulkData,
-    blocks: cloneForDraft(input.blocks) as PersistedEditorBlock[],
+    bulkData: cloneForDraft({
+      ...input.bulkData,
+      invitationEffects: normalizeInvitationEffects(
+        input.bulkData.invitationEffects,
+        input.blocks
+      ),
+    }) as EditorDraftBulkData,
+    blocks: cloneForDraft(
+      withoutLegacyInvitationSettingsBlocks(input.blocks)
+    ) as PersistedEditorBlock[],
     images: cloneForDraft(input.images) as UploadTask[],
     shareUrl: cloneForDraft(input.shareUrl) as ShareUrlState,
-    bgm: cloneForDraft(input.bgm) as BgmData,
+    bgm: normalizeInvitationBgm(input.bgm, input.blocks) ?? {
+      ...DEFAULT_INVITATION_BGM,
+    },
     audioFile: input.audioFile,
     mainPoster: cloneForDraft(input.mainPoster) as MainPosterData,
   };

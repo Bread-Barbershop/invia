@@ -9,9 +9,16 @@ import InvitationPreviewButton from './InvitationPreviewButton';
 const mockExport = jest.fn(() => ({
   dataUrl: 'data:image/webp;base64,current-poster',
 }));
+const mockExportIntersectedJSON = jest.fn(() => ({
+  objects: [{ type: 'Textbox', id: 'text-1781771141547', text: 'June 23' }],
+  openingTemplateType: 'wedding',
+}));
 jest.mock('@/widgets/mainPoster/context/FabricContext', () => ({
   useFabricViewContext: () => ({ canvas: {} }),
-  useFabricActionsContext: () => ({ exportCanvasPreview: mockExport }),
+  useFabricActionsContext: () => ({
+    exportCanvasPreview: mockExport,
+    exportIntersectedJSON: mockExportIntersectedJSON,
+  }),
 }));
 jest.mock('@/components/organisms/bgm/context/EditorBgmPlayerContext', () => ({
   useEditorBgmPlayer: () => ({ isPlaying: false, togglePlay: jest.fn() }),
@@ -20,6 +27,7 @@ jest.mock('@/components/organisms/bgm/context/EditorBgmPlayerContext', () => ({
 describe('편집 화면 전체 초대장 미리보기', () => {
   beforeEach(() => {
     mockExport.mockClear();
+    mockExportIntersectedJSON.mockClear();
     useEditorStore.getState().reset();
     mockExport.mockReturnValue({
       dataUrl: 'data:image/webp;base64,current-poster',
@@ -65,6 +73,7 @@ describe('편집 화면 전체 초대장 미리보기', () => {
         data: { type: PREVIEW_MESSAGE.ready },
       })
     );
+    expect(mockExportIntersectedJSON).not.toHaveBeenCalled();
     expect(send).toHaveBeenCalledWith(
       expect.objectContaining({
         type: PREVIEW_MESSAGE.snapshot,
@@ -94,6 +103,24 @@ describe('편집 화면 전체 초대장 미리보기', () => {
     expect(useEditorStore.getState().block).toBe(original);
     expect(button).toHaveFocus();
     expect(document.body.style.overflow).toBe('');
+  });
+
+  it('표지 요소를 내보내지 못해도 원본 표지와 본문 미리보기를 연다', async () => {
+    const user = userEvent.setup();
+    useEditorStore
+      .getState()
+      .updateInvitationEffects({ opening: 'birthdayPost' });
+    mockExportIntersectedJSON.mockImplementationOnce(() => {
+      throw new Error('Poster objects could not be exported');
+    });
+    render(<InvitationPreviewButton />);
+    await user.click(screen.getByRole('button', { name: '미리보기' }));
+
+    expect(await screen.findByTitle('초대장 미리보기')).toHaveAttribute(
+      'src',
+      '/preview/invitation'
+    );
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('현재 미리보기 프레임의 같은 출처 메시지만 닫기 요청으로 받는다', async () => {

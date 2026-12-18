@@ -66,6 +66,7 @@ jest.mock('./MainContentsArea', () => ({
       data-testid="editor"
       data-blocks={JSON.stringify(savedData.blocks)}
       data-bulk={JSON.stringify(savedData.bulkData)}
+      data-bgm={JSON.stringify(savedData.bgm.bgmInfo)}
     >
       제작 준비 완료
     </div>
@@ -163,10 +164,18 @@ describe('선택한 템플릿으로 로그인 후 바로 제작', () => {
     expect(
       blocks.map((block: { component: string }) => block.component)
     ).toEqual(expected.blocks.map(block => block.component));
+    const bulk = JSON.parse(
+      screen.getByTestId('editor').getAttribute('data-bulk')!
+    );
+    expect(bulk.sectionStyle).toBe(expected.sectionStyle);
+    expect(bulk).toMatchObject({
+      isZoom: true,
+      allowLargeText: true,
+      invitationPrivacy: { enabled: true, eventDate: '' },
+    });
     expect(
-      JSON.parse(screen.getByTestId('editor').getAttribute('data-bulk')!)
-        .sectionStyle
-    ).toBe(expected.sectionStyle);
+      JSON.parse(screen.getByTestId('editor').getAttribute('data-bgm')!)
+    ).toEqual(expected.bgm);
     const poster = JSON.parse(
       screen.getByTestId('poster').getAttribute('data-json')!
     );

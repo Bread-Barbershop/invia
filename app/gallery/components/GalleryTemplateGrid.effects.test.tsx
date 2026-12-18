@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -10,6 +11,10 @@ import { useSearchParams, type ReadonlyURLSearchParams } from 'next/navigation';
 
 import { mountOpeningPlayer } from '@/components/organisms/visualEffects/openings/openingPlayer';
 import { SHOWCASE_AMBIENT_ATTRIBUTE } from '@/features/showcase/components/showcaseAmbientPreview';
+import {
+  INVITATION_OPENINGS,
+  type InvitationOpening,
+} from '@/shared/utils/invitationOpenings';
 
 import GalleryTemplateGrid from './GalleryTemplateGrid';
 
@@ -18,12 +23,12 @@ jest.mock('next/navigation', () => ({
   useSearchParams: jest.fn(),
 }));
 
-jest.mock('@/components/organisms/visualEffects/openings/openingPlayer', () => {
-  const actual = jest.requireActual(
-    '@/components/organisms/visualEffects/openings/openingPlayer'
-  );
-  return { ...actual, mountOpeningPlayer: jest.fn(actual.mountOpeningPlayer) };
-});
+jest.mock(
+  '@/components/organisms/visualEffects/openings/openingPlayer',
+  () => ({
+    mountOpeningPlayer: jest.fn(),
+  })
+);
 
 async function openPreview(
   user: ReturnType<typeof userEvent.setup>,
@@ -41,6 +46,45 @@ async function openPreview(
   return screen.getByRole('dialog', { name });
 }
 
+async function selectEffect(
+  user: ReturnType<typeof userEvent.setup>,
+  selector: HTMLElement,
+  label: string
+) {
+  await user.click(selector);
+  const list = screen.getByRole('listbox', {
+    name: selector.getAttribute('aria-label')!,
+  });
+  await user.click(
+    within(list).getByRole('option', {
+      name: name => name === label || name === `${label} · 추천`,
+    })
+  );
+}
+
+async function expectSelectedEffect(
+  user: ReturnType<typeof userEvent.setup>,
+  selector: HTMLElement,
+  label: string,
+  recommended = false
+) {
+  await user.click(selector);
+  const list = screen.getByRole('listbox', {
+    name: selector.getAttribute('aria-label')!,
+  });
+  const selected = within(list).getByRole('option', { selected: true });
+  expect(
+    within(list).getByRole('option', {
+      name: name =>
+        recommended
+          ? name === `${label} · 추천`
+          : name === label || name === `${label} · 추천`,
+    })
+  ).toBe(selected);
+  await user.keyboard('{Escape}');
+  expect(selector).toHaveAttribute('aria-expanded', 'false');
+}
+
 function mockPreviewScroll(frame: HTMLElement, scrollTop: number) {
   const frameDocument = (frame as HTMLIFrameElement).contentDocument!;
   const root =
@@ -56,9 +100,19 @@ function mockPreviewScroll(frame: HTMLElement, scrollTop: number) {
   return root;
 }
 
+function finishCanvasPreview() {
+  act(() => jest.mocked(mountOpeningPlayer).mock.lastCall![4]());
+}
+
 describe('갤러리 초대장 효과 체험', () => {
   beforeEach(() => {
-    jest.mocked(mountOpeningPlayer).mockClear();
+    jest
+      .mocked(mountOpeningPlayer)
+      .mockClear()
+      .mockImplementation((_stage, _canvas, _options, onReady) => {
+        onReady();
+        return { dispose: jest.fn() };
+      });
     HTMLElement.prototype.scrollIntoView = jest.fn();
     HTMLDialogElement.prototype.showModal = function () {
       this.setAttribute('open', '');
@@ -66,36 +120,38 @@ describe('갤러리 초대장 효과 체험', () => {
     HTMLDialogElement.prototype.close = function () {
       this.removeAttribute('open');
     };
-    jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   });
 
-  afterEach(() => jest.restoreAllMocks());
-
   it.each([
-    ['wedding', '정갈한 혼례 초대', '리본 풀기', 'ribbon', 'showcase-44'],
-    ['firstBirthday', '비단에 담은 첫돌', '매듭 풀기', 'gift', 'showcase-25'],
+    ['firstBirthday', '비단에 담은 첫돌', 'gift', 'showcase-25'],
+    ['wedding', '어반 모노크롬', 'polaroid', 'showcase-1'],
   ])(
-    '%s 추천 오프닝을 체험하고 건너뛴 후 다시 열 수 있다',
-    async (category, name, action, opening, id) => {
+    '%s 추천 오프닝이 자동 재생되고 끝나면 다시 체험할 수 있다',
+    async (category, name, opening, id) => {
       const user = userEvent.setup();
       const preview = within(await openPreview(user, category, name));
       const frame = preview.getByTitle(`${name} 초대장 내용`);
-      const selector = preview.getByRole('combobox', { name: '오프닝 효과' });
+      const selector = preview.getByRole('combobox', { name: '오프닝' });
       const root = mockPreviewScroll(frame, 200);
 
-      expect(selector).toHaveValue(opening);
-      expect(
-        within(selector).getByRole('option', { selected: true })
-      ).toHaveTextContent('추천');
+      await expectSelectedEffect(
+        user,
+        selector,
+        INVITATION_OPENINGS[opening as InvitationOpening].label,
+        true
+      );
       expect(
         screen.queryByRole('dialog', { name: '초대장 오프닝' })
       ).toBeNull();
-      await user.click(preview.getByRole('button', { name: '오프닝 체험' }));
+      await user.click(preview.getByRole('button', { name: '재생하기' }));
       expect(root.scrollTop).toBe(0);
 
-      let intro = within(screen.getByRole('dialog', { name: '초대장 오프닝' }));
-      await intro.findAllByRole('button', { name: action });
-      await user.click(intro.getByRole('button', { name: '건너뛰기' }));
+      const intro = within(
+        screen.getByRole('dialog', { name: '초대장 오프닝' })
+      );
+      await waitFor(() => expect(mountOpeningPlayer).toHaveBeenCalledTimes(1));
+      expect(intro.queryByRole('button')).not.toBeInTheDocument();
+      finishCanvasPreview();
       expect(
         screen.queryByRole('dialog', { name: '초대장 오프닝' })
       ).toBeNull();
@@ -109,11 +165,8 @@ describe('갤러리 초대장 효과 체험', () => {
       root.scrollTop = 200;
       await user.click(preview.getByRole('button', { name: '다시 보기' }));
       expect(root.scrollTop).toBe(0);
-      intro = within(screen.getByRole('dialog', { name: '초대장 오프닝' }));
-      const openingButtons = await intro.findAllByRole('button', {
-        name: action,
-      });
-      await user.click(openingButtons[openingButtons.length - 1]);
+      await waitFor(() => expect(mountOpeningPlayer).toHaveBeenCalledTimes(2));
+      finishCanvasPreview();
       expect(
         screen.queryByRole('dialog', { name: '초대장 오프닝' })
       ).toBeNull();
@@ -126,28 +179,44 @@ describe('갤러리 초대장 효과 체험', () => {
     const preview = within(
       await openPreview(user, 'firstBirthday', '비단에 담은 첫돌')
     );
-    const selector = preview.getByRole('combobox', { name: '오프닝 효과' });
+    const selector = preview.getByRole('combobox', { name: '오프닝' });
 
-    await user.selectOptions(selector, 'ribbon');
-    await user.click(preview.getByRole('button', { name: '오프닝 체험' }));
-    const ribbon = within(
-      screen.getByRole('dialog', { name: '초대장 오프닝' })
-    );
-    await ribbon.findAllByRole('button', { name: '리본 풀기' });
-    await user.click(ribbon.getByRole('button', { name: '건너뛰기' }));
+    await selectEffect(user, selector, INVITATION_OPENINGS.ribbon.label);
+    await user.click(preview.getByRole('button', { name: '재생하기' }));
+    await waitFor(() => expect(mountOpeningPlayer).toHaveBeenCalledTimes(1));
+    finishCanvasPreview();
 
-    await user.selectOptions(selector, 'envelope');
-    await user.click(preview.getByRole('button', { name: '오프닝 체험' }));
-    const envelope = within(
-      preview.getByRole('dialog', { name: '초대장 열기' })
-    );
-    expect(envelope.getByRole('button', { name: '초대장 열기' })).toBeVisible();
+    await selectEffect(user, selector, INVITATION_OPENINGS.envelope.label);
+    await user.click(preview.getByRole('button', { name: '재생하기' }));
+    const envelope = preview.getByRole('dialog', { name: '봉투 오프닝' });
+    expect(within(envelope).queryByRole('button')).not.toBeInTheDocument();
+    fireEvent.animationEnd(envelope);
+    expect(envelope).not.toBeInTheDocument();
+    expect(preview.getByRole('button', { name: '다시 보기' })).toHaveFocus();
   });
 
   it.each([
-    ['seminar', '커피 감각 연구소', 'ribbon', '커피 감각 연구소', '세미나'],
-    ['seminar', '커피 감각 연구소', 'gift', '커피 감각 연구소', '세미나'],
-    ['wedding', '정갈한 혼례 초대', 'gift', '민서와 지훈', '결혼식'],
+    [
+      'seminar',
+      '커피 감각 연구소',
+      'ribbon',
+      '한 잔을 읽는 세 가지 감각',
+      '세미나',
+    ],
+    [
+      'seminar',
+      '커피 감각 연구소',
+      'gift',
+      '한 잔을 읽는 세 가지 감각',
+      '세미나',
+    ],
+    [
+      'wedding',
+      '클래식 모먼트',
+      'gift',
+      '민성 · 아현',
+      'The Beginning of Forever',
+    ],
     ['firstBirthday', '비단에 담은 첫돌', 'ribbon', '민준', '첫돌 잔치'],
   ])(
     '%s 템플릿에서 다른 오프닝을 골라도 실제 행사 문구를 사용한다',
@@ -155,11 +224,12 @@ describe('갤러리 초대장 효과 체험', () => {
       const user = userEvent.setup();
       const preview = within(await openPreview(user, category, name));
 
-      await user.selectOptions(
-        preview.getByRole('combobox', { name: '오프닝 효과' }),
-        kind
+      await selectEffect(
+        user,
+        preview.getByRole('combobox', { name: '오프닝' }),
+        INVITATION_OPENINGS[kind as InvitationOpening].label
       );
-      await user.click(preview.getByRole('button', { name: '오프닝 체험' }));
+      await user.click(preview.getByRole('button', { name: '재생하기' }));
 
       await waitFor(() => {
         expect(
@@ -182,15 +252,92 @@ describe('갤러리 초대장 효과 체험', () => {
     const root = mockPreviewScroll(frame, 200);
     fireEvent.load(frame);
 
-    await user.click(preview.getByText('배경', { exact: true }));
-    const ambient = preview.getByRole('combobox', { name: '배경 효과' });
-    await user.selectOptions(ambient, 'snow');
+    const ambient = preview.getByRole('combobox', { name: '배경' });
+    await selectEffect(user, ambient, '눈송이');
     expect(root).toHaveAttribute(SHOWCASE_AMBIENT_ATTRIBUTE, 'snow');
     expect(root.scrollTop).toBe(200);
     expect(preview.getByTitle('커피 감각 연구소 초대장 내용')).toBe(frame);
 
-    await user.selectOptions(ambient, '');
+    await selectEffect(user, ambient, '없음');
+    expect(root).toHaveAttribute(SHOWCASE_AMBIENT_ATTRIBUTE, 'none');
+
+    await selectEffect(user, ambient, '템플릿 기본');
     expect(root).not.toHaveAttribute(SHOWCASE_AMBIENT_ATTRIBUTE);
     expect(frame).toHaveAttribute('src', '/showcase/showcase-40');
+  });
+
+  it('오프닝, 배경, 재생 순서로 이동하며 두 효과를 독립적으로 고른다', async () => {
+    const user = userEvent.setup();
+    const preview = within(
+      await openPreview(user, 'wedding', '클래식 모먼트')
+    );
+    const controls = within(
+      preview.getByRole('group', { name: '초대장 효과 체험' })
+    );
+    const opening = controls.getByRole('combobox', { name: '오프닝' });
+    const background = controls.getByRole('combobox', { name: '배경' });
+    const play = controls.getByRole('button', { name: '재생하기' });
+    expect(controls.getAllByRole('combobox')).toEqual([opening, background]);
+    expect(controls.queryByText('시그니처 조합')).toBeNull();
+    expect(controls.queryByText('배경·조합')).toBeNull();
+
+    await selectEffect(user, opening, INVITATION_OPENINGS.direct.label);
+    await selectEffect(user, background, '오로라');
+    await expectSelectedEffect(user, opening, INVITATION_OPENINGS.direct.label);
+    expect(play).toHaveAttribute('aria-disabled', 'true');
+    await selectEffect(user, opening, INVITATION_OPENINGS.ribbon.label);
+    await expectSelectedEffect(user, background, '오로라');
+    await user.tab({ shift: true });
+    expect(opening).toHaveFocus();
+    await user.tab();
+    expect(background).toHaveFocus();
+    await user.tab();
+    expect(play).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(opening).toBeDisabled();
+    expect(background).toBeDisabled();
+    await waitFor(() => expect(mountOpeningPlayer).toHaveBeenCalledTimes(1));
+    finishCanvasPreview();
+    expect(controls.getByRole('button', { name: '다시 보기' })).toHaveFocus();
+    expect(background).toBeEnabled();
+  });
+
+  it('콩이의 생일 촛불과 우편 초대장은 반려견 표지의 공개 사진과 시간을 쓴다', async () => {
+    const user = userEvent.setup();
+    const preview = within(
+      await openPreview(user, 'birthday', '콩이의 첫 생일')
+    );
+    const opening = preview.getByRole('combobox', { name: '오프닝' });
+    await expectSelectedEffect(
+      user,
+      opening,
+      INVITATION_OPENINGS.birthdayCandle.label
+    );
+    await user.click(preview.getByRole('button', { name: '재생하기' }));
+
+    await waitFor(() =>
+      expect(jest.mocked(mountOpeningPlayer).mock.lastCall?.[2]).toMatchObject({
+        kind: 'birthdayCandle',
+        posterOccasion: '콩이의 첫 생일',
+        posterDate: '2026.12.20 · 17:00',
+        posterNames: [],
+        photoUrl: '/images/showcase/dog-cover.webp',
+      })
+    );
+
+    finishCanvasPreview();
+    expect(opening).toBeEnabled();
+    await selectEffect(user, opening, INVITATION_OPENINGS.birthdayPost.label);
+    await user.click(preview.getByRole('button', { name: '재생하기' }));
+
+    await waitFor(() =>
+      expect(jest.mocked(mountOpeningPlayer).mock.lastCall?.[2]).toMatchObject({
+        kind: 'birthdayPost',
+        posterTitle: '콩이의 첫 생일',
+        posterNames: [],
+        posterUrl: '/templates/thumbnails/birthday_14.webp',
+        stampCrop: { x: 28.5 / 375, width: 318 / 375 },
+      })
+    );
   });
 });

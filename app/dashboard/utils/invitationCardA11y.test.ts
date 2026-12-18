@@ -1,6 +1,7 @@
 import {
   buildInvitationCardAccessibleName,
   getInvitationCardTitleParts,
+  getInvitationLinkPath,
   isGenericInvitationTitle,
 } from './invitationCardA11y';
 
@@ -94,6 +95,56 @@ describe('카드 제목·보조 정보 계산', () => {
       isGeneric: true,
     });
   });
+
+  it('제목이 기본값이면 생성일과 공유 링크 코드를 함께 보여 카드를 구분한다', () => {
+    expect(
+      getInvitationCardTitleParts('초대장', {
+        createdLabel: '2026년 12월 13일 오후 5:22 생성',
+        linkPath: '/i/PkG2',
+      })
+    ).toEqual({
+      title: '초대장',
+      meta: '2026년 12월 13일 오후 5:22 생성 · /i/PkG2',
+      isGeneric: true,
+    });
+  });
+
+  it('사람이 붙인 제목에는 공유 링크 코드를 붙이지 않는다', () => {
+    expect(
+      getInvitationCardTitleParts('민서·지훈 결혼식', {
+        createdLabel: '2026년 12월 13일 오후 5:22 생성',
+        linkPath: '/i/PkG2',
+      })
+    ).toEqual({
+      title: '민서·지훈 결혼식',
+      meta: '2026년 12월 13일 오후 5:22 생성',
+      isGeneric: false,
+    });
+  });
+});
+
+describe('초대장 공유 링크 코드', () => {
+  it.each([
+    ['https://invia.co.kr/i/PkG2', '/i/PkG2'],
+    ['https://dev.invia.co.kr/i/yaKg?audience=work', '/i/yaKg'],
+    ['https://invia.co.kr/i/HZgr#top', '/i/HZgr'],
+    ['/guest/previous_invitation-id?to=work', '/guest/previous_invitation-id'],
+  ])('%s 에서 공유 경로를 뽑는다', (url, expected) => {
+    expect(getInvitationLinkPath(url)).toBe(expected);
+  });
+
+  it.each([
+    [undefined],
+    [null],
+    [''],
+    ['https://invia.co.kr/dashboard?return=/i/PkG2'],
+    ['/other/guest/example'],
+  ])(
+    '%s 는 식별 코드가 없다',
+    url => {
+      expect(getInvitationLinkPath(url)).toBeUndefined();
+    }
+  );
 });
 
 describe('카드 접근성 이름', () => {
@@ -142,6 +193,28 @@ describe('카드 접근성 이름', () => {
         isGeneric: false,
         isPublished: true,
         createdLabel: '2026년 11월 18일 생성',
+      })
+    ).toBe('민서·지훈 결혼식');
+  });
+
+  it('기본 제목 카드는 시각 메타의 공유 링크 코드를 이름에 담아 구분한다', () => {
+    expect(
+      buildInvitationCardAccessibleName({
+        title: '초대장',
+        isGeneric: true,
+        isPublished: false,
+        createdLabel: '2026년 11월 18일 생성',
+        linkCode: 'PkG2',
+      })
+    ).toBe('초대장, 비공개, 2026년 11월 18일 생성, 공유 링크 코드 PkG2');
+  });
+
+  it('사람이 붙인 제목 카드에는 공유 링크 코드를 읽지 않는다', () => {
+    expect(
+      buildInvitationCardAccessibleName({
+        title: '민서·지훈 결혼식',
+        isGeneric: false,
+        linkCode: 'PkG2',
       })
     ).toBe('민서·지훈 결혼식');
   });

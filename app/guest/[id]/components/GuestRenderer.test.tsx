@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import React from 'react';
 
 import GuestRenderer from './GuestRenderer';
@@ -14,6 +20,9 @@ const mockCalendarView = jest.fn((props: Record<string, unknown>) =>
 );
 const mockPictureView = jest.fn((props: Record<string, unknown>) =>
   React.createElement('div', { 'data-testid': 'picture-view' }, props.className)
+);
+const mockPlaceView = jest.fn((props: Record<string, unknown>) =>
+  React.createElement('div', { 'data-testid': 'place-view' }, props.className)
 );
 const mockGuestbookView = jest.fn(() =>
   React.createElement('div', null, '축하 메시지 작성하기')
@@ -39,6 +48,10 @@ jest.mock('@/shared/data/registry/registry', () => ({
     picture: {
       viewComponent: (props: Record<string, unknown>) => mockPictureView(props),
     },
+    place: {
+      viewComponent: (props: Record<string, unknown>) => mockPlaceView(props),
+    },
+    bgm: { viewComponent: () => <div data-testid="legacy-bgm-view" /> },
     guestbook: { viewComponent: () => mockGuestbookView() },
     visualEffects: { viewComponent: () => <div data-testid="effect-block" /> },
   },
@@ -207,6 +220,20 @@ describe('GuestRenderer', () => {
     expect(JSON.stringify(blocks)).toBe(before);
   });
 
+  it('이전 배경음악 블록은 하객 본문에 콘텐츠나 여백을 만들지 않는다', () => {
+    render(
+      <GuestRenderer
+        blocks={[
+          { id: 'legacy-bgm', type: 'wedding', component: 'bgm', props: {} },
+        ]}
+        bulkData={bulkData}
+      />
+    );
+
+    expect(screen.queryByTestId('legacy-bgm-view')).toBeNull();
+    expect(screen.queryByTestId('scroll-animation')).toBeNull();
+  });
+
   it('오래된 효과 블록이 중복되어도 봉투와 배경 컨페티를 하나씩 표시한다', () => {
     HTMLDialogElement.prototype.showModal = function () {
       this.setAttribute('open', '');
@@ -231,10 +258,10 @@ describe('GuestRenderer', () => {
     ];
     render(<GuestRenderer bulkData={bulkData} blocks={blocks} />);
 
-    const cover = screen.getByRole('dialog', { name: '초대장 열기' });
+    const cover = screen.getByRole('dialog', { name: '봉투 오프닝' });
     expect(screen.getAllByTestId('scroll-animation')).toHaveLength(1);
     expect(document.querySelectorAll('.invia-effect-layer')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: '초대장 열기' }));
+    expect(within(cover).queryByRole('button')).not.toBeInTheDocument();
     fireEvent.animationEnd(cover);
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -325,10 +352,16 @@ describe('GuestRenderer', () => {
       component: 'picture',
       props: {},
     } as NormalizedGuestPayload['blocks'][number];
+    const placeBlock = {
+      id: 'place-block',
+      type: 'wedding',
+      component: 'place',
+      props: { placeName: '서울숲', placeAddress: '서울시 성동구' },
+    } as NormalizedGuestPayload['blocks'][number];
 
     render(
       <GuestRenderer
-        blocks={[calendarBlock, pictureBlock]}
+        blocks={[calendarBlock, pictureBlock, placeBlock]}
         bulkData={bulkData}
       />
     );
@@ -336,6 +369,7 @@ describe('GuestRenderer', () => {
     await waitFor(() => {
       expect(mockCalendarView).toHaveBeenCalled();
       expect(mockPictureView).toHaveBeenCalled();
+      expect(mockPlaceView).toHaveBeenCalled();
     });
 
     expect(mockCalendarView.mock.calls[0][0]).toHaveProperty(
@@ -346,6 +380,7 @@ describe('GuestRenderer', () => {
       'isGuestPage',
       true
     );
+    expect(mockPlaceView.mock.calls[0][0]).toHaveProperty('isGuestPage', true);
   });
 
   it('본문을 바로 표시하고 선택한 글꼴의 굵기는 브라우저가 필요할 때 불러온다', () => {
@@ -407,8 +442,9 @@ describe('GuestRenderer', () => {
     expect(chapter).toHaveAttribute('data-design', 'showcase-11');
     expect(screen.getAllByTestId('picture-view')).toHaveLength(3);
     const wrappers = screen.getAllByTestId('scroll-animation');
-    expect(wrappers.map(wrapper => wrapper.getAttribute('data-animation-type')))
-      .toEqual(['fade-down', 'fade-down', 'focus-in']);
+    expect(
+      wrappers.map(wrapper => wrapper.getAttribute('data-animation-type'))
+    ).toEqual(['fade-down', 'fade-down', 'focus-in']);
     wrappers.forEach(wrapper => {
       expect(wrapper).toHaveAttribute('data-trigger-mode', 'down-repeat');
       expect(wrapper).toHaveAttribute('data-duration-ms', '1300');

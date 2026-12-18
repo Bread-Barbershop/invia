@@ -21,6 +21,8 @@ const CANVAS_OBJECT_PROPERTIES = [
   'filters',
   'id',
   'name',
+  'posterReviewField',
+  'stickerId',
   'isLocked',
   'lockMovementX',
   'lockMovementY',
@@ -121,6 +123,7 @@ const collectBlockImageIds = (
   });
 };
 
+
 const cloneCanvasJson = (json: Record<string, unknown>) =>
   JSON.parse(JSON.stringify(json)) as Record<string, unknown>;
 
@@ -140,10 +143,7 @@ const waitForFontPreparation = async (
       });
     }
   }
-  const fontWork = preloadFonts(
-    { objects },
-    { waitForDocumentFonts: false }
-  );
+  const fontWork = preloadFonts({ objects }, { waitForDocumentFonts: false });
 
   await new Promise<void>((resolve, reject) => {
     const timer = setTimeout(
@@ -200,7 +200,9 @@ export function useInvitationTemplate({
 
   const applyTemplate = useCallback(
     async (templateId: string, options: { posterOnly?: boolean } = {}) => {
-      if (isApplyingRef.current) return false;
+      if (
+        isApplyingRef.current || useEditorStore.getState().isApplyingPosterTemplate
+      ) return false;
       isApplyingRef.current = true;
       const requestId = ++latestRequestIdRef.current;
       const isCurrentRequest = () =>
@@ -215,6 +217,7 @@ export function useInvitationTemplate({
           currentCanvasRef.current === canvas
         );
       setIsApplying(true);
+      let ownsPosterPreparation = false;
 
       try {
         const template = INVITATION_TEMPLATES.find(
@@ -238,8 +241,13 @@ export function useInvitationTemplate({
           activeConfirmMessageRef.current = null;
         }
         if (!isCurrentRequest()) return false;
-        if (!isConfirmed) return false;
+        if (!isConfirmed || useEditorStore.getState().isApplyingPosterTemplate)
+          return false;
         if (!canvas) throw new Error('The poster canvas is not ready.');
+        // 적용이 끝날 때까지 중앙 캔버스가 빈 흰 영역으로 보이지 않도록
+        // 미리보기 쪽에 적용 중 상태를 알려 로딩 표시를 띄운다.
+        ownsPosterPreparation = true;
+        useEditorStore.setState({ isApplyingPosterTemplate: true });
 
         const prepared = await createInvitationTemplate(templateId);
         await waitForFontPreparation(prepared, options.posterOnly);
@@ -254,10 +262,12 @@ export function useInvitationTemplate({
           openingTemplateType: currentPoster.openingTemplateType ?? null,
         });
 
+        const posterJson = cloneCanvasJson(prepared.posterJson);
+
         try {
           await runHistoryTransaction(
             async () => {
-              await canvas.loadFromJSON(cloneCanvasJson(prepared.posterJson));
+              await canvas.loadFromJSON(posterJson);
               await stabilizeCanvasAfterLoad(canvas);
             },
             { save: true }
@@ -294,18 +304,32 @@ export function useInvitationTemplate({
         }
 
         if (options.posterOnly) {
-          useEditorStore.setState(state => ({
-            ...(state.invitationEffects?.openingStampCrop && {
-              invitationEffects: {
-                ...state.invitationEffects,
-                openingStampCrop: undefined,
-              },
-            }),
-            selectedId: 'mainPoster',
-            activeTab: null,
-            isEdit: false,
-            isDirty: true,
-          }));
+          useEditorStore.setState(state => {
+            const configuration = state.invitationEffects?.openingCustomization;
+            const resetPhotoCrop =
+              configuration?.photoCrop &&
+              configuration.photoSource !== 'gallery';
+            return {
+              ...((state.invitationEffects?.openingStampCrop ||
+                resetPhotoCrop) && {
+                invitationEffects: {
+                  ...state.invitationEffects,
+                  openingStampCrop: undefined,
+                  ...(resetPhotoCrop && {
+                    openingCustomization: {
+                      ...configuration,
+                      photoCrop: undefined,
+                    },
+                  }),
+                },
+              }),
+              selectedId: 'mainPoster',
+              activeTab: null,
+              isEdit: false,
+              isDirty: true,
+              hasUnreplayedChanges: true,
+            };
+          });
           success(`${template.name} 표지를 적용했습니다.`);
           onApplied?.();
           return true;
@@ -328,6 +352,7 @@ export function useInvitationTemplate({
           scrollAnimation: prepared.scrollAnimation ?? DEFAULT_SCROLL_ANIMATION,
           invitationEffects: prepared.invitationEffects,
           invitationEffectsReplay: 0,
+          hasUnreplayedChanges: true,
           images: state.images.filter(image => !removedImageIds.has(image.id)),
           selectedId: 'mainPoster',
           activeTab: null,
@@ -344,6 +369,9 @@ export function useInvitationTemplate({
         showError('템플릿을 적용하지 못했습니다. 다시 시도해 주세요.');
         return false;
       } finally {
+        if (ownsPosterPreparation) {
+          useEditorStore.setState({ isApplyingPosterTemplate: false });
+        }
         isApplyingRef.current = false;
         activeConfirmMessageRef.current = null;
         if (mountedRef.current) setIsApplying(false);

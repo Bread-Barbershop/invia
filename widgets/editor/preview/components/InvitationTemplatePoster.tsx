@@ -1,8 +1,8 @@
-import Image from 'next/image';
+import Image, { type ImageProps } from 'next/image';
 
 import type { InvitationTemplate } from '@/shared/data/invitationTemplates';
 
-interface Props {
+interface Props extends Pick<ImageProps, 'onLoad' | 'onError'> {
   template: InvitationTemplate;
   sizes?: string;
 }
@@ -10,6 +10,8 @@ interface Props {
 export default function InvitationTemplatePoster({
   template,
   sizes = '(max-width: 430px) 100vw, 430px',
+  onLoad,
+  onError,
 }: Props) {
   return (
     <Image
@@ -18,7 +20,10 @@ export default function InvitationTemplatePoster({
       width={template.poster.width}
       height={template.poster.height}
       sizes={sizes}
+      onLoad={onLoad}
+      onError={onError}
       className="block h-full w-full object-cover"
+      draggable={false}
     />
   );
 }

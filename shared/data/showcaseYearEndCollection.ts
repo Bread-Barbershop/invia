@@ -28,6 +28,7 @@ export const yearEndCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'countdown',
@@ -247,6 +248,7 @@ export const yearEndCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'countdown',
@@ -464,6 +466,7 @@ export const yearEndCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'greeting',
+        paragraphLayout: 'letter',
       },
       {
         component: 'calendar',

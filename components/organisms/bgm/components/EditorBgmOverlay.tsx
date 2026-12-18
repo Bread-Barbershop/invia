@@ -1,23 +1,34 @@
 'use client';
 
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
+
+import { ReadingModeToolbar } from '@/features/invitation/reading/InvitationReadingMode';
 
 import { useEditorBgmPlayer } from '../context/EditorBgmPlayerContext';
 
 import { BgmPlaybackHint } from './BgmPlaybackHint';
 import BgmToggleButton from './BgmToggleButton';
 
-export function EditorBgmOverlay() {
+export function EditorBgmOverlay({
+  readingToggle,
+}: {
+  readingToggle?: ReactNode;
+}) {
   const { hasSelectedBgm, isPlaying, sourceKey, togglePlay } =
     useEditorBgmPlayer();
 
-  if (!hasSelectedBgm || !sourceKey) return null;
+  if (!hasSelectedBgm || !sourceKey) {
+    return readingToggle ? (
+      <ReadingModeToolbar>{readingToggle}</ReadingModeToolbar>
+    ) : null;
+  }
 
   return (
     <EditorBgmOverlayForSource
       key={sourceKey}
       isPlaying={isPlaying}
       onToggle={togglePlay}
+      readingToggle={readingToggle}
     />
   );
 }
@@ -25,9 +36,11 @@ export function EditorBgmOverlay() {
 function EditorBgmOverlayForSource({
   isPlaying,
   onToggle,
+  readingToggle,
 }: {
   isPlaying: boolean;
   onToggle: () => void;
+  readingToggle?: ReactNode;
 }) {
   const [isHintDismissed, setIsHintDismissed] = useState(false);
 
@@ -35,11 +48,28 @@ function EditorBgmOverlayForSource({
     setIsHintDismissed(true);
     onToggle();
   };
+  const musicToggle = (
+    <BgmToggleButton
+      inline={Boolean(readingToggle)}
+      isOn={isPlaying}
+      onToggle={handleToggle}
+    />
+  );
 
   return (
     <>
-      <BgmPlaybackHint isDismissed={isHintDismissed} />
-      <BgmToggleButton isOn={isPlaying} onToggle={handleToggle} />
+      <BgmPlaybackHint
+        className={readingToggle ? '!top-[56px] !right-4' : undefined}
+        isDismissed={isHintDismissed}
+      />
+      {readingToggle ? (
+        <ReadingModeToolbar>
+          {readingToggle}
+          {musicToggle}
+        </ReadingModeToolbar>
+      ) : (
+        musicToggle
+      )}
     </>
   );
 }

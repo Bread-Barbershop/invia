@@ -36,6 +36,12 @@ import {
   claimSlotUploadRequest,
   isSlotUploadRequestCurrent,
 } from '../slot/slotUploadRequest';
+import {
+  configurePosterSticker,
+  isPosterSticker,
+  stickerScale,
+  stickerSize,
+} from '../stickers/fabricSticker';
 import { FabricObjectWithLock } from '../types/fabric';
 import {
   getImagePanelMode,
@@ -66,7 +72,6 @@ export const MainPosterPreview = () => {
   const pendingSlotRef = useRef<string | null>(null);
   const suppressSelectionClearedRef = useRef(false);
   const suppressOutsideClickRef = useRef(false);
-  const [isCanvasLoading, setIsCanvasLoading] = useState(false);
   // 캔버스에서 빈 사진 슬롯을 눌러 바로 올리는 경로도 같은 준비 파이프라인을 쓴다.
   const {
     preparing: isPreparingPhoto,
@@ -77,6 +82,8 @@ export const MainPosterPreview = () => {
   const {
     activeTab,
     block,
+    isApplyingPosterTemplate,
+    isCanvasLoading,
     selectedId,
     selectedBlock,
     setActiveTab,
@@ -85,6 +92,8 @@ export const MainPosterPreview = () => {
     useShallow(state => ({
       activeTab: state.activeTab,
       block: state.block,
+      isApplyingPosterTemplate: state.isApplyingPosterTemplate,
+      isCanvasLoading: state.isLoadingPoster,
       selectedId: state.selectedId,
       selectedBlock: state.selectedBlock,
       setActiveTab: state.setActiveTab,
@@ -228,7 +237,6 @@ export const MainPosterPreview = () => {
 
     if (!initialData) {
       isInitialLoadDoneRef.current = true;
-      setIsCanvasLoading(false);
       return;
     }
 
@@ -236,7 +244,7 @@ export const MainPosterPreview = () => {
     const { signal } = controller;
     const loadData = async () => {
       try {
-        setIsCanvasLoading(true);
+        useEditorStore.setState({ isLoadingPoster: true });
         const savedPoster =
           typeof initialData === 'string'
             ? JSON.parse(initialData)
@@ -253,6 +261,7 @@ export const MainPosterPreview = () => {
         if (signal.aborted) return;
 
         canvas.getObjects().forEach(obj => {
+          if (isPosterSticker(obj)) configurePosterSticker(obj);
           if ((obj as FabricObjectWithLock).isLocked) {
             obj.set({
               lockMovementX: true,
@@ -290,13 +299,16 @@ export const MainPosterPreview = () => {
       } finally {
         if (!signal.aborted) {
           isInitialLoadDoneRef.current = true;
-          setIsCanvasLoading(false);
+          useEditorStore.setState({ isLoadingPoster: false });
         }
       }
     };
 
     void loadData();
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      useEditorStore.setState({ isLoadingPoster: false });
+    };
   }, [canvas, initialData]);
 
   useEffect(() => {
@@ -339,12 +351,24 @@ export const MainPosterPreview = () => {
     setCanvas(fabricCanvas);
     initAligningGuidelines(fabricCanvas);
 
+    const selectBackground = () => {
+      if (
+        !fabricCanvas.isDrawingMode &&
+        useEditorStore.getState().activeTab !== 'sticker'
+      ) {
+        setActiveTab('background');
+      }
+    };
+
     const handleSelection = () => {
       const activeObj = fabricCanvas.getActiveObject();
       if (!activeObj) {
-        if (!fabricCanvas.isDrawingMode) {
-          setActiveTab('background');
-        }
+        selectBackground();
+        return;
+      }
+
+      if (isPosterSticker(activeObj)) {
+        setActiveTab('sticker');
         return;
       }
 
@@ -384,9 +408,7 @@ export const MainPosterPreview = () => {
         return;
       }
 
-      if (!fabricCanvas.isDrawingMode) {
-        setActiveTab('background');
-      }
+      selectBackground();
     };
 
     fabricCanvas.on('selection:created', handleSelection);
@@ -408,7 +430,7 @@ export const MainPosterPreview = () => {
     if (activeTab !== 'graphic') {
       if (canvas.isDrawingMode) {
         toggleDrawingMode(canvas, { enable: false });
-        setActiveTab('background');
+        if (activeTab !== 'sticker') setActiveTab('background');
       }
     }
   }, [canvas, activeTab, toggleDrawingMode, setActiveTab]);
@@ -443,8 +465,20 @@ export const MainPosterPreview = () => {
     const cleanupEmpty = handleDeleteEmptyShape(fabricCanvas);
 
     const handleDoubleClick = (options: TPointerEventInfo) => {
-      if (options.target instanceof FabricImage) {
+      if (
+        options.target instanceof FabricImage &&
+        !isPosterSticker(options.target)
+      ) {
         startCrop(options.target);
+      }
+    };
+
+    const handleStickerScaling = ({ target }: { target: FabricObject }) => {
+      if (!isPosterSticker(target)) return;
+      const scale = stickerScale(target, stickerSize(target));
+      if (scale !== target.scaleX || scale !== target.scaleY) {
+        target.set({ scaleX: scale, scaleY: scale });
+        target.setCoords();
       }
     };
 
@@ -475,7 +509,12 @@ export const MainPosterPreview = () => {
       const isLocked = (target as FabricObjectWithLock | undefined)?.isLocked;
       const isFrame = isFrameTarget(target);
       // 잠긴 객체가 잡혔을 때, 그 위치에 있는 다른 (잠기지 않은) 객체를 찾아서 선택해줌
-      if (target && (isLocked || isFrame) && !isBackground) {
+      if (
+        target &&
+        (isLocked || isFrame) &&
+        !isBackground &&
+        !isPosterSticker(target)
+      ) {
         const objects = fabricCanvas.getObjects();
 
         // 역순(맨 위 객체부터)으로 탐색하여 잠기지 않은 객체가 있는지 확인
@@ -509,15 +548,18 @@ export const MainPosterPreview = () => {
         });
 
         if (!target) {
-          if (!fabricCanvas.isDrawingMode) {
+          if (
+            !fabricCanvas.isDrawingMode &&
+            useEditorStore.getState().activeTab !== 'sticker'
+          ) {
             setActiveTab('background');
           }
         }
       }
     };
 
-    const handleMouseUp = (options: TPointerEventInfo) => {
-      // 드래그 종료 시 (또는 클릭 종료 시) 잠긴 객체와 배경 레이어의 selectable 다시 복구
+    /** 잠긴 객체·배경·프레임의 선택 가능 상태를 되돌린다. */
+    const restoreLockedSelection = () => {
       fabricCanvas.getObjects().forEach(obj => {
         const target = obj as FabricObjectWithLock;
         if (
@@ -525,9 +567,14 @@ export const MainPosterPreview = () => {
           target.get('id') === 'background-layer' ||
           isFrameTarget(target)
         ) {
-          target.set({ selectable: true });
+          if (!target.selectable) target.set({ selectable: true });
         }
       });
+    };
+
+    const handleMouseUp = (options: TPointerEventInfo) => {
+      // 드래그 종료 시 (또는 클릭 종료 시) 잠긴 객체와 배경 레이어의 selectable 다시 복구
+      restoreLockedSelection();
 
       const pointer =
         options.scenePoint || fabricCanvas.getScenePoint(options.e);
@@ -549,14 +596,23 @@ export const MainPosterPreview = () => {
     };
 
     fabricCanvas.on('mouse:dblclick', handleDoubleClick);
+    fabricCanvas.on('object:scaling', handleStickerScaling);
     fabricCanvas.on('mouse:down', handleMouseDown);
     fabricCanvas.on('mouse:up', handleMouseUp);
+
+    // 캔버스 밖에서 손을 떼거나 창을 벗어나면 mouse:up이 오지 않는다.
+    // 그때 selectable:false가 남으면 템플릿의 장식 Path·프레임을 다시는 고를 수 없다.
+    window.addEventListener('pointerup', restoreLockedSelection);
+    window.addEventListener('blur', restoreLockedSelection);
 
     return () => {
       cleanupEmpty();
       fabricCanvas.off('mouse:dblclick', handleDoubleClick);
+      fabricCanvas.off('object:scaling', handleStickerScaling);
       fabricCanvas.off('mouse:down', handleMouseDown);
       fabricCanvas.off('mouse:up', handleMouseUp);
+      window.removeEventListener('pointerup', restoreLockedSelection);
+      window.removeEventListener('blur', restoreLockedSelection);
     };
   }, [
     canvas,
@@ -625,7 +681,7 @@ export const MainPosterPreview = () => {
           setIsEdit(false);
           selectedBlock('mainPoster');
         }}
-        aria-busy={isPreparingPhoto || undefined}
+        aria-busy={isPreparingPhoto || isApplyingPosterTemplate || undefined}
         className={cn('relative w-[375px] h-[812px] shrink-0')}
       >
         {selectedId === 'mainPoster' && (
@@ -654,10 +710,11 @@ export const MainPosterPreview = () => {
         <div
           className={cn(
             'overflow-hidden',
-            isCanvasLoading && 'pointer-events-none cursor-progress'
+            (isCanvasLoading || isApplyingPosterTemplate) &&
+              'pointer-events-none cursor-progress'
           )}
         >
-          <canvas ref={canvasRef} className="w-full h-full" />
+          <canvas ref={canvasRef} data-opening-poster className="w-full h-full" />
         </div>
         {(isPreparingPhoto || photoPreparationError) && (
           <div className="pointer-events-none absolute inset-x-2 top-2 z-20 flex justify-center">
@@ -669,11 +726,16 @@ export const MainPosterPreview = () => {
             </div>
           </div>
         )}
-        {isCanvasLoading && (
-          <div className="absolute inset-0 z-20 flex cursor-progress flex-col items-center justify-center gap-3 bg-white/82 backdrop-blur-[1px]">
+        {(isCanvasLoading || isApplyingPosterTemplate) && (
+          <div
+            role="status"
+            className="absolute inset-0 z-20 flex cursor-progress flex-col items-center justify-center gap-3 bg-white/82 backdrop-blur-[1px]"
+          >
             <LoadingSpinner className="h-7 w-7 animate-spin text-text-primary" />
             <p className="text-sm text-text-primary">
-              저장된 포스터를 불러오는 중...
+              {isCanvasLoading
+                ? '저장된 포스터를 불러오는 중...'
+                : '표지를 적용하는 중...'}
             </p>
           </div>
         )}

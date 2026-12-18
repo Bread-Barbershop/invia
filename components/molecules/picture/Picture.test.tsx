@@ -314,7 +314,7 @@ describe('일반 사진 자르기', () => {
       fireEvent.load(image);
       fireEvent.click(screen.getByRole('button', { name: ratio }));
       fireEvent.click(screen.getByRole('button', { name: position }));
-      fireEvent.click(screen.getByRole('button', { name: '자르기 적용' }));
+      fireEvent.click(screen.getByRole('button', { name: '적용' }));
       await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
       expect(drawImage).toHaveBeenCalledWith(
         image,
@@ -349,6 +349,7 @@ describe('일반 사진 자르기', () => {
     );
     fireEvent.click(screen.getAllByRole('button', { name: '자르기' })[1]);
     const dialog = within(screen.getByRole('dialog', { name: '사진 자르기' }));
+    expect(dialog.queryByRole('button', { name: '자르기만 적용' })).toBeNull();
     expect(dialog.queryByRole('button', { name: '배경으로 적용' })).toBeNull();
     const image = applySquareCrop();
     expect(drawImage).toHaveBeenCalledWith(
@@ -396,7 +397,7 @@ describe('일반 사진 자르기', () => {
     applySquareCrop();
     expect(await screen.findByRole('alert')).toHaveTextContent('다시 시도');
     expect(onChange).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: '자르기 적용' }));
+    fireEvent.click(screen.getByRole('button', { name: '적용' }));
     await waitFor(() =>
       expect(onChange).toHaveBeenCalledWith([expect.any(File)])
     );

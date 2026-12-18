@@ -18,7 +18,7 @@ import {
 import React, { type RefObject, useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/shallow';
 
-import { EditorCallout } from '@/components/molecules/editor-callout';
+import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import { InvitationBackgroundTexture } from '@/components/molecules/invitation-background-texture/InvitationBackgroundTexture';
 import { getBlockEntrance } from '@/components/molecules/scroll-fade-in/animationConfig';
 import { ScrollFadeIn } from '@/components/molecules/scroll-fade-in/ScrollFadeIn';
@@ -28,6 +28,11 @@ import InvitationChapter, {
 } from '@/components/organisms/invitation-chapter/InvitationChapter';
 import { AmbientParticles } from '@/components/organisms/visualEffects/ParticleLayer';
 import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
+import {
+  InvitationReadingBody,
+  ReadingModeToggle,
+} from '@/features/invitation/reading/InvitationReadingMode';
+import { useReadingMode } from '@/features/invitation/reading/useReadingMode';
 import CalloutIcon from '@/shared/assets/icons/callout.svg';
 import { componentCls } from '@/shared/data/componentsInfo/componentInfo';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
@@ -35,7 +40,6 @@ import { blockRegistry } from '@/shared/data/registry/registry';
 import { getStylePreset } from '@/shared/data/stylePresets';
 import { hasCustomFontFace, loadCustomFont } from '@/shared/fonts/fontLoader';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
-import { useEditorCalloutStore } from '@/shared/store/useEditorCalloutStore';
 import { effectiveStylePreset } from '@/shared/utils/effectiveStylePreset';
 import { usesDarkInvitationCards } from '@/shared/utils/invitationBackgroundColor';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
@@ -45,6 +49,7 @@ import { MainPosterPreview } from '@/widgets/mainPoster/components/MainPosterPre
 import { EditorCanvasOpeningPreview } from './components/EditorCanvasOpeningPreview';
 import EmptyCanvasGuide from './components/EmptyCanvasGuide';
 import { SortablePreviewBlock } from './components/SortablePreviewBlock';
+import { useEditorHelpTour } from './hooks/useEditorHelpTour';
 import styles from './Preview.module.css';
 import { previewTitleVariants } from './previewTitle.style';
 
@@ -58,9 +63,6 @@ const restrictPreviewDragToVerticalAxis: Modifier = ({ transform }) => ({
   ...transform,
   x: 0,
 });
-
-const previewCalloutAnchor = { x: 1, y: 0.8 };
-
 function Preview({
   toolbarRef,
 }: {
@@ -68,6 +70,7 @@ function Preview({
 }) {
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const previewScrollContainerRef = useRef<HTMLDivElement>(null);
+  const helpButtonRef = useRef<HTMLButtonElement>(null);
   const blockRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const draggingRef = useRef(false);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
@@ -89,6 +92,8 @@ function Preview({
     baseBackgroundTexture,
     titleData,
     bodyData,
+    allowLargeText,
+    invitationFolderId,
     stylePresetId,
     scrollAnimation,
     invitationEffects,
@@ -105,6 +110,8 @@ function Preview({
       baseBackgroundTexture: state.backgroundTexture,
       titleData: state.titleData,
       bodyData: state.bodyData,
+      allowLargeText: state.allowLargeText,
+      invitationFolderId: state.invitationFolderId,
       stylePresetId: state.stylePresetId,
       scrollAnimation: state.scrollAnimation,
       invitationEffects: state.invitationEffects,
@@ -112,6 +119,11 @@ function Preview({
       baseSectionStyle: state.sectionStyle,
       moveBlock: state.moveBlock,
     }))
+  );
+  // 저장된 초대장은 그 초대장 단위로 기억하고, 코드 없는 초안은 기억하지 않는다.
+  const { largeText, toggleReadingMode, bodyRef } = useReadingMode(
+    allowLargeText,
+    invitationFolderId ? `editor:${invitationFolderId}` : undefined
   );
   const effective = effectiveStylePreset(
     {
@@ -142,20 +154,8 @@ function Preview({
     invitationEffectsReplay > 0 && isAdvancedOpening(effects.opening)
       ? effects.opening
       : null;
-  const isPreviewCalloutOpen = useEditorCalloutStore(
-    state => state.callouts['preview-panel']
-  );
+  const { isTourActive, toggleTour } = useEditorHelpTour();
   const visibleBlocks = block.filter(item => isBlockEnabled(item.component));
-  const isAnyCalloutOpen = useEditorCalloutStore(
-    state =>
-      state.callouts['preview-panel'] ||
-      state.callouts['order-panel'] ||
-      state.callouts['add-page-button']
-  );
-  const showAllCalloutsFor = useEditorCalloutStore(
-    state => state.showAllCalloutsFor
-  );
-  const hideAllCallouts = useEditorCalloutStore(state => state.hideAllCallouts);
 
   useEffect(() => {
     if (!selectedId || draggingRef.current) return;
@@ -172,7 +172,7 @@ function Preview({
     if (invitationEffectsReplay > 0 && previewScrollContainerRef.current) {
       previewScrollContainerRef.current.scrollTop = 0;
     }
-  }, [invitationEffectsReplay]);
+  }, [invitationEffectsReplay, playingAdvancedOpening]);
 
   const finishDrag = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -195,7 +195,13 @@ function Preview({
       ref={previewContainerRef}
       className={`w-93.75 h-[812px] flex flex-col relative shrink-0`}
     >
-      <EditorBgmOverlay />
+      <EditorBgmOverlay
+        readingToggle={
+          allowLargeText && (
+            <ReadingModeToggle large={largeText} onToggle={toggleReadingMode} />
+          )
+        }
+      />
       {!playingAdvancedOpening && (
         <AmbientParticles
           key={`ambient-${invitationEffectsReplay}`}
@@ -206,7 +212,7 @@ function Preview({
       )}
       {playingAdvancedOpening && (
         <EditorCanvasOpeningPreview
-          key={invitationEffectsReplay}
+          key={`${playingAdvancedOpening}-${invitationEffectsReplay}`}
           effects={effects}
           kind={playingAdvancedOpening}
           contentRef={previewScrollContainerRef}
@@ -230,7 +236,7 @@ function Preview({
           ref={previewScrollContainerRef}
           className="overflow-y-auto h-full w-full box-border scrollbar-hide"
         >
-          {block.length === 0 && !selectedId && (
+          {visibleBlocks.length === 0 && !selectedId && (
             <EmptyCanvasGuide
               onChoosePoster={() => {
                 selectedBlock('mainPoster');
@@ -286,97 +292,102 @@ function Preview({
                 items={visibleBlocks.map(item => item.id)}
                 strategy={verticalListSortingStrategy}
               >
-                {visibleBlocks.map(comp => {
-                  const registryItem = blockRegistry[comp.component];
-                  const selected = selectedId === comp.id;
-                  const animationType =
-                    getBlockEntrance(comp.component, comp.props) ??
-                    scrollAnimation.animationType;
+                <InvitationReadingBody
+                  ref={bodyRef}
+                  titleData={effective.titleData}
+                  bodyData={effective.bodyData}
+                  largeText={largeText}
+                >
+                  {visibleBlocks.map(comp => {
+                    const registryItem = blockRegistry[comp.component];
+                    const selected = selectedId === comp.id;
+                    const animationType =
+                      getBlockEntrance(comp.component, comp.props) ??
+                      scrollAnimation.animationType;
 
-                  if (!registryItem.viewComponent) return null;
+                    if (!registryItem.viewComponent) return null;
 
-                  const View =
-                    registryItem.viewComponent as React.ComponentType<{
-                      blockInfo: typeof comp;
-                      className: string;
-                      titleClassName: string;
-                      enablePhoneLink?: boolean;
-                    }>;
-                  return (
-                    <SortablePreviewBlock
-                      key={comp.id}
-                      id={comp.id}
-                      label={blockLabels.get(comp.component) ?? '블록'}
-                      selected={selected}
-                      backgroundColor={backgroundColor}
-                      registerNode={el => {
-                        blockRefs.current[comp.id] = el;
-                      }}
-                      onSelect={() => {
-                        selectedBlock(comp.id);
-                        setIsEdit(false);
-                      }}
-                    >
-                      <ScrollFadeIn
-                        key={`${scrollAnimation.animationDurationMs}-${scrollAnimation.animationEasing}-${animationType}-${scrollAnimation.triggerMode}`}
-                        {...scrollAnimation}
-                        animationType={activeDragId ? 'none' : animationType}
-                        className={
-                          activeDragId
-                            ? 'transition-none'
-                            : selected
-                              ? styles.selectedBlock
-                              : undefined
-                        }
+                    const View =
+                      registryItem.viewComponent as React.ComponentType<{
+                        blockInfo: typeof comp;
+                        className: string;
+                        titleClassName: string;
+                        enablePhoneLink?: boolean;
+                      }>;
+                    return (
+                      <SortablePreviewBlock
+                        key={comp.id}
+                        id={comp.id}
+                        label={blockLabels.get(comp.component) ?? '블록'}
+                        selected={selected}
+                        backgroundColor={backgroundColor}
+                        registerNode={el => {
+                          blockRefs.current[comp.id] = el;
+                        }}
+                        onSelect={() => {
+                          selectedBlock(comp.id);
+                          setIsEdit(false);
+                        }}
                       >
-                        <InvitationChapter
-                          component={comp.component}
-                          collectionStyle={comp.props.collectionStyle}
-                          sectionStyle={comp.props.sectionStyle}
-                          defaultStyle={sectionStyle}
-                          titleColor={getBlockTitleColor(comp.props)}
+                        <ScrollFadeIn
+                          key={`${invitationEffectsReplay}-${scrollAnimation.animationDurationMs}-${scrollAnimation.animationEasing}-${animationType}-${scrollAnimation.triggerMode}`}
+                          {...scrollAnimation}
+                          animationType={activeDragId ? 'none' : animationType}
+                          className={
+                            activeDragId
+                              ? 'transition-none'
+                              : selected
+                                ? styles.selectedBlock
+                                : undefined
+                          }
                         >
-                          <View
-                            blockInfo={comp}
-                            className=""
-                            titleClassName={previewTitleVariants({
-                              variant: comp.type,
-                            })}
-                            // 편집기에서는 전화번호가 걸리지 않고 블록 선택만 되게 한다.
-                            enablePhoneLink={false}
-                          />
-                        </InvitationChapter>
-                      </ScrollFadeIn>
-                    </SortablePreviewBlock>
-                  );
-                })}
+                          <InvitationChapter
+                            component={comp.component}
+                            collectionStyle={comp.props.collectionStyle}
+                            sectionStyle={comp.props.sectionStyle}
+                            defaultStyle={sectionStyle}
+                            titleColor={getBlockTitleColor(comp.props)}
+                          >
+                            <View
+                              blockInfo={comp}
+                              className=""
+                              titleClassName={previewTitleVariants({
+                                variant: comp.type,
+                              })}
+                              // 편집기에서는 전화번호가 걸리지 않고 블록 선택만 되게 한다.
+                              enablePhoneLink={false}
+                            />
+                          </InvitationChapter>
+                        </ScrollFadeIn>
+                      </SortablePreviewBlock>
+                    );
+                  })}
+                </InvitationReadingBody>
               </SortableContext>
             </DndContext>
           </div>
         </div>
       </div>
-      <EditorCallout
+      <EditorHelpCallout
+        calloutId="preview-panel"
         targetRef={previewContainerRef}
         avoidRef={toolbarRef}
-        open={isPreviewCalloutOpen}
-        arrowSide="left"
-        targetAnchor={previewCalloutAnchor}
-        offset={0}
-        className="max-w-[350px] break-keep"
-        text="블록을 클릭해 내용을 편집할 수 있어요."
+      />
+      <EditorHelpCallout
+        calloutId="help-button"
+        targetRef={helpButtonRef}
+        avoidRef={toolbarRef}
       />
       <button
+        ref={helpButtonRef}
         type="button"
         aria-label="도움말 보기"
+        aria-expanded={isTourActive}
+        title="편집기 도움말 (?)"
         className="absolute left-[-24px] top-[95%] z-[20000] flex h-8 w-8 -translate-x-full -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black/5 bg-white text-[#111827] shadow-[0_8px_24px_0_rgb(0_0_0_/_6%),0_2px_10px_0_rgb(0_0_0_/_8%)] transition-colors enabled:hover:bg-[#FAFAFB] enabled:active:bg-[#F5F8FF]"
         onClick={event => {
           event.stopPropagation();
-          if (isAnyCalloutOpen) {
-            hideAllCallouts();
-            return;
-          }
-
-          showAllCalloutsFor();
+          toggleTour();
         }}
       >
         <CalloutIcon

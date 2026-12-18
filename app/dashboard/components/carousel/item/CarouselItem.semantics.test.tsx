@@ -163,6 +163,21 @@ describe('대시보드 카드 시맨틱 구조', () => {
 });
 
 describe('제목으로 구분되지 않는 카드', () => {
+  it('카드 그림의 대체 테스트는 카드 제목을 따르고 맵풍림 이름을 쓰지 않는다', () => {
+    renderCard(titledInvite, { index: 2 });
+
+    expect(
+      screen.getByRole('img', { name: '민서·지훈 결혼식' })
+    ).toBeVisible();
+    expect(screen.queryByRole('img', { name: '초대장' })).not.toBeInTheDocument();
+  });
+
+  it('기본 제목 카드는 카드에 보이는 기본 제목을 대체 텍스트로 쓴다', () => {
+    renderCard();
+
+    expect(screen.getByRole('img', { name: '초대장' })).toBeVisible();
+  });
+
   it('기본 폴더명은 "초대장"으로 보이고 생성일이 아래 줄에 함께 보인다', () => {
     renderCard();
 
@@ -280,6 +295,67 @@ describe('제목이 겹치는 카드', () => {
         name: '초대장, 전체 2개 중 2번째, 비공개, 2026년 11월 18일 오전 1:06 생성',
       })
     ).toBeVisible();
+  });
+
+  it('같은 시각에 만든 기본 제목 카드도 공유 링크 코드까지 이름에 담아 구분한다', () => {
+    const invites: InviteListItem[] = [
+      {
+        ...folderNamedInvite,
+        folderId: 'folder-code-1',
+        guestUrl: 'https://dev.invia.co.kr/i/PkG2',
+      },
+      {
+        ...folderNamedInvite,
+        folderId: 'folder-code-2',
+        guestUrl: 'https://dev.invia.co.kr/i/yaKg',
+      },
+    ];
+
+    render(
+      <>
+        {invites.map((invite, index) => (
+          <CarouselItem
+            key={invite.folderId}
+            item={{
+              id: invite.folderId,
+              image: '/cover.webp',
+              alt: '초대장',
+              invite,
+            }}
+            index={index}
+            cardCount={invites.length}
+            isSelected={false}
+            showHeader
+            onSelect={jest.fn()}
+            onClone={jest.fn()}
+            onDelete={jest.fn()}
+            onPreview={jest.fn()}
+            onUpdate={jest.fn()}
+            onToggleVisibility={jest.fn()}
+            guestUrl={null}
+            isDeleting={false}
+            isSharing={false}
+            isVisibilityUpdating={false}
+            visibilityError={null}
+          />
+        ))}
+      </>
+    );
+
+    const first = screen.getByRole('button', {
+      name: '초대장, 전체 2개 중 1번째, 비공개, 2026년 11월 18일 오전 1:06 생성, 공유 링크 코드 PkG2',
+    });
+    const second = screen.getByRole('button', {
+      name: '초대장, 전체 2개 중 2번째, 비공개, 2026년 11월 18일 오전 1:06 생성, 공유 링크 코드 yaKg',
+    });
+
+    expect(first).toBeVisible();
+    expect(second).toBeVisible();
+    expect(within(first).getByText(/\/i\/PkG2/)).toBeVisible();
+    expect(within(second).getByText(/\/i\/yaKg/)).toBeVisible();
+    // 코드가 이름에 들어갔으므로 설명으로 같은 값을 다시 읽지 않는다.
+    expect(first).toHaveAccessibleDescription('');
+    expect(second).toHaveAccessibleDescription('');
   });
 
   it('복사본 카드는 24시간제 폴더명 대신 "초대장 (복사본)"으로 보인다', () => {

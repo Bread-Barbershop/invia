@@ -1,5 +1,4 @@
 import type { InvitationType } from '@/shared/types/block';
-import type { AdvancedOpening } from '@/shared/utils/invitationOpenings';
 
 type OpeningTextRoles = {
   eventType: InvitationType;
@@ -9,8 +8,16 @@ type OpeningTextRoles = {
   posterNames?: readonly string[];
 };
 
+export type OpeningTemplateTextKind =
+  | 'gift'
+  | 'ribbon'
+  | 'handwriting'
+  | 'polaroid'
+  | 'dreamBlur'
+  | 'birthdayPost';
+
 export const OPENING_TEMPLATE_TEXT_IDS: Record<
-  AdvancedOpening,
+  OpeningTemplateTextKind,
   OpeningTextRoles
 > = {
   gift: {

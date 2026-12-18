@@ -73,9 +73,17 @@ describe('홈 히어로 CTA', () => {
     render(<Cta />);
 
     const link = screen.getByRole('link', { name: '무료로 제작하기' });
-    const panel = screen.getByText('Signature Invitation').parentElement;
+    const panel = screen.getByText('제작부터 공유까지 무료').parentElement;
 
     expect(link).toHaveClass('pointer-events-auto');
     expect(panel).toHaveClass('pointer-events-auto');
+  });
+
+  it('홈 히어로에 중복 청첩장 바로가기를 표시하지 않는다', () => {
+    render(<Cta />);
+
+    expect(
+      screen.queryByRole('link', { name: '모바일 청첩장' })
+    ).not.toBeInTheDocument();
   });
 });

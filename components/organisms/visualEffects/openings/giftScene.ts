@@ -320,13 +320,13 @@ export function createGiftScene(
         texture(-320, -341, 640, 707);
         shadow(11, 3, 5, 0.3, () => rect('#fcf1e0', -294, -321, 588, 643));
         const crop = poster ? options.posterPhotoCrop : undefined;
-        const insert = crop ? poster : (photo ?? poster);
+        const insert = photo ?? poster;
         if (insert) {
           drawPoster(
             context,
             insert,
             { x: -292, y: -320, width: 584, height: 642 },
-            crop
+            photo ? options.photoCrop : crop
           );
         } else {
           border('#e0caad', 2, -261, -288, 522, 576);

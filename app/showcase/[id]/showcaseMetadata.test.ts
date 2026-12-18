@@ -101,7 +101,7 @@ describe('buildShowcaseMetadata', () => {
     expect(titleOf('프리즘 광학 세미나')).toBe('프리즘 광학 세미나 초대장');
     expect(titleOf('별 아래 생일 캠프')).toBe('별 아래 생일 캠프 초대장');
     expect(titleOf('민준이의 첫 초대')).toBe('민준이의 첫 초대장');
-    expect(titleOf('정갈한 혼례 초대')).toBe('정갈한 혼례 초대장');
+    expect(titleOf('생신 꽃편지')).toBe('생신 꽃편지 생일 초대장');
     expect(titleOf('클래식 모먼트')).toBe('클래식 모먼트 웨딩 초대장');
   });
 

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { resolveDashboardTitle } from '@/app/dashboard/server/resolveDashboardTitle';
 import type { InviteListItem } from '@/app/dashboard/types';
 import { parseGuestPayload } from '@/app/guest/[id]/validation/parseGuestPayload';
+import { withoutLegacyInvitationSettingsBlocks } from '@/shared/utils/invitationSettingsBlocks';
 import {
   previewDriveFileUrl,
   publicDriveFileUrl,
@@ -343,13 +344,32 @@ async function readCloneSource(sourceFolderId: string) {
     );
   }
   const data = await loadCloneJson(sourceData.id);
-  if (!isJsonRecord(data) || !parseGuestPayload(data).ok) {
+  const parsed = parseGuestPayload(data);
+  if (!isJsonRecord(data) || !parsed.ok) {
     throw new InvitationCloneError(
       '저장된 초대장 데이터 형식을 확인해 주세요.',
       422
     );
   }
-  return { files, sourceData, sourceMeta, sourceKakao, data };
+  const bulkData = isJsonRecord(data.bulkData) ? data.bulkData : {};
+  const savedEffects = isJsonRecord(bulkData.invitationEffects)
+    ? bulkData.invitationEffects
+    : {};
+  const legacyEffects = parsed.payload.bulkData.invitationEffects?.legacyEffects;
+  const normalizedData: Record<string, unknown> = {
+    ...data,
+    ...(legacyEffects && {
+      bulkData: {
+        ...bulkData,
+        invitationEffects: { ...savedEffects, legacyEffects },
+      },
+    }),
+    bgm: parsed.payload.bgm,
+    blocks: Array.isArray(data.blocks)
+      ? withoutLegacyInvitationSettingsBlocks(data.blocks)
+      : [],
+  };
+  return { files, sourceData, sourceMeta, sourceKakao, data: normalizedData };
 }
 
 /** Callers validate ownership of the source and destination before copying. */

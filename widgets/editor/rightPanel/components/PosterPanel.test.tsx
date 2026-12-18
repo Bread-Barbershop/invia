@@ -62,7 +62,7 @@ describe('카테고리별 실제 편집 가능한 표지 목록', () => {
     for (const [name, id] of [
       ['알파인 프로미스', 'showcase-23'],
       ['브릭 시티 웨딩', 'showcase-24'],
-      ['정갈한 혼례 초대', 'showcase-44'],
+      ['책방 마당의 작은 결혼식', 'showcase-66'],
     ]) {
       fireEvent.click(
         screen.getByRole('button', { name: `${name} 표지 적용` })

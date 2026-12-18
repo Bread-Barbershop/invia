@@ -60,9 +60,14 @@ export default function HeaderSupportersButton({
         className="group/font-providers fixed inset-0 m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-2xl border-0 bg-white p-6 text-text-plain shadow-xl backdrop:bg-black/40"
       >
         <div className="mb-5 flex items-center justify-between gap-4">
-          <h2 id={titleId} className="text-2xl font-bold">
+          {/*
+           * 홈은 데스크톱·모바일 헤더가 함께 렌더되어 이 대화상자도 두 번 생긴다.
+           * 대화상자 이름은 aria-labelledby로 충분하므로 제목을 h2로 두지 않아
+           * 문서의 h2가 중복되지 않게 한다. (NEW-45)
+           */}
+          <p id={titleId} className="text-2xl font-bold">
             Fonted By
-          </h2>
+          </p>
           <form method="dialog">
             <button
               type="submit"

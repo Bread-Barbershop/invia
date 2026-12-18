@@ -2,6 +2,7 @@
 
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
 
+import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import type { AudienceGroup } from '@/features/invitation/audiences/model';
 
 import InvitationAudiencesDialog from './InvitationAudiencesDialog';
@@ -41,14 +42,18 @@ export default function InvitationAudiencesButton({
         aria-expanded={isOpen}
         disabled={upload.isLoading || upload.isCleaningUp}
         onClick={() => setIsOpen(true)}
-        className="flex h-11 w-full items-center justify-center rounded-lg bg-white text-sm font-semibold shadow-edit transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+        className="flex h-11 w-full items-center justify-center rounded-lg bg-white text-sm font-semibold shadow-edit transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
       >
         하객별 구분
       </button>
+      <EditorHelpCallout
+        calloutId="audiences-button"
+        targetRef={triggerRef}
+      />
       {audienceName && (
         <p
           title={`${audienceName} 편집 중`}
-          className="truncate rounded-md bg-[#e9eee6] px-2 py-1 text-center text-xs font-semibold text-[#293c2d]"
+          className="truncate rounded-md bg-bg-sub px-2 py-1 text-center text-xs font-semibold text-blue-700"
         >
           {audienceName} 편집 중
         </p>

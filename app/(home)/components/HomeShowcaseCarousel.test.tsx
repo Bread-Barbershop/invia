@@ -129,3 +129,14 @@ it.each(['클릭', 'Enter'])(
     expect(mockScroll.play).toHaveBeenCalledTimes(playCount);
   }
 );
+
+it('홈 카드 미리보기에도 오프닝과 배경 드롭다운, 재생 버튼을 표시한다', async () => {
+  const user = userEvent.setup();
+  await user.click(renderShowcase());
+  const controls = within(
+    screen.getByRole('group', { name: '초대장 효과 체험' })
+  );
+  expect(controls.getByRole('combobox', { name: '오프닝' })).toBeEnabled();
+  expect(controls.getByRole('combobox', { name: '배경' })).toBeEnabled();
+  expect(controls.getByRole('button', { name: '재생하기' })).toBeEnabled();
+});

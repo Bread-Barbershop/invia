@@ -48,6 +48,43 @@ describe('updateInvitation Route Handler 테스트', () => {
     consoleErrorSpy.mockRestore();
   });
 
+  it('기존 음악 페이지의 설정을 복원 응답의 초대장 음악으로 옮긴다', async () => {
+    jest.mocked(loadInvitations).mockResolvedValue({
+      files: [
+        { id: 'data-json-id', name: 'data.json', mimeType: 'application/json' },
+      ],
+    });
+    const legacy = {
+      id: 'old',
+      type: 'wedding',
+      component: 'bgm',
+      props: { selectedBgmId: 'honey-in-blue', volume: 0.4 },
+    };
+    const greeting = {
+      id: 'greeting',
+      type: 'wedding',
+      component: 'greeting',
+      props: {},
+    };
+    (downloadFiles as jest.Mock).mockResolvedValue({
+      blocks: [legacy, greeting],
+    });
+
+    const response = await GET(
+      new Request(
+        'http://localhost:3000/api/drive/updateInvitation?id=folder-root-id'
+      )
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      config: {
+        blocks: [greeting],
+        bgm: { selectedBgmId: 'honey-in-blue', volume: 0.4 },
+      },
+    });
+  });
+
   it('정상 요청 시 config / images / audios / folderId 구조를 반환한다', async () => {
     /**
      * 목적:

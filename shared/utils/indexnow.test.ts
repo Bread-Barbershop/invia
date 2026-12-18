@@ -34,6 +34,18 @@ describe('normalizeIndexNowUrls', () => {
     ).toEqual(['https://invia.co.kr/gallery']);
   });
 
+  it('갤러리 카테고리 쿼리는 대표 주소에 보존한다', () => {
+    expect(
+      normalizeIndexNowUrls([
+        'https://invia.co.kr/gallery?category=wedding',
+        'https://invia.co.kr/gallery?category=birthday',
+      ])
+    ).toEqual([
+      'https://invia.co.kr/gallery?category=wedding',
+      'https://invia.co.kr/gallery?category=birthday',
+    ]);
+  });
+
   it('문자열이 아닌 값은 조용히 버린다', () => {
     expect(
       normalizeIndexNowUrls([

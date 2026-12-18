@@ -6,6 +6,7 @@ import type { EditorBlock } from '@/shared/types/block';
 
 import { LeftEditorWrapper } from '../wrapper/LeftEditorWrapper';
 
+import { sanitizeTransportationText } from './sanitizeTransportationText';
 import { transportationSchema } from './Transportation.schema';
 
 type FieldName = keyof typeof transportationSchema.fields;
@@ -67,24 +68,29 @@ export function TransportationBlock({
 }) {
   const updateBlock = useEditorStore(state => state.updateBlock);
   const setField = (key: FieldName, value: string) =>
-    updateBlock(id, { [key]: value.slice(0, FIELD_MAX_LENGTHS[key]) });
+    updateBlock(id, {
+      [key]: sanitizeTransportationText(value).slice(
+        0,
+        FIELD_MAX_LENGTHS[key]
+      ),
+    });
 
   return (
     <LeftEditorWrapper ariaLabel="교통 / 주차" className="gap-3">
       <NavigationBar>교통 / 주차 편집</NavigationBar>
-      <div className="flex w-full flex-col gap-4 py-2">
-        <label className="flex flex-col gap-1 text-sm text-text-primary">
+      <div className="flex w-full min-w-0 flex-col gap-4 py-2">
+        <label className="flex w-full min-w-0 flex-col gap-1 text-sm text-text-primary">
           제목
           <input
             value={blockInfo.props.title}
             maxLength={FIELD_MAX_LENGTHS.title}
             onChange={event => setField('title', event.target.value)}
-            className="h-10 rounded-md border border-border-divider px-3 outline-none focus:border-primary"
+            className="h-10 w-full min-w-0 rounded-md border border-border-divider px-3 outline-none focus:border-primary"
           />
         </label>
         {GROUPS.map(group => (
           <section
-            className="flex flex-col gap-2 rounded-lg border border-border-divider p-3"
+            className="flex w-full min-w-0 flex-col gap-2 rounded-lg border border-border-divider p-3"
             key={group.name}
           >
             <h4 className="text-sm font-semibold text-text-primary">
@@ -92,7 +98,7 @@ export function TransportationBlock({
             </h4>
             {group.fields.map(field => (
               <label
-                className="flex flex-col gap-1 text-xs text-text-secondary"
+                className="flex w-full min-w-0 flex-col gap-1 text-xs text-text-secondary"
                 key={field.key}
               >
                 {field.label}
@@ -113,7 +119,9 @@ export function TransportationBlock({
         ))}
         <p className="text-xs text-text-secondary">
           입력한 항목만 초대장에 표시됩니다. 내비게이션 주소는 신뢰할 수 있는
-          지도 서비스의 HTTPS 링크만 열 수 있습니다.
+          지도 서비스의 HTTPS 링크만 열 수 있습니다. 문서에서 복사한 글자는
+          보이지 않는 제어 문자가 섞여 빈 네모(□)로 보일 수 있어 자동으로
+          걸러 냅니다.
         </p>
       </div>
     </LeftEditorWrapper>

@@ -1,4 +1,17 @@
 import {
+  AMBIENT_EFFECT_OPTIONS,
+  isAmbientEffect,
+  normalizeAmbientMotion,
+  normalizeAmbientPhase,
+  type AmbientEffect,
+  type AmbientMotion,
+  type AmbientPhase,
+} from './invitationAmbient';
+import {
+  normalizeInvitationMotionPreset,
+  type InvitationMotionPresetId,
+} from './invitationMotionPresets';
+import {
   DEFAULT_OPENING_SPEED,
   INVITATION_OPENINGS,
   isInvitationOpening,
@@ -10,32 +23,37 @@ import {
   type InvitationOpening,
   type OpeningPosterCrop,
 } from './invitationOpenings';
+import { isJsonRecord } from './json';
 import {
   boundedMotionNumber,
   MOTION_EASINGS,
   resolveMotionEasing,
+  type MotionEasing,
 } from './motionSettings';
+import {
+  normalizeOpeningCustomization,
+  type OpeningCustomization,
+} from './openingCustomization';
 
-export const AMBIENT_EFFECT_OPTIONS = [
-  { value: 'none', label: '없음' },
-  { value: 'petals', label: '벚꽃 날림' },
-  { value: 'snow', label: '눈 내림' },
-  { value: 'confetti', label: '종이 컨페티' },
-  { value: 'bokeh', label: '빛망울' },
-] as const;
-
-export type AmbientEffect = (typeof AMBIENT_EFFECT_OPTIONS)[number]['value'];
+export { AMBIENT_EFFECT_OPTIONS } from './invitationAmbient';
+export type { AmbientEffect } from './invitationAmbient';
 export type AmbientScope = 'poster' | 'screen';
 
 export type InvitationEffectsSettings = {
+  motionPreset?: InvitationMotionPresetId;
   opening?: InvitationOpening;
   openingColor?: string;
   openingMessage?: string;
   openingSpeed?: number;
   openingStampCrop?: OpeningPosterCrop;
+  openingCustomization?: OpeningCustomization;
   confetti?: boolean;
   ambientEffect?: AmbientEffect | 'blocks';
   ambientScope?: AmbientScope;
+  ambientPhase?: AmbientPhase;
+  ambientMotion?: AmbientMotion;
+  ambientEnabled?: boolean;
+  legacyEffects?: readonly LegacyEffects[];
 };
 
 type EffectMotion = {
@@ -49,26 +67,58 @@ type EffectsBlock = {
 };
 
 type LegacyEffects = {
-  effect?: unknown;
-  effectSpeed?: unknown;
-  motionEasing?: unknown;
-  showEnvelopeIntro?: unknown;
+  effect: AmbientEffect;
+  effectSpeed: number;
+  motionEasing: MotionEasing;
+  showEnvelopeIntro: boolean;
 };
 
-export function normalizeInvitationEffects(
+export function isLegacyVisualEffectsBlock(
   value: unknown
+): value is Record<string, unknown> & { component: 'visualEffects' } {
+  return isJsonRecord(value) && value.component === 'visualEffects';
+}
+
+function normalizeLegacyEffects(value: unknown): LegacyEffects[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item): LegacyEffects[] => {
+    if (!isJsonRecord(item)) return [];
+    return [
+      {
+        effect: isAmbientEffect(item.effect) ? item.effect : 'none',
+        effectSpeed: boundedMotionNumber(item.effectSpeed, 0.5, 2, 1),
+        motionEasing: resolveMotionEasing(item.motionEasing),
+        showEnvelopeIntro: item.showEnvelopeIntro === true,
+      },
+    ];
+  });
+}
+
+export function normalizeInvitationEffects(
+  value: unknown,
+  blocks: readonly unknown[] = []
 ): InvitationEffectsSettings | undefined {
-  if (typeof value !== 'object' || value === null) return undefined;
   const {
     opening,
     openingColor,
     openingMessage,
     openingSpeed,
     openingStampCrop,
+    openingCustomization,
     confetti,
     ambientEffect,
     ambientScope,
-  } = value as Record<string, unknown>;
+    ambientPhase,
+    ambientMotion,
+    ambientEnabled,
+    motionPreset,
+    legacyEffects: savedLegacyEffects,
+  } = isJsonRecord(value) ? value : {};
+  const legacyEffects = normalizeLegacyEffects(
+    Array.isArray(savedLegacyEffects)
+      ? savedLegacyEffects
+      : blocks.filter(isLegacyVisualEffectsBlock).map(block => block.props)
+  );
   const validOpening = isInvitationOpening(opening);
   const advanced = isAdvancedOpening(opening);
   const message =
@@ -79,15 +129,32 @@ export function normalizeInvitationEffects(
     opening === 'birthdayPost'
       ? normalizeOpeningPosterCrop(openingStampCrop)
       : undefined;
+  const customization = advanced
+    ? normalizeOpeningCustomization(openingCustomization, opening)
+    : undefined;
   const validConfetti = typeof confetti === 'boolean';
-  const preset = AMBIENT_EFFECT_OPTIONS.find(
-    item => item.value === ambientEffect
-  );
   const validScope = ambientScope === 'poster' || ambientScope === 'screen';
-  const selection = ambientEffect === 'blocks' ? 'blocks' : preset?.value;
-  if (!validOpening && !validConfetti && !selection && !validScope)
+  const selection =
+    ambientEffect === 'blocks' || isAmbientEffect(ambientEffect)
+      ? ambientEffect
+      : undefined;
+  const phase = normalizeAmbientPhase(ambientPhase);
+  const motion = normalizeAmbientMotion(ambientMotion);
+  const validEnabled = typeof ambientEnabled === 'boolean';
+  const signature = normalizeInvitationMotionPreset(motionPreset);
+  if (
+    !validOpening &&
+    !validConfetti &&
+    !selection &&
+    !validScope &&
+    !phase &&
+    !motion &&
+    !validEnabled &&
+    legacyEffects.length === 0
+  )
     return undefined;
   return {
+    ...(signature && { motionPreset: signature }),
     ...(validOpening && { opening }),
     ...(advanced &&
       typeof openingColor === 'string' &&
@@ -96,6 +163,7 @@ export function normalizeInvitationEffects(
       }),
     ...(message && { openingMessage: message }),
     ...(stampCrop && { openingStampCrop: stampCrop }),
+    ...(customization && { openingCustomization: customization }),
     ...(advanced &&
       typeof openingSpeed === 'number' &&
       Number.isFinite(openingSpeed) && {
@@ -109,13 +177,18 @@ export function normalizeInvitationEffects(
     ...(validConfetti && { confetti }),
     ...(selection && { ambientEffect: selection }),
     ...(validScope && { ambientScope }),
+    ...(phase && { ambientPhase: phase }),
+    ...(motion && { ambientMotion: motion }),
+    ...(validEnabled && { ambientEnabled }),
+    ...(legacyEffects.length > 0 && { legacyEffects }),
   };
 }
 
-export function resolveBlockAmbientEffect(
+function resolveBlockAmbientEffect(
   settings: InvitationEffectsSettings | undefined,
   effect: string
 ) {
+  if (settings?.ambientEnabled === false) return 'none';
   if (settings?.ambientEffect === 'blocks') return effect;
   if (settings?.ambientEffect !== undefined) return settings.ambientEffect;
   // A saved celebration switch overrides a legacy confetti block.
@@ -135,31 +208,35 @@ export function resolveInvitationEffects(
   settings: InvitationEffectsSettings | undefined,
   blocks: readonly EffectsBlock[]
 ) {
-  const legacyBlocks = blocks.flatMap(({ component, props }) =>
-    component === 'visualEffects' && props && typeof props === 'object'
-      ? [props as LegacyEffects]
-      : []
-  );
-  const legacyOpening = legacyBlocks.find(
-    block => block.showEnvelopeIntro === true
-  );
-  const savedOpening = normalizeInvitationEffects(settings);
+  const savedOpening = normalizeInvitationEffects(settings, blocks);
+  const legacyBlocks = savedOpening?.legacyEffects ?? [];
+  const legacyOpening = legacyBlocks.find(block => block.showEnvelopeIntro);
   const opening =
-    savedOpening?.opening ?? (legacyOpening ? 'envelope' : 'direct');
-  const preset = settings?.ambientEffect;
+    savedOpening?.openingCustomization?.enabled === false
+      ? 'direct'
+      : (savedOpening?.opening ?? (legacyOpening ? 'envelope' : 'direct'));
+  const preset = savedOpening?.ambientEffect;
   const useBlocks = preset === undefined || preset === 'blocks';
   const ambient = AMBIENT_EFFECT_OPTIONS.flatMap(({ value: effect }) => {
-    if (effect === 'none') return [];
+    if (effect === 'none' || savedOpening?.ambientEnabled === false) return [];
     const source = legacyBlocks.find(block => block.effect === effect);
     const enabled = useBlocks
-      ? source && resolveBlockAmbientEffect(settings, effect) === effect
+      ? source && resolveBlockAmbientEffect(savedOpening, effect) === effect
       : preset === effect;
     return enabled
-      ? [{ effect, ...resolveEffectMotion(source ?? legacyBlocks[0]) }]
+      ? [
+          {
+            effect,
+            ...resolveEffectMotion(source ?? legacyBlocks[0]),
+            ...(savedOpening?.ambientMotion && {
+              tuning: savedOpening.ambientMotion,
+            }),
+          },
+        ]
       : [];
   });
   const ambientScope: AmbientScope =
-    settings?.ambientScope ??
+    savedOpening?.ambientScope ??
     (useBlocks && ambient.length ? 'screen' : 'poster');
   return {
     opening,
@@ -172,9 +249,11 @@ export function resolveInvitationEffects(
             INVITATION_OPENINGS[opening].colors[0].value,
           message: savedOpening?.openingMessage,
           speed: savedOpening?.openingSpeed ?? DEFAULT_OPENING_SPEED,
+          customization: savedOpening?.openingCustomization,
         }
       : undefined,
     ambientScope,
+    ambientPhase: savedOpening?.ambientPhase ?? 'body',
     ambient,
   };
 }

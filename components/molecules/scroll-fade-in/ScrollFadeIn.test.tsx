@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
+import { renderToString } from 'react-dom/server';
 
 import { ScrollFadeIn } from './ScrollFadeIn';
 
@@ -38,6 +39,17 @@ describe('ScrollFadeIn 컴포넌트', () => {
     window.IntersectionObserver = originalIntersectionObserver;
     window.matchMedia = originalMatchMedia;
     jest.restoreAllMocks();
+  });
+
+  it('서버 HTML은 본문을 보이는 상태로 내려보내 JS 이전 첫 페인트를 지킨다', () => {
+    const html = renderToString(
+      <ScrollFadeIn data-testid="ssr-block" animationType="fade-up">
+        <p>첫 페인트 본문</p>
+      </ScrollFadeIn>
+    );
+
+    expect(html).toContain('opacity-100');
+    expect(html).not.toContain('opacity-0');
   });
 
   it('기본값이면 내용을 즉시 표시하고 스크롤을 관찰하지 않는다', () => {

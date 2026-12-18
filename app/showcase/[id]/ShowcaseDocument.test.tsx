@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import GuestRenderer from '@/app/guest/[id]/components/GuestRenderer';
 import { SHOWCASE_AMBIENT_ATTRIBUTE } from '@/features/showcase/components/showcaseAmbientPreview';
@@ -26,6 +26,37 @@ afterEach(() => {
 });
 
 describe('디자인마다 바로 읽을 수 있는 초대장', () => {
+  it('편지 쓰는 겨울 표지는 그대로 두고 본문 글씨 크기만 전환한다', () => {
+    const design = SHOWCASE_INVITATIONS.find(
+      item => item.name === '편지 쓰는 겨울'
+    )!;
+    render(
+      <ShowcaseDocument design={design} {...buildShowcaseInvitation(design)} />
+    );
+    const poster = screen.getByRole('img', {
+      name: '편지 쓰는 겨울 포스터 미리보기',
+    });
+    const toggle = screen.getByRole('button', { name: '큰 글씨로 보기' });
+
+    for (const largeText of [true, false]) {
+      fireEvent.click(toggle);
+      expect(toggle).not.toHaveAttribute('aria-pressed');
+      expect(toggle).toHaveAccessibleName(
+        largeText ? '기본 글씨로 보기' : '큰 글씨로 보기'
+      );
+      expect(jest.mocked(GuestRenderer).mock.lastCall?.[0].largeText).toBe(
+        largeText
+      );
+      expect(poster).toBeVisible();
+      expect(poster.closest('header')).toHaveClass(styles.poster);
+      expect(
+        screen.queryByRole('button', { name: '원본 표지 확대' })
+      ).toBeNull();
+      fireEvent.click(poster);
+      expect(screen.queryByRole('dialog')).toBeNull();
+    }
+  });
+
   it.each([0, 1, 4, 12, 18, 20, 22])(
     '디자인 %i는 공통 봉투 모션 없이 고유 표지와 본문을 바로 보여준다',
     index => {
@@ -41,7 +72,7 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
       ).toBeVisible();
       expect(screen.getByText('편집 가능한 초대장 본문')).toBeVisible();
       expect(
-        screen.queryByRole('button', { name: /초대장 열기/ })
+        screen.queryByRole('dialog', { name: '봉투 오프닝' })
       ).not.toBeInTheDocument();
     }
   );
@@ -79,9 +110,10 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
     render(
       <ShowcaseDocument design={design} {...buildShowcaseInvitation(design)} />
     );
-    expect(
-      screen.getByRole('link', { name: '홈' })
-    ).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: '홈' })).toHaveAttribute(
+      'href',
+      '/'
+    );
     const galleryLink = screen.getByRole('link', { name: '갤러리' });
     expect(galleryLink).toHaveAttribute('href', '/gallery');
     expect(screen.getByText(/디자인 예시/).closest('footer')).toContainElement(
@@ -105,7 +137,9 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
     expect(screen.queryByRole('link', { name: '홈' })).toBeNull();
     expect(screen.queryByRole('link', { name: '갤러리' })).toBeNull();
     expect(screen.getByText(/디자인 예시/)).toBeVisible();
-    expect(container.querySelector('article')).not.toHaveClass(styles.standalone);
+    expect(container.querySelector('article')).not.toHaveClass(
+      styles.standalone
+    );
   });
 
   it('갤러리에서 고른 배경 효과를 바로 반영하고 기본 효과를 다시 적용한다', async () => {

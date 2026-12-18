@@ -2,6 +2,7 @@ import { cn } from '@/shared/utils/cn';
 import { getContrastingTextColor } from '@/shared/utils/invitationBackgroundColor';
 
 import { CalendarTemplateProps } from '../types/calendar';
+import { getMonthGridLabel } from '../utils/utils';
 
 export function CalendarType1({
   currentYear,
@@ -9,7 +10,10 @@ export function CalendarType1({
   calendarDays,
   headerDays,
   accentColor,
+  monthGridLabel,
 }: CalendarTemplateProps) {
+  const gridLabel =
+    monthGridLabel ?? getMonthGridLabel(currentYear, currentMonth);
   const selectedDayStyle = {
     backgroundColor: accentColor,
     color: getContrastingTextColor(accentColor),
@@ -22,7 +26,11 @@ export function CalendarType1({
           {currentYear}. {currentMonth.toString().padStart(2, '0')}
         </h3>
       </div>
-      <div className="grid grid-cols-7 gap-y-1 gap-x-1 mb-4">
+      <div
+        role="group"
+        aria-label={gridLabel}
+        className="grid grid-cols-7 gap-y-1 gap-x-1 mb-4"
+      >
         {headerDays.map((day, idx) => (
           <div
             key={day}
@@ -38,6 +46,7 @@ export function CalendarType1({
         {calendarDays.map((dayObj, idx) => (
           <div
             key={idx}
+            aria-hidden="true"
             className="relative flex items-center justify-center h-5.5"
           >
             <div

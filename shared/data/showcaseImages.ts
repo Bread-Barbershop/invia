@@ -1,6 +1,15 @@
 // 홈 쇼케이스 본문 사진 — 저장소 용량을 늘리지 않도록 Google Drive에서 바로 불러온다.
 // 파일은 Drive의 invia-showcase-images 폴더(링크 공개)에 있고, 앱의 Image 컴포넌트가 그대로 렌더링한다.
 export const SHOWCASE_PHOTOS = {
+  // 공방 원데이 클래스 · 초록을 엮는 저녁 (showcase-74)
+  wreathCover: '/images/showcase/wreath-cover.webp',
+  wreathHands: '/images/showcase/wreath-hands.webp',
+  wreathRibbon: '/images/showcase/wreath-ribbon.webp',
+  wreathMinimal: '/images/showcase/wreath-minimal.webp',
+  wreathDoor: '/images/showcase/wreath-door.webp',
+  wreathTeacher: '/images/showcase/wreath-teacher.webp',
+  wreathStudio: '/images/showcase/wreath-studio.webp',
+  wreathAtelier: '/images/showcase/wreath-atelier.webp',
   alpineCabin: 'https://lh3.googleusercontent.com/d/1kk2vAHujHeGFsipUNqoxsfN7r8uuPV0B',
   alpineCouple: 'https://lh3.googleusercontent.com/d/1jQv6xvrz5er39s4uCCPu5WEQ9V8up7J7',
   alpineFlowers: 'https://lh3.googleusercontent.com/d/1mgIx-az3LOOkgTuqGnFT8J6AgMZ6jhhr',
@@ -19,6 +28,30 @@ export const SHOWCASE_PHOTOS = {
   baekilHanok: '/images/showcase/baekil-hanok.webp',
   baekilBooties: '/images/showcase/baekil-booties.webp',
   baekilTea: '/images/showcase/baekil-tea.webp',
+  // 브라이덜 샤워 「자정까지, 샴페인」
+  champagneCover: '/images/showcase/champagne-cover.webp',
+  champagneToast: '/images/showcase/champagne-toast.webp',
+  champagneTable: '/images/showcase/champagne-table.webp',
+  champagneVanity: '/images/showcase/champagne-vanity.webp',
+  champagneLounge: '/images/showcase/champagne-lounge.webp',
+  champagneWindow: '/images/showcase/champagne-window.webp',
+  champagneCake: '/images/showcase/champagne-cake.webp',
+  // 돌잔치 「이든이의 첫 봄」
+  ieunCover: '/images/showcase/ieun-cover.webp',
+  ieunDoljabi: '/images/showcase/ieun-doljabi.webp',
+  ieunTable: '/images/showcase/ieun-table.webp',
+  ieunWindow: '/images/showcase/ieun-window.webp',
+  ieunGaze: '/images/showcase/ieun-gaze.webp',
+  ieunHands: '/images/showcase/ieun-hands.webp',
+  ieunSofa: '/images/showcase/ieun-sofa.webp',
+  // 모바일 청첩장 「정원에서, 오후 네 시」
+  gardenCover: '/images/showcase/garden-cover.webp',
+  gardenWalk: '/images/showcase/garden-walk.webp',
+  gardenAisle: '/images/showcase/garden-aisle.webp',
+  gardenRings: '/images/showcase/garden-rings.webp',
+  gardenBouquet: '/images/showcase/garden-bouquet.webp',
+  gardenWall: '/images/showcase/garden-wall.webp',
+  gardenSunlight: '/images/showcase/garden-sunlight.webp',
   b1GardenBench:
     'https://lh3.googleusercontent.com/d/1WjACLAl2YXLZcVihF9XNRoypCQv3mYjh',
   b1GardenBride:
@@ -73,7 +106,6 @@ export const SHOWCASE_PHOTOS = {
   flowerLetter: 'https://lh3.googleusercontent.com/d/17sXKbuWM5BTPXIC1X1fgPHByt3eId-xr',
   flowerMarket: 'https://lh3.googleusercontent.com/d/1FFZOKqeUvmhtVKkXymtvECr_8XwS-wy0',
   forestPath: 'https://lh3.googleusercontent.com/d/1NJ31-l_s2PW-zOrOsve2BENeFuPv2rUZ',
-  gardenLongTable: 'https://lh3.googleusercontent.com/d/1EMs4MVLcUQ16kjCPnUwKdBlrgDrZ2bdx',
   gardenSetting: 'https://lh3.googleusercontent.com/d/1XmQ6X4xUg7oEtOQHqfjxqfQHL9hHEhIy',
   gardenTable: 'https://lh3.googleusercontent.com/d/13qpySgw9RjJIRKsL2jZuTUCG_Wc-K_Un',
   gardenWateringCan: 'https://lh3.googleusercontent.com/d/1hVCofK7C3e0kG0TgWPKOrprfCQfs3x4k',
@@ -104,7 +136,6 @@ export const SHOWCASE_PHOTOS = {
   quietCups: 'https://lh3.googleusercontent.com/d/1jZwz7pnDCeHZwinPbhUobVa8u4QYy0P1',
   redSeats: 'https://lh3.googleusercontent.com/d/1KImIvbUKe_asY_Z5t_CBbEKJ0W6Huh5v',
   redSpeaker: 'https://lh3.googleusercontent.com/d/1PdODecmvKKvx62R5ZKr4MHx_qMVY3Rie',
-  seventiethTea: 'https://lh3.googleusercontent.com/d/1Luowg-8MsJEHJHKyiU790eAj2ZEsqIig',
   skyBalcony: 'https://lh3.googleusercontent.com/d/1TUpPxaDm2hVQN6GP1r8hC3oWw4UhL-lZ',
   skyHydrangea: 'https://lh3.googleusercontent.com/d/1dGFKOvy88WGvB1u5nUKGGSiuWYgc-jO_',
   skyLinen: 'https://lh3.googleusercontent.com/d/1S2QbrfCt8qy04oV3ODGtpjDjN0692uL2',
@@ -245,6 +276,20 @@ export const SHOWCASE_PHOTOS = {
     'https://lh3.googleusercontent.com/d/1cQw44WyffUeENB-ALhU9C1JK96n0m68O',
   y3BrunchWindow:
     'https://lh3.googleusercontent.com/d/1hMpbgEiYGXA2Wkl-nbrpz6e-bRGSyhp9',
+  // 홈파티 · 겨울밤 전 부치는 집 (showcase-69)
+  jeonCover: '/images/showcase/jeon-cover.webp',
+  jeonTable: '/images/showcase/jeon-table.webp',
+  jeonHands: '/images/showcase/jeon-hands.webp',
+  jeonFriends: '/images/showcase/jeon-friends.webp',
+  jeonWindow: '/images/showcase/jeon-window.webp',
+  jeonDoor: '/images/showcase/jeon-door.webp',
+  // 브라이덜샤워 · 캔들라이트 브라이덜 샤워 (showcase-70)
+  candleShowerCover: '/images/showcase/candle-shower-cover.webp',
+  candleShowerBride: '/images/showcase/candle-shower-bride.webp',
+  candleShowerToast: '/images/showcase/candle-shower-toast.webp',
+  candleShowerTable: '/images/showcase/candle-shower-table.webp',
+  candleShowerNotes: '/images/showcase/candle-shower-notes.webp',
+  candleShowerBar: '/images/showcase/candle-shower-bar.webp',
   // 반려견 첫 생일 본문 사진
   petCover: '/images/showcase/dog-cover.webp',
   petWindow: '/images/showcase/dog-window.webp',
@@ -253,4 +298,25 @@ export const SHOWCASE_PHOTOS = {
   petBrush: '/images/showcase/dog-brush.webp',
   petClose: '/images/showcase/dog-close.webp',
   petNotice: '/images/showcase/dog-close.webp',
+  // 생일 「예순 번째 겨울」 본문 사진
+  yesunCover: '/images/showcase/yesun-cover.webp',
+  yesunDoor: '/images/showcase/yesun-door.webp',
+  yesunSang: '/images/showcase/yesun-sang.webp',
+  yesunBanchan: '/images/showcase/yesun-banchan.webp',
+  yesunTteok: '/images/showcase/yesun-tteok.webp',
+  yesunJeon: '/images/showcase/yesun-jeon.webp',
+  // 첫 책 출간 기념 낭독회 본문 사진
+  bookTable: '/images/showcase/book-table.webp',
+  bookShelves: '/images/showcase/book-shelves.webp',
+  bookLamp: '/images/showcase/book-lamp.webp',
+  bookManuscript: '/images/showcase/book-manuscript.webp',
+  bookTea: '/images/showcase/book-tea.webp',
+  // 겨울 부엌 사진전 — 표지와 본문 사진
+  kitchenCover: '/images/showcase/kitchen-cover.webp',
+  kitchenWall: '/images/showcase/kitchen-wall.webp',
+  kitchenStove: '/images/showcase/kitchen-stove.webp',
+  kitchenSteam: '/images/showcase/kitchen-steam.webp',
+  kitchenTable: '/images/showcase/kitchen-table.webp',
+  kitchenHands: '/images/showcase/kitchen-hands.webp',
+  kitchenPortrait: '/images/showcase/kitchen-portrait.webp',
 } as const;

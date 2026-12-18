@@ -3,24 +3,78 @@ import { Suspense, type CSSProperties } from 'react';
 import DashboardShell from '@/features/session/components/DashboardShell';
 import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
 import { buildPageMetadata } from '@/shared/config/pageMetadata';
+import { SERVICE_NAME } from '@/shared/config/seo';
 
+import {
+  isGalleryCategoryValue,
+  type GalleryCategoryValue,
+} from './components/galleryCategories';
 import GalleryCategoryTabs from './components/GalleryCategoryTabs';
-import GalleryLargePrintFilter from './components/GalleryLargePrintFilter';
 import GallerySearchBar from './components/GallerySearchBar';
 import { readGalleryFilters } from './components/gallerySearchParams';
+import {
+  GALLERY_SEO_CONTENT,
+  type GallerySeoContent,
+} from './components/gallerySeo';
 import GalleryTemplateGrid from './components/GalleryTemplateGrid';
 import GalleryTemplateIndex from './components/GalleryTemplateIndex';
 import GalleryTitleBox from './components/GalleryTitleBox';
 
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = buildPageMetadata({
-  title: '초대장 갤러리',
-  socialTitle: '초대장 갤러리 | 인비아(Invia)',
+const DEFAULT_GALLERY_CONTENT: GallerySeoContent = {
+  title: '무료 모바일 초대장 만들기',
+  heading: '초대장 갤러리',
   description:
-    '청첩장·돌잔치·생일·세미나 등 초대장 디자인 60여 종을 미리 보고 원하는 템플릿으로 바로 시작하세요.',
-  path: '/gallery',
-});
+    '청첩장·돌잔치·생일·세미나 등 다양한 초대장 디자인을 미리 보고 원하는 템플릿으로 바로 시작하세요.',
+  intro: '다양한 디자인을 둘러보고 원하는 초대장으로 시작할 수 있어요.',
+};
+
+type GallerySearchParams = Record<string, string | string[] | undefined>;
+
+function readPageFilters(params: GallerySearchParams) {
+  return readGalleryFilters(name => {
+    const value = params[name];
+    return Array.isArray(value) ? value[0] : value;
+  });
+}
+
+function readGalleryPage(params: GallerySearchParams) {
+  const { category, query } = readPageFilters(params);
+  const seoCategory: GalleryCategoryValue | undefined =
+    isGalleryCategoryValue(category) ? category : undefined;
+
+  const content =
+    (seoCategory && GALLERY_SEO_CONTENT[seoCategory]) ?? DEFAULT_GALLERY_CONTENT;
+
+  return {
+    category,
+    query,
+    seoCategory,
+    content,
+  };
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<GallerySearchParams>;
+}): Promise<Metadata> {
+  const { category, query, seoCategory, content } = readGalleryPage(
+    await searchParams
+  );
+  const pageMetadata = buildPageMetadata({
+    title: content.title,
+    socialTitle: `${content.title} | ${SERVICE_NAME}`,
+    description: content.description,
+    path: seoCategory ? `/gallery?category=${seoCategory}` : '/gallery',
+  });
+  const invalidCategory = category !== 'all' && !seoCategory;
+
+  return query || invalidCategory
+    ? { ...pageMetadata, robots: { index: false, follow: true } }
+    : pageMetadata;
+}
 
 const curtainStyle = {
   '--gallery-background': `url(${homeBackgroundImage.src})`,
@@ -31,38 +85,31 @@ export default async function GalleryPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const params = await searchParams;
-  const { category, query, largePrintOnly } = readGalleryFilters(name => {
-    const value = params[name];
-    return Array.isArray(value) ? value[0] : value;
-  });
-  const showTemplateIndex = category === 'all' && !query && !largePrintOnly;
+  const { category, query, seoCategory, content } = readGalleryPage(
+    await searchParams
+  );
+  const showTemplateIndex = !query && (category === 'all' || !!seoCategory);
 
   return (
     <DashboardShell>
       <div
         data-gallery-scroll
-        className="fixed inset-x-0 bottom-10 top-14 overflow-y-auto overflow-x-hidden px-5 pb-24 motion-safe:scroll-smooth md:px-10 md:pt-[20vh] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black/20 [&::-webkit-scrollbar-track]:bg-transparent"
+        className="fixed inset-x-0 bottom-10 top-14 overflow-y-auto overflow-x-hidden px-5 pb-24 motion-safe:scroll-smooth xl:px-10 xl:pt-[20vh] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black/20 [&::-webkit-scrollbar-track]:bg-transparent"
       >
-        <div className="relative z-30 mt-[18px] flex justify-start md:mt-0">
-          <GalleryTitleBox />
-        </div>
+        <GalleryTitleBox heading={content.heading} description={content.intro} />
 
-        <section className="sticky top-0 z-20 mt-2.5 flex justify-start pt-0.5 pb-1 md:top-[max(-154px,-20vh)] md:mt-6 md:py-0">
+        <section className="relative z-20 flex justify-start pb-1 xl:mt-6 xl:py-0 xl:sticky xl:top-[max(-154px,-20vh)]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 -inset-x-5 bg-[#fcfcfc]/[.97] md:-inset-x-10 md:-top-60 md:-bottom-6 md:bg-transparent md:bg-fixed md:bg-cover md:bg-center md:bg-no-repeat md:[background-image:var(--gallery-background)]"
+            className="pointer-events-none absolute inset-y-0 -inset-x-5 bg-[#fcfcfc]/[.97] xl:-inset-x-10 xl:-top-60 xl:-bottom-6 xl:bg-transparent xl:bg-fixed xl:bg-cover xl:bg-center xl:bg-no-repeat xl:[background-image:var(--gallery-background)]"
             style={curtainStyle}
           />
-          <div className="relative z-10 flex w-full flex-col gap-2 md:w-auto md:flex-row md:flex-wrap md:items-center md:gap-4">
+          <div className="relative z-10 flex w-full min-w-0 flex-col xl:flex-row xl:items-center xl:gap-4">
             <Suspense fallback={null}>
               <GalleryCategoryTabs />
             </Suspense>
             <Suspense fallback={null}>
               <GallerySearchBar />
-            </Suspense>
-            <Suspense fallback={null}>
-              <GalleryLargePrintFilter />
             </Suspense>
           </div>
         </section>
@@ -71,8 +118,10 @@ export default async function GalleryPage({
           <GalleryTemplateGrid />
         </Suspense>
 
-        {/* 기본 갤러리에 서버 렌더 상세 링크를 제공한다. */}
-        {showTemplateIndex && <GalleryTemplateIndex />}
+        {/* 전체 및 분류별 템플릿 이름과 상세 링크를 서버 렌더링한다. */}
+        {showTemplateIndex && (
+          <GalleryTemplateIndex category={seoCategory} />
+        )}
       </div>
     </DashboardShell>
   );

@@ -24,6 +24,7 @@ export function RsvpBlock({
   const formUrlError = Boolean(formUrl) && !validFormUrl;
   const formUrlErrorId = `rsvp-${id}-form-url-error`;
   const formUrlOkId = `rsvp-${id}-form-url-ok`;
+  const formUrlEmptyId = `rsvp-${id}-form-url-empty`;
   const setField = (key: FieldKey, value: string) =>
     updateBlock(id, { [key]: value });
 
@@ -52,7 +53,7 @@ export function RsvpBlock({
   return (
     <LeftEditorWrapper ariaLabel="참석 여부" className="gap-3">
       <NavigationBar>참석 여부 편집</NavigationBar>
-      <div className="flex w-full flex-col gap-4 py-2">
+      <div className="flex w-full min-w-0 flex-col gap-4 py-2">
         {fields.map(field => {
           const inputId = `rsvp-${id}-${field.key}`;
           const isFormUrl = field.key === 'formUrl';
@@ -60,7 +61,7 @@ export function RsvpBlock({
             <label
               key={field.key}
               htmlFor={inputId}
-              className="flex flex-col gap-1 text-sm text-text-primary"
+              className="flex w-full min-w-0 flex-col gap-1 text-sm text-text-primary"
             >
               {field.label}
               <input
@@ -73,6 +74,7 @@ export function RsvpBlock({
                     ? [
                         formUrlError ? formUrlErrorId : null,
                         validFormUrl ? formUrlOkId : null,
+                        !formUrl ? formUrlEmptyId : null,
                       ]
                         .filter(Boolean)
                         .join(' ') || undefined
@@ -83,7 +85,7 @@ export function RsvpBlock({
                   isFormUrl ? 'https://forms.gle/...' : '내용을 입력해주세요'
                 }
                 className={cn(
-                  'h-10 min-w-0 rounded-md border border-border-divider px-3 text-sm outline-none focus:border-primary',
+                  'h-10 w-full min-w-0 rounded-md border border-border-divider px-3 text-sm outline-none focus:border-primary',
                   isFormUrl &&
                     formUrlError &&
                     'border-red-500 focus:border-red-500'
@@ -93,8 +95,13 @@ export function RsvpBlock({
           );
         })}
         {!formUrl && (
-          <p className="text-xs text-text-secondary">
-            응답 링크를 입력하면 하객에게 참석 여부 블록이 표시됩니다.
+          <p
+            id={formUrlEmptyId}
+            className="rounded-md bg-amber-50 p-3 text-xs leading-relaxed text-amber-800"
+          >
+            아직 응답 링크가 없어 저장해도 하객 화면에는 참석 여부 블록이
+            표시되지 않습니다. Google 설문 응답 링크를 입력하면
+            표시됩니다.
           </p>
         )}
         {formUrlError && (

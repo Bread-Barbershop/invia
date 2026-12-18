@@ -115,7 +115,7 @@ export const createDreamBlurScene: OpeningSceneFactory = (context, options) => {
 
   return ({ time, bounds, rasterScale, poster, photo }) => {
     const crop = options.posterPhotoCrop;
-    const artwork = getPublicPhoto(poster, photo, crop);
+    const artwork = getPublicPhoto(poster, photo, crop, options.photoCrop);
     const image = artwork?.image ?? null;
     if (lensSource !== image) {
       lensSource = image;

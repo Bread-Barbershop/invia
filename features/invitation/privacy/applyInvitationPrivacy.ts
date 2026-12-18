@@ -2,6 +2,7 @@ import type {
   GuestBlock,
   GuestPayload,
 } from '@/app/guest/[id]/types/guestTypes';
+import { getCountdownEventDateTime } from '@/shared/utils/eventDateTime';
 import { formatPhoneNumber } from '@/shared/utils/phoneNumber';
 
 import { createBirthdateRedactor } from './redactLabeledBirthdates';
@@ -9,6 +10,7 @@ import {
   getActivePrivacyFields,
   hideCustomShareText,
   hideOpeningPosterArtwork,
+  redactOpeningCustomization,
   type InvitationPrivacyField,
 } from './settings';
 
@@ -289,7 +291,7 @@ export function applyInvitationPrivacy(
             const data = record(props);
             if (component === 'calendar') return [string(data.date)];
             if (component === 'countdown')
-              return [string(data.eventDateTime).slice(0, 10)];
+              return [getCountdownEventDateTime(data).slice(0, 10)];
             return [];
           }),
         ]
@@ -313,12 +315,21 @@ export function applyInvitationPrivacy(
     (hidePoster || hideCustomShareText(fields)) && effects?.openingMessage;
   const hideStampCrop =
     hideOpeningPosterArtwork(fields) && effects?.openingStampCrop;
+  const publicCustomization = redactOpeningCustomization(
+    effects?.openingCustomization,
+    fields
+  );
   const publicEffects =
-    effects && (hideOpeningMessage || hideStampCrop)
+    effects &&
+    (hideOpeningMessage ||
+      hideStampCrop ||
+      publicCustomization !== effects.openingCustomization)
       ? { ...effects }
       : undefined;
   if (publicEffects && hideOpeningMessage) delete publicEffects.openingMessage;
   if (publicEffects && hideStampCrop) delete publicEffects.openingStampCrop;
+  if (publicEffects && publicCustomization)
+    publicEffects.openingCustomization = publicCustomization;
   return {
     ...payload,
     ...(publicEffects && {

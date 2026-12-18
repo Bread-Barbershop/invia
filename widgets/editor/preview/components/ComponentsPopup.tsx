@@ -1,6 +1,7 @@
 'use client';
 import { autoUpdate } from '@floating-ui/dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import { X } from 'lucide-react';
 import {
   type RefObject,
   useCallback,
@@ -235,9 +236,25 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
               />
             ) : (
               <>
-                <p className="select-none px-4 pt-3 text-sm font-semibold text-text-primary">
-                  블록 추가
-                </p>
+                {/*
+                 * 패널이 편집 화면과 우측 액션(미리보기·저장)을 덮으므로, ESC·바깥 클릭을
+                 * 모르는 사용자도 바로 닫을 수 있게 헤더에 닫기 버튼을 둔다. (BUG-11)
+                 */}
+                <div className="flex items-center justify-between gap-2 pl-4 pr-2 pt-2">
+                  <p className="select-none text-sm font-semibold text-text-primary">
+                    블록 추가
+                  </p>
+                  <button
+                    type="button"
+                    aria-label="블록 추가 닫기"
+                    title="닫기 (Esc)"
+                    onClick={handleClose}
+                    disabled={isApplying}
+                    className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-700 disabled:opacity-50"
+                  >
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                </div>
                 <div>
                   <TabArea
                     active={active}

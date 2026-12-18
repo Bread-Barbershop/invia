@@ -16,6 +16,7 @@ import LoginModal from '@/features/session/components/LoginModal';
 import PrivacyNoticeModal from '@/features/session/components/PrivacyNoticeModal';
 import { useAuthGate } from '@/features/session/hooks/useAuthGate';
 import { DEFAULT_BACKGROUND_TEXTURE } from '@/shared/data/backgroundTextures';
+import { DEFAULT_INVITATION_SETTINGS } from '@/shared/data/defaultInvitationSettings';
 import { createInvitationTemplate } from '@/shared/data/invitationTemplates';
 import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog';
 import type { PersistedEditorBlock } from '@/shared/types/block';
@@ -33,6 +34,8 @@ export async function prepareTemplateEditorData(
   templateId: string
 ): Promise<SavedData> {
   const prepared = await createInvitationTemplate(templateId);
+  // 표지 문구는 저장 전 검토에서 사용자가 선택한 경우에만 본문과 맞춘다.
+  // 생성 시점 본문은 템플릿 기본값이라 여기서 맞추면 이후 사용자 입력과 다시 어긋난다.
   return {
     blocks: prepared.blocks as PersistedEditorBlock[],
     bulkData: {
@@ -41,14 +44,14 @@ export async function prepareTemplateEditorData(
       sectionStyle: prepared.sectionStyle,
       titleData: prepared.titleData,
       bodyData: prepared.bodyData,
-      isZoom: false,
+      ...DEFAULT_INVITATION_SETTINGS,
       scrollAnimation: prepared.scrollAnimation,
       ...(prepared.invitationEffects && {
         invitationEffects: prepared.invitationEffects,
       }),
     },
     mainPoster: JSON.stringify(prepared.posterJson),
-    bgm: { bgmInfo: null, bgmFile: null },
+    bgm: { bgmInfo: prepared.bgm, bgmFile: null },
     shareUrl: createDefaultShareUrlState(),
     imageFolderId: '',
     audioFolderId: '',

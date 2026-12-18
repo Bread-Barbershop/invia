@@ -8,7 +8,6 @@ import { useConfirm } from '@/shared/hooks/useConfirm';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 
 import DrivePermissionRequiredModal from './DrivePermissionRequiredModal';
-import HeaderSupportersButton from './HeaderSupportersButton';
 import LoginModal from './LoginModal';
 import PrivacyNoticeModal from './PrivacyNoticeModal';
 
@@ -100,19 +99,16 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
   };
 
   if (publicSession && publicSession.isLoggedIn === null) {
+    if (!publicSession.failed) return null;
+
     return (
-      <>
-        <HeaderSupportersButton className={HEADER_ACTION_CLASS} />
-        {publicSession.failed && (
-          <button
-            type="button"
-            onClick={() => void publicSession.checkSession()}
-            className={HEADER_ACTION_CLASS}
-          >
-            다시 시도
-          </button>
-        )}
-      </>
+      <button
+        type="button"
+        onClick={() => void publicSession.checkSession()}
+        className={HEADER_ACTION_CLASS}
+      >
+        다시 시도
+      </button>
     );
   }
 
@@ -128,7 +124,6 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
         >
           My Page
         </button>
-        <HeaderSupportersButton className={HEADER_ACTION_CLASS} />
         <button
           type="button"
           onClick={handleLogoutClick}
@@ -144,7 +139,6 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
 
   return (
     <>
-      <HeaderSupportersButton className={HEADER_ACTION_CLASS} />
       <button
         type="button"
         onClick={login}

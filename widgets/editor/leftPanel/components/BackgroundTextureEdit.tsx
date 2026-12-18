@@ -1,7 +1,6 @@
 'use client';
 
 import { animate, motion, useMotionValue, useTransform } from 'framer-motion';
-import { Check } from 'lucide-react';
 import { useEffect, useId } from 'react';
 import { useShallow } from 'zustand/shallow';
 
@@ -9,12 +8,20 @@ import { usePrefersReducedMotion } from '@/components/organisms/gallery/hooks/us
 import {
   BACKGROUND_TEXTURE_OPTIONS,
   backgroundTextureImage,
+  type BackgroundTextureSettings,
 } from '@/shared/data/backgroundTextures';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
-import { cn } from '@/shared/utils/cn';
 import { parseInvitationBackgroundColor } from '@/shared/utils/invitationBackgroundColor';
 
-export default function BackgroundTextureEdit() {
+import { StyleThumbnailCard } from './StyleThumbnailCard';
+
+export default function BackgroundTextureEdit({
+  colorOverride,
+  textureOverride,
+}: {
+  colorOverride?: string;
+  textureOverride?: BackgroundTextureSettings;
+} = {}) {
   const { backgroundColor, backgroundTexture, setBackgroundTexture } =
     useEditorStore(
       useShallow(state => ({
@@ -24,20 +31,22 @@ export default function BackgroundTextureEdit() {
       }))
     );
   const headingId = useId();
-  const color = parseInvitationBackgroundColor(backgroundColor);
+  const visibleColor = colorOverride ?? backgroundColor;
+  const visibleTexture = textureOverride ?? backgroundTexture;
+  const color = parseInvitationBackgroundColor(visibleColor);
   const swatchColor = color
     ? `rgb(${color.r}, ${color.g}, ${color.b})`
-    : backgroundColor;
+    : visibleColor;
   const selectedMaterial = BACKGROUND_TEXTURE_OPTIONS.find(
-    ({ id }) => id === backgroundTexture.material
+    ({ id }) => id === visibleTexture.material
   );
 
   return (
-    <section className="w-full space-y-2 border-t border-dashed border-border-divider pt-3">
-      <div className="flex justify-between gap-2">
-        <h3 id={headingId} className="text-sm font-semibold text-text-primary">
+    <section className="w-full" aria-label="배경 질감">
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <h4 id={headingId} className="text-sm font-semibold text-text-primary">
           질감
-        </h3>
+        </h4>
         <span className="text-xs text-text-secondary" aria-live="polite">
           {selectedMaterial?.label}
         </span>
@@ -47,57 +56,34 @@ export default function BackgroundTextureEdit() {
         aria-labelledby={headingId}
         className="grid grid-cols-4 gap-x-2 gap-y-2.5"
       >
-        {BACKGROUND_TEXTURE_OPTIONS.map(({ id, label, size }) => {
-          const selected = id === backgroundTexture.material;
-
-          return (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={selected}
-              className={cn(
-                'grid min-w-0 cursor-pointer gap-1 rounded-md text-center text-xs text-text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary',
-                selected && 'font-semibold'
-              )}
-              onClick={() =>
-                setBackgroundTexture({ ...backgroundTexture, material: id })
-              }
-            >
+        {BACKGROUND_TEXTURE_OPTIONS.map(({ id, label, size }) => (
+          <StyleThumbnailCard
+            key={id}
+            label={label}
+            pressed={id === visibleTexture.material}
+            thumbnailClassName="h-9"
+            thumbnailStyle={{ backgroundColor: swatchColor }}
+            labelClassName="px-0 text-xs leading-normal"
+            onClick={() =>
+              setBackgroundTexture({ ...backgroundTexture, material: id })
+            }
+          >
+            {id !== 'none' && (
               <span
-                aria-hidden="true"
-                className={cn(
-                  'relative block h-8 rounded-md border border-black/10 motion-safe:transition-[background-color,box-shadow] motion-safe:duration-300',
-                  selected && 'ring-2 ring-offset-1 ring-primary'
-                )}
-                style={{ backgroundColor: swatchColor }}
-              >
-                {id !== 'none' && (
-                  <span
-                    className="absolute inset-0 rounded-[inherit] opacity-[0.84]"
-                    style={{
-                      backgroundImage: backgroundTextureImage(id),
-                      backgroundPosition: '39% 48%',
-                      backgroundSize: `${size * 0.6}px`,
-                    }}
-                  />
-                )}
-                <span
-                  className={cn(
-                    'absolute right-0.5 bottom-0.5 grid size-4 place-items-center rounded-full bg-primary text-white motion-safe:transition-opacity motion-safe:duration-200',
-                    selected ? 'opacity-100' : 'opacity-0'
-                  )}
-                >
-                  <Check size={11} strokeWidth={3} />
-                </span>
-              </span>
-              <span>{label}</span>
-            </button>
-          );
-        })}
+                className="absolute inset-0 rounded-[inherit] opacity-[0.84]"
+                style={{
+                  backgroundImage: backgroundTextureImage(id),
+                  backgroundPosition: '39% 48%',
+                  backgroundSize: `${size * 0.6}px`,
+                }}
+              />
+            )}
+          </StyleThumbnailCard>
+        ))}
       </div>
-      {backgroundTexture.material !== 'none' && (
+      {visibleTexture.material !== 'none' && (
         <TextureStrengthSlider
-          strength={backgroundTexture.strength}
+          strength={visibleTexture.strength}
           onChange={strength =>
             setBackgroundTexture({ ...backgroundTexture, strength })
           }
@@ -132,7 +118,7 @@ function TextureStrengthSlider({
   }, [displayed, reducedMotion, strength]);
 
   return (
-    <div className="grid grid-cols-[auto_1fr_4ch] items-center gap-2 text-xs text-text-secondary">
+    <div className="mt-3.5 grid grid-cols-[auto_1fr_40px] items-center gap-2.5 text-xs text-text-secondary">
       <label htmlFor={rangeId}>질감 강도</label>
       <div className="relative grid h-5 min-w-0 items-center">
         <input

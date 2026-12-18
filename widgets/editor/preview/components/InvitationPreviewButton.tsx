@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import { useEditorBgmPlayer } from '@/components/organisms/bgm/context/EditorBgmPlayerContext';
 import InvitationPreviewModal from '@/features/invitation/preview/InvitationPreviewModal';
 import {
@@ -32,6 +33,7 @@ export default function InvitationPreviewButton() {
     'closed' | 'preparing' | 'error' | PreviewSnapshot
   >('closed');
   const frameRef = useRef<number | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const resourceRef = useRef<ReturnType<typeof createPreviewSnapshot> | null>(
     null
   );
@@ -60,14 +62,19 @@ export default function InvitationPreviewButton() {
         try {
           const poster = exportCanvasPreview();
           if (!poster) throw new Error('Poster is not ready');
-          const opening = useEditorStore.getState().invitationEffects?.opening;
-          const openingPoster = isAdvancedOpening(opening)
-            ? exportIntersectedJSON()
-            : undefined;
+          let posterDesign: ReturnType<typeof exportIntersectedJSON>;
+          try {
+            const opening =
+              useEditorStore.getState().invitationEffects?.opening;
+            if (isAdvancedOpening(opening))
+              posterDesign = exportIntersectedJSON();
+          } catch {
+            // 표지 요소를 읽지 못해도 이미지와 본문은 미리 볼 수 있다.
+          }
           const resource = createPreviewSnapshot(
             poster.dataUrl,
-            openingPoster?.objects,
-            openingPoster?.openingTemplateType
+            posterDesign?.objects,
+            posterDesign?.openingTemplateType
           );
           resourceRef.current = resource;
           if (bgmPlayer.isPlaying) bgmPlayer.togglePlay();
@@ -94,6 +101,7 @@ export default function InvitationPreviewButton() {
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         disabled={!canvas}
         aria-haspopup="dialog"
@@ -106,6 +114,10 @@ export default function InvitationPreviewButton() {
       >
         미리보기
       </button>
+      <EditorHelpCallout
+        calloutId="preview-button"
+        targetRef={triggerRef}
+      />
       {preview !== 'closed' && (
         <InvitationPreviewModal
           snapshot={typeof preview === 'object' ? preview : null}

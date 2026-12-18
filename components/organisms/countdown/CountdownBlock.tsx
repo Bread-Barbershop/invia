@@ -16,36 +16,63 @@ export function CountdownBlock({
   id: string;
 }) {
   const updateBlock = useEditorStore(state => state.updateBlock);
-  const { title, onDayMessage, afterMessage } = blockInfo.props;
+  const {
+    title,
+    onDayMessage,
+    afterMessage,
+    eventDateTime,
+    eventDateTimeDraft,
+  } = blockInfo.props;
+
   const fields = [
     { name: 'title', label: '제목', value: title, max: 40 },
-    { name: 'onDayMessage', label: '행사 당일 문구', value: onDayMessage, max: 100 },
-    { name: 'afterMessage', label: '행사 종료 후 문구', value: afterMessage, max: 100 },
+    {
+      name: 'onDayMessage',
+      label: '행사 당일 문구',
+      value: onDayMessage,
+      max: 100,
+    },
+    {
+      name: 'afterMessage',
+      label: '행사 종료 후 문구',
+      value: afterMessage,
+      max: 100,
+    },
   ] as const;
 
   return (
     <LeftEditorWrapper ariaLabel="D-Day" className="gap-3">
       <NavigationBar>D-Day 편집</NavigationBar>
-      <div className="flex w-full flex-col gap-4 py-2">
+      <div className="flex w-full min-w-0 flex-col gap-4 py-2">
         <CountdownDateTimeFields
           key={id}
-          value={blockInfo.props.eventDateTime}
-          draft={blockInfo.props.eventDateTimeDraft}
+          value={eventDateTime}
+          draft={eventDateTimeDraft}
           onChange={props => updateBlock<'countdown'>(id, props)}
         />
         {fields.map(field => (
-          <div className="flex flex-col gap-1" key={field.name}>
-            <label htmlFor={`countdown-${field.name}-${id}`} className="text-sm text-text-primary">{field.label}</label>
+          <div className="flex w-full min-w-0 flex-col gap-1" key={field.name}>
+            <label
+              htmlFor={`countdown-${field.name}-${id}`}
+              className="text-sm text-text-primary"
+            >
+              {field.label}
+            </label>
             <input
               id={`countdown-${field.name}-${id}`}
               value={field.value}
               maxLength={field.max}
-              onChange={event => updateBlock(id, { [field.name]: event.currentTarget.value })}
-              className="h-10 w-full rounded-md border border-border-divider px-3 text-sm text-text-primary outline-none focus:border-primary"
+              onChange={event =>
+                updateBlock(id, { [field.name]: event.currentTarget.value })
+              }
+              className="h-10 w-full min-w-0 rounded-md border border-border-divider px-3 text-sm text-text-primary outline-none focus:border-primary"
             />
           </div>
         ))}
-        <p className="text-xs text-text-secondary">설정한 날짜를 기준으로 날짜 이전에는 카운트다운, 행사 당일에는 축하 문구, 다음 날부터는 감사 문구를 표시합니다.</p>
+        <p className="text-xs text-text-secondary">
+          설정한 날짜를 기준으로 날짜 이전에는 카운트다운, 행사 당일에는 축하
+          문구, 다음 날부터는 감사 문구를 표시합니다.
+        </p>
       </div>
     </LeftEditorWrapper>
   );

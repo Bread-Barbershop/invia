@@ -1,11 +1,13 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import { InvitationBackgroundTexture } from '@/components/molecules/invitation-background-texture/InvitationBackgroundTexture';
 import { AmbientParticles } from '@/components/organisms/visualEffects/ParticleLayer';
 import { GuestSurfaceProvider } from '@/components/organisms/wrapper/GuestSurfaceContext';
 import { hideCustomShareText } from '@/features/invitation/privacy/settings';
+import { ReadingModeToggle } from '@/features/invitation/reading/InvitationReadingMode';
+import { useReadingMode } from '@/features/invitation/reading/useReadingMode';
 import InviaLogo from '@/shared/assets/logo/invia-logo.svg';
 import { DriveImageResolveModeProvider } from '@/shared/hooks/useDriveImageResolveMode';
 import { cn } from '@/shared/utils/cn';
@@ -27,6 +29,7 @@ import GuestRenderer from './GuestRenderer';
 import type { NormalizedGuestPayload } from '../validation/parseGuestPayload';
 
 type GuestInvitationViewMode = 'guest' | 'dashboard-preview';
+const ZOOM_GESTURE_EVENTS = ['gesturestart', 'gesturechange', 'gestureend'];
 
 type GuestInvitationViewProps = {
   onMainPosterReady?: () => void;
@@ -51,6 +54,31 @@ function GuestInvitationView({
   fitPosterToViewport,
   openingDesign,
 }: GuestInvitationViewProps) {
+  const allowLargeText = payload.bulkData.allowLargeText !== false;
+  // 공유 화면은 서버가 해시한 초대장 범위로 큰 글씨 선택을 기억한다.
+  // 범위가 없는 대시보드·초안 미리보기는 기억하지 않는다.
+  const { largeText, toggleReadingMode, bodyRef } = useReadingMode(
+    allowLargeText,
+    checklistStorageScope
+  );
+  const rootRef = useRef<HTMLElement>(null);
+  const preventZoom = payload.bulkData.isZoom;
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !preventZoom) return;
+
+    const target = mode === 'guest' ? root.ownerDocument : root;
+    const preventGesture = (event: Event) => event.preventDefault();
+    ZOOM_GESTURE_EVENTS.forEach(type => {
+      target.addEventListener(type, preventGesture, { passive: false });
+    });
+    return () => {
+      ZOOM_GESTURE_EVENTS.forEach(type => {
+        target.removeEventListener(type, preventGesture);
+      });
+    };
+  }, [mode, preventZoom]);
+
   const bulkData = useMemo(
     () =>
       effectiveStylePreset(payload.bulkData, payload.bulkData.stylePresetId),
@@ -65,14 +93,13 @@ function GuestInvitationView({
     mode === 'dashboard-preview' ? 'dashboard-preview' : 'public';
   const containerClassName =
     mode === 'guest'
-      ? 'relative isolate mx-auto w-full min-w-[375px] max-w-[430px] shadow-sm'
+      ? 'relative isolate mx-auto w-full min-w-0 max-w-[430px] shadow-sm'
       : 'relative isolate mx-auto w-full max-w-[430px] shadow-sm';
   const invitationTitle = hideCustomShareText(
     new Set(payload.activePrivacyFields)
   )
     ? undefined
     : titleFromSavedInvitation(payload);
-
   const effects = resolveInvitationEffects(
     bulkData.invitationEffects,
     payload.blocks
@@ -93,7 +120,13 @@ function GuestInvitationView({
       mode={imageResolveMode}
     >
       <Root
-        className={rootClassName}
+        ref={(node: HTMLElement | null) => {
+          rootRef.current = node;
+        }}
+        className={cn(
+          rootClassName,
+          preventZoom && '[touch-action:pan-x_pan-y]'
+        )}
         data-invitation-document={mode === 'guest' ? '' : undefined}
       >
         <div id="preview-container" className={containerClassName}>
@@ -107,6 +140,14 @@ function GuestInvitationView({
               mode={mode}
               previewFolderId={previewFolderId}
               localAudioSrc={localAudioSrc}
+              readingToggle={
+                allowLargeText && (
+                  <ReadingModeToggle
+                    large={largeText}
+                    onToggle={toggleReadingMode}
+                  />
+                )
+              }
             />
           </div>
           {payload.activePrivacyFields?.includes('poster') ? (
@@ -127,10 +168,14 @@ function GuestInvitationView({
               <GuestRenderer
                 blocks={payload.blocks}
                 bulkData={bulkData}
+                readingBodyRef={bodyRef}
                 renderHints={payload.renderHints}
-                activePrivacyFields={payload.activePrivacyFields}
                 checklistStorageScope={checklistStorageScope}
-                openingPoster={openingPoster}
+                {...(payload.activePrivacyFields && {
+                  activePrivacyFields: payload.activePrivacyFields,
+                })}
+                {...(openingPoster && { openingPoster })}
+                {...(largeText && { largeText })}
                 {...(showScreenEffects === false && {
                   showVisualEffects: false,
                 })}

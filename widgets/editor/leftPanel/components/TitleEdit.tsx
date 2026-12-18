@@ -7,16 +7,21 @@ import { TextEditorPreview } from '@/components/molecules/preview-text-editor';
 import type { BulkColorPickerId } from '@/components/molecules/preview-text-editor/types';
 import { TITLE_BULK_DATA } from '@/shared/data/sample/bulkData';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import type { BulkData } from '@/shared/types/block';
 import { toStyle } from '@/shared/utils/toStyle';
 
 type TitleEditProps = {
   activeColorPickerId: BulkColorPickerId | null;
   onActiveColorPickerChange: (id: BulkColorPickerId | null) => void;
+  presetValue?: BulkData;
+  backgroundOverride?: string;
 };
 
 function TitleEdit({
   activeColorPickerId,
   onActiveColorPickerChange,
+  presetValue,
+  backgroundOverride,
 }: TitleEditProps) {
   const { titleData, setTitleData } = useEditorStore(
     useShallow(state => ({
@@ -24,13 +29,15 @@ function TitleEdit({
       setTitleData: state.setTitleData,
     }))
   );
-  const bulkTitleData = titleData.isDefault
-    ? {
-        ...TITLE_BULK_DATA,
-        color: titleData.color,
-        colorMode: titleData.colorMode,
-      }
-    : titleData;
+  const bulkTitleData =
+    presetValue ??
+    (titleData.isDefault
+      ? {
+          ...TITLE_BULK_DATA,
+          color: titleData.color,
+          colorMode: titleData.colorMode,
+        }
+      : titleData);
   const handleTitleChange = (next: typeof bulkTitleData) => {
     if (
       next.font === bulkTitleData.font &&
@@ -54,6 +61,7 @@ function TitleEdit({
           colorPickerId="title"
           activeColorPickerId={activeColorPickerId}
           onActiveColorPickerChange={onActiveColorPickerChange}
+          backgroundOverride={backgroundOverride}
         >
           <div
             className={`w-full h-full flex flex-col gap-1  ${
@@ -63,7 +71,7 @@ function TitleEdit({
             }`}
           >
             <p
-              className="sub-title text-center wrap-break-word"
+              className="sub-title text-center wrap-break-word tracking-[0.06em]"
               style={toStyle(bulkTitleData, true, true)}
             >
               ENG TITLE

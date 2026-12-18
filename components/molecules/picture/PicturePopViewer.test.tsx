@@ -119,9 +119,28 @@ describe('PicturePopViewer (오버레이 이미지 뷰어 캐러셀 및 스와�
     );
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByLabelText('팝업 이미지 1')).toBeInTheDocument();
-    expect(screen.getByLabelText('팝업 이미지 2')).toBeInTheDocument();
-    expect(screen.getByLabelText('팝업 이미지 3')).toBeInTheDocument();
+    expect(screen.getByLabelText('갤러리 사진 1 / 3')).toBeInTheDocument();
+    expect(screen.getByLabelText('갤러리 사진 2 / 3')).toBeInTheDocument();
+    expect(screen.getByLabelText('갤러리 사진 3 / 3')).toBeInTheDocument();
+  });
+
+  it('사진을 넘기면 현재 위치를 화면 읽기 프로그램에도 알린다', () => {
+    render(
+      <PicturePopViewer
+        isOpen={true}
+        images={mockImages}
+        startIndex={0}
+        ratio="1:1"
+        onClose={mockOnClose}
+      />
+    );
+
+    const status = screen.getByRole('status');
+    expect(status).toHaveAttribute('aria-live', 'polite');
+    expect(status).toHaveTextContent('총 3장 중 1번째 사진');
+
+    fireEvent.click(screen.getByRole('button', { name: '다음 사진' }));
+    expect(screen.getByRole('status')).toHaveTextContent('총 3장 중 2번째 사진');
   });
 
   it('이미지가 2장 이상일 때 이전/다음 (< >) 버튼과 페이지 번호가 노출된다', () => {
@@ -164,7 +183,7 @@ describe('PicturePopViewer (오버레이 이미지 뷰어 캐러셀 및 스와�
     expect(mockScrollNext).toHaveBeenCalledTimes(1);
   });
 
-  it('닫기 버튼 클릭 시 onClose가 호출된다', () => {
+  it('닫기 텍스트는 기본적으로 숨기고 키보드용 버튼 클릭 시 onClose를 호출한다', () => {
     render(
       <PicturePopViewer
         isOpen={true}
@@ -176,6 +195,10 @@ describe('PicturePopViewer (오버레이 이미지 뷰어 캐러셀 및 스와�
     );
 
     const closeButton = screen.getByRole('button', { name: '닫기' });
+    expect(screen.getByRole('dialog')).toHaveFocus();
+    expect(closeButton).toHaveClass('sr-only', 'focus-visible:not-sr-only');
+    expect(closeButton).toHaveTextContent('닫기');
+    expect(closeButton.querySelector('svg')).not.toBeInTheDocument();
     fireEvent.click(closeButton);
     expect(mockOnClose).toHaveBeenCalledTimes(1);
   });
@@ -360,16 +383,48 @@ describe('PicturePopViewer (오버레이 이미지 뷰어 캐러셀 및 스와�
         onClose={mockOnClose}
       />
     );
+    const dialog = screen.getByRole('dialog');
     const closeButton = screen.getByRole('button', { name: '닫기' });
     const nextButton = screen.getByRole('button', { name: '다음 사진' });
-    expect(closeButton).toHaveFocus();
+    expect(dialog).toHaveFocus();
 
+    fireEvent.keyDown(window, { key: 'Tab' });
+    expect(closeButton).toHaveFocus();
     fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
     expect(nextButton).toHaveFocus();
     fireEvent.keyDown(window, { key: 'Tab' });
     expect(closeButton).toHaveFocus();
 
     unmount();
+    expect(opener).toHaveFocus();
+    opener.remove();
+  });
+
+  it('열린 상태에서 isOpen이 false가 되면 이전 요소로 포커스가 돌아온다', () => {
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    opener.focus();
+
+    const { rerender } = render(
+      <PicturePopViewer
+        isOpen={true}
+        images={mockImages}
+        startIndex={0}
+        ratio="1:1"
+        onClose={mockOnClose}
+      />
+    );
+
+    rerender(
+      <PicturePopViewer
+        isOpen={false}
+        images={mockImages}
+        startIndex={0}
+        ratio="1:1"
+        onClose={mockOnClose}
+      />
+    );
+
     expect(opener).toHaveFocus();
     opener.remove();
   });
@@ -387,5 +442,21 @@ describe('PicturePopViewer (오버레이 이미지 뷰어 캐러셀 및 스와�
 
     expect(screen.queryByRole('button', { name: '이전 사진' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '다음 사진' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '닫기' })).toBeInTheDocument();
+  });
+
+  it('이미지가 1장이어도 Escape 키로 뷰어를 닫을 수 있다', () => {
+    render(
+      <PicturePopViewer
+        isOpen={true}
+        images={['https://example.com/single.jpg']}
+        startIndex={0}
+        ratio="1:1"
+        onClose={mockOnClose}
+      />
+    );
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(mockOnClose).toHaveBeenCalledTimes(1);
   });
 });

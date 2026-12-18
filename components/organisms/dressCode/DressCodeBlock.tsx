@@ -1,7 +1,7 @@
 'use client';
 
 import { X } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import SmallColorPicker from '@/components/molecules/color-picker/SmallColorPicker';
 import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationBar';
@@ -27,6 +27,7 @@ export function DressCodeBlock({
 }) {
   const updateBlock = useEditorStore(state => state.updateBlock);
   const [editingColor, setEditingColor] = useState<number | null>(null);
+  const colorButton = useRef<HTMLButtonElement>(null);
   const { title } = blockInfo.props;
   const colors = normalizeDressCodeColors(blockInfo.props.colors);
   const guidelines = normalizeDressCodeGuidelines(blockInfo.props.guidelines);
@@ -45,23 +46,24 @@ export function DressCodeBlock({
   return (
     <LeftEditorWrapper ariaLabel="드레스 코드" className="gap-3">
       <NavigationBar>드레스 코드 편집</NavigationBar>
-      <div className="flex w-full flex-col gap-4 py-2">
-        <div className="flex flex-col gap-1">
+      <div className="flex w-full min-w-0 flex-col gap-4 py-2">
+        <div className="flex w-full min-w-0 flex-col gap-1">
           <label htmlFor={`dress-title-${id}`} className="text-sm text-text-primary">제목</label>
           <input
             id={`dress-title-${id}`}
             value={title ?? ''}
             maxLength={40}
             onChange={event => updateBlock(id, { title: event.target.value })}
-            className="h-9 rounded-md border border-border-divider px-3 text-sm outline-none focus:border-primary"
+            className="h-9 w-full min-w-0 rounded-md border border-border-divider px-3 text-sm outline-none focus:border-primary"
           />
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex w-full min-w-0 flex-col gap-2">
           <p className="text-sm font-semibold text-text-primary">추천 컬러</p>
           <div className="flex flex-wrap items-center gap-2">
             {colors.map((color, index) => (
               <div key={index} className="relative">
                 <button
+                  ref={editingColor === index ? colorButton : undefined}
                   type="button"
                   aria-label={`컬러 ${index + 1} 수정`}
                   aria-pressed={editingColor === index}
@@ -95,23 +97,24 @@ export function DressCodeBlock({
           {editingColor !== null && colors[editingColor] && (
             <SmallColorPicker
               title="추천 컬러 수정"
+              triggerRef={colorButton}
               value={colors[editingColor]}
               onChange={({ hex }) => changeColor(editingColor, hex)}
               onClose={() => setEditingColor(null)}
             />
           )}
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex w-full min-w-0 flex-col gap-2">
           <p className="text-sm font-semibold text-text-primary">매너 및 안내</p>
           {guidelines.map((guideline, index) => (
-            <div key={index} className="flex items-start gap-2">
+            <div key={index} className="flex w-full min-w-0 items-start gap-2">
               <textarea
                 aria-label={`안내 ${index + 1}`}
                 value={guideline}
                 maxLength={140}
                 rows={2}
                 onChange={event => changeGuideline(index, event.target.value)}
-                className="min-w-0 flex-1 resize-y rounded-md border border-border-divider p-2 text-sm outline-none focus:border-primary"
+                className="w-full min-w-0 flex-1 resize-y rounded-md border border-border-divider p-2 text-sm outline-none focus:border-primary"
               />
               <button
                 type="button"
@@ -128,7 +131,7 @@ export function DressCodeBlock({
               <button
                 type="button"
                 onClick={() => updateBlock(id, { guidelines: [...guidelines, ''] })}
-                className="h-9 rounded-md border border-border-divider text-sm text-text-primary hover:bg-[#FAFAFB]"
+                className="h-9 w-full rounded-md border border-border-divider text-sm text-text-primary hover:bg-[#FAFAFB]"
               >
                 + 안내 문구 추가
               </button>

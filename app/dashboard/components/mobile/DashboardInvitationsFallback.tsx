@@ -2,9 +2,7 @@
 
 import DashboardCarouselSkeleton from '../carousel/DashboardCarouselSkeleton';
 
-import {
-  DashboardMobileSkeleton,
-} from './DashboardMobileInvitationsPanel';
+import { DashboardMobileSkeleton } from './DashboardMobileInvitationsPanel';
 import { useDashboardDesktopLayout } from './useDashboardDesktopLayout';
 
 /**
@@ -16,7 +14,7 @@ function DashboardInvitationsFallback() {
 
   if (isDesktopLayout) {
     return (
-      <div className="hidden w-full min-[1340px]:block">
+      <div className="hidden min-[1340px]:contents">
         <DashboardCarouselSkeleton />
       </div>
     );

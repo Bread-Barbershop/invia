@@ -5,13 +5,19 @@ import { resolveScrollAnimation } from '@/components/molecules/scroll-fade-in/an
 import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
 import { normalizeInvitationPrivacy } from '@/features/invitation/privacy/settings';
 import { collectFontFamilies } from '@/features/invitation/save/createGuestRenderHints';
+import { DEFAULT_INVITATION_SETTINGS } from '@/shared/data/defaultInvitationSettings';
 import { resolveSectionStyle } from '@/shared/data/sectionStyles';
 import { resolveStylePresetId } from '@/shared/data/stylePresets';
 import { preloadFontFamilyWeights } from '@/shared/fonts/fontLoader';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { extractFileGroups } from '@/shared/utils/extractFileGroups';
 import { getFileKey } from '@/shared/utils/fileUtils';
+import {
+  DEFAULT_INVITATION_BGM,
+  normalizeEditorInvitationBgm,
+} from '@/shared/utils/invitationBgm';
 import { normalizeInvitationEffects } from '@/shared/utils/invitationEffects';
+import { withoutLegacyInvitationSettingsBlocks } from '@/shared/utils/invitationSettingsBlocks';
 import { hydrateShareUrlState } from '@/shared/utils/shareUrlDefaults';
 
 import { SavedData } from '../types/savedata';
@@ -61,6 +67,7 @@ export const useInitData = ({
     setSectionStyle,
     setStylePresetId,
     setIsZoom,
+    setAllowLargeText,
     setInvitationPrivacy,
     setScrollAnimation,
     setInvitationEffects,
@@ -84,6 +91,7 @@ export const useInitData = ({
       setSectionStyle: state.setSectionStyle,
       setStylePresetId: state.setStylePresetId,
       setIsZoom: state.setIsZoom,
+      setAllowLargeText: state.setAllowLargeText,
       setInvitationPrivacy: state.setInvitationPrivacy,
       setScrollAnimation: state.setScrollAnimation,
       setInvitationEffects: state.setInvitationEffects,
@@ -105,9 +113,10 @@ export const useInitData = ({
     clearCleanUpFiles();
 
     if (blocks) {
-      setBlock(blocks);
+      const contentBlocks = withoutLegacyInvitationSettingsBlocks(blocks);
+      setBlock(contentBlocks);
 
-      const imageMap = extractFileGroups(blocks, invitationImage ?? []);
+      const imageMap = extractFileGroups(contentBlocks, invitationImage ?? []);
       if (imageMap) {
         for (const [imageId, value] of imageMap.entries()) {
           // value.file이 단일 File인 경우도 배열로 통일하여 에러 방지
@@ -180,42 +189,52 @@ export const useInitData = ({
   const initBgmStore = useCallback(() => {
     resetBgm();
 
-    if (bgm) {
-      if (bgm.bgmFile) {
-        setUserFile(
-          bgm.bgmFile,
-          bgm.bgmInfo?.userBgmTitle || '',
-          bgm.bgmInfo?.userBgmDuration || ''
-        );
-      }
-      setIsLoop(bgm.bgmInfo?.isLoop || false);
-      setSelectedBgmId(bgm.bgmInfo?.selectedBgmId || null);
-      if (typeof bgm.bgmInfo?.volume === 'number') {
-        setVolume(bgm.bgmInfo.volume);
-      }
+    const bgmInfo =
+      normalizeEditorInvitationBgm(bgm?.bgmInfo ?? undefined, blocks) ??
+      DEFAULT_INVITATION_BGM;
+    if (bgm?.bgmFile) {
+      setUserFile(
+        bgm.bgmFile,
+        bgmInfo.userBgmTitle || bgm.bgmFile.name,
+        bgmInfo.userBgmDuration || ''
+      );
     }
-  }, [bgm, resetBgm, setUserFile, setIsLoop, setSelectedBgmId, setVolume]);
+    setIsLoop(bgmInfo.isLoop);
+    setSelectedBgmId(bgmInfo.selectedBgmId);
+    setVolume(bgmInfo.volume);
+  }, [bgm, blocks, resetBgm, setUserFile, setIsLoop, setSelectedBgmId, setVolume]);
 
   const initBulkData = useCallback(() => {
     setStylePresetId(resolveStylePresetId(bulkData?.stylePresetId));
     setBackgroundTexture(bulkData?.backgroundTexture);
-    setInvitationPrivacy(normalizeInvitationPrivacy(bulkData?.invitationPrivacy));
-    setInvitationEffects(normalizeInvitationEffects(bulkData?.invitationEffects));
+    setIsZoom(
+      bulkData ? bulkData.isZoom === true : DEFAULT_INVITATION_SETTINGS.isZoom
+    );
+    setAllowLargeText(bulkData?.allowLargeText !== false);
+    setInvitationPrivacy(
+      bulkData
+        ? normalizeInvitationPrivacy(bulkData.invitationPrivacy)
+        : DEFAULT_INVITATION_SETTINGS.invitationPrivacy
+    );
+    setInvitationEffects(
+      normalizeInvitationEffects(bulkData?.invitationEffects, blocks)
+    );
     if (bulkData) {
       setBodyData(bulkData.bodyData);
       setTitleData(bulkData.titleData);
       setBackgroundColor(bulkData.backgroundColor);
       setSectionStyle(resolveSectionStyle(bulkData.sectionStyle));
-      setIsZoom(bulkData.isZoom);
       setScrollAnimation(resolveScrollAnimation(bulkData.scrollAnimation));
     }
   }, [
+    blocks,
     bulkData,
     setBodyData,
     setTitleData,
     setBackgroundColor,
     setBackgroundTexture,
     setIsZoom,
+    setAllowLargeText,
     setInvitationPrivacy,
     setScrollAnimation,
     setInvitationEffects,

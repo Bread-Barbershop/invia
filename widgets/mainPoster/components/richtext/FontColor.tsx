@@ -197,7 +197,8 @@ function FontColor() {
         id={popoverId}
         ref={popoverRef}
         popover="auto"
-        className="z-9999 border-none p-0 m-0 fixed bg-transparent overflow-visible"
+        inert={!openFontColor}
+        className="dropdown-popover z-9999 border-none p-0 m-0 fixed bg-transparent overflow-visible"
         style={{
           top: `${popoverPos.top}px`,
           left: `${popoverPos.left}px`,

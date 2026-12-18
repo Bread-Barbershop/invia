@@ -8,6 +8,7 @@ jest.mock('@/shared/utils/indexnow', () => ({
 }));
 
 import { submitIndexNow } from '@/shared/utils/indexnow';
+import { GALLERY_CATEGORIES } from '@/app/gallery/components/galleryCategories';
 
 import { POST } from './route';
 
@@ -75,6 +76,17 @@ describe('/api/indexnow', () => {
     expect(response.status).toBe(200);
     const [urls] = jest.mocked(submitIndexNow).mock.calls[0];
     expect(urls).toContain('https://invia.co.kr/');
+    expect(urls).not.toContain('https://invia.co.kr/wedding');
+    expect(urls).toContain(
+      'https://invia.co.kr/gallery?category=wedding'
+    );
+    GALLERY_CATEGORIES.filter(category => category.value !== 'all').forEach(
+      category => {
+        expect(urls).toContain(
+          `https://invia.co.kr/gallery?category=${category.value}`
+        );
+      }
+    );
     expect(urls).toContain('https://invia.co.kr/showcase/showcase-0');
   });
 

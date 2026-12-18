@@ -5,7 +5,11 @@ import { normalizeGuestBlock } from '@/app/guest/[id]/validation/normalizeGuestB
 import { parseGuestPayload } from '@/app/guest/[id]/validation/parseGuestPayload';
 import { showcaseItems } from '@/app/(home)/components/showcaseItems';
 import { buildShowcaseInvitation } from '../buildShowcaseInvitation';
-import { SHOWCASE_INVITATIONS } from '../showcaseInvitations';
+import { buildShowcaseBgmData } from '../showcaseBgm';
+import {
+  getShowcaseInvitation,
+  SHOWCASE_INVITATIONS,
+} from '../showcaseInvitations';
 import { SHOWCASE_ORIGINAL_TEMPLATES } from '../showcaseOriginalTemplates';
 import { resolveSectionStyle } from '../sectionStyles';
 
@@ -126,27 +130,45 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     expect(INVITATION_TEMPLATES.map(item => item.id)).toEqual(
       SHOWCASE_INVITATIONS.map(item => item.id)
     );
+    expect(getInvitationTemplates('all')).toHaveLength(75);
     expect(getInvitationTemplates('wedding')).toHaveLength(17);
-    expect(getInvitationTemplates('seminar')).toHaveLength(13);
-    expect(getInvitationTemplates('birthday')).toHaveLength(14);
-    expect(getInvitationTemplates('firstBirthday')).toHaveLength(11);
-    expect(getInvitationTemplates('bridalShower')).toHaveLength(4);
-    expect(getInvitationTemplates('homeParty')).toHaveLength(3);
-    expect(getInvitationTemplates('exhibition')).toHaveLength(4);
+    expect(getInvitationTemplates('seminar')).toHaveLength(15);
+    expect(getInvitationTemplates('birthday')).toHaveLength(13);
+    expect(getInvitationTemplates('firstBirthday')).toHaveLength(12);
+    expect(getInvitationTemplates('bridalShower')).toHaveLength(6);
+    expect(getInvitationTemplates('homeParty')).toHaveLength(4);
+    expect(getInvitationTemplates('exhibition')).toHaveLength(5);
     expect(getInvitationTemplates('yearEnd')).toHaveLength(3);
     expect(new Set(SHOWCASE_INVITATIONS.map(item => item.id)).size).toBe(
       SHOWCASE_INVITATIONS.length
     );
+    const originalTemplateUrls = Object.values(SHOWCASE_ORIGINAL_TEMPLATES).map(
+      template => template.jsonUrl
+    );
+    expect(new Set(originalTemplateUrls).size).toBe(originalTemplateUrls.length);
+    expect(SHOWCASE_ORIGINAL_TEMPLATES['showcase-72']?.jsonUrl).toBe(
+      '/templates/json/exhibition_05.v1.json'
+    );
     expect(getInvitationTemplates('homeParty').map(item => item.id)).toEqual([
+      'showcase-69',
       'showcase-52',
       'showcase-53',
       'showcase-54',
+    ]);
+    expect(getInvitationTemplates('bridalShower').map(item => item.id)).toEqual([
+      'showcase-70',
+      'showcase-45',
+      'showcase-46',
+      'showcase-47',
+      'showcase-50',
+      'showcase-77',
     ]);
     expect(getInvitationTemplates('exhibition').map(item => item.id)).toEqual([
       'showcase-67',
       'showcase-55',
       'showcase-56',
       'showcase-57',
+      'showcase-72',
     ]);
     expect(getInvitationTemplates('yearEnd').map(item => item.id)).toEqual([
       'showcase-60',
@@ -155,6 +177,9 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     ]);
     expect(Object.keys(SHOWCASE_ORIGINAL_TEMPLATES)).toEqual(
       SHOWCASE_INVITATIONS.map(item => item.id)
+    );
+    expect(SHOWCASE_ORIGINAL_TEMPLATES['showcase-74']?.jsonUrl).toBe(
+      '/templates/json/seminar_15.v1.json'
     );
 
     for (const template of INVITATION_TEMPLATES) {
@@ -175,20 +200,34 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     }
   });
 
-  it.each(getInvitationTemplates('all', true))(
-    '$name의 큰 글씨 크기가 실제 포스터와 적용된 본문에 반영된다',
-    async template => {
-      const applied = await createInvitationTemplate(template.id);
-      expect(applied.titleData.fontSize).toBe('32px');
-      expect(applied.bodyData.fontSize).toBe('24px');
-      const text = (
-        applied.posterJson.objects as { type: string; fontSize?: number }[]
-      ).filter(object => object.type === 'Textbox');
-      expect(text.length).toBeGreaterThan(0);
-      for (const object of text)
-        expect(object.fontSize).toBeGreaterThanOrEqual(26);
+  it('은퇴한 디자인은 공개 카탈로그·조회·제작에서 사용할 수 없다', async () => {
+    const retiredIds = ['showcase-42', 'showcase-43', 'showcase-44'];
+    const catalogIds = new Set(getInvitationTemplates('all').map(item => item.id));
+    const homeIds = new Set(showcaseItems.map(item => item.id));
+
+    for (const id of retiredIds) {
+      expect(catalogIds.has(id)).toBe(false);
+      expect(homeIds.has(id)).toBe(false);
+      expect(getShowcaseInvitation(id)).toBeUndefined();
+      expect(SHOWCASE_ORIGINAL_TEMPLATES[id]).toBeUndefined();
+      await expect(createInvitationTemplate(id)).rejects.toThrow(
+        `Unknown template: ${id}`
+      );
     }
-  );
+    expect(
+      INVITATION_TEMPLATES.every(item => !Object.hasOwn(item, 'largePrint'))
+    ).toBe(true);
+    expect(
+      INVITATION_TEMPLATES.every(item => !item.tags.includes('큰 글씨'))
+    ).toBe(true);
+  });
+
+  it('생신 꽃편지는 일반 생일 본문 글씨 크기로 제작한다', async () => {
+    const applied = await createInvitationTemplate('showcase-41');
+
+    expect(applied.titleData.fontSize).toBe('22px');
+    expect(applied.bodyData.fontSize).toBe('14px');
+  });
 
   it('클래식 모먼트의 예시 사진이 편집 가능한 표지 슬롯에 들어 있다', async () => {
     const { posterJson } = await createInvitationTemplate('showcase-0');
@@ -271,6 +310,8 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
       expect(editor.titleData).toEqual(preview.bulkData.titleData);
       expect(editor.bodyData).toEqual(preview.bulkData.bodyData);
       expect(editor.sectionStyle).toBe(preview.bulkData.sectionStyle);
+      expect(editor.bgm).toEqual(buildShowcaseBgmData(design.id));
+      expect(editor.bgm.selectedBgmId).not.toBeNull();
       expect(resolveSectionStyle(editor.sectionStyle)).toBe(
         editor.sectionStyle
       );

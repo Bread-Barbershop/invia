@@ -19,6 +19,19 @@ export type AppFontFamily = {
 
 const DEFAULT_FALLBACK_FAMILY = 'Pretendard';
 
+/**
+ * 초대장에 붙여 넣은 이모지·특수 기호가 빈 네모(□)로 보이지 않도록
+ * 선택한 웹폰트가 가진 글자 다음에 OS의 이모지·기호 폰트를 이어 붙입니다.
+ * (Pretendard·MaruBuri 같은 본문 폰트에는 이모지와 일부 기호가 없습니다.)
+ */
+export const GLYPH_FALLBACK_FAMILIES = [
+  'Apple Color Emoji',
+  'Segoe UI Emoji',
+  'Noto Color Emoji',
+  'Segoe UI Symbol',
+  'Noto Sans Symbols 2',
+] as const;
+
 const DEFAULT_WEIGHT_BY_FAMILY: Record<string, string> = {
   LINESeedKR: '400',
   Pretendard: '400',
@@ -127,5 +140,10 @@ export const getFontFallbackStack = (family?: string | null) => {
   const fallback =
     getFontFamily(resolvedFamily)?.fallback ?? DEFAULT_FALLBACK_FAMILY;
 
-  return `"${resolvedFamily}", "${fallback}", sans-serif`;
+  return [
+    `"${resolvedFamily}"`,
+    `"${fallback}"`,
+    ...GLYPH_FALLBACK_FAMILIES.map(family => `"${family}"`),
+    'sans-serif',
+  ].join(', ');
 };

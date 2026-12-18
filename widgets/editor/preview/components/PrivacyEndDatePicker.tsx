@@ -168,7 +168,7 @@ export function PrivacyEndDatePicker({
       {activeDate && year !== undefined && month !== undefined && (
         <div
           id={panelId}
-          className="rounded-lg border border-border-divider bg-white p-3"
+          className="dropdown-enter rounded-lg border border-border-divider bg-white p-3"
         >
           <div className="mb-2 flex items-center justify-between">
             <button

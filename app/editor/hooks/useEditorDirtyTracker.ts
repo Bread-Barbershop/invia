@@ -23,6 +23,7 @@ export function useEditorDirtyTracker(enabled: boolean) {
         state.sectionStyle,
         state.stylePresetId,
         state.isZoom,
+        state.allowLargeText,
         state.invitationPrivacy,
         state.scrollAnimation,
         state.invitationEffects,

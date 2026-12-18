@@ -22,7 +22,6 @@ export function PosterPhotoCropDialog({
     setCropTarget,
     runHistoryTransaction,
     replaceSlotImage,
-    restoreSlotPlaceholder,
     setBackgroundImage,
   } = useFabricContext();
   const slotId = getSlotId(target);
@@ -92,16 +91,9 @@ export function PosterPhotoCropDialog({
       const background = await setBackgroundImage(source, {
         saveHistory: false,
         crop: rect,
-        opacity: isBackground ? target.opacity : 1,
+        opacity: target.opacity,
       });
       if (!background) throw new Error('배경을 변경할 수 없습니다.');
-      if (!isBackground) {
-        if (slotId) {
-          restoreSlotPlaceholder(target);
-        } else {
-          canvas.remove(target);
-        }
-      }
       return background;
     });
 
@@ -109,11 +101,8 @@ export function PosterPhotoCropDialog({
     <PhotoCropDialog
       src={source}
       initialCrop={initialCrop}
-      onApply={isBackground ? undefined : applyCrop}
-      poster={{
-        aspect: canvas.width / canvas.height,
-        onApplyBackground: applyBackground,
-      }}
+      onApply={isBackground ? applyBackground : applyCrop}
+      posterAspect={isBackground ? canvas.width / canvas.height : undefined}
       onClose={() => setCropTarget(null)}
     />,
     document.body

@@ -101,4 +101,16 @@ describe('체크리스트 편집', () => {
 
     expect(savedBlock().props.items.map(item => item.label)).toContain('명함');
   });
+
+  it('제목·안내 문구와 항목 입력창이 왼쪽 패널 가로 너비를 가득 채운다', () => {
+    openEditor();
+
+    expect(screen.getByLabelText('제목')).toHaveClass('w-full', 'min-w-0');
+    expect(screen.getByLabelText('안내 문구')).toHaveClass('w-full', 'min-w-0');
+    expect(screen.getAllByLabelText('항목')[0]).toHaveClass('w-full', 'min-w-0');
+    expect(screen.getAllByLabelText('설명 (선택)')[0]).toHaveClass(
+      'w-full',
+      'min-w-0'
+    );
+  });
 });
