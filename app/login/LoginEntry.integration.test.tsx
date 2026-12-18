@@ -95,7 +95,11 @@ async function openLoginModal(user: ReturnType<typeof userEvent.setup>) {
     name: '안심하고 이용하세요',
   });
   expect(
-    within(privacyDialog).getByText(/개인정보를 별도로 수집하거나 저장하지 않아요/)
+    // 안내문은 화면 문구와 낭독기용 문장이 한 벌씩 있으므로, 화면에 보이는 쪽으로 확인한다.
+    within(privacyDialog).getByText(
+      /개인정보를 별도로 수집하거나 저장하지 않아요/,
+      { ignore: 'script, style, .sr-only' }
+    )
   ).toBeInTheDocument();
 
   await user.click(
