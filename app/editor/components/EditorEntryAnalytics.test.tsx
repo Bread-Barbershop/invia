@@ -15,6 +15,7 @@ jest.mock('@/shared/store/useEditorCalloutStore', () => ({
 }));
 
 jest.mock('next/navigation', () => ({
+  usePathname: () => '/editor',
   useRouter: () => ({
     replace: jest.fn(),
   }),

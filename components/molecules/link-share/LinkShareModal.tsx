@@ -1,5 +1,6 @@
 'use client';
 
+import { LoaderCircle } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -167,7 +168,7 @@ export function LinkShareModal({
                 '링크를 보내거나 QR을 스캔해 초대장을 열 수 있어요.'}
             </p>
           </div>
-          <div className="flex size-28 shrink-0 items-center justify-center bg-white">
+          <div className="flex size-28 shrink-0 flex-col items-center justify-center gap-2 overflow-hidden bg-white text-center">
             {currentQr?.dataUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -188,9 +189,20 @@ export function LinkShareModal({
                 </button>
               </div>
             ) : (
-              <p role="status" className="text-sm text-gray-500">
-                QR을 만들고 있어요.
-              </p>
+              // 로딩 문구가 QR 박스(112px)를 넘어 제목·설명과 겹치지 않도록
+              // 스피너와 짧은 문구만 박스 안에 두고, 박스 크기는 그대로 유지한다.
+              <>
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="size-6 text-gray-400 motion-safe:animate-spin"
+                />
+                <p
+                  role="status"
+                  className="text-xs leading-4 font-semibold text-gray-500"
+                >
+                  QR 준비 중
+                </p>
+              </>
             )}
           </div>
         </div>

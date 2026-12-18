@@ -27,7 +27,7 @@ export function SaveReviewDialog({
   onEdit: (target: string) => void;
   onSave: (changes: SaveReview['changes']) => void;
 }) {
-  const { changes, manual, notices } = review;
+  const { changes, manual, notices, hiddenBlocks } = review;
   const [selected, setSelected] = useState(() => new Set(changes));
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -196,6 +196,36 @@ export function SaveReviewDialog({
                   ))}
                 </ul>
               </div>
+            </section>
+          )}
+          {hiddenBlocks.length > 0 && (
+            <section aria-label="내용이 비어 있는 블록">
+              <h3 className="font-semibold">
+                내용이 비어 있는 블록{' '}
+                <span className="ml-1 text-text-secondary">
+                  {hiddenBlocks.length}개
+                </span>
+              </h3>
+              <p className="mt-1 mb-2 text-xs leading-5 text-neutral-600">
+                그대로 저장하면 아래 블록은 하객에게 보이지 않아요.
+              </p>
+              <ul className="divide-y divide-border-neutral rounded-xl border border-border-neutral px-3.5">
+                {hiddenBlocks.map(({ label, target, action }) => (
+                  <li key={target}>
+                    <button
+                      type="button"
+                      onClick={() => onEdit(target)}
+                      className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md py-2 text-left hover:underline focus-visible:outline-primary"
+                    >
+                      <span className="font-medium">{label}</span>
+                      <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-primary">
+                        {action}
+                        <ChevronRight size={14} aria-hidden />
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
           {notices.length > 0 && (

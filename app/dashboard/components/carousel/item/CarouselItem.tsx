@@ -331,7 +331,9 @@ function CarouselItem({
           ) : (
             <Image
               src={displayImage}
-              alt={item.alt}
+              // 대시보드 카드는 카드 제목과 같은 문구를 그림 대체 텍스트로 쓴다.
+              // 템플릿 이름(item.alt)은 카드 제목과 어긋나 같은 목록의 카드를 구분하는 데 도움이 되지 않는다.
+              alt={showPreviewLabel ? item.alt : title}
               fill
               sizes="260px"
               preload={preloadImage}

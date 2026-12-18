@@ -1,5 +1,14 @@
-import { parseCalendarClock } from '@/components/organisms/calendar/utils/utils';
+import { Textbox } from 'fabric';
+
+import { hasGuestBlockContent } from '@/app/guest/[id]/components/hasGuestBlockContent';
+import { hasPlaceCoordinates } from '@/components/organisms/place/placeCoordinates';
+import { getBlockDisplayName } from '@/shared/utils/blockManagement';
+import {
+  getCountdownEventDateTime,
+  parseCalendarClock,
+} from '@/shared/utils/eventDateTime';
 import { eventShareFallback } from '@/shared/utils/invitationTitle';
+import { isJsonRecord } from '@/shared/utils/json';
 import { readShareTitleInputs } from '@/shared/utils/shareUrlDefaults';
 import { canvasHasPosterContent } from '@/widgets/mainPoster/utils/posterContent';
 import { posterFieldForText } from '@/widgets/mainPoster/utils/posterReviewFields';
@@ -12,7 +21,7 @@ import {
   visiblePosterText,
 } from './posterExampleText';
 
-import type { Canvas, FabricObject, Textbox } from 'fabric';
+import type { Canvas, FabricObject } from 'fabric';
 
 type Block = { component: string; id?: string; props: Record<string, unknown> };
 type Cover = {
@@ -32,7 +41,42 @@ export type SaveReview = {
   changes: Change[];
   manual: string[];
   notices: Notice[];
+  hiddenBlocks: { label: string; target: string; action: string }[];
 };
+
+const editAction: Record<string, string> = {
+  gallery: '사진 추가하기',
+  video: '영상 추가하기',
+  faq: '답변 입력하기',
+  rsvp: '응답 링크 입력하기',
+  myFamilyWedding: '이름 입력하기',
+  transportation: '교통편 입력하기',
+  afterParty: '안내 입력하기',
+  checklist: '항목 추가하기',
+  eventGuide: '안내 입력하기',
+  interview: '인터뷰 작성하기',
+};
+
+function collectHiddenBlocks(
+  blocks: readonly Block[]
+): SaveReview['hiddenBlocks'] {
+  const seen = new Map<string, number>();
+  const hidden: SaveReview['hiddenBlocks'] = [];
+  for (const block of blocks) {
+    const { component, id } = block;
+    const position = (seen.get(component) ?? 0) + 1;
+    seen.set(component, position);
+    if (!id || hasGuestBlockContent(block)) continue;
+
+    const name = getBlockDisplayName(component);
+    hidden.push({
+      label: position === 1 ? name : name + ' ' + position,
+      target: id,
+      action: editAction[component] ?? '내용 입력하기',
+    });
+  }
+  return hidden;
+}
 
 const clean = (value: unknown) =>
   typeof value === 'string' ? value.trim() : '';
@@ -122,16 +166,33 @@ export function collectSaveReview(
   const couples = ofType('coupleIntroduction');
   const dates = new Set<string>();
   const times = new Set<string>();
+  const scheduleLabels: string[] = [];
 
-  for (const { component, props } of schedule) {
+  for (const { component, id, props } of schedule) {
+    const draft = props.eventDateTimeDraft;
+    if (
+      component === 'countdown' &&
+      isJsonRecord(draft) &&
+      (draft.period || draft.hour || draft.minute) &&
+      !(draft.period && draft.hour && draft.minute)
+    ) {
+      notices.push({
+        text: 'D-Day 시간 입력이 끝나지 않았어요. 시간을 모두 선택하거나 비워 주세요.',
+        target: id,
+        action: 'D-Day 확인',
+      });
+    }
     const [date, time] =
       component === 'calendar'
         ? [clean(props.date), clean(props.time)]
-        : clean(props.eventDateTime).split('T');
+        : getCountdownEventDateTime(props).split('T');
     if (!date || !parseEventDate(date)) continue;
     dates.add(date);
     const clock = parseCalendarClock(time);
-    if (clock) times.add(pad(clock.hour) + ':' + pad(clock.minute));
+    const clockText = clock ? pad(clock.hour) + ':' + pad(clock.minute) : '';
+    if (clockText) times.add(clockText);
+    const label = component === 'calendar' ? '달력' : 'D-Day';
+    scheduleLabels.push([label, date, clockText].filter(Boolean).join(' '));
   }
 
   const single = (values: Set<string>, label: string, group: Block[]) => {
@@ -153,8 +214,23 @@ export function collectSaveReview(
       label,
       group
     );
-  const date = parseEventDate(single(dates, '날짜', schedule));
-  const clock = single(times, '시간', schedule);
+  const countdown = schedule.find(block => block.component === 'countdown');
+  const calendar = schedule.find(block => block.component === 'calendar');
+  const mismatch = dates.size > 1 || times.size > 1;
+  const comparePair = Boolean(
+    calendar && countdown && schedule.length === 2 && mismatch
+  );
+  if (comparePair) {
+    notices.push({
+      text: '달력과 D-Day의 일정이 달라요. ' + scheduleLabels.join(' / '),
+      target: countdown?.id,
+      action: 'D-Day 확인',
+    });
+  }
+  const date = parseEventDate(
+    comparePair ? '' : single(dates, '날짜', schedule)
+  );
+  const clock = comparePair ? '' : single(times, '시간', schedule);
   const groom = field(couples, 'groom', '신랑 이름');
   const bride = field(couples, 'bride', '신부 이름');
   const place = field(places, 'placeName', '장소');
@@ -271,14 +347,34 @@ export function collectSaveReview(
         target: schedule[0]?.id,
         action: '일정 입력',
       });
-    if (
-      !places.some(b => clean(b.props.placeName) || clean(b.props.placeAddress))
-    )
+    if (!places.length)
       notices.push({
         text: '본문에 행사 장소가 없어요.',
-        target: places[0]?.id,
-        action: '장소 입력',
       });
+    for (const placeBlock of places) {
+      const hasAddress = Boolean(clean(placeBlock.props.placeAddress));
+      const hasCoordinates = hasPlaceCoordinates(
+        placeBlock.props.lng,
+        placeBlock.props.lat
+      );
+      const mapEnabled = placeBlock.props.openMap === true;
+
+      if (mapEnabled && !hasCoordinates) {
+        notices.push({
+          text: hasAddress
+            ? '지도에 표시할 위치가 정해지지 않았어요. 주소를 검색해 위치를 선택해 주세요.'
+            : '행사장 주소가 없어요. 주소를 입력하고 검색해 위치를 선택해 주세요.',
+          target: placeBlock.id,
+          action: '장소 편집',
+        });
+      } else if (!hasAddress) {
+        notices.push({
+          text: '행사장 주소가 입력되지 않았어요. 장소 블록에서 주소를 추가해 주세요.',
+          target: placeBlock.id,
+          action: '주소 입력',
+        });
+      }
+    }
     for (const b of ofType('greeting'))
       if (!hasGreeting(b.props))
         notices.push({
@@ -287,54 +383,127 @@ export function collectSaveReview(
           action: '인사말 입력',
         });
   }
-  return { changes, manual: [...manual], notices };
+  return {
+    changes,
+    manual: [...manual],
+    notices,
+    hiddenBlocks: collectHiddenBlocks(blocks),
+  };
 }
 
 // 예시 문구 폭에 맞춰진 Textbox에 더 긴 문구를 넣으면 splitByGrapheme 때문에
 // 단어·연도 중간에서 쪼개진다. 바뀐 문구를 실제 글꼴·스타일 그대로 측정해
 // 명시적 줄바꿈 단위로는 한 줄씩 들어가도록 폭을 넓히되, 정렬 기준 모서리와
 // 캔버스 경계는 유지한다. 원래 폭으로 충분하면 건드리지 않는다.
-function refitTextbox(object: FabricObject, canvasWidth: number) {
-  if (!('splitByGrapheme' in object)) return;
-  const box = object as Textbox;
+function extendTrailingStyles(box: Textbox, before: string, after: string) {
+  const source = box.styles;
+  const styles: Textbox['styles'] = Object.fromEntries(
+    Object.entries(source).map(([line, row]) => [
+      line,
+      Object.fromEntries(
+        Object.entries(row).map(([index, style]) => [index, { ...style }])
+      ),
+    ])
+  );
+  const oldLines = before.split('\n');
+  const newLines = after.split('\n');
+  for (
+    let line = 0;
+    line < Math.max(oldLines.length, newLines.length);
+    line++
+  ) {
+    const row = styles[line] ?? {};
+    const oldLength = oldLines[line]?.length ?? 0;
+    const newLength = newLines[line]?.length ?? 0;
+    const trailingStyle = row[oldLength - 1];
+    for (const index of Object.keys(row))
+      if (Number(index) >= newLength) delete row[index];
+    if (trailingStyle && newLength > oldLength)
+      for (let index = oldLength; index < newLength; index++)
+        row[index] = { ...trailingStyle };
+    if (Object.keys(row).length) styles[line] = row;
+    else delete styles[line];
+  }
+  box.styles = styles;
+}
+
+function refitTextbox(box: Textbox, canvasWidth: number, canvasHeight: number) {
   const scaleX = box.scaleX || 1;
   const originalWidth = box.width;
   if (!(originalWidth > 0) || !(scaleX > 0) || !(canvasWidth > 0)) return;
-  const originOffset = (width: number) =>
-    box.originX === 'center'
-      ? (width * scaleX) / 2
-      : box.originX === 'right'
-        ? width * scaleX
-        : 0;
-  const leftEdge = box.left - originOffset(originalWidth);
-  const rightEdge = leftEdge + originalWidth * scaleX;
-
-  // 폭을 캔버스만큼 넓혀 자동 줄바꿈을 풀고 명시적 줄마다 측정한다.
-  box.set({ width: Math.max(originalWidth, canvasWidth / scaleX) });
+  const anchorX =
+    box.textAlign === 'right'
+      ? 'right'
+      : box.textAlign === 'center'
+        ? 'center'
+        : 'left';
+  const anchorY =
+    box.originY === 'bottom'
+      ? 'bottom'
+      : box.originY === 'center'
+        ? 'center'
+        : 'top';
+  const anchor = box.getPointByOrigin(anchorX, anchorY);
+  const targetLineCount = box.text.split('\n').length;
+  box.set({ width: originalWidth });
   box.initDimensions();
-  let needed = 0;
-  for (let line = 0; line < box._textLines.length; line++)
-    needed = Math.max(needed, box.measureLine(line).width);
-  needed = Math.ceil(needed) + 1;
+  if (box._textLines.length === targetLineCount) return;
 
-  if (needed <= originalWidth) {
+  // 실제 Fabric 줄바꿈 결과를 기준으로, 명시적 줄만 남는 최소 폭을 찾는다.
+  const maxWidth = canvasWidth / scaleX;
+  box.set({ width: Math.max(originalWidth, maxWidth) });
+  box.initDimensions();
+  if (box._textLines.length !== targetLineCount) {
     box.set({ width: originalWidth });
     box.initDimensions();
     return;
   }
-  const width = Math.min(needed, canvasWidth / scaleX);
-  let newLeftEdge =
-    box.textAlign === 'right'
-      ? rightEdge - width * scaleX
-      : box.textAlign === 'center'
-        ? (leftEdge + rightEdge) / 2 - (width * scaleX) / 2
-        : leftEdge;
-  newLeftEdge = Math.min(
-    Math.max(newLeftEdge, 0),
-    Math.max(canvasWidth - width * scaleX, 0)
-  );
-  box.set({ width, left: newLeftEdge + originOffset(width) });
+  let width = Math.max(originalWidth, maxWidth);
+  let low = originalWidth;
+  let high = width;
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const middle = (low + high) / 2;
+    box.set({ width: middle });
+    box.initDimensions();
+    if (box._textLines.length === targetLineCount) high = middle;
+    else low = middle;
+  }
+  width = Math.min(maxWidth, Math.ceil(high * 2) / 2);
+  if (width <= originalWidth) {
+    box.set({ width: originalWidth });
+    box.initDimensions();
+    return;
+  }
+  box.set({ width });
   box.initDimensions();
+  box.setPositionByOrigin(anchor, anchorX, anchorY);
+  box.setCoords();
+
+  // Keep a rotated or scaled date layer on the canvas when there is room.
+  const bounds = box.getBoundingRect();
+  const minX = bounds.left;
+  const maxX = bounds.left + bounds.width;
+  const minY = bounds.top;
+  const maxY = bounds.top + bounds.height;
+  const shiftX =
+    maxX - minX > canvasWidth
+      ? 0
+      : minX < 0
+        ? -minX
+        : maxX > canvasWidth
+          ? canvasWidth - maxX
+          : 0;
+  const shiftY =
+    maxY - minY > canvasHeight
+      ? 0
+      : minY < 0
+        ? -minY
+        : maxY > canvasHeight
+          ? canvasHeight - maxY
+          : 0;
+  if (shiftX || shiftY)
+    box.set({ left: box.left + shiftX, top: box.top + shiftY });
+  box.setCoords();
 }
 
 export function applyCoverChanges(canvas: Canvas, changes: Change[]) {
@@ -348,8 +517,15 @@ export function applyCoverChanges(canvas: Canvas, changes: Change[]) {
     return false;
   for (const { layer, after, field } of changes) {
     const object = layer as FabricObject;
+    const before = layer.text!;
     object.set({ text: after, posterReviewField: field });
-    refitTextbox(object, canvas.getWidth());
+    if (
+      (field === 'schedule' || field === 'day') &&
+      object instanceof Textbox
+    ) {
+      extendTrailingStyles(object, before, after);
+      refitTextbox(object, canvas.getWidth(), canvas.getHeight());
+    }
     object.setCoords();
   }
   canvas.requestRenderAll();

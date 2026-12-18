@@ -66,7 +66,7 @@ it('중복된 일정은 합치고 서로 다른 일정은 비교 기준으로 �
   const poster = cover('SAT 2:30PM', '2027.01.02', '14:30');
   expect(
     collectSaveReview(poster, [calendar, place, countdown], share)
-  ).toEqual({ changes: [], manual: [], notices: [] });
+  ).toEqual({ changes: [], manual: [], notices: [], hiddenBlocks: [] });
   const result = collectSaveReview(
     poster,
     [
@@ -81,6 +81,86 @@ it('중복된 일정은 합치고 서로 다른 일정은 비교 기준으로 �
   expect(result.notices.map(n => n.text).join(' ')).toMatch(
     /2028-01-03.*09:30/
   );
+});
+
+it.each([
+  { eventDateTime: '2027-01-03' },
+  {
+    eventDateTime: '',
+    eventDateTimeDraft: {
+      date: '2027-01-03',
+      period: '',
+      hour: '',
+      minute: '',
+    },
+  },
+])('날짜만 있는 D-Day도 달력과 비교한다 %j', props => {
+  const countdown = { id: 'timer', component: 'countdown', props };
+  const poster = cover('2027.01.03');
+  expect(collectSaveReview(poster, [countdown, place], share).notices).toEqual(
+    []
+  );
+  const result = collectSaveReview(poster, [calendar, countdown, place], share);
+  expect(result.notices).toHaveLength(1);
+  expect(result.notices[0]).toMatchObject({
+    text: expect.stringMatching(/달력 2027-01-02.*D-Day 2027-01-03/),
+    target: 'timer',
+    action: 'D-Day 확인',
+  });
+  expect(result.changes).toEqual([]);
+});
+
+it('날짜가 같고 시각만 다르면 두 시각을 한 번에 안내한다', () => {
+  const countdown = {
+    id: 'timer',
+    component: 'countdown',
+    props: { eventDateTime: '2027-01-02T09:30' },
+  };
+  const result = collectSaveReview(
+    cover('2027.01.02'),
+    [countdown, calendar, place],
+    share
+  );
+  expect(result.notices).toEqual([
+    expect.objectContaining({
+      target: 'timer',
+      text: expect.stringMatching(
+        /D-Day 2027-01-02 09:30.*달력 2027-01-02 14:30/
+      ),
+    }),
+  ]);
+});
+
+it('D-Day 시간은 선택 사항이고 일부만 입력하면 확인을 안내한다', () => {
+  const countdown = {
+    id: 'timer',
+    component: 'countdown',
+    props: { eventDateTime: '2027-01-02' },
+  };
+  const poster = cover('2027.01.02');
+  expect(
+    collectSaveReview(poster, [calendar, countdown, place], share).notices
+  ).toEqual([]);
+  const draft = {
+    ...countdown,
+    props: {
+      eventDateTime: '',
+      eventDateTimeDraft: {
+        date: '2027-01-02',
+        period: '오후',
+        hour: '',
+        minute: '',
+      },
+    },
+  };
+  expect(
+    collectSaveReview(poster, [calendar, draft, place], share).notices
+  ).toEqual([
+    expect.objectContaining({
+      target: 'timer',
+      text: expect.stringContaining('시간 입력'),
+    }),
+  ]);
 });
 
 it('보이는 그룹 안의 예시만 모으며 날짜만으로 시간이 맞는다고 판단하지 않는다', () => {
@@ -141,6 +221,142 @@ it('배경 이미지와 색상을 표지로 인정하고 비어 있는 인사말
   }
 });
 
+describe('장소 블록 저장 전 검토', () => {
+  const placeNotice = (blocks: Parameters<typeof collectSaveReview>[1]) =>
+    collectSaveReview(cover('표지'), [calendar, ...blocks], share).notices;
+
+  it('주소만 있고 지도를 켠 장소는 지도 표시가 안 되는 이유와 편집 대상을 알린다', () => {
+    const id = 'address-only-place';
+    const notices = placeNotice([
+      {
+        ...place,
+        id,
+        props: {
+          ...place.props,
+          openMap: true,
+          lng: 0,
+          lat: 0,
+        },
+      },
+    ]);
+
+    expect(notices).toEqual([
+      expect.objectContaining({
+        text: '지도에 표시할 위치가 정해지지 않았어요. 주소를 검색해 위치를 선택해 주세요.',
+        target: id,
+        action: '장소 편집',
+      }),
+    ]);
+  });
+
+  it('장소명만 있고 지도를 켠 블록은 주소와 위치를 한 번만 안내한다', () => {
+    const id = 'name-only-place';
+    const notices = placeNotice([
+      {
+        ...place,
+        id,
+        props: {
+          placeName: '서울숲',
+          placeAddress: '',
+          openMap: true,
+          lng: 0,
+          lat: 0,
+        },
+      },
+    ]);
+    const placeNotices = notices.filter(notice => notice.target === id);
+
+    expect(placeNotices).toEqual([
+      expect.objectContaining({
+        text: '행사장 주소가 없어요. 주소를 입력하고 검색해 위치를 선택해 주세요.',
+        target: id,
+        action: '장소 편집',
+      }),
+    ]);
+  });
+
+  it('지도 사용 여부와 관계없이 주소 누락을 해당 장소 블록으로 안내한다', () => {
+    const id = 'missing-address-place';
+    const notices = placeNotice([
+      {
+        ...place,
+        id,
+        props: { placeName: '서울숲', placeAddress: '', openMap: false },
+      },
+    ]);
+
+    expect(notices).toEqual([
+      expect.objectContaining({
+        text: '행사장 주소가 입력되지 않았어요. 장소 블록에서 주소를 추가해 주세요.',
+        target: id,
+        action: '주소 입력',
+      }),
+    ]);
+  });
+
+  it('좌표가 있어도 행사장 주소가 빠지면 주소 입력으로 연결한다', () => {
+    const id = 'mapped-without-address';
+    const notices = placeNotice([
+      {
+        ...place,
+        id,
+        props: {
+          placeName: '서울숲',
+          placeAddress: '',
+          openMap: true,
+          lng: 127.04,
+          lat: 37.54,
+        },
+      },
+    ]);
+
+    expect(notices).toEqual([
+      expect.objectContaining({
+        text: '행사장 주소가 입력되지 않았어요. 장소 블록에서 주소를 추가해 주세요.',
+        target: id,
+        action: '주소 입력',
+      }),
+    ]);
+  });
+
+  it('지도 사용을 끈 정상 블록과 주소·좌표가 있는 블록은 경고하지 않는다', () => {
+    expect(
+      placeNotice([
+        {
+          ...place,
+          props: { ...place.props, openMap: false, lng: 0, lat: 0 },
+        },
+        {
+          ...place,
+          id: 'mapped-place',
+          props: { ...place.props, openMap: true, lng: 127.04, lat: 37.54 },
+        },
+      ])
+    ).toEqual([]);
+  });
+
+  it('주소 누락 안내를 각 장소 블록으로 한 번씩 연결한다', () => {
+    const notices = placeNotice([
+      {
+        ...place,
+        id: 'place-one',
+        props: { placeName: '첫 장소', placeAddress: '', openMap: false },
+      },
+      {
+        ...place,
+        id: 'place-two',
+        props: { placeName: '둘 장소', placeAddress: '', openMap: false },
+      },
+    ]);
+
+    expect(
+      notices
+        .filter(notice => notice.action === '주소 입력')
+        .map(notice => notice.target)
+    ).toEqual(['place-one', 'place-two']);
+  });
+});
+
 it('검토는 캔버스를 그대로 두고, 적용 이후 저장된 이름과 날짜도 다시 비교한다', async () => {
   const canvas = new Canvas(document.createElement('canvas'), {
     width: 375,
@@ -149,6 +365,8 @@ it('검토는 캔버스를 그대로 두고, 적용 이후 저장된 이름과 �
   try {
     const groom = new Textbox('박민성'),
       day = new Textbox('2026.03.03');
+    const groomWidth = groom.width;
+    const groomStyles = { ...groom.styles };
     canvas.add(groom, day);
     const couple = {
       component: 'coupleIntroduction',
@@ -162,6 +380,8 @@ it('검토는 캔버스를 그대로 두고, 적용 이후 저장된 이름과 �
     expect(applyCoverChanges(canvas, review.changes)).toBe(true);
     expect(modified).toHaveBeenCalledTimes(1);
     expect(groom.text).toBe('홍길동');
+    expect(groom.width).toBe(groomWidth);
+    expect(groom.styles).toEqual(groomStyles);
     expect(day.text).toBe('2027.01.02');
     const saved = canvas.toObject(['posterReviewField']);
     await canvas.loadFromJSON(saved);
@@ -191,20 +411,53 @@ it('wedding_10 날짜처럼 예시보다 긴 날짜를 적용하면 연도가 �
   });
   try {
     // wedding_10 날짜 레이어 실측값: '8TH AUGUST 2026' 폭 121.431, 오른쪽 정렬.
-    const day = new Textbox('8TH AUGUST 2026', {
+    let day = new Textbox('8TH AUGUST 2026', {
       left: 294.0551,
       top: 74.926,
       width: 121.431,
       // 템플릿에서는 styles[0]에 실린 글꼴이다.
-      fontSize: 14,
-      fontFamily: 'Cormorant SC',
-      fontWeight: '700',
+      fontSize: 16,
+      fontFamily: 'Pretendard',
+      fontWeight: '400',
       textAlign: 'right',
       splitByGrapheme: true,
       originX: 'center',
       originY: 'center',
+      styles: {
+        0: Object.fromEntries(
+          Array.from({ length: 15 }, (_, index) => [
+            index,
+            {
+              fontFamily: 'Cormorant SC',
+              fontWeight: '700',
+              fontSize: 14,
+              ...(index === 0 ? { fill: '#a00000' } : {}),
+            },
+          ])
+        ),
+      },
     });
     canvas.add(day);
+    const shortReview = collectSaveReview(
+      canvas,
+      [
+        {
+          component: 'calendar',
+          id: 'cal',
+          props: { date: '2026-05-01', time: '오후 02:30' },
+        },
+        place,
+      ],
+      share
+    );
+    expect(shortReview.changes.map(c => c.after)).toEqual(['1ST MAY 2026']);
+    expect(applyCoverChanges(canvas, shortReview.changes)).toBe(true);
+    expect(day.text).toBe('1ST MAY 2026');
+    expect(day.width).toBe(121.431);
+
+    const shortened = canvas.toObject(['posterReviewField']);
+    await canvas.loadFromJSON(shortened);
+    [day] = canvas.getObjects() as Textbox[];
     const review = collectSaveReview(
       canvas,
       [
@@ -225,6 +478,20 @@ it('wedding_10 날짜처럼 예시보다 긴 날짜를 적용하면 연도가 �
     // 오른쪽 모서리(294.0551 + 121.431 / 2)는 그대로이고 캔버스 안에 있다.
     expect(day.left + day.width / 2).toBeCloseTo(354.7706, 3);
     expect(day.left - day.width / 2).toBeGreaterThanOrEqual(0);
+    expect(day.textAlign).toBe('right');
+    expect(day.getStyleAtPosition(0).fill).toBe('#a00000');
+    expect(day.styles[0]).toEqual(
+      Object.fromEntries(
+        Array.from({ length: day.text.length }, (_, index) => [
+          index,
+          expect.objectContaining({
+            fontFamily: 'Cormorant SC',
+            fontWeight: '700',
+            fontSize: 14,
+          }),
+        ])
+      )
+    );
     const saved = canvas.toObject(['posterReviewField']);
     await canvas.loadFromJSON(saved);
     const [reloaded] = canvas.getObjects() as Textbox[];
@@ -276,4 +543,28 @@ it('명시적 줄바꿈이 있는 날짜는 줄 구조를 유지한 채 가장 �
   } finally {
     await canvas.dispose();
   }
+});
+
+it('빈 블록만 본문 순서대로 안내하고 같은 종류의 블록은 위치를 구분한다', () => {
+  const blocks = [
+    { id: 'full', component: 'gallery', props: { images: ['a.jpg'] } },
+    { id: 'video', component: 'video', props: { image: ['cover.jpg'] } },
+    { id: 'empty', component: 'gallery', props: { images: [] } },
+    {
+      id: 'answer',
+      component: 'faq',
+      props: { items: [{ question: '주차', answer: '무료' }] },
+    },
+    {
+      id: 'family',
+      component: 'myFamilyWedding',
+      props: { brideFamily: [{ name: '김영희' }] },
+    },
+    { id: 'rsvp', component: 'rsvp', props: { formUrl: '' } },
+  ];
+  expect(collectSaveReview(cover('표지'), blocks, share).hiddenBlocks).toEqual([
+    { label: '동영상', target: 'video', action: '영상 추가하기' },
+    { label: '갤러리 2', target: 'empty', action: '사진 추가하기' },
+    { label: '참석 여부', target: 'rsvp', action: '응답 링크 입력하기' },
+  ]);
 });

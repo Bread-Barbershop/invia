@@ -1,11 +1,17 @@
 import { CalendarTemplateProps } from '../types/calendar';
+import { getMonthGridLabel } from '../utils/utils';
 
 export function CalendarType4({
+  currentYear,
+  currentMonth,
   calendarDays,
   headerDays,
   monthText,
   accentColor,
+  monthGridLabel,
 }: CalendarTemplateProps) {
+  const gridLabel =
+    monthGridLabel ?? getMonthGridLabel(currentYear, currentMonth);
   return (
     <div className="w-full flex flex-col items-center font-lineseed">
       <h3
@@ -15,7 +21,11 @@ export function CalendarType4({
         {monthText}
       </h3>
 
-      <div className="grid grid-cols-7 w-full gap-y-1">
+      <div
+        role="group"
+        aria-label={gridLabel}
+        className="grid grid-cols-7 w-full gap-y-1"
+      >
         {headerDays.map((day, idx) => (
           <div
             key={idx}
@@ -31,6 +41,7 @@ export function CalendarType4({
           return (
             <div
               key={dayObj.num + '-' + idx}
+              aria-hidden="true"
               className="flex items-center justify-center relative aspect-square h-11 mx-auto"
             >
               <div className="relative flex size-8 items-center justify-center text-[14px] text-[color:var(--calendar-text,#2D3748)]">

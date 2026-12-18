@@ -163,6 +163,21 @@ describe('대시보드 카드 시맨틱 구조', () => {
 });
 
 describe('제목으로 구분되지 않는 카드', () => {
+  it('카드 그림의 대체 테스트는 카드 제목을 따르고 맵풍림 이름을 쓰지 않는다', () => {
+    renderCard(titledInvite, { index: 2 });
+
+    expect(
+      screen.getByRole('img', { name: '민서·지훈 결혼식' })
+    ).toBeVisible();
+    expect(screen.queryByRole('img', { name: '초대장' })).not.toBeInTheDocument();
+  });
+
+  it('기본 제목 카드는 카드에 보이는 기본 제목을 대체 텍스트로 쓴다', () => {
+    renderCard();
+
+    expect(screen.getByRole('img', { name: '초대장' })).toBeVisible();
+  });
+
   it('기본 폴더명은 "초대장"으로 보이고 생성일이 아래 줄에 함께 보인다', () => {
     renderCard();
 

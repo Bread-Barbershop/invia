@@ -60,8 +60,10 @@ describe('D-Day 행사 일시 편집', () => {
     await user.type(screen.getByLabelText('행사 날짜'), '20261215');
     await user.tab();
     expect(screen.getByLabelText('행사 날짜')).toHaveValue('2026-12-15');
-    expect(screen.getByText('시간을 선택해 주세요.')).toBeVisible();
-    expect(savedBlock().props.eventDateTime).toBe('');
+    expect(screen.queryByText('시간을 선택해 주세요.')).toBeNull();
+    expect(screen.getByText(/남은 일수/)).toBeVisible();
+    expect(savedBlock().props.eventDateTime).toBe('2026-12-15');
+    expect(savedBlock().props.eventDateTimeDraft).toBeNull();
 
     const draft = savedBlock();
     editor.unmount();
@@ -128,6 +130,7 @@ describe('D-Day 행사 일시 편집', () => {
       expect(minutes).toHaveTextContent(`${minute}분`);
       await chooseTime(user, '분', '분');
       expect(minutes).toHaveAccessibleDescription('시간을 선택해 주세요.');
+      expect(screen.queryByText(/남은 일수/)).toBeNull();
       expect(screen.getByLabelText('행사 날짜')).toHaveValue('2027-01-01');
       expect(savedBlock().props.eventDateTime).toBe('');
       await chooseTime(user, '분', `${minute}분`);

@@ -46,7 +46,8 @@ export function useSaveReview(
     if (
       !result.changes.length &&
       !result.manual.length &&
-      !result.notices.length
+      !result.notices.length &&
+      !result.hiddenBlocks.length
     )
       return confirmClean ? confirmClean() : true;
     return new Promise<boolean>(resolve => {

@@ -40,7 +40,9 @@ export function getFullDeletePrompt(
     return {
       message: isGeneric ? '초대장 삭제 범위 확인' : `‘${title}’ 삭제 범위 확인`,
       description: withIdentity('함께 삭제될 하객 그룹을 확인하고 있어요.'),
-      confirmText: '확인 중…',
+      // 확인 중인 것은 본문(설명)에서 알리고, 버튼은 누를 수 있는 이름 그대로 둔다.
+      // 처음부터 '확인 중…'으로 바뀌어 있으면 이미 처리가 시작된 것처럼 보인다.
+      confirmText: '삭제',
     };
 
   const linkNotice = '이미 보낸 링크로도 초대장을 열 수 없어요.';
@@ -340,6 +342,8 @@ export default function DeleteInvitationDialog({
     <Confirm
       ref={confirmRef}
       {...prompt}
+      // 진행 표시는 사용자가 누른 뒤에만 바뀐다.
+      confirmText={busy ? '삭제 중…' : prompt.confirmText}
       confirmDisabled={scope === 'loading' || busy}
       cancelText="취소"
       onConfirm={() => void confirmFullDelete()}

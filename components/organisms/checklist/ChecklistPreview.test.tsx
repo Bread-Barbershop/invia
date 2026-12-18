@@ -41,6 +41,14 @@ describe('체크리스트 블록', () => {
       'aria-valuemax',
       '2'
     );
+    // 진행 표시는 "0 / 2 완료"처럼 공백을 산킨 문구로 보이고,
+    // 화면 낭독기에는 "2개 중 0개 완료" 문장을 준다.
+    const progressText = screen.getByText('2개 중 0개 완료');
+    expect(progressText.closest('p')).toHaveTextContent('0 / 2 완료');
+    expect(screen.getByRole('progressbar')).toHaveAttribute(
+      'aria-valuetext',
+      '2개 중 0개 완료'
+    );
   });
 
   it('편집 화면에서는 체크할 수 없고 저장도 하지 않는다', async () => {
