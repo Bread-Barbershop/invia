@@ -13,6 +13,7 @@ import { cn } from '@/shared/utils/cn';
 import { prepareReplacementImage } from '@/shared/utils/imageCompression';
 import { describeImagePreparationError } from '@/shared/utils/imageUploadPreparation';
 import { resolveDriveImageSource } from '@/shared/utils/media/driveImageUtils';
+import { registerPendingPhotoReplacement } from '@/shared/utils/pendingPhotoReplacement';
 
 import { croppedPhotoFile } from './photoCrop';
 import { PhotoCropDialog } from './PhotoCropDialog';
@@ -55,6 +56,7 @@ export const Picture = ({
   const pendingReplacement = useRef<{
     id: string;
     controller: AbortController;
+    release: () => void;
   } | null>(null);
   const [replacing, setReplacing] = useState(false);
   const [replacementError, setReplacementError] = useState<string | null>(null);
@@ -79,6 +81,14 @@ export const Picture = ({
       if (typeof item.file !== 'string') URL.revokeObjectURL(item.src);
     });
 
+    const pending = pendingReplacement.current;
+    if (pending && !newPreview.some(item => item.id === pending.id)) {
+      pendingReplacement.current = null;
+      pending.controller.abort();
+      pending.release();
+      setReplacing(false);
+    }
+
     previewRef.current = newPreview;
     setPreview(newPreview);
   }, [value, folderId, mode]);
@@ -86,8 +96,10 @@ export const Picture = ({
   // 컴포넌트 언마운트 시 모든 URL 해제
   useLayoutEffect(() => {
     return () => {
-      pendingReplacement.current?.controller.abort();
+      const pending = pendingReplacement.current;
       pendingReplacement.current = null;
+      pending?.controller.abort();
+      pending?.release();
       previewRef.current.forEach(item => {
         if (typeof item.file !== 'string') {
           URL.revokeObjectURL(item.src);
@@ -123,7 +135,11 @@ export const Picture = ({
     if (!updateFiles || pendingReplacement.current) return;
 
     const controller = new AbortController();
-    const request = { id, controller };
+    const request = {
+      id,
+      controller,
+      release: registerPendingPhotoReplacement(),
+    };
     pendingReplacement.current = request;
     setReplacing(true);
     setReplacementError(null);
@@ -151,6 +167,7 @@ export const Picture = ({
           : describeImagePreparationError(error)
       );
     } finally {
+      request.release();
       if (pendingReplacement.current === request) {
         pendingReplacement.current = null;
         setReplacing(false);
@@ -161,7 +178,11 @@ export const Picture = ({
   const handleRemove = (id: string) => {
     if (!value || !onDelete) return;
     if (pendingReplacement.current?.id === id) {
-      pendingReplacement.current.controller.abort();
+      const pending = pendingReplacement.current;
+      pendingReplacement.current = null;
+      pending.controller.abort();
+      pending.release();
+      setReplacing(false);
     }
     const updatedFiles = preview
       .filter(item => item.id !== id)

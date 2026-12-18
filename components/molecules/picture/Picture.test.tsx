@@ -8,6 +8,8 @@ import {
 } from '@testing-library/react';
 import { useState } from 'react';
 
+import { hasPendingPhotoReplacement } from '@/shared/utils/pendingPhotoReplacement';
+
 import { applySquareCrop, mockCropBrowser } from './test-utils/cropControls';
 import { Picture } from './Picture';
 
@@ -30,14 +32,17 @@ afterAll(() => {
 
 describe('사진 바꾸기', () => {
   let candidate: HTMLImageElement;
+  let candidates: HTMLImageElement[];
 
   beforeEach(() => {
+    candidates = [];
     jest.spyOn(window, 'Image').mockImplementation(() => {
       candidate = document.createElement('img');
       Object.defineProperties(candidate, {
         naturalWidth: { value: 800 },
         naturalHeight: { value: 600 },
       });
+      candidates.push(candidate);
       return candidate;
     });
   });
@@ -107,6 +112,31 @@ describe('사진 바꾸기', () => {
     expect(screen.getAllByAltText('이미지 미리보기')).toHaveLength(1);
   });
 
+  it('서로 다른 사진을 동시에 교체해도 모두 끝날 때까지 처리를 추적한다', async () => {
+    render(
+      <>
+        <Picture label="첫 번째" value={['/first.jpg']} onChange={jest.fn()} />
+        <Picture label="두 번째" value={['/second.jpg']} onChange={jest.fn()} />
+      </>
+    );
+    const replaceInputs = screen.getAllByLabelText('사진 바꾸기');
+    fireEvent.change(replaceInputs[0], {
+      target: { files: [new File(['first'], 'first.jpg', { type: 'image/jpeg' })] },
+    });
+    fireEvent.change(replaceInputs[1], {
+      target: {
+        files: [new File(['second'], 'second.jpg', { type: 'image/jpeg' })],
+      },
+    });
+
+    expect(candidates).toHaveLength(2);
+    expect(hasPendingPhotoReplacement()).toBe(true);
+    await act(async () => fireEvent.load(candidates[0]));
+    expect(hasPendingPhotoReplacement()).toBe(true);
+    await act(async () => fireEvent.load(candidates[1]));
+    await waitFor(() => expect(hasPendingPhotoReplacement()).toBe(false));
+  });
+
   it('파일 선택을 취소하면 기존 사진을 그대로 둔다', () => {
     const onChange = jest.fn();
     render(<Picture label="사진" value={['/keep.jpg']} onChange={onChange} />);
@@ -135,9 +165,11 @@ describe('사진 바꾸기', () => {
     fireEvent.change(screen.getByLabelText('사진 바꾸기'), {
       target: { files: [broken] },
     });
+    expect(hasPendingPhotoReplacement()).toBe(true);
     fireEvent.error(candidate);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('열 수 없어요');
+    expect(hasPendingPhotoReplacement()).toBe(false);
     expect(onChange).not.toHaveBeenCalled();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:broken.jpg');
     expect(URL.revokeObjectURL).not.toHaveBeenCalledWith('blob:original.jpg');
@@ -176,6 +208,7 @@ describe('사진 바꾸기', () => {
     fireEvent.change(screen.getByLabelText('사진 바꾸기'), {
       target: { files: [replacement] },
     });
+    expect(hasPendingPhotoReplacement()).toBe(true);
     expect(onUpdateFiles).not.toHaveBeenCalled();
     expect(screen.getByText('새 사진을 처리하고 있어요.')).toHaveAttribute(
       'role',
@@ -196,6 +229,7 @@ describe('사진 바꾸기', () => {
     );
 
     await act(async () => rejectUpdate());
+    expect(hasPendingPhotoReplacement()).toBe(false);
     expect(screen.getByRole('alert')).toHaveTextContent('저장하지 못했어요');
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:replacement.jpg');
     expect(URL.revokeObjectURL).not.toHaveBeenCalledWith('blob:original.jpg');
@@ -216,8 +250,10 @@ describe('사진 바꾸기', () => {
     fireEvent.change(screen.getByLabelText('사진 바꾸기'), {
       target: { files: [replacement] },
     });
+    expect(hasPendingPhotoReplacement()).toBe(true);
 
     unmount();
+    expect(hasPendingPhotoReplacement()).toBe(false);
     await act(async () => fireEvent.load(candidate));
 
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:pending.jpg');
@@ -239,6 +275,7 @@ describe('사진 바꾸기', () => {
     rerender(
       <Picture label="사진" value={['/elsewhere.jpg']} onChange={onChange} />
     );
+    expect(hasPendingPhotoReplacement()).toBe(false);
     await act(async () => fireEvent.load(candidate));
 
     expect(onChange).not.toHaveBeenCalled();
@@ -269,8 +306,10 @@ describe('사진 바꾸기', () => {
     fireEvent.change(screen.getAllByLabelText('사진 바꾸기')[0], {
       target: { files: [replacement] },
     });
+    expect(hasPendingPhotoReplacement()).toBe(true);
 
     fireEvent.click(screen.getAllByRole('button', { name: '이미지 삭제' })[0]);
+    expect(hasPendingPhotoReplacement()).toBe(false);
     await act(async () => fireEvent.load(candidate));
 
     expect(onUpdateFiles).not.toHaveBeenCalled();

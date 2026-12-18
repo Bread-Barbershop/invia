@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useToast } from '@/shared/hooks/useToast';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import {
+  hasPendingPhotoReplacement,
+  PENDING_PHOTO_REPLACEMENT_MESSAGE,
+} from '@/shared/utils/pendingPhotoReplacement';
 
 import {
   applyCoverChanges,
@@ -30,6 +34,10 @@ export function useSaveReview(
 
   async function reviewBeforeSave(confirmClean?: () => Promise<boolean>) {
     if (pending.current) return false;
+    if (hasPendingPhotoReplacement()) {
+      info(PENDING_PHOTO_REPLACEMENT_MESSAGE);
+      return false;
+    }
     const state = useEditorStore.getState();
     if (
       state.isApplyingPosterTemplate ||
@@ -48,8 +56,14 @@ export function useSaveReview(
       !result.manual.length &&
       !result.notices.length &&
       !result.hiddenBlocks.length
-    )
-      return confirmClean ? confirmClean() : true;
+    ) {
+      const confirmed = confirmClean ? await confirmClean() : true;
+      if (confirmed && hasPendingPhotoReplacement()) {
+        info(PENDING_PHOTO_REPLACEMENT_MESSAGE);
+        return false;
+      }
+      return confirmed;
+    }
     return new Promise<boolean>(resolve => {
       pending.current = resolve;
       setReview(result);
@@ -75,6 +89,11 @@ export function useSaveReview(
       }}
       onSave={changes => {
         if (!pending.current) return;
+        if (hasPendingPhotoReplacement()) {
+          finish(false);
+          info(PENDING_PHOTO_REPLACEMENT_MESSAGE);
+          return;
+        }
         if (applyCoverChanges(canvas, changes) === false) {
           finish(false);
           info('표지가 변경됐어요. 다시 확인한 뒤 저장해 주세요.');

@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { useToastStore } from '@/shared/store/useToastStore';
+import { registerPendingPhotoReplacement } from '@/shared/utils/pendingPhotoReplacement';
 import business from '@/public/templates/json/seminar_01.v1.json';
 import classic from '@/public/templates/json/wedding_10.v1.json';
 
@@ -42,7 +44,70 @@ const upload = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  useToastStore.setState({ message: null, isVisible: false });
   prepareEditorForSave();
+});
+
+it('사진 처리 중에는 저장 확인을 열지 않고 안내한다', () => {
+  const release = registerPendingPhotoReplacement();
+  try {
+    render(<UploadButton upload={upload} />);
+    fireEvent.click(screen.getByRole('button', { name: '모두 저장하기' }));
+
+    expect(mockConfirm).not.toHaveBeenCalled();
+    expect(upload.handleUpload).not.toHaveBeenCalled();
+    expect(useToastStore.getState().message).toBe(
+      '사진을 처리하고 있어요. 잠시 후 다시 저장해 주세요.'
+    );
+  } finally {
+    release();
+  }
+});
+
+it('저장 확인이 열린 뒤 사진 처리가 시작되면 저장하지 않고 안내한다', async () => {
+  let finishConfirmation!: () => void;
+  mockConfirm.mockReturnValue(
+    new Promise<boolean>(resolve => {
+      finishConfirmation = () => resolve(true);
+    })
+  );
+  mockGetObjects.mockReturnValue([{ text: '고관우 · 라니' }]);
+  render(<UploadButton upload={upload} />);
+  fireEvent.click(screen.getByRole('button', { name: '모두 저장하기' }));
+  await waitFor(() => expect(mockConfirm).toHaveBeenCalledTimes(1));
+
+  const release = registerPendingPhotoReplacement();
+  try {
+    finishConfirmation();
+    await waitFor(() =>
+      expect(useToastStore.getState().message).toBe(
+        '사진을 처리하고 있어요. 잠시 후 다시 저장해 주세요.'
+      )
+    );
+    expect(upload.handleUpload).not.toHaveBeenCalled();
+  } finally {
+    release();
+  }
+});
+
+it('표지 확인 창에서 사진 처리가 시작되면 그대로 저장을 막고 안내한다', async () => {
+  mockGetObjects.mockReturnValue(classic.objects);
+  render(<UploadButton upload={upload} />);
+  fireEvent.click(screen.getByRole('button', { name: '모두 저장하기' }));
+  expect(screen.getByRole('dialog')).toBeVisible();
+
+  const release = registerPendingPhotoReplacement();
+  try {
+    fireEvent.click(screen.getByRole('button', { name: '그대로 저장' }));
+    await waitFor(() =>
+      expect(useToastStore.getState().message).toBe(
+        '사진을 처리하고 있어요. 잠시 후 다시 저장해 주세요.'
+      )
+    );
+    expect(upload.handleUpload).not.toHaveBeenCalled();
+  } finally {
+    release();
+  }
 });
 
 it.each([
