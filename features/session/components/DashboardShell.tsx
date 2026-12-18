@@ -23,7 +23,7 @@ export default async function DashboardShell({
   minimumWidth,
   publicPage = false,
 }: Readonly<{
-  children: ReactNode;
+  children: ReactNode | ((initialIsLoggedIn?: boolean) => ReactNode);
   variant?: 'default' | 'editor';
   minimumWidth?: number;
   publicPage?: boolean;
@@ -83,7 +83,9 @@ export default async function DashboardShell({
       </header>
 
       <main className="relative max-w-480 w-full mx-auto min-h-0 flex flex-col justify-end">
-        {children}
+        {typeof children === 'function'
+          ? children(session?.isLoggedIn)
+          : children}
       </main>
 
       <footer

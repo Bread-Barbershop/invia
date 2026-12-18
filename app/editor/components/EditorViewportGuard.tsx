@@ -11,7 +11,6 @@ import DashboardNavigation from '@/features/session/components/DashboardNavigati
 import FooterPolicyLink from '@/features/session/components/FooterPolicyLink';
 import HeaderPrivacyNoticeButton from '@/features/session/components/HeaderPrivacyNoticeButton';
 import HomeButton from '@/features/session/components/HomeButton';
-import { DASHBOARD_SHELL_NAV_MENU } from '@/features/session/config/dashboardShell.config';
 import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import { useEditorCalloutStore } from '@/shared/store/useEditorCalloutStore';
@@ -20,15 +19,14 @@ import MobileEditorShareButton from './MobileEditorShareButton';
 
 import type { ReactNode } from 'react';
 
-const HEADER_NAV_LINK_CLASS =
-  'flex items-center border-b border-transparent px-2 py-[6.5px] text-[16px] font-semibold text-text-plain transition-colors hover:border-black hover:text-black';
-
 function EditorDesktopNotice({
   viewportWidth,
   focusOnResize,
+  initialIsLoggedIn,
 }: {
   viewportWidth: number | null;
   focusOnResize: boolean;
+  initialIsLoggedIn?: boolean;
 }) {
   const homeLink = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
@@ -51,19 +49,10 @@ function EditorDesktopNotice({
         <div className="flex h-full items-center gap-2 lg:gap-8">
           <HomeButton className="max-lg:px-0" />
 
-          <DashboardNavigation responsive>
-            {DASHBOARD_SHELL_NAV_MENU.filter(menu => menu.href !== '/editor').map(
-              menu => (
-                <Link
-                  key={`${menu.title}-${menu.href}`}
-                  href={menu.href}
-                  className={HEADER_NAV_LINK_CLASS}
-                >
-                  {menu.title}
-                </Link>
-              )
-            )}
-          </DashboardNavigation>
+          <DashboardNavigation
+            initialIsLoggedIn={initialIsLoggedIn}
+            responsive
+          />
         </div>
 
         <HeaderPrivacyNoticeButton />
@@ -175,7 +164,13 @@ const subscribeResize = (callback: () => void) => {
   return () => window.removeEventListener('resize', callback);
 };
 
-function EditorViewportGuard({ children }: { children: ReactNode }) {
+function EditorViewportGuard({
+  children,
+  initialIsLoggedIn,
+}: {
+  children: ReactNode;
+  initialIsLoggedIn?: boolean;
+}) {
   const viewportWidth = useSyncExternalStore(
     subscribeResize,
     () => (typeof window !== 'undefined' ? window.innerWidth : null),
@@ -217,7 +212,9 @@ function EditorViewportGuard({ children }: { children: ReactNode }) {
         aria-hidden={shouldShowDesktopNotice ? true : undefined}
       >
         {shouldMountEditor ? (
-          <EditorViewportBlockedContext.Provider value={shouldShowDesktopNotice}>
+          <EditorViewportBlockedContext.Provider
+            value={shouldShowDesktopNotice}
+          >
             {children}
           </EditorViewportBlockedContext.Provider>
         ) : viewportWidth === null ? (
@@ -232,6 +229,7 @@ function EditorViewportGuard({ children }: { children: ReactNode }) {
         <EditorDesktopNotice
           viewportWidth={viewportWidth}
           focusOnResize={hasMountedEditor}
+          initialIsLoggedIn={initialIsLoggedIn}
         />
       )}
     </>
