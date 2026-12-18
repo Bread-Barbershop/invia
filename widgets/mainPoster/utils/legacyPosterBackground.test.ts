@@ -33,7 +33,21 @@ function readTemplate(name: string): PosterTemplate {
 }
 
 function asLegacyPoster(template: PosterTemplate) {
-  const legacy = renewOriginalPosterIds({ ...template, background: '#ffffff' });
+  // wedding_02_kor의 표지 사진 슬롯은 최신 템플릿에서 이름이 바뀌었다.
+  // 과거 저장본에는 기존 슬롯 이름이 남아 있으므로 ID 갱신 전에 복원한다.
+  const objects = template.objects.map(object =>
+    object.slot?.key === 'slot-1781771632193'
+      ? {
+          ...object,
+          slot: { ...object.slot, label: 'Photo Slot 1781771632193' },
+        }
+      : object
+  );
+  const legacy = renewOriginalPosterIds({
+    ...template,
+    background: '#ffffff',
+    objects,
+  });
   delete legacy.backgroundImage;
   return legacy;
 }
@@ -88,6 +102,17 @@ describe('저장된 포스터 배경 호환 처리', () => {
     const unrelated = asLegacyPoster(readTemplate('wedding_01'));
 
     expect(restoreLegacyPosterBackground(unrelated)).toBe(unrelated);
+  });
+
+  it('새 표지 사진 슬롯 이름만으로는 과거 템플릿 배경을 추정하지 않는다', () => {
+    const template = readTemplate('wedding_02_kor');
+    const current = renewOriginalPosterIds({
+      ...template,
+      background: '#ffffff',
+    });
+    delete current.backgroundImage;
+
+    expect(restoreLegacyPosterBackground(current)).toBe(current);
   });
 
   it('사용자가 고른 배경색을 보존한다', () => {
