@@ -19,6 +19,14 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     font: '고운 바탕',
     sectionStyle: 'paper',
     id: 'showcase-25',
+    poster: {
+      filename: 'firstBirthday_03',
+      fontFamilies: [
+        '고운 바탕',
+        'SUIT',
+      ],
+    },
+    bgmId: 'warm-hands-long-table',
     type: 'firstBirthday',
     message: [
       '민준이에게 첫 한복을 입히고 작은 상을 차립니다. 실타래와 붓 중 무엇을 먼저 잡을지, 사랑채에서 함께 지켜봐 주세요.',
@@ -164,6 +172,16 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     font: 'LINESeedKR',
     sectionStyle: 'rounded',
     id: 'showcase-26',
+    poster: {
+      filename: 'firstBirthday_04',
+      fontFamilies: [
+        'DM Serif Display',
+        'LINESeedKR',
+        'SUIT',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'before-the-first-light',
     type: 'firstBirthday',
     message: [
       '사과가 빨갛게 익을 무렵 민준이가 한 살이 됩니다. 나무 그늘에 돗자리를 펴고 도시락을 같이 열어요.',
@@ -290,6 +308,16 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     font: 'SUIT',
     sectionStyle: 'outlined',
     id: 'showcase-27',
+    poster: {
+      filename: 'firstBirthday_05',
+      fontFamilies: [
+        'SUIT',
+        'Noto Serif KR',
+        'Barlow Condensed',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'little-star-parade',
     type: 'firstBirthday',
     message: [
       '나무 배를 꼭 쥔 우리 집 꼬마 선장이 첫 항해를 시작합니다. 요트하우스에서 선원 여러분을 기다릴게요.',
@@ -433,6 +461,15 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     font: '고운 바탕',
     sectionStyle: 'plain',
     id: 'showcase-28',
+    poster: {
+      filename: 'firstBirthday_06',
+      fontFamilies: [
+        'Cormorant Garamond',
+        '고운 바탕',
+        'SUIT',
+      ],
+    },
+    bgmId: 'softly-we-begin',
     type: 'firstBirthday',
     message: [
       '잠들기 전에 불러 주던 노래를 오늘은 함께 흥얼거리고 싶어요. 작은 별 하나가 첫 생일을 맞는 저녁입니다.',
@@ -571,6 +608,16 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     font: 'Noto Serif KR',
     sectionStyle: 'paper',
     id: 'showcase-29',
+    poster: {
+      filename: 'firstBirthday_07',
+      fontFamilies: [
+        'SUIT',
+        'Barlow Condensed',
+        'Bodoni Moda',
+        'Noto Serif KR',
+      ],
+    },
+    bgmId: 'memory-in-motion',
     type: 'firstBirthday',
     message: [
       '웃다가 찡그리고 다시 활짝. 고른 사진마다 다른 얼굴이라 첫돌에 맞춰 작은 사진전을 열기로 했어요.',
@@ -699,6 +746,16 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     font: 'ONE Mobile POP',
     sectionStyle: 'rounded',
     id: 'showcase-30',
+    poster: {
+      filename: 'firstBirthday_08',
+      fontFamilies: [
+        'SUIT',
+        'Anton',
+        'ONE Mobile POP',
+        'Barlow Condensed',
+      ],
+    },
+    bgmId: 'little-star-parade',
     type: 'firstBirthday',
     message: [
       '민준이의 방에 있는 공룡들이 오늘만큼은 전시실의 주인공이에요. 작은 관장님의 첫 생일에 놀러 오세요.',
@@ -835,6 +892,14 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     font: '고운 바탕',
     sectionStyle: 'outlined',
     id: 'showcase-31',
+    poster: {
+      filename: 'firstBirthday_09',
+      fontFamilies: [
+        'SUIT',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'honey-in-blue',
     type: 'firstBirthday',
     message: [
       '받는 분 칸에 한 분씩 이름을 적었습니다. 민준이가 태어나서 처음 띄우는 생일 초대장이에요.',
@@ -970,11 +1035,19 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     bodyFont: 'LINESeedKR',
     sectionStyle: 'paper',
     id: 'showcase-48',
+    poster: {
+      filename: 'firstBirthday_10',
+      fontFamilies: [
+        '고운 바탕',
+        'SUIT',
+      ],
+    },
+    bgmId: 'december-music-box',
     type: 'firstBirthday',
     message: [
-      '작년 2월, 눈이 오던 날 도윤이가 태어났습니다. 그날부터 집 안이 조금씩 시끄러워지고, 조금씩 따뜻해졌습니다.',
+      '작년 {{birthdayDate:month}}, 눈이 오던 날 도윤이가 태어났습니다. 그날부터 집 안이 조금씩 시끄러워지고, 조금씩 따뜻해졌습니다.',
       '첫 생일은 크게 하지 않으려 합니다. 가까운 분들만 모시고, 해가 드는 한옥 마루에 앉아 밥 한 끼 나누고 싶습니다.',
-      '2월 20일 낮, 잠깐 들러 도윤이 얼굴 한 번 봐 주세요.',
+      '{{eventDate}} 낮, 잠깐 들러 도윤이 얼굴 한 번 봐 주세요.',
     ],
     sections: [
       { component: 'greeting', paragraphLayout: 'letter' },
@@ -1087,7 +1160,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'closingComment',
-        message: '2월 20일, 마루에 해가 들 때 뵙겠습니다.',
+        message: '{{eventDate}}, 마루에 해가 들 때 뵙겠습니다.',
       },
     ],
   },
@@ -1109,11 +1182,18 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     bodyFont: 'LINESeedKR',
     sectionStyle: 'paper',
     id: 'showcase-63',
+    poster: {
+      filename: 'firstBirthday_11',
+      fontFamilies: [
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'warm-hands-long-table',
     type: 'firstBirthday',
     message: [
-      '9월에 태어난 온이가 백 번째 날을 맞습니다. 마침 한 해의 끝자락이라, 올해의 마지막 식탁을 아이의 백일상으로 차리기로 했어요.',
+      '{{birthdayDate:month}}에 태어난 온이가 백 번째 날을 맞습니다. 마침 한 해의 끝자락이라, 올해의 마지막 식탁을 아이의 백일상으로 차리기로 했어요.',
       '잔치라 부르기엔 작게, 가까운 가족만 모여 저녁 한 끼 나누려 합니다. 선물은 마음만 받겠습니다.',
-      '12월 27일 저녁, 잠깐 들러 온이 얼굴 한 번 봐 주세요.',
+      '{{eventDate}} 저녁, 잠깐 들러 온이 얼굴 한 번 봐 주세요.',
     ],
     sections: [
       { component: 'greeting', paragraphLayout: 'letter' },
@@ -1246,7 +1326,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'closingComment',
-        message: '12월 27일, 한 해의 마지막 식탁에서 뵙겠습니다. — 온이 엄마 아빠',
+        message: '{{eventDate}}, 한 해의 마지막 식탁에서 뵙겠습니다. — 온이 엄마 아빠',
       },
     ],
   },
@@ -1268,12 +1348,20 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     bodyFont: '나눔 스퀘어 네오',
     sectionStyle: 'paper',
     id: 'showcase-78',
+    poster: {
+      filename: 'firstBirthday_12',
+      fontFamilies: [
+        '고운 바탕',
+        'Cormorant Garamond',
+      ],
+    },
+    bgmId: 'little-star-parade',
     type: 'firstBirthday',
     message: [
-      '6월 10일 토요일 오전 열한 시 반, 이든이의 첫돌을 맞아 연희동 집 마당에 작은 상을 차립니다.',
+      '{{eventDate:weekday}} 오전 열한 시 반, 이든이의 첫돌을 맞아 연희동 집 마당에 작은 상을 차립니다.',
       '마당에는 돗자리를 펴고, 거실에는 밥상을 놓습니다. 열두 시쯤 돌잡이를 하고 그 뒤로는 천천히 먹고 이야기하는 시간이에요.',
       '이든이는 사람 많은 걸 좋아합니다. 오시면 한 번씩 안아 주세요. 낯을 가려도 잠깐이면 웃어요.',
-      '6월 초라 마당에 해가 좀 있습니다. 모자 하나 챙기시면 좋습니다.',
+      '마당에 햇볕이 잘 듭니다. 모자 하나 챙기시면 좋습니다.',
     ],
     sections: [
       {
@@ -1443,7 +1531,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
         items: [
           {
             label: '참석 여부',
-            note: '5월 31일까지 알려 주세요. 어른 수만 세면 됩니다.',
+            note: '{{eventDate-10}}까지 알려 주세요. 어른 수만 세면 됩니다.',
           },
           {
             label: '아이 용품',

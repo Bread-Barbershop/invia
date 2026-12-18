@@ -95,7 +95,7 @@ describe('갤러리 전체 템플릿 목록', () => {
     await renderPage({ category: 'all', q: '  ' });
 
     expect(
-      screen.getByRole('link', { name: '12월의 마지막 병' })
+      screen.getByRole('link', { name: '한 해의 마지막 병' })
     ).toHaveAttribute('href', '/showcase/showcase-60');
   });
 

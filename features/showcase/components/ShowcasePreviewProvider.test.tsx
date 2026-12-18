@@ -164,9 +164,9 @@ describe('초대장 카드 미리보기', () => {
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('빛이 머문 방', 'showcase-51');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
-    expectCurrentInvitation('토요일의 긴 점심', 'showcase-52');
+    expectCurrentInvitation('느긋한 긴 점심', 'showcase-52');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
-    expectCurrentInvitation('금요일 밤, 와인과 재즈', 'showcase-53');
+    expectCurrentInvitation('와인과 재즈의 밤', 'showcase-53');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('새 집의 첫 저녁', 'showcase-54');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
@@ -176,9 +176,9 @@ describe('초대장 카드 미리보기', () => {
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('한남동 살롱 북토크', 'showcase-57');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
-    expectCurrentInvitation('12월의 마지막 병', 'showcase-60');
+    expectCurrentInvitation('한 해의 마지막 병', 'showcase-60');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
-    expectCurrentInvitation('아듀 2026', 'showcase-61');
+    expectCurrentInvitation('아듀', 'showcase-61');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));
     expectCurrentInvitation('새해 첫 브런치', 'showcase-62');
     await user.click(screen.getByRole('button', { name: '다음 초대장' }));

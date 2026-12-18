@@ -1,11 +1,17 @@
 import { buildShowcaseMotion } from './buildShowcaseMotion';
 import { buildShowcaseSection } from './buildShowcaseSection';
+import { scheduleShowcase, showcaseEventDate } from './showcaseSchedule';
 
 import type { ShowcaseInvitation } from './showcaseInvitations';
 
-export function buildShowcaseInvitation(design: ShowcaseInvitation) {
+export function buildShowcaseInvitation(
+  source: ShowcaseInvitation,
+  eventDate: string = showcaseEventDate()
+) {
+  const design = scheduleShowcase(source, eventDate);
   const [backgroundColor, accent, text] = design.palette;
-  const motion = buildShowcaseMotion(design);
+  // Keep the template's designed season and motion stable as its demo date moves.
+  const motion = buildShowcaseMotion(source);
   const blocks = design.sections.map((section, index) => {
     const block = buildShowcaseSection(design, section, index);
     const entranceEffect = motion.blockEntrances[block.component];

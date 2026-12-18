@@ -11,6 +11,14 @@ export const petBirthdayCollection: ShowcaseInvitation[] = [
   {
     type: 'birthday',
     id: 'showcase-68',
+    poster: {
+      filename: 'birthday_14',
+      fontFamilies: [
+        '나눔 스퀘어 네오',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'honey-in-blue',
     name: '콩이의 첫 생일',
     tags: ['반려견', '작은 생일상'],
     description:
@@ -25,7 +33,7 @@ export const petBirthdayCollection: ShowcaseInvitation[] = [
       '작년 겨울, 눈이 그친 밤에 콩이가 우리 집에 왔습니다. 손바닥만 하던 녀석이 이제는 현관 벨만 울려도 거실 끝까지 달려 나옵니다.',
       '한 살이 되는 날, 콩이가 좋아하는 사람들만 불러 조촐하게 생일상을 차리려 합니다. 러그를 걷어 두고, 콩이가 제일 좋아하는 창가 자리를 비워 두었어요.',
       '따뜻한 코코아 한 잔 들고 잠깐 들러 주세요. 낯선 얼굴도 금방 좋아하는 아이입니다.',
-      '12월 20일 일요일 저녁, 집에서 뵙겠습니다.',
+      '{{eventDate:weekday}} 저녁, 집에서 뵙겠습니다.',
     ],
     date: '2026-12-20',
     time: '17:00',
@@ -41,7 +49,6 @@ export const petBirthdayCollection: ShowcaseInvitation[] = [
       {
         component: 'countdown',
         title: '콩이의 생일까지',
-        eventDateTime: '2026-12-20T17:00',
         onDayMessage: '오늘이에요. 콩이가 문 앞에서 기다리고 있습니다.',
         afterMessage: '함께해 주셔서 고마워요. 내년에도 부를게요.',
       },
@@ -195,7 +202,7 @@ export const petBirthdayCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'closingComment',
-        message: '12월 20일 저녁, 콩이가 문 앞에서 기다리고 있을게요.',
+        message: '{{eventDate}} 저녁, 콩이가 문 앞에서 기다리고 있을게요.',
       },
     ],
   },

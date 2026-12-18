@@ -3,8 +3,10 @@ import type {
   OpeningPosterCrop,
 } from '@/shared/utils/invitationOpenings';
 
+import { formatExampleDateForIso } from './invitationTemplates/posterDate';
 import { SHOWCASE_PHOTOS } from './showcaseImages';
 import { getShowcaseOriginalTemplate } from './showcaseOriginalTemplates';
+import { showcaseEventDate } from './showcaseSchedule';
 
 type OpeningSample = {
   opening: AdvancedOpening;
@@ -189,17 +191,25 @@ const cleanPhotoTemplates = new Set([
   'seminar_05',
 ]);
 
-export function showcaseOpeningSample(id: string) {
+export function showcaseOpeningSample(
+  id: string,
+  eventDate = showcaseEventDate()
+) {
   const sample = samples[id];
-  const posterUrl = getShowcaseOriginalTemplate(id)?.thumbnailUrl;
-  const filename = posterUrl
+  const original = getShowcaseOriginalTemplate(id);
+  const posterUrl = original?.thumbnailUrl;
+  const filename = original?.jsonUrl
     ?.split('/')
     .at(-1)
-    ?.replace(/\.webp$/, '');
+    ?.replace(/\.v1\.json$/, '');
   const photoUrl =
     sample?.photoUrl ??
     (filename && cleanPhotoTemplates.has(filename)
       ? artwork(`${filename}-photo`)
       : undefined);
-  return { ...sample, posterUrl, photoUrl };
+  const posterDate = sample?.posterDate
+    ? (formatExampleDateForIso(sample.posterDate, eventDate) ??
+      sample.posterDate)
+    : undefined;
+  return { ...sample, ...(posterDate && { posterDate }), posterUrl, photoUrl };
 }

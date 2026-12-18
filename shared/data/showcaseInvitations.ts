@@ -39,6 +39,11 @@ export type ShowcaseInvitation = {
   venueLat?: number;
   venueLng?: number;
   venueTel?: string;
+  poster: {
+    filename: string;
+    fontFamilies: readonly string[];
+  };
+  bgmId: string;
   sections: ShowcaseSection[];
   sectionStyle: SectionStyle;
 };
@@ -88,6 +93,15 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...wedding,
     id: 'showcase-0',
+    poster: {
+      filename: 'wedding_10',
+      fontFamilies: [
+        'Pretendard',
+        'Cormorant SC',
+        'Old Standard TT',
+      ],
+    },
+    bgmId: 'quiet-step-to-forever',
     name: '클래식 모먼트',
     date: '2026-08-08',
     venue: '그랜드 하얏트 서울 · 그랜드볼룸',
@@ -197,6 +211,14 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...wedding,
     id: 'showcase-1',
+    poster: {
+      filename: 'wedding_01',
+      fontFamilies: [
+        'Pretendard',
+        'SUIT',
+      ],
+    },
+    bgmId: 'in-the-arms-of-a-violin',
     name: '어반 모노크롬',
     date: '2026-03-17',
     venue: '문화역서울 284 · 대합실 홀',
@@ -226,7 +248,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         story:
           '민성은 골목을 기억하고 아현은 가게 이름을 기억합니다. 낯선 동네에서도 둘이면 길을 잘 찾아요.',
       },
-      { component: 'calendar', title: '3월의 예식', template: 'calendarType3' },
+      { component: 'calendar', title: '예식 일시', template: 'calendarType3' },
       {
         component: 'dressCode',
         title: '흑백사진에 담길 옷차림',
@@ -306,6 +328,16 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...wedding,
     id: 'showcase-2',
+    poster: {
+      filename: 'wedding_02_kor',
+      fontFamilies: [
+        'Pretendard',
+        'Allura',
+        'Hahmlet',
+        'Oswald',
+      ],
+    },
+    bgmId: 'before-the-first-light',
     name: '블루 스카이',
     date: '2026-03-03',
     venue: '반얀트리 클럽 앤 스파 서울 · 페스티벌 홀',
@@ -417,6 +449,16 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...wedding,
     id: 'showcase-3',
+    poster: {
+      filename: 'wedding_03',
+      fontFamilies: [
+        'Pretendard',
+        'Allura',
+        'Oswald',
+        'SUIT',
+      ],
+    },
+    bgmId: 'where-the-vows-bloom',
     name: '선라이트 가든',
     venue: '세빛섬 · 가빛섬 야외 정원',
     venueAddress: '서울 서초구 올림픽대로 2085-14',
@@ -532,6 +574,15 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...wedding,
     id: 'showcase-4',
+    poster: {
+      filename: 'wedding_04',
+      fontFamilies: [
+        'Pretendard',
+        'Italianno',
+        'SUIT',
+      ],
+    },
+    bgmId: 'softly-we-begin',
     name: '로맨틱 레터',
     venue: '그랜드 인터컨티넨탈 서울 파르나스 · 그랜드볼룸',
     venueAddress: '서울 강남구 테헤란로 521',
@@ -638,6 +689,17 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...wedding,
     id: 'showcase-5',
+    poster: {
+      filename: 'wedding_05',
+      fontFamilies: [
+        'Pretendard',
+        'Jost',
+        'SUIT',
+        'Oswald',
+        'Pathway Gothic One',
+      ],
+    },
+    bgmId: 'toward-tomorrow',
     name: '오거스트 에디토리얼',
     venue: '페어몬트 앰배서더 서울 · 그랜드 볼룸',
     venueAddress: '서울 영등포구 여의대로 108',
@@ -647,13 +709,13 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     description: '선명한 날짜와 여백이 만드는 현대적인 웨딩 에디토리얼.',
     palette: ['#FFFFFF', '#344E57', '#394348'],
     eyebrow: 'SAVE OUR DATE · 08.11',
-    heading: '8월 11일을 비워 주세요',
+    heading: '소중한 날을 비워 주세요',
     message: [
       '여름 한가운데서 저희가 결혼합니다. 가장 반가운 얼굴들과 그날을 함께하고 싶습니다.',
     ],
     sectionStyle: 'plain',
     sections: [
-      { component: 'calendar', title: '8월의 약속', template: 'calendarType5' },
+      { component: 'calendar', title: '예식 일시', template: 'calendarType5' },
       { component: 'greeting', paragraphLayout: 'letter' },
       {
         component: 'gallery',
@@ -752,6 +814,16 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...wedding,
     id: 'showcase-6',
+    poster: {
+      filename: 'wedding_06',
+      fontFamilies: [
+        'Pretendard',
+        'Rosarivo',
+        'Ruwudu',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'warm-hands-long-table',
     name: '콰이어트 프로미스',
     venue: '조선 팰리스 서울 강남 · 그랜드볼룸',
     venueAddress: '서울 강남구 테헤란로 231',
@@ -871,6 +943,17 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...wedding,
     id: 'showcase-7',
+    poster: {
+      filename: 'wedding_07',
+      fontFamilies: [
+        'Barlow Condensed',
+        'Pretendard',
+        'Qwigley',
+        'Pathway Gothic One',
+        'Noto Sans KR',
+      ],
+    },
+    bgmId: 'memory-in-motion',
     name: '아워 서머 필름',
     venue: '파크 하얏트 서울 · 그랜드 볼룸',
     venueAddress: '서울 강남구 테헤란로 606',
@@ -971,6 +1054,15 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...wedding,
     id: 'showcase-8',
+    poster: {
+      filename: 'wedding_08',
+      fontFamilies: [
+        'Pretendard',
+        'DM Serif Display',
+        '나눔 스퀘어 네오',
+      ],
+    },
+    bgmId: 'slow-burn-tonight',
     name: '앰버 시티',
     venue: '인터컨티넨탈 서울 코엑스 · 하모니 볼룸',
     venueAddress: '서울 강남구 봉은사로 524',
@@ -1083,6 +1175,17 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...wedding,
     id: 'showcase-9',
+    poster: {
+      filename: 'wedding_09',
+      fontFamilies: [
+        'Pretendard',
+        'Sora',
+        'Mrs Saint Delafield',
+        'Manrope',
+        'LINESeedKR',
+      ],
+    },
+    bgmId: 'tea-for-two-gently',
     name: '위켄드 인 러브',
     venue: '더 리버사이드 호텔 서울 · 그랜드볼룸',
     venueAddress: '서울 서초구 강남대로107길 6',
@@ -1192,6 +1295,16 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...wedding,
     id: 'showcase-10',
+    poster: {
+      filename: 'wedding_11',
+      fontFamilies: [
+        'Pretendard',
+        'Permanent Marker',
+        'Kalam',
+        'LINESeedKR',
+      ],
+    },
+    bgmId: 'lemonade-swing',
     name: '러브 온 더 스트리트',
     date: '2026-03-03',
     venue: '노보텔 앰배서더 서울 강남 · 그랜드볼룸',
@@ -1309,6 +1422,16 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...wedding,
     id: 'showcase-11',
+    poster: {
+      filename: 'wedding_12',
+      fontFamilies: [
+        'Pretendard',
+        'Prata',
+        'TenorSans',
+        'Noto Serif KR',
+      ],
+    },
+    bgmId: 'where-the-vows-bloom',
     name: '포레스트 서약',
     venue: '아침고요수목원 · 하경정원',
     venueAddress: '경기 가평군 상면 수목원로 432',
@@ -1419,10 +1542,21 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...seminar,
     id: 'showcase-12',
+    poster: {
+      filename: 'seminar_01',
+      fontFamilies: [
+        'Anton',
+        'Bebas Neue',
+        'LINESeedKR',
+        'IBM Plex Sans',
+        'Pretendard',
+      ],
+    },
+    bgmId: 'toward-tomorrow',
     name: '볼드 비즈니스',
     description: '큰 질문과 선명한 인사이트를 담은 대담한 컨퍼런스.',
     palette: ['#F2F6FF', '#245BC6', '#253C5E'],
-    eyebrow: 'ANNUAL BUSINESS CONFERENCE 2026',
+    eyebrow: 'ANNUAL BUSINESS CONFERENCE',
     heading: '올해의 비즈니스 컨퍼런스에 초대합니다',
     message: [
       'Andrew Jackson과 시장 변화에 대응한 팀들의 선택을 살펴봅니다. 오후 강연과 네트워킹에 함께해 주세요.',
@@ -1489,6 +1623,16 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...seminar,
     id: 'showcase-13',
+    poster: {
+      filename: 'seminar_02',
+      fontFamilies: [
+        'Archivo',
+        'Urbanist',
+        'Paperlogy',
+        'Pathway Gothic One',
+      ],
+    },
+    bgmId: 'quiet-signal',
     name: '블루 호라이즌',
     description: '푸른 그라데이션처럼 넓어지는 생각과 연결의 가능성.',
     palette: ['#F2F6FC', '#345BC5', '#354566'],
@@ -1560,6 +1704,16 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...seminar,
     id: 'showcase-14',
+    poster: {
+      filename: 'seminar_03',
+      fontFamilies: [
+        'Clash Grotesk',
+        'DM Sans',
+        'G마켓 산스',
+        'Source Sans 3',
+      ],
+    },
+    bgmId: 'lemonade-swing',
     name: '오렌지 스파크',
     description: '따뜻한 에너지로 아이디어에 불을 켜는 크리에이티브 세션.',
     palette: ['#FFF6EA', '#A85223', '#5D402B'],
@@ -1635,6 +1789,15 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...seminar,
     id: 'showcase-15',
+    poster: {
+      filename: 'seminar_04',
+      fontFamilies: [
+        'Figtree',
+        'Epilogue',
+        'GothicA1',
+      ],
+    },
+    bgmId: 'toward-tomorrow',
     name: '레드 임팩트',
     description: '강렬한 레드와 명확한 메시지로 전하는 새로운 움직임.',
     palette: ['#FFF4F2', '#B63335', '#563A3B'],
@@ -1716,6 +1879,15 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...seminar,
     id: 'showcase-16',
+    poster: {
+      filename: 'seminar_05',
+      fontFamilies: [
+        'Poppins',
+        'Heebo',
+        '나눔 고딕',
+      ],
+    },
+    bgmId: 'warm-hands-long-table',
     name: '웜 인사이트',
     description: '차분한 공간에서 깊이 나누는, 사람 중심의 비즈니스 대화.',
     palette: ['#F8F4EC', '#7B654B', '#50473B'],
@@ -1787,6 +1959,17 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...birthday,
     id: 'showcase-17',
+    poster: {
+      filename: 'birthday_01',
+      fontFamilies: [
+        'Red Hat Display',
+        'Pretendard',
+        'BM Dohyeon',
+        'M Plus 1',
+        'ONE Mobile Title',
+      ],
+    },
+    bgmId: 'lemonade-swing',
     name: '치어스 투 27',
     description: '가볍게 잔을 부딪치며 시작하는 스물일곱의 새로운 장.',
     palette: ['#FFFAF1', '#96702E', '#51462E'],
@@ -1894,6 +2077,16 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...birthday,
     id: 'showcase-18',
+    poster: {
+      filename: 'birthday_02',
+      fontFamilies: [
+        'Tungsten Narrow',
+        'MicrogrammaDExtended',
+        'Saira Condensed',
+        'BM Dohyeon',
+      ],
+    },
+    bgmId: 'memory-in-motion',
     name: '마이 데이 포토',
     time: '15:00',
     description: '꾸밈없는 사진 한 장처럼, 편안하고 솔직한 생일 초대.',
@@ -2004,6 +2197,17 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...birthday,
     id: 'showcase-19',
+    poster: {
+      filename: 'birthday_03',
+      fontFamilies: [
+        'Russo One',
+        'Pretendard',
+        'Clash Grotesk',
+        'BM 한나는11살체',
+        'Rajdhani',
+      ],
+    },
+    bgmId: 'honey-in-blue',
     name: '핑크 케이크 클럽',
     font: 'LINESeedKR',
     description: '딸기 우유빛 핑크와 케이크처럼 달콤한 생일 파티.',
@@ -2112,6 +2316,16 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...birthday,
     id: 'showcase-20',
+    poster: {
+      filename: 'birthday_04',
+      fontFamilies: [
+        'Tungsten Narrow',
+        'Dela Gothic One',
+        'Exo2',
+        '나눔 스퀘어',
+      ],
+    },
+    bgmId: 'lemonade-swing',
     name: '트웬티 세븐 클럽',
     description: '커다란 숫자처럼 크게 웃고 싶은 스물일곱의 파티.',
     palette: ['#FFF5F7', '#9F4968', '#473A41'],
@@ -2205,6 +2419,13 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...firstBirthday,
     id: 'showcase-21',
+    poster: {
+      filename: 'firstBirthday_01',
+      fontFamilies: [
+        'BM 연성',
+      ],
+    },
+    bgmId: 'little-star-parade',
     name: '리틀 파티 북',
     description: '오려 붙인 추억과 작은 고깔모자, 사랑으로 채운 첫 생일.',
     palette: ['#FAF5E9', '#8C6845', '#55483A'],
@@ -2318,6 +2539,13 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...firstBirthday,
     id: 'showcase-22',
+    poster: {
+      filename: 'firstBirthday_02',
+      fontFamilies: [
+        'ONE Mobile POP',
+      ],
+    },
+    bgmId: 'little-star-parade',
     name: '민준이의 첫 초대',
     font: 'LINESeedKR',
     description: '파란 고깔모자와 작은 미소로 전하는 사랑스러운 첫 초대장.',
@@ -2441,6 +2669,18 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...wedding,
     id: 'showcase-23',
+    poster: {
+      filename: 'wedding_13',
+      fontFamilies: [
+        'Pretendard',
+        'Bodoni Moda',
+        'Bona Nova',
+        'Manrope',
+        'Noto Serif KR',
+        'Noto Serif',
+      ],
+    },
+    bgmId: 'quiet-signal',
     name: '알파인 프로미스',
     font: 'Noto Serif KR',
     date: '2026-03-03',
@@ -2557,6 +2797,14 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     ...wedding,
     id: 'showcase-24',
+    poster: {
+      filename: 'wedding_14',
+      fontFamilies: [
+        'Pretendard',
+        'Pathway Gothic One',
+      ],
+    },
+    bgmId: 'slow-afternoon-light',
     name: '브릭 시티 웨딩',
     font: 'Pretendard',
     date: '2026-08-08',
@@ -2672,6 +2920,14 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     type: 'wedding',
     id: 'showcase-58',
+    poster: {
+      filename: 'wedding_16',
+      fontFamilies: [
+        'Pretendard',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'december-music-box',
     name: '겨울 정원에서',
     description:
       '유리 온실 안 긴 식탁에 가족과 가까운 사람들만 모시는 겨울 스몰 웨딩.',
@@ -2722,7 +2978,6 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
       {
         component: 'countdown',
         title: '우리의 첫날까지',
-        eventDateTime: '2027-02-06T15:00',
         onDayMessage: '오늘입니다. 따뜻하게 입고 오세요.',
         afterMessage: '와 주셔서 고마웠어요. 사진은 곧 보내 드릴게요.',
       },
@@ -2868,6 +3123,14 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   {
     type: 'seminar',
     id: 'showcase-64',
+    poster: {
+      filename: 'seminar_12',
+      fontFamilies: [
+        'Pretendard',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'little-star-parade',
     name: '별빛반의 첫 무대',
     description:
       '유치원 별빛반 아이들이 학부모와 조부모를 모시고 여는 작은 겨울 음악회.',
@@ -2880,7 +3143,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     message: [
       '올겨울, 별빛반 아이들은 첫눈만큼이나 첫 무대를 기다리고 있어요.',
       '함께 부르는 노래로 시작해 율동과 작은 합주, 아이들이 직접 고른 마지막 곡까지 준비했어요. 아이들과 눈을 맞추고 따뜻한 박수를 보내 주세요.',
-      '12월 19일 토요일 오전 11시, 해솔유치원 강당에서 만나요. 공연이 끝나면 다 함께 사진도 남겨요.',
+      '{{eventDate:weekday}} 오전 11시, 해솔유치원 강당에서 만나요. 공연이 끝나면 다 함께 사진도 남겨요.',
       '별빛반 담임 드림',
     ],
     date: '2026-12-19',
@@ -2902,7 +3165,6 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
       {
         component: 'countdown',
         title: '공연까지',
-        eventDateTime: '2026-12-19T11:00',
         onDayMessage: '오늘입니다. 강당에서 뵙겠습니다.',
         afterMessage: '함께해 주셔서 고마웠습니다. 사진은 아이 편으로 보내 드릴게요.',
       },
@@ -3018,13 +3280,21 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
       },
       {
         component: 'closingComment',
-        message: '12월 19일, 강당에서 만나요. 별빛반 담임 드림',
+        message: '{{eventDate}}, 강당에서 만나요. 별빛반 담임 드림',
       },
     ],
   },
   {
     type: 'wedding',
     id: 'showcase-79',
+    poster: {
+      filename: 'wedding_18',
+      fontFamilies: [
+        'Cormorant Garamond',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'where-the-vows-bloom',
     name: '정원에서, 오후 네 시',
     description:
       '서울숲 정원 하우스에서 여는 서른 자리의 야외 예식. 아이보리와 올리브의 필름 무드.',
@@ -3042,7 +3312,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
     venueLat: 37.5445,
     venueLng: 127.0372,
     message: [
-      '도현과 서연이 5월 22일 토요일 오후 네 시, 서울숲 옆 정원에서 예식을 올립니다.',
+      '도현과 서연이 {{eventDate:weekday}} 오후 네 시, 서울숲 옆 정원에서 예식을 올립니다.',
       '긴 의자 서른 개를 놓고, 두 사람이 서로의 이름을 부르는 짧은 예식을 하려고 합니다. 반지도, 서약도 준비한 만큼만 하겠습니다.',
       '예식이 끝나면 마당에 상을 펴고 저녁을 나눕니다. 해가 질 때까지 천천히 앉아 계세요.',
       '도현 · 서연',
@@ -3248,7 +3518,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
       },
       {
         component: 'closingComment',
-        message: '5월 22일, 정원에서 기다리겠습니다. 도현 · 서연',
+        message: '{{eventDate}}, 정원에서 기다리겠습니다. 도현 · 서연',
       },
     ],
   },
