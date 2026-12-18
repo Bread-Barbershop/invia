@@ -1,3 +1,5 @@
+import { Textbox } from 'fabric';
+
 import { hasGuestBlockContent } from '@/app/guest/[id]/components/hasGuestBlockContent';
 import { hasPlaceCoordinates } from '@/components/organisms/place/placeCoordinates';
 import { getBlockDisplayName } from '@/shared/utils/blockManagement';
@@ -389,6 +391,121 @@ export function collectSaveReview(
   };
 }
 
+// 예시 문구 폭에 맞춰진 Textbox에 더 긴 문구를 넣으면 splitByGrapheme 때문에
+// 단어·연도 중간에서 쪼개진다. 바뀐 문구를 실제 글꼴·스타일 그대로 측정해
+// 명시적 줄바꿈 단위로는 한 줄씩 들어가도록 폭을 넓히되, 정렬 기준 모서리와
+// 캔버스 경계는 유지한다. 원래 폭으로 충분하면 건드리지 않는다.
+function extendTrailingStyles(box: Textbox, before: string, after: string) {
+  const source = box.styles;
+  const styles: Textbox['styles'] = Object.fromEntries(
+    Object.entries(source).map(([line, row]) => [
+      line,
+      Object.fromEntries(
+        Object.entries(row).map(([index, style]) => [index, { ...style }])
+      ),
+    ])
+  );
+  const oldLines = before.split('\n');
+  const newLines = after.split('\n');
+  for (
+    let line = 0;
+    line < Math.max(oldLines.length, newLines.length);
+    line++
+  ) {
+    const row = styles[line] ?? {};
+    const oldLength = oldLines[line]?.length ?? 0;
+    const newLength = newLines[line]?.length ?? 0;
+    const trailingStyle = row[oldLength - 1];
+    for (const index of Object.keys(row))
+      if (Number(index) >= newLength) delete row[index];
+    if (trailingStyle && newLength > oldLength)
+      for (let index = oldLength; index < newLength; index++)
+        row[index] = { ...trailingStyle };
+    if (Object.keys(row).length) styles[line] = row;
+    else delete styles[line];
+  }
+  box.styles = styles;
+}
+
+function refitTextbox(box: Textbox, canvasWidth: number, canvasHeight: number) {
+  const scaleX = box.scaleX || 1;
+  const originalWidth = box.width;
+  if (!(originalWidth > 0) || !(scaleX > 0) || !(canvasWidth > 0)) return;
+  const anchorX =
+    box.textAlign === 'right'
+      ? 'right'
+      : box.textAlign === 'center'
+        ? 'center'
+        : 'left';
+  const anchorY =
+    box.originY === 'bottom'
+      ? 'bottom'
+      : box.originY === 'center'
+        ? 'center'
+        : 'top';
+  const anchor = box.getPointByOrigin(anchorX, anchorY);
+  const targetLineCount = box.text.split('\n').length;
+  box.set({ width: originalWidth });
+  box.initDimensions();
+  if (box._textLines.length === targetLineCount) return;
+
+  // 실제 Fabric 줄바꿈 결과를 기준으로, 명시적 줄만 남는 최소 폭을 찾는다.
+  const maxWidth = canvasWidth / scaleX;
+  box.set({ width: Math.max(originalWidth, maxWidth) });
+  box.initDimensions();
+  if (box._textLines.length !== targetLineCount) {
+    box.set({ width: originalWidth });
+    box.initDimensions();
+    return;
+  }
+  let width = Math.max(originalWidth, maxWidth);
+  let low = originalWidth;
+  let high = width;
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const middle = (low + high) / 2;
+    box.set({ width: middle });
+    box.initDimensions();
+    if (box._textLines.length === targetLineCount) high = middle;
+    else low = middle;
+  }
+  width = Math.min(maxWidth, Math.ceil(high * 2) / 2);
+  if (width <= originalWidth) {
+    box.set({ width: originalWidth });
+    box.initDimensions();
+    return;
+  }
+  box.set({ width });
+  box.initDimensions();
+  box.setPositionByOrigin(anchor, anchorX, anchorY);
+  box.setCoords();
+
+  // Keep a rotated or scaled date layer on the canvas when there is room.
+  const bounds = box.getBoundingRect();
+  const minX = bounds.left;
+  const maxX = bounds.left + bounds.width;
+  const minY = bounds.top;
+  const maxY = bounds.top + bounds.height;
+  const shiftX =
+    maxX - minX > canvasWidth
+      ? 0
+      : minX < 0
+        ? -minX
+        : maxX > canvasWidth
+          ? canvasWidth - maxX
+          : 0;
+  const shiftY =
+    maxY - minY > canvasHeight
+      ? 0
+      : minY < 0
+        ? -minY
+        : maxY > canvasHeight
+          ? canvasHeight - maxY
+          : 0;
+  if (shiftX || shiftY)
+    box.set({ left: box.left + shiftX, top: box.top + shiftY });
+  box.setCoords();
+}
+
 export function applyCoverChanges(canvas: Canvas, changes: Change[]) {
   if (!changes.length) return true;
   const current = new Set(visiblePosterText(canvas.getObjects()));
@@ -400,7 +517,15 @@ export function applyCoverChanges(canvas: Canvas, changes: Change[]) {
     return false;
   for (const { layer, after, field } of changes) {
     const object = layer as FabricObject;
+    const before = layer.text!;
     object.set({ text: after, posterReviewField: field });
+    if (
+      (field === 'schedule' || field === 'day') &&
+      object instanceof Textbox
+    ) {
+      extendTrailingStyles(object, before, after);
+      refitTextbox(object, canvas.getWidth(), canvas.getHeight());
+    }
     object.setCoords();
   }
   canvas.requestRenderAll();
