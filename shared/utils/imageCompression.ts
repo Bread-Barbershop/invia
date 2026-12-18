@@ -1,5 +1,12 @@
+import {
+  ImagePreparationError,
+  isImageFile,
+  loadImageElement,
+} from './imageUploadPreparation';
+
 // 압축 대상에서 제외하는 MIME 타입 (애니메이션 손실 우려, 벡터 포맷)
 const EXCLUDED_MIME_TYPES = ['image/gif', 'image/svg+xml'];
+const preparedReplacements = new WeakSet<File>();
 
 interface CompressImageOptions {
   maxWidth?: number;
@@ -29,7 +36,7 @@ function calculateTargetSize(
 }
 
 async function drawToBlob(
-  bitmap: ImageBitmap,
+  image: ImageBitmap | HTMLImageElement,
   width: number,
   height: number,
   quality: number
@@ -38,7 +45,7 @@ async function drawToBlob(
     const canvas = new OffscreenCanvas(width, height);
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
-    ctx.drawImage(bitmap, 0, 0, width, height);
+    ctx.drawImage(image, 0, 0, width, height);
     return canvas.convertToBlob({ type: 'image/jpeg', quality });
   }
 
@@ -47,11 +54,68 @@ async function drawToBlob(
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  ctx.drawImage(bitmap, 0, 0, width, height);
+  ctx.drawImage(image, 0, 0, width, height);
 
   return new Promise(resolve => {
     canvas.toBlob(resolve, 'image/jpeg', quality);
   });
+}
+
+function compressedFile(file: File, blob: Blob): File {
+  if (blob.size >= file.size) return file;
+
+  const name = file.name.replace(/\.\w+$/, '.jpg');
+  return new File([blob], name, {
+    type: blob.type,
+    lastModified: file.lastModified,
+  });
+}
+
+/** 교체할 파일은 크기나 형식에 관계없이 표시할 수 있는지 먼저 확인한다. */
+export async function prepareReplacementImage(
+  file: File,
+  signal: AbortSignal
+): Promise<File> {
+  if (file.type && !isImageFile(file)) {
+    throw new ImagePreparationError(
+      'unsupported_type',
+      'unsupported image type'
+    );
+  }
+
+  const src = URL.createObjectURL(file);
+  let encoding: Promise<Blob | null> | undefined;
+  try {
+    const image = await loadImageElement(src, signal, true);
+    if (!image.naturalWidth || !image.naturalHeight) {
+      throw new ImagePreparationError('decode_failed', 'empty image size');
+    }
+    const { maxSizeBytes, maxWidth, maxHeight, quality } = DEFAULT_OPTIONS;
+    if (file.size > maxSizeBytes && !EXCLUDED_MIME_TYPES.includes(file.type)) {
+      const { width, height } = calculateTargetSize(
+        image.naturalWidth,
+        image.naturalHeight,
+        maxWidth,
+        maxHeight
+      );
+      encoding = drawToBlob(
+        image,
+        Math.max(1, width),
+        Math.max(1, height),
+        quality
+      );
+    }
+  } finally {
+    URL.revokeObjectURL(src);
+  }
+  let prepared = file;
+  if (encoding) {
+    const blob = await encoding;
+    if (!blob?.size) throw new Error('image compression failed');
+    prepared = compressedFile(file, blob);
+  }
+  preparedReplacements.add(prepared);
+  return prepared;
 }
 
 /**
@@ -63,6 +127,9 @@ export async function compressImage(
   file: File,
   options?: CompressImageOptions
 ): Promise<File> {
+  // 단일 사진 입력의 기존 onChange는 추가와 교체 모두 기본 압축을 호출한다.
+  if (!options && preparedReplacements.has(file)) return file;
+
   const { maxWidth, maxHeight, quality, maxSizeBytes } = {
     ...DEFAULT_OPTIONS,
     ...options,
@@ -82,15 +149,7 @@ export async function compressImage(
     );
 
     const blob = await drawToBlob(bitmap, width, height, quality);
-    if (!blob || blob.size >= file.size) return file;
-
-    // 압축 결과는 항상 jpeg이므로 확장자도 실제 MIME 타입에 맞게 보정한다
-    const compressedFileName = file.name.replace(/\.\w+$/, '.jpg');
-
-    return new File([blob], compressedFileName, {
-      type: blob.type,
-      lastModified: file.lastModified,
-    });
+    return blob ? compressedFile(file, blob) : file;
   } catch (error) {
     console.warn(
       '[imageCompression] 이미지 압축 실패, 원본을 사용합니다:',

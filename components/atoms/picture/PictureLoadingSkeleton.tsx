@@ -13,7 +13,7 @@ export const PictureLoadingSkeleton = ({ className }: Props) => {
     <div
       className={cn(
         picturePreviewVariants(),
-        'animate-pulse cursor-default',
+        'h-15 items-center justify-center animate-pulse cursor-default',
         className
       )}
       aria-label="이미지 처리 중"

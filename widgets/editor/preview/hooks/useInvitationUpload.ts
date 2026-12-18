@@ -32,6 +32,10 @@ import {
   customShareTitle,
   titleFromSavedInvitation,
 } from '@/shared/utils/invitationTitle';
+import {
+  hasPendingPhotoReplacement,
+  PENDING_PHOTO_REPLACEMENT_MESSAGE,
+} from '@/shared/utils/pendingPhotoReplacement';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 
 const SAVE_PROGRESS_MESSAGES: Record<SaveProgressStep, string> = {
@@ -229,6 +233,10 @@ export const useInvitationUpload = (
   };
 
   const handleUpload = async ({ preserveVisibility }: UploadOptions = {}) => {
+    if (hasPendingPhotoReplacement()) {
+      info(PENDING_PHOTO_REPLACEMENT_MESSAGE);
+      return null;
+    }
     if (isSaveLoadingRef.current || isCleaningUp) return null;
 
     const newInvitationDraftKey = editorData.invitationUuid

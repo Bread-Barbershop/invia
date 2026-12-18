@@ -8,6 +8,7 @@ import {
 import { saveInvitationFlow } from '@/features/invitation/save/saveInvitationFlow';
 import { createInvitationTemplate } from '@/shared/data/invitationTemplates';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { registerPendingPhotoReplacement } from '@/shared/utils/pendingPhotoReplacement';
 
 import { useInvitationUpload } from './useInvitationUpload';
 
@@ -76,6 +77,19 @@ describe('템플릿 사진을 남겨 편집한 갤러리 저장', () => {
           debug: { refreshedToken: false, usedAccessToken: 'mock-token' },
         }) as Awaited<ReturnType<typeof saveInvitationFlow>>
     );
+  });
+
+  it('사진 처리 중 직접 저장을 시작하지 않는다', async () => {
+    const release = registerPendingPhotoReplacement();
+    const { result } = renderHook(() => useInvitationUpload());
+    try {
+      await act(async () => {
+        expect(await result.current.handleUpload()).toBeNull();
+      });
+      expect(mockSave).not.toHaveBeenCalled();
+    } finally {
+      release();
+    }
   });
 
   it('설정을 열지 않아도 자동 종료일로 모든 정보 가림과 확대 방지, 큰 글씨 제공을 저장한다', async () => {
