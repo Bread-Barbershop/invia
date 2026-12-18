@@ -3,9 +3,11 @@ import type { EditorBlock } from '@/shared/types/block';
 import { buildShowcaseInvitation } from '../buildShowcaseInvitation';
 import { buildShowcaseBgmData } from '../showcaseBgm';
 import { getShowcaseInvitation } from '../showcaseInvitations';
+import { showcaseEventDate } from '../showcaseSchedule';
 
 import { INVITATION_TEMPLATES } from './catalog';
 import { loadOriginalPosterJson } from './originalPosterLoader';
+import { schedulePoster } from './schedulePoster';
 
 import type { PreparedInvitationTemplate } from './types';
 
@@ -35,7 +37,8 @@ function renewBlockIds(value: unknown): unknown {
 }
 
 export async function createInvitationTemplate(
-  id: string
+  id: string,
+  eventDate = showcaseEventDate()
 ): Promise<PreparedInvitationTemplate> {
   const template = INVITATION_TEMPLATES.find(item => item.id === id);
   if (!template) throw new Error('Unknown template: ' + id);
@@ -44,8 +47,9 @@ export async function createInvitationTemplate(
   if (!design) throw new Error('Invitation design not found: ' + id);
 
   const posterJsonPromise = loadOriginalPosterJson(template.posterJsonUrl);
-  const { blocks, bulkData } = buildShowcaseInvitation(design);
+  const { blocks, bulkData } = buildShowcaseInvitation(design, eventDate);
   const posterJson = await posterJsonPromise;
+  const scheduledPoster = schedulePoster(posterJson, eventDate);
 
   return {
     blocks: renewBlockIds(blocks) as EditorBlock[],
@@ -58,6 +62,6 @@ export async function createInvitationTemplate(
       invitationEffects: bulkData.invitationEffects,
     }),
     bgm: buildShowcaseBgmData(design.id),
-    posterJson: { ...posterJson, openingTemplateType: template.type },
+    posterJson: { ...scheduledPoster, openingTemplateType: template.type },
   };
 }

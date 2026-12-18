@@ -26,9 +26,17 @@ export const wreathClassCollection: ShowcaseInvitation[] = [
     bodyFont: 'SUIT',
     sectionStyle: 'paper',
     id: 'showcase-74',
+    poster: {
+      filename: 'seminar_15',
+      fontFamilies: [
+        '나눔 스퀘어 네오',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'quiet-step-to-forever',
     type: 'seminar',
     message: [
-      '12월 17일 목요일 저녁 일곱 시, 연남동 골목의 작은 공방에서 리스를 만듭니다. 올해는 처음으로 수업을 열고, 여덟 분만 받기로 했습니다.',
+      '{{eventDate:weekday}} 저녁 일곱 시, 연남동 골목의 작은 공방에서 리스를 만듭니다. 올해는 처음으로 수업을 열고, 여덟 분만 받기로 했습니다.',
       '자작나무 가지에 구상나무와 유칼립투스를 올리고, 마른 오렌지와 계피, 솔방울을 하나씩 답니다. 두 시간이면 손에 한 점이 남습니다.',
       '손이 느린 분도 끝에는 자기 리스를 들고 나가게 됩니다. 잘 만드는 것보다 마음에 드는 자리를 하나 찾는 저녁이면 좋겠습니다.',
       '만든 리스는 그날 바로 가져가실 수 있습니다. 문에 걸어 두면, 겨울이 한 겹 남는 셈입니다.',

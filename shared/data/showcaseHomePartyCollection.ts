@@ -4,9 +4,9 @@ import type { ShowcaseInvitation } from './showcaseInvitations';
 
 export const homePartyCollection: ShowcaseInvitation[] = [
   {
-    name: '토요일의 긴 점심',
+    name: '느긋한 긴 점심',
     tags: ['집들이'],
-    description: '이사 온 집에서 처음 여는, 서두르지 않는 주말 브런치.',
+    description: '이사 온 집에서 처음 여는, 서두르지 않는 브런치.',
     palette: ['#FAF4EA', '#6E7A56', '#3F4436'],
     eyebrow: 'HOUSEWARMING BRUNCH',
     heading: '이사 온 집에 처음 사람을 부릅니다',
@@ -19,9 +19,18 @@ export const homePartyCollection: ShowcaseInvitation[] = [
     font: '고운 바탕',
     sectionStyle: 'paper',
     id: 'showcase-52',
+    poster: {
+      filename: 'homeParty_01',
+      fontFamilies: [
+        'Cormorant Garamond',
+        '고운 바탕',
+        '나눔 스퀘어 네오',
+      ],
+    },
+    bgmId: 'tea-for-two-gently',
     type: 'homeParty',
     message: [
-      '짐을 다 풀고 나서 이 집에서 가장 먼저 하고 싶은 일이 사람을 부르는 거였어요. 토요일 아침부터 테이블을 펴 두고 빵을 굽고 있을게요.',
+      '짐을 다 풀고 나서 이 집에서 가장 먼저 하고 싶은 일이 사람을 부르는 거였어요. {{eventDate:weekday}} 아침부터 테이블을 펴 두고 빵을 굽고 있을게요.',
       '선물은 정말 필요 없습니다. 슬리퍼는 넉넉히 준비해 두었고, 커피는 두 번 내릴 예정이에요.',
     ],
     sections: [
@@ -87,8 +96,8 @@ export const homePartyCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'mealMenu',
-        title: '토요일의 식탁',
-        subtitle: 'Saturday Table',
+        title: '긴 점심의 식탁',
+        subtitle: 'Long Lunch',
         style: 'bistro',
         courses: [
           {
@@ -119,7 +128,7 @@ export const homePartyCollection: ShowcaseInvitation[] = [
           { label: '반려동물', note: '아쉽지만 아이가 동물을 무서워해요. 이해 부탁드릴게요.' },
           {
             label: '참석 여부 알려 주기',
-            note: '빵과 자리 준비 때문에 4월 4일까지 알려 주시면 좋겠습니다.',
+            note: '빵과 자리 준비 때문에 {{eventDate-6}}까지 알려 주시면 좋겠습니다.',
           },
         ],
       },
@@ -204,10 +213,10 @@ export const homePartyCollection: ShowcaseInvitation[] = [
     ],
   },
   {
-    name: '금요일 밤, 와인과 재즈',
-    description: '망원동 옥탑, 조명 낮춘 방에서 LP 한 장씩 돌리는 금요일.',
+    name: '와인과 재즈의 밤',
+    description: '망원동 옥탑, 조명 낮춘 방에서 LP 한 장씩 돌리는 밤.',
     palette: ['#F6EFE4', '#B4703A', '#332B2E'],
-    eyebrow: 'FRIDAY NIGHT · WINE & JAZZ',
+    eyebrow: 'WINE & JAZZ NIGHT',
     heading: '한 병 들고 오세요, 안주는 제가',
     date: '2027-02-19',
     time: '19:30',
@@ -218,9 +227,18 @@ export const homePartyCollection: ShowcaseInvitation[] = [
     font: 'Hahmlet',
     sectionStyle: 'rounded',
     id: 'showcase-53',
+    poster: {
+      filename: 'homeParty_02',
+      fontFamilies: [
+        '나눔 스퀘어 네오',
+        'Hahmlet',
+        'Bodoni Moda',
+      ],
+    },
+    bgmId: 'slow-burn-tonight',
     type: 'homeParty',
     message: [
-      '좋아하는 LP를 옆에 두고 금요일 저녁에 문을 열어 두려고 합니다. 와인은 두 병 준비해 두었지만, 각자 아끼는 한 병이 있다면 들고 오세요.',
+      '좋아하는 LP를 옆에 두고 저녁에 문을 열어 두려고 합니다. 와인은 두 병 준비해 두었지만, 각자 아끼는 한 병이 있다면 들고 오세요.',
       '밤 열한 시가 넘으면 조금 조용해질 거예요. 이웃이 있는 집이라 그 점만 기억해 주세요.',
     ],
     sections: [
@@ -249,7 +267,7 @@ export const homePartyCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'countdown',
-        title: '금요일까지',
+        title: '파티까지',
         onDayMessage: '오늘 밤, 문 열어 두었습니다.',
         afterMessage: '어제 밤은 정말 좋았어요. 다음엔 또 다른 한 병으로.',
       },
@@ -323,7 +341,7 @@ export const homePartyCollection: ShowcaseInvitation[] = [
           },
           {
             label: '참석 여부 알려 주기',
-            note: '안주와 잔을 맞추려고 합니다. 2월 14일까지 알려 주시면 좋겠어요.',
+            note: '안주와 잔을 맞추려고 합니다. {{eventDate-5}}까지 알려 주시면 좋겠어요.',
           },
         ],
       },
@@ -404,7 +422,7 @@ export const homePartyCollection: ShowcaseInvitation[] = [
       {
         component: 'closingComment',
         message:
-          '좋은 음악은 혼자 들을 때보다 같이 들을 때 조금 더 오래 남더라고요. 금요일에 봐요. 소연 올림',
+          '좋은 음악은 혼자 들을 때보다 같이 들을 때 조금 더 오래 남더라고요. {{eventDate}}에 봐요. 소연 올림',
       },
     ],
   },
@@ -424,6 +442,14 @@ export const homePartyCollection: ShowcaseInvitation[] = [
     font: '나눔 스퀘어 네오',
     sectionStyle: 'plain',
     id: 'showcase-54',
+    poster: {
+      filename: 'homeParty_03',
+      fontFamilies: [
+        '나눔 스퀘어 네오',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'tea-for-two-gently',
     type: 'homeParty',
     message: [
       '3년 만에 집을 옮겼습니다. 짐을 다 풀고 처음 맞는 주말 저녁에, 그동안 고마웠던 분들을 모시려 합니다.',
@@ -517,7 +543,7 @@ export const homePartyCollection: ShowcaseInvitation[] = [
         items: [
           {
             label: '주차 등록',
-            note: '차량 번호를 5월 20일까지 알려 주시면 지하 주차장에 등록해 둘게요.',
+            note: '차량 번호를 {{eventDate-2}}까지 알려 주시면 지하 주차장에 등록해 둘게요.',
           },
           {
             label: '로비 안내',
@@ -533,7 +559,7 @@ export const homePartyCollection: ShowcaseInvitation[] = [
           },
           {
             label: '참석 여부 알려 주기',
-            note: '여섯 자리로 준비하려고 합니다. 5월 15일까지 알려 주시면 자리를 맞춰 둘게요.',
+            note: '여섯 자리로 준비하려고 합니다. {{eventDate-7}}까지 알려 주시면 자리를 맞춰 둘게요.',
           },
         ],
       },
@@ -585,7 +611,7 @@ export const homePartyCollection: ShowcaseInvitation[] = [
         title: '주차와 출입 안내',
         heading: '차량 번호를 미리 알려 주세요',
         message:
-          '보안 때문에 방문 차량은 미리 등록해야 합니다. 5월 20일까지 차량 번호를 메시지로 보내 주시면 제가 등록해 둘게요.',
+          '보안 때문에 방문 차량은 미리 등록해야 합니다. {{eventDate-2}}까지 차량 번호를 메시지로 보내 주시면 제가 등록해 둘게요.',
         preset: 'parking',
       },
       {

@@ -11,6 +11,14 @@ export const kitchenExhibitionCollection: ShowcaseInvitation[] = [
   {
     type: 'exhibition',
     id: 'showcase-72',
+    poster: {
+      filename: 'exhibition_05',
+      fontFamilies: [
+        'Nanum Square Neo',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'warm-hands-long-table',
     name: '겨울 부엌',
     tags: ['사진전', '오프닝'],
     description: '한 겨울 동안 열두 집의 부엌을 찍은 사진 열두 장.',
@@ -59,7 +67,7 @@ export const kitchenExhibitionCollection: ShowcaseInvitation[] = [
         component: 'countdown',
         title: '오프닝까지',
         onDayMessage: '오늘 저녁, 2층 문을 엽니다.',
-        afterMessage: '전시는 12월 28일까지 이어집니다. 오프닝 이후에도 천천히 오세요.',
+        afterMessage: '전시는 {{eventDate+9}}까지 이어집니다. 오프닝 이후에도 천천히 오세요.',
       },
       {
         component: 'picture',
@@ -162,7 +170,7 @@ export const kitchenExhibitionCollection: ShowcaseInvitation[] = [
         items: [
           {
             label: '참석 여부',
-            note: '오프닝은 서른 명쯤 앉을 수 있습니다. 12월 16일까지 알려 주시면 자리를 잡아 두겠습니다.',
+            note: '오프닝은 서른 명쯤 앉을 수 있습니다. {{eventDate-3}}까지 알려 주시면 자리를 잡아 두겠습니다.',
           },
           {
             label: '복장',
@@ -242,7 +250,7 @@ export const kitchenExhibitionCollection: ShowcaseInvitation[] = [
       {
         component: 'closingComment',
         message:
-          '열두 집의 부엌을 다 보여 드리고 나면, 봄에 또 다른 문을 두드려 볼 생각입니다. 12월 19일 저녁, 천천히 오세요. 소윤 올림',
+          '열두 집의 부엌을 다 보여 드리고 나면, 봄에 또 다른 문을 두드려 볼 생각입니다. {{eventDate}} 저녁, 천천히 오세요. 소윤 올림',
       },
     ],
   },

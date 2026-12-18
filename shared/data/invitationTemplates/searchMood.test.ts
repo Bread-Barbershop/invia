@@ -110,7 +110,7 @@ describe('분위기로 찾기', () => {
     expect(names('클래식')).toEqual(['클래식 모먼트']);
 
     const 집들이 = names('집들이', 'homeParty');
-    expect(집들이).toEqual(['토요일의 긴 점심', '새 집의 첫 저녁']);
+    expect(집들이).toEqual(['느긋한 긴 점심', '새 집의 첫 저녁']);
 
     expect(filterInvitationTemplates(INVITATION_TEMPLATES, '없는검색어xyz')).toEqual(
       []

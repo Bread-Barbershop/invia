@@ -5,7 +5,7 @@ import type { ShowcaseInvitation } from './showcaseInvitations';
 // 카운트다운은 개막 다음 날부터 afterMessage를 보여 준다. 사흘간의 마켓은
 // 첫날부터 종료 후까지 모두 정확한 날짜와 운영 시간을 표시한다.
 const postcardMarketSchedule =
-  '2026년 12월 18일(금)부터 20일(일)까지\n매일 낮 12시부터 저녁 7시까지';
+  '{{eventDate:weekday}}부터 {{eventDate+2:weekday}}까지\n매일 낮 12시부터 저녁 7시까지';
 
 // 2026-12-03 야간 신규 템플릿 2종 — 감성 스몰 웨딩과 겨울 그림엽서 마켓.
 //
@@ -17,6 +17,14 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
   {
     type: 'wedding',
     id: 'showcase-66',
+    poster: {
+      filename: 'wedding_17',
+      fontFamilies: [
+        'Cormorant Garamond',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'softly-we-begin',
     name: '책방 마당의 작은 결혼식',
     tags: ['스몰웨딩'],
     description:
@@ -60,7 +68,6 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
       {
         component: 'countdown',
         title: '예식까지',
-        eventDateTime: '2027-05-15T16:00',
         onDayMessage: '오늘입니다. 마당에서 기다리고 있을게요.',
         afterMessage: '함께해 주셔서 고마웠습니다. 사진은 곧 보내 드릴게요.',
       },
@@ -240,6 +247,14 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
     bodyFont: 'SUIT',
     sectionStyle: 'paper',
     id: 'showcase-67',
+    poster: {
+      filename: 'exhibition_04',
+      fontFamilies: [
+        'Cormorant Garamond',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'december-music-box',
     type: 'exhibition',
     message: [
       '한 해 동안 그린 그림 중에서 백 장을 골라 엽서로 찍었습니다. 큰 전시가 아니라, 작업실 문을 열고 손님을 맞는 작은 마켓입니다.',
@@ -260,7 +275,6 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
       {
         component: 'countdown',
         title: '마켓 일정',
-        eventDateTime: '2026-12-18T12:00',
         onDayMessage: postcardMarketSchedule,
         afterMessage: postcardMarketSchedule,
       },
@@ -386,10 +400,10 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
   {
     name: '겨울밤 전 부치는 집',
     tags: ['홈파티', '겨울밤'],
-    description: '12월의 토요일, 부침개와 막걸리로 사람을 부르는 작은 집.',
+    description: '겨울밤, 부침개와 막걸리로 사람을 부르는 작은 집.',
     palette: ['#F7EFE3', '#9A4B3B', '#3A302A'],
     eyebrow: 'A WINTER JEON NIGHT',
-    heading: '12월의 토요일, 전을 부칩니다',
+    heading: '겨울밤, 전을 부칩니다',
     date: '2026-12-19',
     time: '18:00',
     venue: '연희동 우리 집 · 3층 거실',
@@ -400,10 +414,18 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
     bodyFont: 'SUIT',
     sectionStyle: 'paper',
     id: 'showcase-69',
+    poster: {
+      filename: 'homeParty_04',
+      fontFamilies: [
+        'Cormorant Garamond',
+        'Noto Serif KR',
+      ],
+    },
+    bgmId: 'quiet-step-to-forever',
     type: 'homeParty',
     message: [
-      '12월이 되면 이상하게 전이 먹고 싶어집니다. 김치전 한 판, 해물파전 한 판, 동그랑땡까지 부쳐 놓고 막걸리 한 사발 옆에 두는 저녁이요.',
-      '이 집에 산 지는 이 년이 넘었는데, 문을 열어 두고 사람을 부른 건 손에 꼽습니다. 그래서 이번 토요일에는 부엌을 하루 내주기로 했습니다.',
+      '겨울이 되면 이상하게 전이 먹고 싶어집니다. 김치전 한 판, 해물파전 한 판, 동그랑땡까지 부쳐 놓고 막걸리 한 사발 옆에 두는 저녁이요.',
+      '이 집에 산 지는 이 년이 넘었는데, 문을 열어 두고 사람을 부른 건 손에 꼽습니다. 그래서 이번에는 부엌을 하루 내주기로 했습니다.',
       '팬이 두 개뿐이라 한 번에 많이 나오지는 않습니다. 기다리는 동안 마루에 앉아 막걸리부터 드세요. 오래 계셔도 괜찮습니다.',
       '유나 · 재현 올림',
     ],
@@ -420,7 +442,7 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'calendar',
-        title: '12월의 토요일',
+        title: '집들이 날짜',
         template: 'calendarType2',
       },
       {
@@ -584,7 +606,7 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
       {
         component: 'closingComment',
         message:
-          '12월 19일, 팬 달궈 놓고 기다릴게요. 유나 · 재현',
+          '{{eventDate}}, 팬 달궈 놓고 기다릴게요. 유나 · 재현',
       },
     ],
   },
@@ -605,6 +627,14 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
     bodyFont: 'SUIT',
     sectionStyle: 'outlined',
     id: 'showcase-70',
+    poster: {
+      filename: 'bridalShower_05',
+      fontFamilies: [
+        'Cormorant Garamond',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'quiet-step-to-forever',
     type: 'bridalShower',
     message: [
       '3월에 결혼하는 지유가 요즘 자주 하는 말이 "조용히 한잔하고 싶다"였습니다. 그래서 결혼식 이야기는 잠시 접어 두고, 지유가 좋아하는 성수의 작은 바를 하룻밤 빌렸습니다.',
@@ -790,7 +820,7 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
       {
         component: 'closingComment',
         message:
-          '1월 16일, 촛불 하나 켜 두고 기다릴게요. 수아 · 민지',
+          '{{eventDate}}, 촛불 하나 켜 두고 기다릴게요. 수아 · 민지',
       },
     ],
   },

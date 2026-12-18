@@ -20,6 +20,7 @@ export default function InvitationTemplatePoster({
       width={template.poster.width}
       height={template.poster.height}
       sizes={sizes}
+      unoptimized
       onLoad={onLoad}
       onError={onError}
       className="block h-full w-full object-cover"

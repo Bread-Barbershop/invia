@@ -228,7 +228,9 @@ const exampleDetailsNormalized = new Set(
 );
 
 export function isPosterExample(text: string) {
-  return exampleDetailsNormalized.has(text.replace(/\s+/g, ' ').trim().toLowerCase());
+  return exampleDetailsNormalized.has(
+    text.replace(/\s+/g, ' ').trim().toLowerCase()
+  );
 }
 
 export interface PosterLayer {
@@ -251,149 +253,8 @@ export function visiblePosterText(layers: PosterLayer[]) {
   return result;
 }
 
-const MONTH_NAMES = [
-  'january', 'february', 'march', 'april', 'may', 'june',
-  'july', 'august', 'september', 'october', 'november', 'december',
-];
-const WEEKDAY_KO = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
-const WEEKDAY_EN = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-const WEEKDAY_EN_FULL = [
-  'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday',
-];
-
-interface EventDateParts { year: number; month: number; day: number; weekday: number }
-
-export function parseEventDate(value: string): EventDateParts | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
-  if (!match) return null;
-  const [, y, m, d] = match;
-  const date = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
-  if (
-    date.getUTCFullYear() !== Number(y) ||
-    date.getUTCMonth() !== Number(m) - 1 ||
-    date.getUTCDate() !== Number(d)
-  ) return null;
-  return { year: Number(y), month: Number(m), day: Number(d), weekday: date.getUTCDay() };
-}
-
-const pad2 = (value: number) => String(value).padStart(2, '0');
-
-function ordinal(day: number) {
-  const suffix =
-    day % 100 >= 11 && day % 100 <= 13 ? 'th'
-    : day % 10 === 1 ? 'st'
-    : day % 10 === 2 ? 'nd'
-    : day % 10 === 3 ? 'rd' : 'th';
-  return `${day}${suffix}`;
-}
-
-function matchCase(sample: string, value: string) {
-  if (sample === sample.toUpperCase()) return value.toUpperCase();
-  if (sample[0] === sample[0]?.toUpperCase())
-    return value[0].toUpperCase() + value.slice(1);
-  return value;
-}
-
-/** 예시 날짜 문구의 표기 형식은 유지하고 값만 실제 행사일로 바꾼다. 날짜 범위는 건드리지 않는다. */
-export function formatExampleDate(text: string, date: EventDateParts): string | null {
-  if (/[\u2014\u2013]/.test(text)) return null;
-  // 회신 마감일(rsvp by 05.15, 1월 10일까지 회신)은 행사일이 아니므로 바꾸지 않는다.
-  if (/rsvp|까지\s*회신/i.test(text)) return null;
-  const keepPad = (sample: string, value: number) =>
-    sample.length > 1 ? pad2(value) : String(value);
-  const monthName = MONTH_NAMES[date.month - 1];
-  const patterns: [RegExp, (match: string) => string][] = [
-    [/\b\d{4}[-/]\d{1,2}[-/]\d{1,2}\b/,
-     match => [date.year, pad2(date.month), pad2(date.day)].join(match[4])],
-    // 17.03.2026 (DD.MM.YYYY)
-    [/\b\d{1,2}\.\d{1,2}\.\d{4}\b/,
-     () => `${pad2(date.day)}.${pad2(date.month)}.${date.year}`],
-    // 2027.02.27 / 2027. 05. 16
-    [/\b\d{4}\.\s?\d{1,2}\.\s?\d{1,2}\b/,
-     match => {
-       const [, m, d] = match.split(/\.\s?/);
-       return [date.year, keepPad(m, date.month), keepPad(d, date.day)].join(match.includes('. ') ? '. ' : '.');
-     }],
-    // 2027 / 05 / 22
-    [/\b\d{4}\s\/\s\d{1,2}\s\/\s\d{1,2}\b/,
-     () => `${date.year} / ${pad2(date.month)} / ${pad2(date.day)}`],
-    // 2027년 5월 8일
-    [/\d{4}년\s\d{1,2}월\s\d{1,2}일/,
-     () => `${date.year}년 ${date.month}월 ${date.day}일`],
-    // 8TH AUGUST 2026
-    [new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)\\s+(?:${MONTH_NAMES.join('|')})\\s+\\d{4}\\b`, 'i'),
-     match => {
-       const sample = match.split(/\s+/)[1];
-       return `${matchCase(sample, ordinal(date.day))} ${matchCase(sample, monthName)} ${date.year}`;
-     }],
-    // august 11, 2026 / august 11 2026
-    [new RegExp(`\\b(?:${MONTH_NAMES.join('|')})\\s+\\d{1,2},?\\s+\\d{4}\\b`, 'i'),
-     match => `${matchCase(match, monthName)} ${date.day}${match.includes(',') ? ',' : ''} ${date.year}`],
-    // august 2026 / 2026 august
-    [new RegExp(`\\b(?:${MONTH_NAMES.join('|')})\\s+\\d{4}\\b`, 'i'),
-     match => `${matchCase(match, monthName)} ${date.year}`],
-    [new RegExp(`\\b\\d{4}\\s+(?:${MONTH_NAMES.join('|')})\\b`, 'i'),
-     match => `${date.year} ${matchCase(match.split(/\s+/)[1], monthName)}`],
-    // 3월 13일 (연도 없는 한글 월/일)
-    [/\d{1,2}월\s\d{1,2}일/,
-     () => `${date.month}월 ${date.day}일`],
-    // august 11 / december 31 (연도 없는 영문 월/일)
-    [new RegExp(`\\b(?:${MONTH_NAMES.join('|')})\\s+\\d{1,2}\\b(?!\\s*,?\\s*\\d{4})`, 'i'),
-     match => `${matchCase(match, monthName)} ${date.day}`],
-    // 8/11, 07 / 17 (연도 없는 월/일, 패딩·간격 유지)
-    [/\b\d{1,2}(\s\/\s|\/)\d{1,2}\b/,
-     match => {
-       const [m, d] = match.split(/\s*\/\s*/);
-       const sep = match.includes(' / ') ? ' / ' : '/';
-       return `${keepPad(m, date.month)}${sep}${keepPad(d, date.day)}`;
-     }],
-    // 8.11, 12. 05 (연도 없는 월.일)
-    [/\b\d{1,2}\.\s?\d{1,2}\b(?!\.\d)/,
-     match => {
-       const [m, d] = match.split(/\.\s?/);
-       const sep = match.includes('. ') ? '. ' : '.';
-       return `${keepPad(m, date.month)}${sep}${keepPad(d, date.day)}`;
-     }],
-  ];
-  for (const [pattern, format] of patterns) {
-    const matches = text.match(new RegExp(pattern.source, pattern.flags + 'g'));
-    if (!matches) continue;
-    if (matches.length !== 1) return null;
-    let next = text.replace(pattern, format(matches[0]));
-    next = next.replace(
-      new RegExp(WEEKDAY_KO.join('|')),
-      WEEKDAY_KO[date.weekday]
-    );
-    next = next.replace(/\(([일월화수목금토])\)/, `(${WEEKDAY_KO[date.weekday][0]})`);
-    next = next.replace(
-      new RegExp(`\\b(?:${WEEKDAY_EN_FULL.join('|')})\\b`, 'i'),
-      sample => matchCase(sample, WEEKDAY_EN_FULL[date.weekday])
-    );
-    next = next.replace(/\b(?:sun|mon|tue|wed|thu|fri|sat)\b/i, sample =>
-      matchCase(sample, WEEKDAY_EN[date.weekday])
-    );
-    return next;
-  }
-  // annual business conference 2026 / for 2026 / a first book · 2027 처럼
-  // 문장 안에 연도만 있는 예시는 연도만 행사 연도로 바꾼다.
-  const years = text.match(/\b(?:19|20)\d{2}\b/g);
-  if (years?.length === 1)
-    return text.replace(/\b(?:19|20)\d{2}\b/, String(date.year));
-  // tue 15:00, 토요일 낮 12시 처럼 요일·시간만 있는 예시는 요일만 행사 요일로 바꾼다.
-  if (/(?:낮|오전|오후|\d{1,2}:\d{2}|\d{1,2}\s*(?:am|pm)\b)/i.test(text)) {
-    let next = text.replace(
-      new RegExp(WEEKDAY_KO.join('|')),
-      WEEKDAY_KO[date.weekday]
-    );
-    next = next.replace(
-      new RegExp(`\\b(?:${WEEKDAY_EN_FULL.join('|')})\\b`, 'i'),
-      sample => matchCase(sample, WEEKDAY_EN_FULL[date.weekday])
-    );
-    next = next.replace(/\b(?:sun|mon|tue|wed|thu|fri|sat)\b/i, sample =>
-      matchCase(sample, WEEKDAY_EN[date.weekday])
-    );
-    // 요일이 이미 행사일과 같아도 날짜 예시로 취급한다(경고 제외 판단용).
-    return next;
-  }
-  return null;
-}
+export {
+  formatExampleDate,
+  parseEventDate,
+} from '@/shared/data/invitationTemplates/posterDate';
+export type { EventDateParts } from '@/shared/data/invitationTemplates/posterDate';

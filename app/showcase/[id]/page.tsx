@@ -1,10 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { buildShowcaseInvitation } from '@/shared/data/buildShowcaseInvitation';
-import {
-  getShowcaseInvitation,
-  SHOWCASE_INVITATIONS,
-} from '@/shared/data/showcaseInvitations';
+import { getShowcaseInvitation } from '@/shared/data/showcaseInvitations';
 
 import ShowcaseDocument from './ShowcaseDocument';
 import { buildShowcaseMetadata } from './showcaseMetadata';
@@ -20,9 +17,7 @@ export async function generateMetadata({
   return buildShowcaseMetadata(id);
 }
 
-export function generateStaticParams() {
-  return SHOWCASE_INVITATIONS.map(({ id }) => ({ id }));
-}
+export const dynamic = 'force-dynamic';
 
 export default async function ShowcasePage({
   params,
@@ -30,18 +25,18 @@ export default async function ShowcasePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const design = getShowcaseInvitation(id);
-  if (!design) notFound();
-  const invitation = buildShowcaseInvitation(design);
+  const source = getShowcaseInvitation(id);
+  if (!source) notFound();
+  const invitation = buildShowcaseInvitation(source);
 
   return (
     <main
       data-invitation-document
-      style={{ backgroundColor: design.palette[0] }}
+      style={{ backgroundColor: source.palette[0] }}
       className="min-h-dvh"
     >
       <div className="mx-auto w-full max-w-[430px]">
-        <ShowcaseDocument {...invitation} design={design} />
+        <ShowcaseDocument {...invitation} design={source} />
       </div>
     </main>
   );

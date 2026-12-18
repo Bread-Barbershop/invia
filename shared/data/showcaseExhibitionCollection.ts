@@ -20,6 +20,14 @@ export const exhibitionCollection: ShowcaseInvitation[] = [
     font: '나눔 스퀘어 네오',
     sectionStyle: 'outlined',
     id: 'showcase-55',
+    poster: {
+      filename: 'exhibition_01',
+      fontFamilies: [
+        'Cormorant Garamond',
+        '나눔 스퀘어 네오',
+      ],
+    },
+    bgmId: 'slow-afternoon-light',
     type: 'exhibition',
     message: [
       '성수동 연무장길에 작은 쇼룸을 냈습니다. 2주짜리 첫 팝업이고, 첫날 저녁에만 문을 늦게 닫습니다.',
@@ -34,7 +42,7 @@ export const exhibitionCollection: ShowcaseInvitation[] = [
         component: 'countdown',
         title: '오프닝까지',
         onDayMessage: '오늘 저녁, 문을 엽니다.',
-        afterMessage: '전시는 4월 30일까지 이어집니다.',
+        afterMessage: '전시는 {{eventDate+13}}까지 이어집니다.',
       },
       {
         component: 'calendar',
@@ -132,7 +140,7 @@ export const exhibitionCollection: ShowcaseInvitation[] = [
       {
         component: 'notice',
         title: '전시 기간',
-        heading: '2027. 04. 17 — 04. 30 · 수–일 12:00–20:00',
+        heading: '{{eventDate:long}} — {{eventDate+13:long}} · 수–일 12:00–20:00',
         message:
           '월요일과 화요일은 쉽니다. 오프닝 날만 저녁 아홉 시까지 문을 열어 둡니다.',
         preset: 'time',
@@ -199,6 +207,15 @@ export const exhibitionCollection: ShowcaseInvitation[] = [
     font: '고운 바탕',
     sectionStyle: 'paper',
     id: 'showcase-56',
+    poster: {
+      filename: 'exhibition_02',
+      fontFamilies: [
+        '고운 바탕',
+        'Cormorant Garamond',
+        '나눔 스퀘어 네오',
+      ],
+    },
+    bgmId: 'quiet-signal',
     type: 'exhibition',
     message: [
       '흙을 만지기 시작한 지 스무 해가 됐습니다. 이번 전시에는 최근 3년의 그릇 스물한 점과, 만들다 만 것 몇 점을 함께 걸었습니다.',
@@ -247,7 +264,7 @@ export const exhibitionCollection: ShowcaseInvitation[] = [
         component: 'countdown',
         title: '오프닝까지',
         onDayMessage: '오늘 오후 네 시, 문을 엽니다.',
-        afterMessage: '전시는 4월 4일까지 이어집니다.',
+        afterMessage: '전시는 {{eventDate+22}}까지 이어집니다.',
       },
       {
         component: 'timeline',
@@ -284,7 +301,7 @@ export const exhibitionCollection: ShowcaseInvitation[] = [
           {
             title: '작가의 도슨트',
             description: '작업 순서대로 직접 설명합니다.',
-            time: '3. 20 · 3. 27 오후 2시',
+            time: '{{eventDate+7}} · {{eventDate+14}} 오후 2시',
             place: '안쪽 방',
           },
           {
@@ -388,6 +405,15 @@ export const exhibitionCollection: ShowcaseInvitation[] = [
     font: 'Hahmlet',
     sectionStyle: 'rounded',
     id: 'showcase-57',
+    poster: {
+      filename: 'exhibition_03',
+      fontFamilies: [
+        'Bodoni Moda',
+        'Hahmlet',
+        '나눔 스퀘어 네오',
+      ],
+    },
+    bgmId: 'tea-for-two-gently',
     type: 'exhibition',
     message: [
       '한남동 주택가 이층, 열 명이 겨우 앉는 방에서 한 달에 한 번 책 이야기를 합니다. 이번이 열 번째 저녁입니다.',
@@ -522,9 +548,9 @@ export const exhibitionCollection: ShowcaseInvitation[] = [
       {
         component: 'notice',
         title: '저녁 안내',
-        heading: '2027. 02. 06 토요일 19:30 · 열 자리',
+        heading: '{{eventDate:weekday}} 19:30 · 열 자리',
         message:
-          '1월 30일까지 초대장을 받으신 메시지로 참석 여부를 알려 주세요. 늦게 오셔도 괜찮습니다. 다만 첫 잔은 시작 시간에 맞춰 따릅니다.',
+          '{{eventDate-7}}까지 초대장을 받으신 메시지로 참석 여부를 알려 주세요. 늦게 오셔도 괜찮습니다. 다만 첫 잔은 시작 시간에 맞춰 따릅니다.',
         preset: 'time',
         image: SHOWCASE_PHOTOS.exSalonRoom,
       },

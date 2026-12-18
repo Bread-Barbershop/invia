@@ -40,4 +40,13 @@ describe('갤러리의 공개 우표 사진', () => {
     });
     expect(showcaseStampCrop('showcase-12')).toBeUndefined();
   });
+
+  it('새로 채운 사진 슬롯의 표지 사진 영역을 우표에 반영한다', () => {
+    expect(showcaseStampCrop('showcase-18')).toEqual(
+      showcasePhotoFrameCrop([165.0055, 472.0436, 289.01146673, 438.11383264])
+    );
+    expect(showcaseStampCrop('showcase-23')).toEqual(
+      showcasePhotoFrameCrop([187.5, 406, 372.932, 810.2657])
+    );
+  });
 });
