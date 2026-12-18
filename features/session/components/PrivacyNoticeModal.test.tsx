@@ -339,4 +339,20 @@ describe('PrivacyNoticeModal', () => {
     expect(folderName).toHaveClass('font-semibold text-text-primary');
     expect(folderName).toHaveTextContent('‘모바일 초대장 invia’');
   });
+
+  it('선택 방지는 네 개의 스크린리더용 문장에만 적용된다', () => {
+    render(<PrivacyNoticeModal open onClose={mockOnClose} />);
+
+    const dialog = screen.getByRole('dialog');
+    const srOnlyCopies = Array.from(dialog.querySelectorAll('.sr-only'));
+
+    expect(srOnlyCopies).toHaveLength(4);
+    srOnlyCopies.forEach(copy => {
+      expect(copy).toHaveClass('select-none');
+      expect(
+        copy.previousElementSibling?.classList.contains('select-none')
+      ).toBe(false);
+    });
+    expect(dialog.querySelectorAll('.select-none')).toHaveLength(4);
+  });
 });

@@ -148,7 +148,7 @@ function PrivacyNoticeModal({
                     <span className="text-[#1F72EF]">무료로 제공</span>되고
                     있어요.
                   </span>
-                  <span className="sr-only">
+                  <span className="sr-only select-none">
                     {
                       '이 모바일 청첩장 프로젝트는 누구나 쉽게 사용할 수 있도록 무료로 제공되고 있어요.'
                     }
@@ -166,7 +166,7 @@ function PrivacyNoticeModal({
                         개인정보를 별도로 수집하거나 저장하지 않아요.
                       </span>
                     </span>
-                    <span className="sr-only">
+                    <span className="sr-only select-none">
                       {
                         '이용자님의 이름, 연락처, 이메일 등의 개인정보를 별도로 수집하거나 저장하지 않아요.'
                       }
@@ -180,7 +180,7 @@ function PrivacyNoticeModal({
                       </span>
                       되며, 직접 보관하고 관리할 수 있어요.
                     </span>
-                    <span className="sr-only">
+                    <span className="sr-only select-none">
                       {
                         '청첩장에 사용되는 사진과 자료는 이용자님의 Google Drive 계정에 직접 업로드되며, 직접 보관하고 관리할 수 있어요.'
                       }
@@ -202,7 +202,7 @@ function PrivacyNoticeModal({
                               </strong>{' '}
                               폴더에 우리 청첩장이 안전하게 저장돼요.
                             </span>
-                            <span className="sr-only">
+                            <span className="sr-only select-none">
                               {
                                 '현재 로그인된 Google Drive의 ‘모바일 초대장 invia’ 폴더에 우리 청첩장이 안전하게 저장돼요.'
                               }
