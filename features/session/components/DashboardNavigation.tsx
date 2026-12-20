@@ -1,7 +1,7 @@
 'use client';
 
 import { Menu } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { cn } from '@/shared/utils/cn';
 
@@ -9,13 +9,11 @@ import HeaderAuthControl from './HeaderAuthControl';
 import NavMenu from './NavMenu';
 
 type DashboardNavigationProps = {
-  children?: ReactNode;
   initialIsLoggedIn?: boolean;
   responsive: boolean;
 };
 
 export default function DashboardNavigation({
-  children,
   initialIsLoggedIn,
   responsive,
 }: DashboardNavigationProps) {
@@ -105,12 +103,8 @@ export default function DashboardNavigation({
             'max-lg:pointer-events-none max-lg:invisible max-lg:-translate-y-1 max-lg:opacity-0'
         )}
       >
-        {children ?? (
-          <>
-            <NavMenu onNavigate={isOpen ? closeAndFocusToggle : undefined} />
-            <HeaderAuthControl initialIsLoggedIn={initialIsLoggedIn} />
-          </>
-        )}
+        <NavMenu onNavigate={isOpen ? closeAndFocusToggle : undefined} />
+        <HeaderAuthControl initialIsLoggedIn={initialIsLoggedIn} />
       </nav>
     </div>
   );

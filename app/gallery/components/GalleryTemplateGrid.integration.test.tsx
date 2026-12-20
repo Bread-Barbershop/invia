@@ -1,4 +1,10 @@
-import { render, screen, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useSearchParams, type ReadonlyURLSearchParams } from 'next/navigation';
 
@@ -40,6 +46,19 @@ describe('초대장 갤러리', () => {
     HTMLDialogElement.prototype.close = function () {
       this.removeAttribute('open');
     };
+  });
+
+  it('다른 표지를 기다리지 않고 로드된 표지와 오류 시 대체 문구를 각각 표시한다', async () => {
+    renderGallery('seminar');
+    const [first, second] = screen.getAllByAltText(/포스터 미리보기/);
+    expect(first.parentElement).toHaveAttribute('data-ready', 'false');
+    fireEvent.load(first);
+    await waitFor(() =>
+      expect(first.parentElement).toHaveAttribute('data-ready', 'true')
+    );
+    expect(second.parentElement).toHaveAttribute('data-ready', 'false');
+    fireEvent.error(second);
+    expect(second.parentElement).toHaveAttribute('data-ready', 'true');
   });
 
   it.each([

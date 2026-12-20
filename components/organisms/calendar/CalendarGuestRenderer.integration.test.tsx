@@ -195,11 +195,53 @@ describe('GuestRenderer 달력 공개 미리보기', () => {
     expect(screen.getByText('DAYS')).toBeInTheDocument();
     act(() => jest.advanceTimersByTime(1000));
     expect(card.getByText('D-Day')).toBeInTheDocument();
-    expect(screen.getByText('종료된 일정이에요')).toBeInTheDocument();
+    expect(screen.getByText('오늘, 저희 결혼합니다')).toBeVisible();
+    expect(screen.queryByText('종료된 일정이에요')).toBeNull();
+    expect(screen.getByText('새해에 만나요')).toBeInTheDocument();
     act(() => jest.advanceTimersByTime(86_400_000));
-    expect(card.getByText('D+1')).toBeInTheDocument();
+    expect(card.queryByText('D+1')).toBeNull();
+    expect(screen.queryByText('오늘, 저희 결혼합니다')).toBeNull();
+    expect(screen.queryByText('종료된 일정이에요')).toBeNull();
     expect(screen.getByText('새해에 만나요')).toBeInTheDocument();
   });
+
+  it.each([
+    ['calendarType6', '영문 서명 월력'],
+    ['calendarType7', '한지 책력'],
+    ['calendarType8', '주간 티켓'],
+    ['calendarType9', '큰글씨 월력'],
+  ])(
+    '%s는 행사 다음 날 오프셋과 전용 장식을 숨기고 달력을 유지한다',
+    (template, name) => {
+      jest.useFakeTimers({ now: new Date('2028-01-01T15:00:00.000Z') });
+      const block = calendarBlock('2028-01-01');
+      render(
+        <GuestRenderer
+          blocks={[
+            {
+              ...block,
+              props: { ...block.props, template, showDday: true },
+            },
+          ]}
+          bulkData={bulkData}
+        />
+      );
+      act(() => jest.advanceTimersByTime(0));
+
+      const article = screen.getByRole('article', { name });
+      const card = within(article);
+      expect(
+        card.getByRole(template === 'calendarType8' ? 'list' : 'table')
+      ).toBeInTheDocument();
+      expect(card.queryByText('D-Day')).toBeNull();
+      expect(card.queryByText(/D[−+]\d/)).toBeNull();
+      expect(card.queryByText(/후 1일/)).toBeNull();
+      expect(article.textContent).not.toContain('♥');
+      if (template === 'calendarType6' || template === 'calendarType9') {
+        expect(article.querySelector('footer')).toBeNull();
+      }
+    }
+  );
 
   it.each(['/guest/test', '/i/test'])(
     '공개 경로 %s에서 날짜가 비어 있으면 달력 입력 안내를 숨긴다',

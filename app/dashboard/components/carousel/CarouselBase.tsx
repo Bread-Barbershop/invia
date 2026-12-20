@@ -13,6 +13,7 @@ import {
   dashboardCarouselLayout,
   dashboardCarouselStageStyle,
 } from './carouselLayout';
+import { resolveIndexAfterItemsChange } from './carouselSelection';
 import CarouselTrack from './CarouselTrack';
 import {
   CarouselCardItem,
@@ -20,6 +21,16 @@ import {
   type ShareAudienceWithKakao,
 } from './carouselTypes';
 import CarouselController from './controller/CarouselController';
+
+function haveSameCardIds(
+  previousIds: readonly string[],
+  nextIds: readonly string[]
+) {
+  return (
+    previousIds.length === nextIds.length &&
+    previousIds.every((id, index) => id === nextIds[index])
+  );
+}
 
 type CarouselBaseProps = {
   items: CarouselCardItem[];
@@ -70,15 +81,18 @@ function CarouselBase({
   getVisibilityError,
 }: CarouselBaseProps) {
   const [selectedIndex, setSelectedIndex] = useState(startIndex);
-  const hasHandledInitialLayoutRef = useRef(false);
   const focusedCardIdRef = useRef<string | null>(null);
+  const [initialStartIndex] = useState(startIndex);
+  const previousItemIdsRef = useRef(items.map(item => item.id));
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: 'center',
     containScroll: false,
     duration: 40,
     loop: false,
     slidesToScroll: 1,
-    startIndex,
+    // 카드 목록은 ID 순서 변경 effect에서 직접 재초기화한다.
+    watchSlides: false,
+    startIndex: initialStartIndex,
   });
 
   useEffect(() => {
@@ -101,23 +115,30 @@ function CarouselBase({
   useEffect(() => {
     if (!emblaApi) return;
 
-    if (!hasHandledInitialLayoutRef.current) {
-      hasHandledInitialLayoutRef.current = true;
-      return;
-    }
+    const ids = items.map(item => item.id);
+    const previousIds = previousItemIdsRef.current;
+    if (haveSameCardIds(previousIds, ids)) return;
 
+    const previousIndex = emblaApi.selectedScrollSnap();
+    const previousSelectedId = previousIds[previousIndex] ?? null;
+    previousItemIdsRef.current = ids;
+    // Embla의 자동 슬라이드 감지는 끄고, 카드 ID 순서가 바뀐 경우에만 재초기화한다.
     emblaApi.reInit();
 
-    if (items.length === 0) {
-      return;
-    }
+    if (ids.length === 0) return;
 
-    const clampedStartIndex = Math.max(
-      0,
-      Math.min(startIndex, items.length - 1)
-    );
-    emblaApi.scrollTo(clampedStartIndex, true);
-  }, [emblaApi, items.length, startIndex]);
+    // 보던 카드가 남아 있으면 ID로 찾고, 삭제됐으면 같은 순번을 유지한다.
+    // 빈 목록에서 첫 카드들이 들어온 경우에만 startIndex(가장 최근 카드)를 사용한다.
+    const nextIndex =
+      previousIds.length === 0
+        ? Math.max(0, Math.min(startIndex, ids.length - 1))
+        : resolveIndexAfterItemsChange({
+            previousIndex,
+            previousSelectedId,
+            ids,
+          });
+    emblaApi.scrollTo(nextIndex, true);
+  }, [emblaApi, items, startIndex]);
 
   useEffect(() => {
     if (!emblaApi || !focusCardId || focusedCardIdRef.current === focusCardId) {

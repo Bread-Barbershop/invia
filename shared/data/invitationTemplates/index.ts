@@ -1,4 +1,5 @@
 export { createInvitationTemplate } from './builders';
+export { schedulePoster } from './schedulePoster';
 export { getInvitationTemplates, INVITATION_TEMPLATES } from './catalog';
 export type {
   InvitationTemplate,

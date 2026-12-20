@@ -40,6 +40,13 @@ type EditorCalloutProps = {
   offset?: number | EditorCalloutOffset;
   className?: string;
   zIndex?: number;
+  /**
+   * 말풍선 안의 버튼(도움말 이전/다음 등)을 누를 수 있게 한다.
+   * 기본값은 클릭을 통과시키는 순수 안내 문구다.
+   */
+  interactive?: boolean;
+  /** `interactive`일 때 말풍선의 접근성 이름 */
+  ariaLabel?: string;
 };
 
 const VIEWPORT_GAP = 12;
@@ -106,6 +113,8 @@ function EditorCallout({
   offset,
   className,
   zIndex = 20000,
+  interactive = false,
+  ariaLabel,
 }: EditorCalloutProps) {
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -268,10 +277,12 @@ function EditorCallout({
       {open && (
         <motion.div
           ref={bubbleRef}
-          role="status"
+          role={interactive ? 'dialog' : 'status'}
+          aria-label={interactive ? (ariaLabel ?? '도움말') : undefined}
           className={cn(
             'pointer-events-none rounded-[4px] bg-[#1F2937] px-3 py-2 text-[16px] font-medium leading-6 text-white shadow-[0_12px_24px_-12px_rgb(0_0_0_/_45%)]',
             className,
+            interactive && 'pointer-events-auto',
             'border-0 outline-none ring-0'
           )}
           style={style}

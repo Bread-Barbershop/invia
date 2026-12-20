@@ -19,10 +19,7 @@ import {
   galleryResultCountLabel,
   type GalleryFilterSummary,
 } from './galleryResultLabel';
-import {
-  GALLERY_QUERY_PARAM,
-  readGalleryFilters,
-} from './gallerySearchParams';
+import { GALLERY_QUERY_PARAM, readGalleryFilters } from './gallerySearchParams';
 
 const ACTION_CLASS =
   'flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-center text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 xl:grid xl:grid-cols-[28px_1fr_28px] xl:gap-0';
@@ -69,6 +66,25 @@ export default function GalleryTemplateGrid() {
         />
       </ShowcasePreviewProvider>
     </div>
+  );
+}
+
+function GalleryPoster({ template }: { template: InvitationTemplate }) {
+  const [ready, setReady] = useState(false);
+  const reveal = () => setReady(true);
+
+  return (
+    <span
+      data-ready={ready}
+      className="block aspect-[375/812] max-xl:motion-safe:transition-opacity max-xl:motion-safe:duration-[360ms] max-xl:motion-safe:ease-out max-xl:motion-safe:[@media(scripting:enabled)]:data-[ready=false]:opacity-0 xl:motion-safe:transition-transform xl:motion-safe:duration-300 xl:motion-safe:group-hover:scale-[1.02]"
+    >
+      <InvitationTemplatePoster
+        template={template}
+        sizes="(min-width: 1280px) 240px, (min-width: 800px) calc((100vw - 76px) / 4), (min-width: 560px) calc((100vw - 64px) / 3), calc((100vw - 52px) / 2)"
+        onLoad={reveal}
+        onError={reveal}
+      />
+    </span>
   );
 }
 
@@ -128,12 +144,7 @@ function GalleryTemplateCards({
                 });
               }}
             >
-              <span className="block aspect-[375/812] xl:motion-safe:transition-transform xl:motion-safe:duration-300 xl:motion-safe:group-hover:scale-[1.02]">
-                <InvitationTemplatePoster
-                  template={template}
-                  sizes="(min-width: 1280px) 240px, (min-width: 800px) calc((100vw - 76px) / 4), (min-width: 560px) calc((100vw - 64px) / 3), calc((100vw - 52px) / 2)"
-                />
-              </span>
+              <GalleryPoster template={template} />
             </button>
 
             {isSelected ? (

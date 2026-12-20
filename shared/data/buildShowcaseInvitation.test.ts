@@ -5,13 +5,21 @@ import { showcaseItems } from '@/app/(home)/components/showcaseItems';
 import { normalizeGuestBlock } from '@/app/guest/[id]/validation/normalizeGuestBlock';
 import { parseStrictDate } from '@/shared/utils/dateValidation';
 
-import { buildShowcaseInvitation } from './buildShowcaseInvitation';
+import { buildShowcaseInvitation as buildScheduledShowcaseInvitation } from './buildShowcaseInvitation';
 import {
   getShowcaseInvitation,
   SHOWCASE_INVITATIONS,
 } from './showcaseInvitations';
 
 import type { JSONContent } from '@tiptap/core';
+
+const TEST_EVENT_DATE = '2027-02-06';
+
+function buildShowcaseInvitation(
+  design: (typeof SHOWCASE_INVITATIONS)[number]
+) {
+  return buildScheduledShowcaseInvitation(design, TEST_EVENT_DATE);
+}
 
 describe('첫 화면 초대장 샘플', () => {
   it('모든 카드가 고유한 본문과 일대일로 연결된다', () => {
@@ -205,7 +213,7 @@ describe('첫 화면 초대장 샘플', () => {
         block => block.component === 'calendar'
       );
       expect(calendar?.props).toMatchObject({
-        date: design.date,
+        date: TEST_EVENT_DATE,
         showDday: false,
       });
       const greeting = sample.blocks.find(
@@ -325,7 +333,7 @@ describe('첫 화면 초대장 샘플', () => {
       );
       if (!countdown) return;
       expect(countdown.props).toMatchObject({
-        eventDateTime: `${design.date}T${design.time}`,
+        eventDateTime: `${TEST_EVENT_DATE}T${design.time}`,
       });
     }
   );

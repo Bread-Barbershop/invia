@@ -42,4 +42,12 @@ describe('초대장 삭제 확인창 문구', () => {
     expect(prompt.description).toContain('하객 그룹 2개(가족·직장)');
     expect(prompt.description).toContain('/i/PkG2');
   });
+
+  it('범위를 확인하는 중에는 버튼 이름을 바꾸지 않고 진행 상태만 본문에 알린다', () => {
+    const prompt = getFullDeletePrompt(genericTitle, 'loading');
+
+    expect(prompt.confirmText).toBe('삭제');
+    expect(prompt.confirmText).not.toContain('확인 중');
+    expect(prompt.description).toContain('함께 삭제될 하객 그룹을 확인하고 있어요.');
+  });
 });

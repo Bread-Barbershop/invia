@@ -1,35 +1,33 @@
 import { parseSeoulDateTimeToTimestamp } from '@/shared/utils/dateValidation';
+import {
+  getCountdownFromTarget,
+  type CountdownStatus,
+  type CountdownTime,
+} from '@/shared/utils/ddayCountdown';
 
-const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
+export type { CountdownStatus, CountdownTime };
 
-export type CountdownStatus = 'unset' | 'before' | 'today' | 'after';
-export type CountdownTime = {
-  status: CountdownStatus;
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-};
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+/**
+ * KST 일시(`YYYY-MM-DDTHH:MM`)를 타임스탬프로 바꾼다.
+ * 시각 없이 날짜만(`YYYY-MM-DD`) 들어오면 그날 00:00 KST로 읽는다.
+ */
 export function parseSeoulDateTime(input: string): number | null {
+  if (DATE_ONLY_PATTERN.test(input)) {
+    return parseSeoulDateTimeToTimestamp(`${input}T00:00`);
+  }
   return parseSeoulDateTimeToTimestamp(input);
 }
 
-export function getCountdownTime(input: string, now: number): CountdownTime {
-  const timestamp = parseSeoulDateTime(input);
-  const empty = { days: 0, hours: 0, minutes: 0, seconds: 0 };
-  if (timestamp === null || !Number.isFinite(now)) return { status: 'unset', ...empty };
-  const eventDayStart = Math.floor((timestamp + KST_OFFSET_MS) / DAY_MS) * DAY_MS - KST_OFFSET_MS;
-  if (now >= eventDayStart + DAY_MS) return { status: 'after', ...empty };
-  if (now >= eventDayStart) return { status: 'today', ...empty };
+/** 입력값이 시각까지 담고 있는지. */
+export function hasEventTime(input: string) {
+  return !DATE_ONLY_PATTERN.test(input);
+}
 
-  const secondsLeft = Math.max(0, Math.ceil((timestamp - now) / 1000));
-  return {
-    status: 'before',
-    days: Math.floor(secondsLeft / 86400),
-    hours: Math.floor((secondsLeft % 86400) / 3600),
-    minutes: Math.floor((secondsLeft % 3600) / 60),
-    seconds: secondsLeft % 60,
-  };
+export function getCountdownTime(input: string, now: number): CountdownTime {
+  // 남은 날짜 계산은 shared/utils/ddayCountdown 한 곳에서만 한다.
+  return getCountdownFromTarget(parseSeoulDateTime(input), now, {
+    timeKnown: hasEventTime(input),
+  });
 }

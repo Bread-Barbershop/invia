@@ -330,7 +330,11 @@ describe('대시보드 초대장', () => {
         )
         .mockRejectedValueOnce(new Error('offline'));
       const { user, trigger } = await openDeleteDialog();
-      expect(screen.getByRole('button', { name: '확인 중…' })).toBeDisabled();
+      // 범위를 확인하는 중에도 버튼 이름은 '삭제' 그대로이고, 진행 상태는 본문이 알린다.
+      expect(screen.getByRole('button', { name: '삭제' })).toBeDisabled();
+      expect(screen.getByRole('dialog')).toHaveAccessibleDescription(
+        /함께 삭제될 하객 그룹을 확인하고 있어요/
+      );
       const signal = mockFetch.mock.calls[0][1].signal;
       await user.keyboard('{Escape}');
       expect(signal.aborted).toBe(true);

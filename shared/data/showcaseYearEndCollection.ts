@@ -4,12 +4,12 @@ import type { ShowcaseInvitation } from './showcaseInvitations';
 
 export const yearEndCollection: ShowcaseInvitation[] = [
   {
-    name: '12월의 마지막 병',
+    name: '한 해의 마지막 병',
     tags: ['송년회'],
     description: '한남동 작은 와인룸에서 여덟 명이 나눠 마시는, 한 해의 마지막 저녁.',
     palette: ['#F7F0E6', '#7C2C3A', '#2B2224'],
     eyebrow: 'YEAR-END WINE DINNER',
-    heading: '12월의 마지막 병을 함께',
+    heading: '한 해의 마지막 병을 함께',
     date: '2026-12-19',
     time: '19:00',
     venue: '한남동 리브 와인룸 · 2층 프라이빗 룸',
@@ -20,9 +20,18 @@ export const yearEndCollection: ShowcaseInvitation[] = [
     bodyFont: 'Pretendard',
     sectionStyle: 'paper',
     id: 'showcase-60',
+    poster: {
+      filename: 'yearEnd_01',
+      fontFamilies: [
+        'Cormorant Garamond',
+        '고운 바탕',
+        'Pretendard',
+      ],
+    },
+    bgmId: 'in-the-arms-of-a-violin',
     type: 'yearEnd',
     message: [
-      '매년 12월 셋째 주 토요일에는 작은 송년회를 엽니다. 올해는 여덟 명이 겨우 앉는 와인룸을 빌렸어요. 창밖이 어두워지면 촛불만 켜 두고, 여섯 병을 천천히 비우려고 합니다.',
+      '매년 한 해가 저물 때 작은 송년회를 엽니다. 올해는 여덟 명이 겨우 앉는 와인룸을 빌렸어요. 창밖이 어두워지면 촛불만 켜 두고, 여섯 병을 천천히 비우려고 합니다.',
       '선물은 준비하지 마세요. 각자 올해 가장 자주 생각한 사람이 한 명쯤 있을 텐데, 그 이야기를 한 번씩 꺼내는 것으로 이 저녁을 마무리하고 싶습니다.',
     ],
     sections: [
@@ -38,7 +47,7 @@ export const yearEndCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'calendar',
-        title: '열두 번째 달, 셋째 주 토요일',
+        title: '송년회 날짜',
         template: 'calendarType2',
       },
       {
@@ -127,7 +136,7 @@ export const yearEndCollection: ShowcaseInvitation[] = [
         items: [
           {
             label: '참석 여부 알려 주기',
-            note: '자리와 병 수를 맞추려고 합니다. 12월 12일까지 알려 주세요.',
+            note: '자리와 병 수를 맞추려고 합니다. {{eventDate-7}}까지 알려 주세요.',
           },
           {
             label: '마시지 않는 술',
@@ -208,7 +217,7 @@ export const yearEndCollection: ShowcaseInvitation[] = [
           {
             question: '음식 알레르기가 있는데 괜찮을까요?',
             answer:
-              '12월 12일까지 알려 주시면 코스 한 접시를 따로 준비합니다. 해산물을 빼는 것도 어렵지 않아요.',
+              '{{eventDate-7}}까지 알려 주시면 코스 한 접시를 따로 준비합니다. 해산물을 빼는 것도 어렵지 않아요.',
           },
           {
             question: '몇 시쯤 끝나나요?',
@@ -225,12 +234,12 @@ export const yearEndCollection: ShowcaseInvitation[] = [
     ],
   },
   {
-    name: '아듀 2026',
+    name: '아듀',
     tags: ['송년회', '새해'],
     description: '성수동 라운지에서 새해를 세는 밤. 열두 시에 잔을 부딪히고 돌아갑니다.',
     palette: ['#F2EFE9', '#B08A2E', '#1B1F24'],
-    eyebrow: 'BYE, 2026 · LOUNGE PARTY',
-    heading: '2026년의 마지막 밤은 여기서',
+    eyebrow: 'LOUNGE PARTY',
+    heading: '마지막 밤은 여기서',
     date: '2026-12-31',
     time: '21:00',
     venue: '성수동 스튜디오 오 · 라운지',
@@ -240,9 +249,18 @@ export const yearEndCollection: ShowcaseInvitation[] = [
     font: 'SUIT',
     sectionStyle: 'outlined',
     id: 'showcase-61',
+    poster: {
+      filename: 'yearEnd_02',
+      fontFamilies: [
+        'Clash Grotesk',
+        'SUIT',
+        'Hahmlet',
+      ],
+    },
+    bgmId: 'december-music-box',
     type: 'yearEnd',
     message: [
-      '올해도 참 여러 일이 있었습니다. 좋은 일만 세고 싶지만 그럴 수는 없으니, 마지막 밤에는 다 같이 웃으면서 2026을 보내려고 합니다.',
+      '올해도 참 여러 일이 있었습니다. 좋은 일만 세고 싶지만 그럴 수는 없으니, 마지막 밤에는 다 같이 웃으면서 한 해를 보내려고 합니다.',
       '성을 띄우는 곳을 빌렸어요. 먹을 것과 마실 것은 제가 준비합니다. 열두 시에 잔을 한 번 부딪히고, 다음 날 아침은 각자 조금 늦게 시작해요.',
     ],
     sections: [
@@ -253,12 +271,12 @@ export const yearEndCollection: ShowcaseInvitation[] = [
       {
         component: 'countdown',
         title: '자정까지',
-        onDayMessage: '오늘 밤, 2026의 마지막 촛불을 켭니다.',
-        afterMessage: '새해 복 많이 받으세요. 2027도 잘 부탁합니다.',
+        onDayMessage: '오늘 밤, 올해의 마지막 촛불을 켭니다.',
+        afterMessage: '새해 복 많이 받으세요. 새해에도 잘 부탁합니다.',
       },
       {
         component: 'calendar',
-        title: '2026년 12월 31일',
+        title: '연말 모임',
         template: 'calendarType4',
       },
       {
@@ -289,7 +307,7 @@ export const yearEndCollection: ShowcaseInvitation[] = [
           },
           {
             time: '22:00',
-            title: '2026 돌아보기',
+            title: '올해 돌아보기',
             description: '사진 몇 장을 띄우고, 올해 가장 웃겼던 일을 하나씩 말해요.',
           },
           {
@@ -336,13 +354,13 @@ export const yearEndCollection: ShowcaseInvitation[] = [
         items: [
           {
             title: '올해의 사진 한 장',
-            description: '휴대폰에 있는 2026년 사진 중 하나를 미리 골라 오세요.',
+            description: '휴대폰에 있는 올해 사진 중 하나를 미리 골라 오세요.',
             time: '22:00',
             place: '프로젝터',
           },
           {
             title: '새해 첫 문장',
-            description: '2027년의 첫 문장을 종이에 적습니다. 잘 안 읽히게 접어 주세요.',
+            description: '새해의 첫 문장을 종이에 적습니다. 잘 안 읽히게 접어 주세요.',
             time: '23:30',
             place: '테이블',
           },
@@ -371,10 +389,10 @@ export const yearEndCollection: ShowcaseInvitation[] = [
         items: [
           {
             label: '참석 여부 알려 주기',
-            note: '12월 26일까지 알려 주시면 잔과 의자를 맞춰 둘게요.',
+            note: '{{eventDate-5}}까지 알려 주시면 잔과 의자를 맞춰 둘게요.',
           },
           {
-            label: '2026년 사진 한 장',
+            label: '올해 사진 한 장',
             note: '휴대폰에 있는 걸로 충분합니다. 미리 한 장만 골라 주세요.',
           },
           {
@@ -426,7 +444,7 @@ export const yearEndCollection: ShowcaseInvitation[] = [
           {
             question: '친구를 데려가도 되나요?',
             answer:
-              '자리가 남으면 좋습니다. 26일 전에 이름을 알려 주시면 자리를 하나 더 두겠습니다.',
+              '자리가 남으면 좋습니다. {{eventDate-5}}까지 이름을 알려 주시면 자리를 하나 더 두겠습니다.',
           },
           {
             question: '새벽에 집에 갈 수 있을까요?',
@@ -438,17 +456,17 @@ export const yearEndCollection: ShowcaseInvitation[] = [
       {
         component: 'closingComment',
         message:
-          '잘 보낸 한 해도, 아쉬운 한 해도 마지막 밤은 같이 보내면 조금 가벼워지더라고요. 31일에 봐요. 지후 올림',
+          '잘 보낸 한 해도, 아쉬운 한 해도 마지막 밤은 같이 보내면 조금 가벼워지더라고요. {{eventDate}}에 봐요. 지후 올림',
       },
     ],
   },
   {
     name: '새해 첫 브런치',
     tags: ['새해'],
-    description: '북촌 한옥 카페의 첫 일요일 아침. 마당에 해가 들면 식탁을 엽니다.',
+    description: '북촌 한옥 카페의 새해 아침. 마당에 해가 들면 식탁을 엽니다.',
     palette: ['#FBF8F1', '#8C9A7E', '#333A31'],
     eyebrow: 'NEW YEAR BRUNCH',
-    heading: '2027년의 첫 식탁',
+    heading: '새해의 첫 식탁',
     date: '2027-01-03',
     time: '10:30',
     venue: '북촌 온담 · 마당이 있는 카페',
@@ -458,9 +476,17 @@ export const yearEndCollection: ShowcaseInvitation[] = [
     font: '나눔 스퀘어 네오',
     sectionStyle: 'rounded',
     id: 'showcase-62',
+    poster: {
+      filename: 'yearEnd_03',
+      fontFamilies: [
+        'Prata',
+        '나눔 스퀘어 네오',
+      ],
+    },
+    bgmId: 'before-the-first-light',
     type: 'yearEnd',
     message: [
-      '새해 첫 일요일은 늘 비워 둡니다. 조금 늦게 일어나서 마당에 해가 다 들면, 작년에 못 만난 사람들을 불러 아침을 먹어요.',
+      '새해 첫 아침은 늘 비워 둡니다. 조금 늦게 일어나서 마당에 해가 다 들면, 작년에 못 만난 사람들을 불러 아침을 먹어요.',
       '올해는 북촌의 작은 한옥 카페를 빌렸습니다. 열 명이 조금 넘는 자리예요. 커피는 두 번 내리고, 빵은 아침에 갓 구운 걸로 준비합니다.',
     ],
     sections: [
@@ -470,7 +496,7 @@ export const yearEndCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'calendar',
-        title: '2027년 첫 일요일',
+        title: '새해 첫 아침',
         template: 'calendarType1',
       },
       {
@@ -534,7 +560,7 @@ export const yearEndCollection: ShowcaseInvitation[] = [
       {
         component: 'mealMenu',
         title: '새해 첫 식탁',
-        subtitle: 'First Table of 2027',
+        subtitle: 'First Table of the Year',
         style: 'minimal',
         courses: [
           {
@@ -584,7 +610,7 @@ export const yearEndCollection: ShowcaseInvitation[] = [
         items: [
           {
             label: '참석 여부 알려 주기',
-            note: '열두 자리로 준비합니다. 12월 30일까지 알려 주시면 좋아요.',
+            note: '열두 자리로 준비합니다. {{eventDate-4}}까지 알려 주시면 좋아요.',
           },
           {
             label: '차량 번호',

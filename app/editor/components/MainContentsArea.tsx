@@ -33,8 +33,8 @@ function MainContentsArea({
   );
   const reset = useEditorStore(state => state.reset);
   const resetBgm = useBgmStore(state => state.reset);
-  const showAllCalloutsFor = useEditorCalloutStore(
-    state => state.showAllCalloutsFor
+  const showEntryCalloutsFor = useEditorCalloutStore(
+    state => state.showEntryCalloutsFor
   );
   const hideAllCallouts = useEditorCalloutStore(state => state.hideAllCallouts);
   const { initEditStore, initBgmStore, initBulkData } = useInitData({
@@ -48,7 +48,9 @@ function MainContentsArea({
   useEffect(() => {
     resetBgm();
     if (window.innerWidth >= DESKTOP_CONTENT_MIN_WIDTH) {
-      showAllCalloutsFor();
+      // 안내가 늘어난 만큼 진입 시에는 핵심 3곳만 잠깐 보여 주고,
+      // 나머지는 ? 버튼의 단계별 투어에서 읽어 준다.
+      showEntryCalloutsFor();
     }
 
     return () => {
@@ -56,7 +58,7 @@ function MainContentsArea({
       resetBgm();
       hideAllCallouts();
     };
-  }, [hideAllCallouts, reset, resetBgm, showAllCalloutsFor]);
+  }, [hideAllCallouts, reset, resetBgm, showEntryCalloutsFor]);
 
   useEffect(() => {
     if (!savedData) {

@@ -15,6 +15,15 @@ export const seminarCollection: ShowcaseInvitation[] = [
     font: 'Noto Serif KR',
     sectionStyle: 'paper',
     id: 'showcase-37',
+    poster: {
+      filename: 'seminar_06',
+      fontFamilies: [
+        'SUIT',
+        'DM Serif Display',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'slow-afternoon-light',
     type: 'seminar',
     message: [
       '같은 흙도 손에 주는 힘에 따라 다른 그릇이 됩니다. 물레 앞에서 흙을 만져 보고 각자의 작은 잔을 빚습니다.',
@@ -99,6 +108,14 @@ export const seminarCollection: ShowcaseInvitation[] = [
     font: 'SUIT',
     sectionStyle: 'outlined',
     id: 'showcase-38',
+    poster: {
+      filename: 'seminar_07',
+      fontFamilies: [
+        'SUIT',
+        'Barlow Condensed',
+      ],
+    },
+    bgmId: 'quiet-signal',
     type: 'seminar',
     message: [
       '유리 프리즘에 흰빛을 통과시키고, 벽에 맺힌 색의 간격을 직접 재어 봅니다. 관찰 기록을 함께 비교할 분들을 초대합니다.',
@@ -195,6 +212,13 @@ export const seminarCollection: ShowcaseInvitation[] = [
     font: 'SUIT',
     sectionStyle: 'plain',
     id: 'showcase-39',
+    poster: {
+      filename: 'seminar_08',
+      fontFamilies: [
+        'SUIT',
+      ],
+    },
+    bgmId: 'slow-afternoon-light',
     type: 'seminar',
     message: [
       '늘 지나던 계단도 천천히 보면 새로운 길이 보입니다. 짧은 강의 후 골목을 걸으며 도시의 높이와 그림자를 스케치합니다.',
@@ -271,6 +295,15 @@ export const seminarCollection: ShowcaseInvitation[] = [
     font: '고운 바탕',
     sectionStyle: 'rounded',
     id: 'showcase-40',
+    poster: {
+      filename: 'seminar_09',
+      fontFamilies: [
+        'SUIT',
+        'DM Serif Display',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'tea-for-two-gently',
     type: 'seminar',
     message: [
       '같은 원두에서도 누군가는 감귤을, 누군가는 견과를 떠올립니다. 세 잔을 블라인드로 맛보고 자기만의 언어로 향미를 기록해 보세요.',
@@ -357,6 +390,14 @@ export const seminarCollection: ShowcaseInvitation[] = [
   },
   {
     id: 'showcase-59',
+    poster: {
+      filename: 'seminar_11',
+      fontFamilies: [
+        'Pretendard',
+        '마루 부리',
+      ],
+    },
+    bgmId: 'softly-we-begin',
     type: 'seminar',
     name: '다시, 같은 테이블',
     tags: ['동문회'],
@@ -369,7 +410,7 @@ export const seminarCollection: ShowcaseInvitation[] = [
     heading: '다시, 같은 테이블',
     message: [
       '한빛고 28회 친구들, 벌써 10년입니다. 마지막으로 다 같이 모였을 때가 서른이었으니 이제 마흔을 바라보는 얼굴들이겠네요.',
-      '12월 12일 토요일 저녁, 연남동의 작은 식당을 통째로 빌렸습니다. 긴 테이블 하나에 다 앉을 수 있는 곳이라 자리를 나눌 필요도 없어요.',
+      '{{eventDate:weekday}} 저녁, 연남동의 작은 식당을 통째로 빌렸습니다. 긴 테이블 하나에 다 앉을 수 있는 곳이라 자리를 나눌 필요도 없어요.',
       '회비는 3만 원입니다. 술은 각자 먹은 만큼 조금 더하고, 부담스러우면 3만 원만 내도 괜찮습니다. 열 명이 와도, 스무 명이 와도 그날은 재미있을 겁니다.',
       '총무 도현 올림',
     ],
@@ -387,7 +428,6 @@ export const seminarCollection: ShowcaseInvitation[] = [
       {
         component: 'countdown',
         title: '다시 모이는 날까지',
-        eventDateTime: '2026-12-12T18:00',
         onDayMessage: '오늘입니다. 늦게 와도 괜찮아요.',
         afterMessage: '어제 와 주셔서 고마웠어요. 사진은 단톡방에 올릴게요.',
       },
@@ -526,6 +566,13 @@ export const seminarCollection: ShowcaseInvitation[] = [
     venueLng: 126.9255,
     type: 'seminar',
     id: 'showcase-65',
+    poster: {
+      filename: 'seminar_13',
+      fontFamilies: [
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'softly-we-begin',
     sections: [
       {
         component: 'greeting',
@@ -673,7 +720,7 @@ export const seminarCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'closingComment',
-        message: '12월 20일 저녁, 창가 자리를 비워 두겠습니다. 문구점 종이 드림',
+        message: '{{eventDate}} 저녁, 창가 자리를 비워 두겠습니다. 문구점 종이 드림',
       },
     ],
   },

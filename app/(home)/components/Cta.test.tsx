@@ -79,12 +79,11 @@ describe('홈 히어로 CTA', () => {
     expect(panel).toHaveClass('pointer-events-auto');
   });
 
-  it('모바일 청첩장 안내 페이지로 바로 이동할 수 있다', () => {
+  it('홈 히어로에 중복 청첩장 바로가기를 표시하지 않는다', () => {
     render(<Cta />);
 
-    expect(screen.getByRole('link', { name: '모바일 청첩장' })).toHaveAttribute(
-      'href',
-      '/wedding'
-    );
+    expect(
+      screen.queryByRole('link', { name: '모바일 청첩장' })
+    ).not.toBeInTheDocument();
   });
 });

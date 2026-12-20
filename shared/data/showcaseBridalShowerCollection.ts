@@ -15,6 +15,15 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
     font: '고운 바탕',
     sectionStyle: 'paper',
     id: 'showcase-45',
+    poster: {
+      filename: 'bridalShower_01',
+      fontFamilies: [
+        'Cormorant Garamond',
+        '고운 바탕',
+        '나눔 스퀘어 네오',
+      ],
+    },
+    bgmId: 'lemonade-swing',
     type: 'bridalShower',
     message: [
       '결혼을 앞둔 은서에게 가장 어울리는 건 서두르지 않는 아침이라고 생각했어요. 정원에 긴 테이블을 놓고 샴페인을 시원하게 해 두었습니다.',
@@ -144,6 +153,16 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
     font: '나눔 스퀘어 네오',
     sectionStyle: 'rounded',
     id: 'showcase-46',
+    poster: {
+      filename: 'bridalShower_02',
+      fontFamilies: [
+        '나눔 스퀘어 네오',
+        'Bodoni Moda',
+        'Hahmlet',
+        'Cormorant Garamond',
+      ],
+    },
+    bgmId: 'slow-burn-tonight',
     type: 'bridalShower',
     message: [
       '결혼을 앞둔 친구에게 하룻밤을 통째로 내어 주기로 했어요. 조명은 낮추고, 파자마로 갈아입고, 오늘만큼은 아무 데도 가지 않습니다.',
@@ -264,6 +283,16 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
     font: 'Hahmlet',
     sectionStyle: 'outlined',
     id: 'showcase-47',
+    poster: {
+      filename: 'bridalShower_03',
+      fontFamilies: [
+        'Italianno',
+        'Hahmlet',
+        'Cormorant Garamond',
+        'Prata',
+      ],
+    },
+    bgmId: 'where-the-vows-bloom',
     type: 'bridalShower',
     message: [
       '은서의 결혼을 앞두고 흰 리본을 한 겹씩 묶어 봅니다. 잘 묶이지 않아도 괜찮아요. 매듭마다 마음을 담으면 되니까요.',
@@ -380,6 +409,14 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
     bodyFont: 'LINESeedKR',
     sectionStyle: 'plain',
     id: 'showcase-50',
+    poster: {
+      filename: 'bridalShower_04',
+      fontFamilies: [
+        'Pretendard',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'before-the-first-light',
     type: 'bridalShower',
     message: [
       '수아가 결혼을 앞두고 있어요.',
@@ -396,7 +433,6 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
       {
         component: 'countdown',
         title: '수아의 아침까지',
-        eventDateTime: '2027-01-16T11:00',
         onDayMessage: '오늘이 그날이에요. 천천히 오세요.',
         afterMessage: '함께해 줘서 고마웠어요.',
       },
@@ -508,7 +544,7 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'closingComment',
-        message: '1월 16일 아침, 온실 문을 열어 둘게요.',
+        message: '{{eventDate}} 아침, 온실 문을 열어 둘게요.',
       },
     ],
   },
@@ -530,9 +566,17 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
     bodyFont: '나눔 스퀘어 네오',
     sectionStyle: 'plain',
     id: 'showcase-77',
+    poster: {
+      filename: 'bridalShower_06',
+      fontFamilies: [
+        'Cormorant Garamond',
+        '고운 바탕',
+      ],
+    },
+    bgmId: 'slow-burn-tonight',
     type: 'bridalShower',
     message: [
-      '3월 13일 토요일 저녁 일곱 시 반, 한남동 호텔 열두 층 스위트룸을 하루 빌렸습니다. 5월에 결혼하는 서연을 위해 친구 열둘이 모이는 자리예요.',
+      '{{eventDate:weekday}} 저녁 일곱 시 반, 한남동 호텔 열두 층 스위트룸을 하루 빌렸습니다. 5월에 결혼하는 서연을 위해 친구 열둘이 모이는 자리예요.',
       '드레스 코드는 검정과 골드입니다. 짧은 드레스도 검정 니트도 좋으니, 한 가지만 반짝여 주세요. 신발은 편한 것으로 오셔도 됩니다.',
       '샴페인은 첫 잔부터 마지막 잔까지 계속 채워 둡니다. 술이 약하시면 무알코올로 따로 준비해 두었어요. 늦게 오셔도 자리는 남겨 두었습니다.',
       '열두 시에 케이크를 자르고, 그 전에 서연에게 한 줄씩 말해 주세요. 편지는 쓰지 않으셔도 됩니다. 그 자리에서 말로 해 주세요.',
@@ -557,7 +601,6 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
       {
         component: 'countdown',
         title: '건배까지',
-        eventDateTime: '2027-03-13T19:30',
         onDayMessage: '오늘 밤입니다. 열두 층에서 기다릴게요.',
         afterMessage: '함께 건배해 주셔서 고맙습니다.',
       },
@@ -704,7 +747,7 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
         items: [
           {
             label: '참석 여부',
-            note: '3월 6일까지 알려 주세요. 열두 자리가 차면 마감합니다.',
+            note: '{{eventDate-7}}까지 알려 주세요. 열두 자리가 차면 마감합니다.',
           },
           {
             label: '드레스 코드',

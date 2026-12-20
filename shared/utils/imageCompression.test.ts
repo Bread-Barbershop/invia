@@ -1,4 +1,8 @@
-import { compressImage, compressImages } from './imageCompression';
+import {
+  compressImage,
+  compressImages,
+  prepareReplacementImage,
+} from './imageCompression';
 
 function createFile(sizeBytes: number, type: string, name = 'test.jpg') {
   const buffer = new Uint8Array(sizeBytes);
@@ -125,5 +129,105 @@ describe('compressImages', () => {
     results.forEach((result, index) => {
       expect(result.size).toBeLessThan(files[index].size);
     });
+  });
+});
+
+describe('prepareReplacementImage', () => {
+  const createObjectURL = URL.createObjectURL;
+  const revokeObjectURL = URL.revokeObjectURL;
+  const sourceSize = 2 * 1024 * 1024;
+  let decode: jest.Mock;
+
+  beforeEach(() => {
+    decode = jest.fn().mockResolvedValue(undefined);
+    jest.spyOn(window, 'Image').mockImplementation(() => {
+      const image = document.createElement('img');
+      Object.defineProperties(image, {
+        decode: { value: decode },
+        naturalWidth: { value: 4000 },
+        naturalHeight: { value: 3000 },
+      });
+      return image;
+    });
+    URL.createObjectURL = jest.fn().mockReturnValue('blob:replacement');
+    URL.revokeObjectURL = jest.fn();
+    jest
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue({
+        drawImage: jest.fn(),
+      } as unknown as CanvasRenderingContext2D);
+  });
+
+  afterEach(() => {
+    URL.createObjectURL = createObjectURL;
+    URL.revokeObjectURL = revokeObjectURL;
+    jest.restoreAllMocks();
+  });
+
+  it('작은 파일도 브라우저에서 디코딩할 수 없으면 교체 준비에 실패한다', async () => {
+    decode.mockRejectedValueOnce(new Error('decode failed'));
+    const file = createFile(10, 'image/jpeg');
+
+    await expect(
+      prepareReplacementImage(file, new AbortController().signal)
+    ).rejects.toMatchObject({ code: 'decode_failed' });
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:replacement');
+  });
+
+  it('디코딩이 끝나지 않으면 제한 시간 뒤 URL을 해제한다', async () => {
+    jest.useFakeTimers();
+    try {
+      decode.mockReturnValueOnce(new Promise(() => {}));
+      const file = createFile(10, 'image/jpeg');
+      const result = expect(
+        prepareReplacementImage(file, new AbortController().signal)
+      ).rejects.toMatchObject({ code: 'timeout' });
+
+      jest.advanceTimersByTime(15000);
+
+      await result;
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:replacement');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('큰 파일 압축에 실패하면 원본 파일로 폴백하지 않는다', async () => {
+    jest
+      .spyOn(HTMLCanvasElement.prototype, 'toBlob')
+      .mockImplementation(callback => callback(null));
+    const file = createFile(sourceSize, 'image/jpeg');
+
+    await expect(
+      prepareReplacementImage(file, new AbortController().signal)
+    ).rejects.toThrow('image compression failed');
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:replacement');
+  });
+
+  it('준비된 교체 파일은 기본 압축을 다시 실행하지 않는다', async () => {
+    const toBlob = jest
+      .spyOn(HTMLCanvasElement.prototype, 'toBlob')
+      .mockImplementation(callback => {
+        callback(
+          new Blob([new Uint8Array(sourceSize)], { type: 'image/jpeg' })
+        );
+      });
+    const file = createFile(sourceSize, 'image/jpeg');
+    const createImageBitmap = globalThis.createImageBitmap;
+    const bitmap = jest.fn();
+    globalThis.createImageBitmap = bitmap;
+    try {
+      const prepared = await prepareReplacementImage(
+        file,
+        new AbortController().signal
+      );
+
+      expect(prepared).toBe(file);
+      await expect(compressImage(prepared)).resolves.toBe(prepared);
+      expect(toBlob).toHaveBeenCalledTimes(1);
+      expect(bitmap).not.toHaveBeenCalled();
+    } finally {
+      globalThis.createImageBitmap = createImageBitmap;
+    }
   });
 });

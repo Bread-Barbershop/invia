@@ -1,4 +1,5 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import { SaveModal } from '@/widgets/editor/preview/components/SaveModal';
@@ -14,7 +15,13 @@ jest.mock('@/shared/store/useEditorCalloutStore', () => ({
     }),
 }));
 
+jest.mock('@/shared/assets/logo/invia-logo.svg', () => ({
+  __esModule: true,
+  default: () => null,
+}));
+
 jest.mock('next/navigation', () => ({
+  usePathname: () => '/editor',
   useRouter: () => ({
     replace: jest.fn(),
   }),
@@ -46,6 +53,7 @@ jest.mock('@/features/session/components/FooterPolicyLink', () => {
 
 describe('EditorViewportGuard & SaveModal layering', () => {
   const originalInnerWidth = window.innerWidth;
+  const originalMatchMedia = window.matchMedia;
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -54,6 +62,7 @@ describe('EditorViewportGuard & SaveModal layering', () => {
 
   afterEach(() => {
     window.innerWidth = originalInnerWidth;
+    window.matchMedia = originalMatchMedia;
   });
 
   it('renders children and does not render desktop notice when width >= 1340px', () => {
@@ -72,6 +81,43 @@ describe('EditorViewportGuard & SaveModal layering', () => {
     expect(mockHideAllCallouts).not.toHaveBeenCalled();
   });
 
+  it('폭을 모르는 서버 렌더에서는 빈 본문 대신 준비 안내를 한 번만 그린다', () => {
+    const html = renderToString(
+      <EditorViewportGuard>
+        <div data-testid="editor-content">Editor Body</div>
+      </EditorViewportGuard>
+    );
+
+    expect(html).toContain('에디터를 준비하는 중');
+    expect(html.match(/role="status"/g)).toHaveLength(1);
+    expect(html).not.toContain('Editor Body');
+    expect(html).not.toContain('데스크톱 브라우저 권장 안내');
+  });
+
+  it('폭이 확인되면 준비 안내 없이 편집기나 데스크톱 안내로 넘어간다', () => {
+    window.innerWidth = 1440;
+    const { unmount } = render(
+      <EditorViewportGuard>
+        <div data-testid="editor-content">Editor Body</div>
+      </EditorViewportGuard>
+    );
+    expect(screen.getByTestId('editor-content')).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    unmount();
+
+    window.innerWidth = 390;
+    render(
+      <EditorViewportGuard>
+        <div data-testid="editor-content">Editor Body</div>
+      </EditorViewportGuard>
+    );
+    expect(
+      screen.getByRole('region', { name: '데스크톱 브라우저 권장 안내' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('editor-content')).not.toBeInTheDocument();
+  });
+
   it('좁은 화면으로 들어오면 편집기를 마운트하지 않아 숨은 초안 다이얼로그가 DOM에 남지 않는다', () => {
     window.innerWidth = 390;
 
@@ -85,7 +131,9 @@ describe('EditorViewportGuard & SaveModal layering', () => {
       </EditorViewportGuard>
     );
 
-    expect(screen.getByRole('region', { name: '데스크톱 브라우저 권장 안내' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: '데스크톱 브라우저 권장 안내' })
+    ).toBeInTheDocument();
     expect(screen.queryByTestId('editor-content')).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
@@ -130,7 +178,9 @@ describe('EditorViewportGuard & SaveModal layering', () => {
     const saveModal = screen.getByRole('dialog');
     expect(saveModal).toBeInTheDocument();
     expect(saveModal).toHaveClass('z-[101]');
-    expect(screen.getByText('소중한 사진을 불러오고 있어요')).toBeInTheDocument();
+    expect(
+      screen.getByText('소중한 사진을 불러오고 있어요')
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole('region', { name: '데스크톱 브라우저 권장 안내' })
     ).not.toBeInTheDocument();
@@ -226,16 +276,58 @@ describe('EditorViewportGuard & SaveModal layering', () => {
     ).toBeInTheDocument();
   });
 
-  it('모바일 제작 안내의 햄버거 메뉴에 갤러리와 FAQ를 연결한다', () => {
+  it('모바일 제작 안내에서도 공통 메뉴를 열고 Create를 다시 누르면 닫는다', () => {
     window.innerWidth = 390;
+    window.matchMedia = jest.fn().mockReturnValue({
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+    });
     render(<EditorViewportGuard>{null}</EditorViewportGuard>);
 
     const toggle = screen.getByRole('button', { name: '메뉴' });
     const nav = screen.getByRole('navigation', { name: '주 메뉴' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(toggle).toHaveAttribute('aria-controls', nav.id);
-    expect(within(nav).getByRole('link', { name: 'Gallery' })).toHaveAttribute('href', '/gallery');
-    expect(within(nav).getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/faq');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map(link => [link.textContent, link.getAttribute('href')])
+    ).toEqual([
+      ['Create', '/editor'],
+      ['Gallery', '/gallery'],
+      ['FAQ', '/faq'],
+    ]);
+    expect(
+      within(nav).getByRole('button', { name: 'Login' })
+    ).toBeInTheDocument();
+    fireEvent.click(within(nav).getByRole('link', { name: 'Create' }));
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveFocus();
+  });
+
+  it('모바일 메뉴에서 연 로그인 창은 제작 안내보다 위에 표시한다', async () => {
+    window.innerWidth = 390;
+    render(<EditorViewportGuard>{null}</EditorViewportGuard>);
+    const notice = screen.getByRole('region', {
+      name: '데스크톱 브라우저 권장 안내',
+    });
+    fireEvent.click(within(notice).getByRole('button', { name: 'Login' }));
+    fireEvent.click(await screen.findByRole('button', { name: '알겠어요' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Invia 로그인' });
+    const zIndex = (element: HTMLElement) =>
+      Number(element.className.match(/z-\[(\d+)\]/)?.[1]);
+    expect(zIndex(dialog)).toBeGreaterThan(zIndex(notice));
+  });
+
+  it('로그인 상태라면 제작 안내에서도 My Page와 Logout을 표시한다', () => {
+    window.innerWidth = 390;
+    render(<EditorViewportGuard initialIsLoggedIn>{null}</EditorViewportGuard>);
+    const nav = within(screen.getByRole('navigation', { name: '주 메뉴' }));
+    expect(nav.getByRole('button', { name: /My Page/ })).toBeInTheDocument();
+    expect(nav.getByRole('button', { name: 'Logout' })).toBeInTheDocument();
+    expect(nav.queryByRole('button', { name: 'Login' })).toBeNull();
   });
 
   it('keeps a way out of the notice: gallery and FAQ links stay reachable', () => {

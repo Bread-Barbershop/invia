@@ -1,9 +1,10 @@
 import { StateCreator } from 'zustand';
 
 import { componentCls } from '@/shared/data/componentsInfo/componentInfo';
-import { BlockSlice, EditorState } from '@/shared/types/block';
+import { BlockSlice, EditorBlock, EditorState } from '@/shared/types/block';
 import { cloneBlockProps, createBlockId } from '@/shared/utils/blockManagement';
 import { createDefaultProps } from '@/shared/utils/createDefaultProps';
+import { getCalendarEventDateTime } from '@/shared/utils/eventDateTime';
 import {
   isLegacyVisualEffectsBlock,
   normalizeInvitationEffects,
@@ -20,6 +21,23 @@ export const createBlockSlice: StateCreator<EditorState, [], [], BlockSlice> = (
   block: [],
   addBlock: (type, component, id, initialProps) => {
     if (isLegacyInvitationSettingsBlock({ component })) return;
+    // 새로 추가할 때만 일정을 복사한다. 다시 열거나 날짜를 지워도 재입력하지 않는다.
+    const props = { ...createDefaultProps(component, type), ...initialProps };
+    const hasInitialDate =
+      initialProps &&
+      ('eventDateTime' in initialProps || 'eventDateTimeDraft' in initialProps);
+    if (component === 'countdown' && !hasInitialDate) {
+      const calendars = get().block.filter(
+        (block): block is EditorBlock<'calendar'> =>
+          block.component === 'calendar'
+      );
+      if (calendars.length === 1) {
+        const { date, time } = calendars[0].props;
+        Object.assign(props, {
+          eventDateTime: getCalendarEventDateTime(date, time),
+        });
+      }
+    }
     set(state => ({
       block: [
         ...state.block,
@@ -27,7 +45,7 @@ export const createBlockSlice: StateCreator<EditorState, [], [], BlockSlice> = (
           id,
           type,
           component,
-          props: { ...createDefaultProps(component, type), ...initialProps },
+          props,
         },
       ],
     }));

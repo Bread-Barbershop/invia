@@ -67,7 +67,9 @@ function openGuestPreview() {
 describe('행사 일시 D-Day 문구', () => {
   beforeEach(() => {
     useEditorStore.getState().reset();
-    jest.spyOn(Date, 'now').mockReturnValue(new Date(2028, 0, 1).getTime());
+    jest
+      .spyOn(Date, 'now')
+      .mockReturnValue(Date.parse('2028-01-01T00:00:00+09:00'));
     useEditorStore.getState().addBlock('wedding', 'calendar', 'test-calendar', {
       date: '2028-01-31',
       showDday: true,
@@ -103,7 +105,7 @@ describe('행사 일시 D-Day 문구', () => {
     useEditorStore.getState().setBlock([{ ...savedBlock(), type: 'seminar' }]);
     jest
       .spyOn(Date, 'now')
-      .mockReturnValue(new Date(2028, 0, 30, 23, 59).getTime());
+      .mockReturnValue(Date.parse('2028-01-30T23:59:00+09:00'));
     const { editor, unmount } = await openEditor();
     expect(editor.getText()).toBe('(D-Day)일 남았습니다.');
     unmount();
@@ -115,7 +117,6 @@ describe('행사 일시 D-Day 문구', () => {
     { date: '2028-01-31', showDday: false, days: 30, timer: null },
     { date: '2028-01-31', showDday: true, days: 30, timer: 'DAYS' },
     { date: '2027-12-31', showDday: false, days: 0, timer: null },
-    { date: '2027-12-31', showDday: true, days: 0, timer: '종료된 일정이에요' },
   ])(
     '행사일 $date, 카운트다운 $showDday에서도 직접 쓴 문구를 한 번 표시한다',
     async ({ date, showDday, days, timer }) => {
@@ -140,6 +141,55 @@ describe('행사 일시 D-Day 문구', () => {
         expect(screen.queryByText('DAYS')).not.toBeInTheDocument();
         expect(screen.queryByText('종료된 일정이에요')).not.toBeInTheDocument();
       }
+    }
+  );
+
+  it('행사 다음 날에도 직접 작성한 일반 문구를 표시한다', async () => {
+    useEditorStore
+      .getState()
+      .updateBlock<'calendar'>('test-calendar', { date: '2027-12-31' });
+    const { editor, unmount } = await openEditor();
+    act(() => {
+      editor.commands.setContent('<p>함께해 주셔서 고맙습니다</p>');
+    });
+    unmount();
+
+    openGuestPreview();
+
+    expect(await screen.findByText('함께해 주셔서 고맙습니다')).toBeVisible();
+    expect(
+      screen.queryByRole('group', { name: '디데이 카운트다운' })
+    ).toBeNull();
+  });
+
+  it.each([
+    ['wedding', '오늘, 저희 결혼합니다'],
+    ['firstBirthday', '오늘, 우리 아이의 첫 생일이에요'],
+    ['birthday', '오늘은 특별한 생일이에요'],
+    ['bridalShower', '오늘, 설레는 축하가 시작돼요'],
+    ['homeParty', '오늘, 우리 만나요'],
+    ['yearEnd', '오늘, 함께 한 해를 마무리해요'],
+    ['exhibition', '오늘, 전시가 시작됩니다'],
+    ['seminar', '오늘, 세미나가 열립니다'],
+    ['etc', '기다려온 오늘이 왔어요'],
+    ['unknown', '기다려온 오늘이 왔어요'],
+  ])(
+    '%s 카테고리의 행사 당일 문구를 하객 달력에 표시한다',
+    async (type, copy) => {
+      useEditorStore.getState().setBlock([
+        {
+          ...savedBlock(),
+          type: type as EditorBlock<'calendar'>['type'],
+          props: { ...savedBlock().props, date: '2028-01-01' },
+        },
+      ]);
+      jest
+        .spyOn(Date, 'now')
+        .mockReturnValue(Date.parse('2028-01-01T09:00:00+09:00'));
+
+      openGuestPreview();
+
+      expect(await screen.findByText(copy)).toBeVisible();
     }
   );
 
