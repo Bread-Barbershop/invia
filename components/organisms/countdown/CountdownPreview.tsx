@@ -77,11 +77,15 @@ export function CountdownPreview({
           </p>
         )
       ) : remaining.status === 'before' ? (
-        <div role="timer" aria-label="행사까지 남은 시간" className="w-full">
+        <div
+          role="timer"
+          aria-label="행사까지 남은 시간"
+          className="@container w-full text-xs"
+        >
           <p className="sr-only">{accessibleSummary}</p>
           <div
             aria-hidden="true"
-            className={`grid w-full gap-2 px-1 ${units.length === 1 ? 'grid-cols-1' : 'grid-cols-4'}`}
+            className={`grid w-full gap-2 px-1 ${units.length === 1 ? 'grid-cols-1' : 'grid-cols-2 @min-[18em]:grid-cols-4'}`}
           >
             {units.map(unit => (
               <div

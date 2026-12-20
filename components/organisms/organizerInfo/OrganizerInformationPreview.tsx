@@ -64,7 +64,7 @@ export const OrganizerInformationPreview = ({
       {...rest}
     >
       {!preview && !isGuestPage && (
-        <div className="w-83.75 h-83.75 overflow-hidden rounded-3xl flex-center bg-border-neutral">
+        <div className="w-full max-w-83.75 aspect-square overflow-hidden rounded-3xl flex-center bg-border-neutral">
           <p className="text-text-secondary text-sm">사진을 추가해주세요.</p>
         </div>
       )}

@@ -1,0 +1,12 @@
+.errorLabel {
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* 썸네일에 안내 두 줄과 아이콘이 들어가지 않을 때는 아이콘과 aria-label을 유지한다. */
+@container (width < 7em) or (height < 5em) {
+  .errorLabel {
+    display: none;
+  }
+}

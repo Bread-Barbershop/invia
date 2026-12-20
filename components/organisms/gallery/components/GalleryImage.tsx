@@ -6,6 +6,8 @@ import { useState } from 'react';
 import { Image } from '@/components/atoms/image';
 import { cn } from '@/shared/utils/cn';
 
+import styles from './galleryImage.module.css';
+
 interface Props {
   src: string;
   alt: string;
@@ -38,10 +40,10 @@ export function GalleryImage({
       <div
         role="img"
         aria-label={errorLabel}
-        className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[#F2F1EF] text-[11px] text-text-secondary"
+        className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[#F2F1EF] text-[11px] text-text-secondary [container-type:size]"
       >
-        <ImageOff className="h-4 w-4 opacity-50" aria-hidden />
-        <span>{errorLabel}</span>
+        <ImageOff className="size-4 shrink-0" aria-hidden />
+        <span className={styles.errorLabel}>{errorLabel}</span>
       </div>
     );
   }

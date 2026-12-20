@@ -26,9 +26,9 @@ export const InformationPreview = ({
     speaker.image && speaker.image.length > 0 ? speaker.image[0] : null
   );
   return (
-    <div className="flex flex-col items-center gap-6">
+    <div className="mx-auto flex w-full max-w-83.75 min-w-0 flex-col items-center gap-6">
       {preview && (
-        <div className="w-83.75 h-83.75 overflow-hidden rounded-3xl">
+        <div className="w-full aspect-square overflow-hidden rounded-3xl">
           <Image
             src={preview}
             alt="연사자 이미지"
@@ -38,14 +38,11 @@ export const InformationPreview = ({
         </div>
       )}
       {!preview && !isGuestPage && (
-        <div className="w-83.75 h-83.75 overflow-hidden rounded-3xl flex-center bg-border-neutral">
+        <div className="w-full aspect-square overflow-hidden rounded-3xl flex-center bg-border-neutral">
           <p className="text-text-secondary text-sm">
             이미지를 업로드해 주세요.
           </p>
         </div>
-      )}
-      {!preview && isGuestPage && (
-        <div className="w-83.75 overflow-hidden rounded-3xl"></div>
       )}
       <p
         className="w-full px-5 text-center text-[16px] font-semibold text-text-primary [[data-invitation-dark]_&]:text-white"
