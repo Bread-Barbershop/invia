@@ -95,10 +95,10 @@ describe('식사 메뉴 블록', () => {
     const right = within(
       await screen.findByRole('region', { name: '식사 메뉴 디자인' })
     );
-    expect(right.getAllByRole('button')).toHaveLength(8);
     expect(
-      right.getByRole('button', { name: '아르데코 선택' })
+      await right.findByRole('button', { name: '아르데코 선택' })
     ).toHaveAttribute('aria-pressed', 'true');
+    expect(right.getAllByRole('button')).toHaveLength(8);
   });
 
   it('요리와 코스를 옮긴 뒤 디자인을 바꿔도 서빙 순서가 저장되어 공유 화면에 표시된다', async () => {
@@ -131,7 +131,9 @@ describe('식사 메뉴 블록', () => {
     const right = within(
       screen.getByRole('region', { name: '식사 메뉴 디자인' })
     );
-    const design = right.getByRole('button', { name: '잉크 가든 선택' });
+    const design = await right.findByRole('button', {
+      name: '잉크 가든 선택',
+    });
     design.focus();
     await user.keyboard('{Enter}');
     expect(design).toHaveAttribute('aria-pressed', 'true');

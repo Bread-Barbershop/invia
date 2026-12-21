@@ -1,14 +1,20 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
 
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
 import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import type { AudienceGroup } from '@/features/invitation/audiences/model';
 
-const InvitationAudiencesDialog = dynamic(
+const InvitationAudiencesDialog = createEditorDynamic(
   () => import('./InvitationAudiencesDialog'),
-  { ssr: false, loading: () => null }
+  {
+    label: '하객별 구분',
+    title: '하객별 구분을 불러오지 못했어요.',
+    presentation: 'modal',
+    className: 'w-[335px] max-w-[calc(100vw-32px)]',
+    loading: null,
+  }
 );
 
 function openAudienceEditor(group: AudienceGroup) {
@@ -64,6 +70,8 @@ export default function InvitationAudiencesButton({
           upload={upload}
           onClose={() => setIsOpen(false)}
           onOpenEditor={openAudienceEditor}
+          onErrorDismiss={() => setIsOpen(false)}
+          errorDismissLabel="닫기"
         />
       )}
     </div>

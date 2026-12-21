@@ -1,12 +1,15 @@
-import dynamic from 'next/dynamic';
 import React, { useEffect, useRef, useState } from 'react';
 
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
 import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import { shouldIgnoreEditorShortcut } from '@/shared/utils/editorShortcutGuard';
 
-const ComponentsPopup = dynamic(() => import('./ComponentsPopup'), {
-  ssr: false,
-  loading: () => null,
+const ComponentsPopup = createEditorDynamic(() => import('./ComponentsPopup'), {
+  label: '페이지 추가',
+  title: '블록 추가 창을 불러오지 못했어요.',
+  presentation: 'modal',
+  className: 'w-[335px] max-w-[calc(100vw-32px)]',
+  loading: null,
 });
 
 function AddPageButton() {
@@ -30,11 +33,16 @@ function AddPageButton() {
   };
   return (
     <div className="w-full">
-      <ComponentsPopup
-        open={isTab}
-        anchorRef={buttonRef}
-        onPopClose={handlePopClose}
-      />
+      {/* 처음 열기 전에는 청크와 팝업을 마운트하지 않는다. */}
+      {isTab && (
+        <ComponentsPopup
+          open={isTab}
+          anchorRef={buttonRef}
+          onPopClose={handlePopClose}
+          onErrorDismiss={handlePopClose}
+          errorDismissLabel="닫기"
+        />
+      )}
 
       <button
         ref={buttonRef}

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import { EditorBgmPlayerProvider } from '@/components/organisms/bgm/context/EditorBgmPlayerContext';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
@@ -159,4 +159,51 @@ describe('MainContentsArea 편집 패널 오류 격리', () => {
     expect(useEditorStore.getState().isDirty).toBe(true);
     expect(useEditorStore.getState().block).toHaveLength(1);
   });
+  it('템플릿·샘플·복원 초안은 스토어 초기화가 끝나기 전까지 편집기 패널과 저장 버튼을 마운트하지 않는다', async () => {
+    let resolveInit: () => void = () => {};
+    mockInitEditStore.mockImplementationOnce(
+      () =>
+        new Promise<void>(resolve => {
+          resolveInit = resolve;
+        })
+    );
+    mockInitBulkData.mockClear();
+    mockInitBgmStore.mockClear();
+
+    render(
+      <FabricProvider initialData={JSON.stringify({ objects: [] })}>
+        <EditorBgmPlayerProvider>
+          <MainContentsArea
+            savedData={{
+              blocks: [],
+              bulkData: {},
+              mainPoster: JSON.stringify({ objects: [] }),
+              bgm: { bgmInfo: {}, bgmFile: null },
+            } as never}
+            draftKey="template:showcase-18"
+          />
+        </EditorBgmPlayerProvider>
+      </FabricProvider>
+    );
+
+    expect(
+      screen.getByRole('progressbar', { name: '에디터를 준비하는 중' })
+    ).toBeVisible();
+    expect(screen.queryByTestId('left-panel')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('menu-panel')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('right-panel')).not.toBeInTheDocument();
+    expect(mockInitBulkData).toHaveBeenCalledTimes(1);
+    expect(mockInitBgmStore).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolveInit();
+      await Promise.resolve();
+    });
+
+    expect(await screen.findByTestId('left-panel')).toBeInTheDocument();
+    expect(screen.getByTestId('menu-panel')).toBeInTheDocument();
+    expect(screen.getByTestId('right-panel')).toBeInTheDocument();
+    expect(mockInitBgmStore).toHaveBeenCalledTimes(1);
+  });
 });
+

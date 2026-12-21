@@ -16,7 +16,7 @@ describe('편집기 청크 로딩 실패', () => {
     render(<EditorCreate />);
 
     expect(
-      await screen.findByText('편집기 불러오지 못했어요.')
+      await screen.findByText('편집기를 불러오지 못했어요.')
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: '다시 시도' })

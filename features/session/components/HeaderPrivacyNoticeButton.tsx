@@ -1,12 +1,19 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useCallback, useState } from 'react';
 
-const PrivacyNoticeModal = dynamic(() => import('./PrivacyNoticeModal'), {
-  ssr: false,
-  loading: () => null,
-});
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
+
+const PrivacyNoticeModal = createEditorDynamic(
+  () => import('./PrivacyNoticeModal'),
+  {
+    label: '개인정보 안내',
+    title: '개인정보 안내를 불러오지 못했어요.',
+    presentation: 'modal',
+    className: 'w-[335px] max-w-[calc(100vw-32px)]',
+    loading: null,
+  }
+);
 
 const HEADER_PRIVACY_BUTTON_CLASS =
   'h-full px-2 flex shrink-0 items-center whitespace-nowrap text-[14px] font-semibold text-text-plain cursor-pointer';
@@ -30,7 +37,15 @@ function HeaderPrivacyNoticeButton() {
       >
         개인정보 걱정 없어요
       </button>
-      {hasOpened && <PrivacyNoticeModal open={isOpen} onClose={handleClose} />}
+      {hasOpened && (
+        <PrivacyNoticeModal
+          open={isOpen}
+          onClose={handleClose}
+          onErrorDismiss={handleClose}
+          errorDismissLabel="닫기"
+          errorResetKey={isOpen}
+        />
+      )}
     </>
   );
 }

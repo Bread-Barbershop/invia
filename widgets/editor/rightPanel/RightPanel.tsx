@@ -1,14 +1,11 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import dynamic from 'next/dynamic';
 import { useRef } from 'react';
 import { useShallow } from 'zustand/shallow';
 
-import {
-  EditorDynamicLoading,
-  EditorErrorBoundary,
-} from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
+import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationBar';
 import { resolveMealMenuStyle } from '@/components/organisms/mealMenu/mealMenuContent';
@@ -18,76 +15,61 @@ import { cn } from '@/shared/utils/cn';
 
 import { useComponentType } from './hooks/useComponentType';
 
-function PanelLoading({
-  error,
-  retry,
-}: {
-  error?: Error | null;
-  retry?: () => void;
-}) {
-  return (
-    <EditorDynamicLoading
-      error={error}
-      retry={retry}
-      label="설정 패널"
-      loading={<div aria-hidden="true" className="min-h-40 w-full" />}
-    />
-  );
-}
+const panelLoading = <div aria-hidden="true" className="min-h-40 w-full" />;
 
-const TypePanel = dynamic(() => import('./components/TypePanel'), {
-  ssr: false,
-  loading: PanelLoading,
+const TypePanel = createEditorDynamic(() => import('./components/TypePanel'), {
+  label: '설정 패널',
+  loading: panelLoading,
 });
 
-const PosterPanel = dynamic(
+const PosterPanel = createEditorDynamic(
   () => import('./components/PosterPanel').then(module => module.PosterPanel),
-  { ssr: false, loading: PanelLoading }
+  { label: '설정 패널', loading: panelLoading }
 );
 
-const MealMenuDesignCards = dynamic(
+const MealMenuDesignCards = createEditorDynamic(
   () =>
     import('@/components/organisms/mealMenu/MealMenuDesignCards').then(
       module => module.MealMenuDesignCards
     ),
-  { ssr: false, loading: PanelLoading }
+  { label: '설정 패널', loading: panelLoading }
 );
 
-const InvitationEffectsControls = dynamic(
+const InvitationEffectsControls = createEditorDynamic(
   () =>
     import('../leftPanel/components/InvitationEffectsControls').then(
       module => module.InvitationEffectsControls
     ),
-  { ssr: false, loading: PanelLoading }
+  { label: '설정 패널', loading: panelLoading }
 );
 
-const AmbientStylePanel = dynamic(
+const AmbientStylePanel = createEditorDynamic(
   () =>
     import('../leftPanel/components/AmbientStylePanel').then(
       module => module.AmbientStylePanel
     ),
-  { ssr: false, loading: PanelLoading }
+  { label: '설정 패널', loading: panelLoading }
 );
 
-const Bgm = dynamic(() => import('@/components/organisms/bgm/Bgm'), {
-  ssr: false,
-  loading: PanelLoading,
-});
+const Bgm = createEditorDynamic(
+  () => import('@/components/organisms/bgm/Bgm'),
+  { label: '설정 패널', loading: panelLoading }
+);
 
-const ScrollAnimationControls = dynamic(
+const ScrollAnimationControls = createEditorDynamic(
   () =>
     import('../leftPanel/components/ScrollAnimationControls').then(
       module => module.ScrollAnimationControls
     ),
-  { ssr: false, loading: PanelLoading }
+  { label: '설정 패널', loading: panelLoading }
 );
 
-const AppearanceStylePanel = dynamic(
+const AppearanceStylePanel = createEditorDynamic(
   () =>
     import('../leftPanel/components/AppearanceStylePanel').then(
       module => module.AppearanceStylePanel
     ),
-  { ssr: false, loading: PanelLoading }
+  { label: '설정 패널', loading: panelLoading }
 );
 
 function RightPanel() {

@@ -1,11 +1,11 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { EditorDynamicLoading, EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
+import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { ScreenTransitionLoader } from '@/components/molecules/screen-transition-loader';
 import {
   loadEditorDraft,
@@ -29,15 +29,10 @@ import { toEditorDraftSavedData } from './draftSavedData';
 
 import type { SavedData } from '../[id]/types/savedata';
 
-const EditorWorkspace = dynamic(() => import('./EditorWorkspace'), {
-  ssr: false,
-  loading: loadingProps => (
-    <EditorDynamicLoading
-      {...loadingProps}
-      label="편집기"
-      loading={<ScreenTransitionLoader label="에디터를 준비하는 중" />}
-    />
-  ),
+const EditorWorkspace = createEditorDynamic(() => import('./EditorWorkspace'), {
+  label: '편집기',
+  title: '편집기를 불러오지 못했어요.',
+  loading: <ScreenTransitionLoader label="에디터를 준비하는 중" />,
 });
 
 export async function prepareTemplateEditorData(

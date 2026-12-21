@@ -1,7 +1,7 @@
 'use client';
-import dynamic from 'next/dynamic';
 import { useShallow } from 'zustand/shallow';
 
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
 import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { BlockEditorAppearanceContext } from '@/components/organisms/wrapper/LeftEditorWrapper';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
@@ -14,20 +14,26 @@ import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 
 import { SectionStyleControls } from './SectionStyleControls';
 
-const MainPoster = dynamic(
+const MainPoster = createEditorDynamic(
   () =>
     import('@/widgets/mainPoster/components/MainPoster').then(
       module => module.MainPoster
     ),
-  { ssr: false, loading: BlockEditLoading }
+  {
+    label: '표지 편집 도구',
+    loading: <BlockEditLoading />,
+  }
 );
 
-const ShareUrl = dynamic(
+const ShareUrl = createEditorDynamic(
   () =>
     import('@/components/organisms/share-url/ShareUrl').then(
       module => module.default
     ),
-  { ssr: false, loading: BlockEditLoading }
+  {
+    label: '공유 썸네일 편집 도구',
+    loading: <BlockEditLoading />,
+  }
 );
 
 function Edit() {

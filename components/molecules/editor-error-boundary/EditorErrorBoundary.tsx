@@ -18,6 +18,13 @@ type EditorErrorBoundaryProps = {
   presentation?: EditorErrorPresentation;
   /** 값이 바뀌면 오류 상태를 풀고 다시 렌더링한다. (예: 선택한 블록 id) */
   resetKey?: string | number | boolean | null;
+  /** 다시 시도할 때 오류를 낸 영역의 로더를 새로 만들도록 부모에게 알린다. */
+  onRetry?: () => void;
+  /**
+   * 오류 안내 대신 보여 줄 최소 대체 UI. 함수를 넘기면 다시 시도 핸들러를 받는다.
+   * Lottie처럼 편집을 막지 않는 장식용 청크에 사용한다.
+   */
+  fallback?: ReactNode | ((retry: () => void) => ReactNode);
   compact?: boolean;
   className?: string;
 };
@@ -88,8 +95,8 @@ export function EditorErrorNotice({
 }
 
 /**
- * next/dynamic 의 loading 콜백용 래퍼.
- * 청크를 내려받지 못하면 오류를 던져 경계를 무너뜨리지 않고, 그 자리에서 다시 시도할 수 있게 한다.
+ * 예전 next/dynamic loading 콜백용 래퍼. Next App Router의 next/dynamic은 loading에
+ * error/retry를 넘기지 않으므로, 청크 오류·재시도는 createEditorDynamic을 사용한다.
  */
 export function EditorDynamicLoading({
   error,
@@ -138,11 +145,16 @@ export class EditorErrorBoundary extends Component<
 
   componentDidUpdate(prevProps: EditorErrorBoundaryProps) {
     if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
-      this.reset();
+      this.resetByKey();
     }
   }
 
-  private reset = () => {
+  private resetByKey = () => {
+    this.setState(state => ({ hasError: false, attempt: state.attempt + 1 }));
+  };
+
+  private retry = () => {
+    this.props.onRetry?.();
     this.setState(state => ({ hasError: false, attempt: state.attempt + 1 }));
   };
 
@@ -155,6 +167,7 @@ export class EditorErrorBoundary extends Component<
       onDismiss,
       dismissLabel,
       presentation = 'inline',
+      fallback,
       compact = false,
       className,
     } = this.props;
@@ -163,11 +176,19 @@ export class EditorErrorBoundary extends Component<
       return <Fragment key={this.state.attempt}>{children}</Fragment>;
     }
 
+    if (fallback !== undefined) {
+      return (
+        <Fragment key={this.state.attempt}>
+          {typeof fallback === 'function' ? fallback(this.retry) : fallback}
+        </Fragment>
+      );
+    }
+
     const notice = (
       <EditorErrorNotice
         title={title}
         description={description}
-        onRetry={this.reset}
+        onRetry={this.retry}
         onDismiss={onDismiss}
         dismissLabel={dismissLabel}
         compact={compact}

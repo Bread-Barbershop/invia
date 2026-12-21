@@ -1,6 +1,5 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -9,7 +8,8 @@ import {
   parseGuestPayload,
   type NormalizedGuestPayload,
 } from '@/app/guest/[id]/validation/parseGuestPayload';
-import { EditorDynamicLoading, EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
+import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { ScreenTransitionLoader } from '@/components/molecules/screen-transition-loader';
 import {
   BLANK_EDITOR_DRAFT_KEY,
@@ -27,25 +27,24 @@ import { toEditorDraftSavedData } from './draftSavedData';
 
 import type { SavedData } from '../[id]/types/savedata';
 
-const EditorDraftRecoveryDialog = dynamic(
+const EditorDraftRecoveryDialog = createEditorDynamic(
   () => import('@/features/editor/draft/EditorDraftRecoveryDialog'),
-  { ssr: false, loading: () => null }
+  { label: '초안 복원', loading: null }
 );
 
-const TemplateEditorEntry = dynamic(() => import('./TemplateEditorEntry'), {
-  ssr: false,
-  loading: () => <ScreenTransitionLoader label="초대장을 준비하는 중" />,
-});
+const TemplateEditorEntry = createEditorDynamic(
+  () => import('./TemplateEditorEntry'),
+  {
+    label: '초대장 준비',
+    title: '초대장을 불러오지 못했어요.',
+    loading: <ScreenTransitionLoader label="초대장을 준비하는 중" />,
+  }
+);
 
-const EditorWorkspace = dynamic(() => import('./EditorWorkspace'), {
-  ssr: false,
-  loading: loadingProps => (
-    <EditorDynamicLoading
-      {...loadingProps}
-      label="편집기"
-      loading={<ScreenTransitionLoader label="에디터를 준비하는 중" />}
-    />
-  ),
+const EditorWorkspace = createEditorDynamic(() => import('./EditorWorkspace'), {
+  label: '편집기',
+  title: '편집기를 불러오지 못했어요.',
+  loading: <ScreenTransitionLoader label="에디터를 준비하는 중" />,
 });
 
 type SampleManifestItem = {

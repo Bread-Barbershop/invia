@@ -22,9 +22,10 @@ import type { useInvitationUpload } from '../hooks/useInvitationUpload';
 
 type UploadButtonState = Omit<
   ReturnType<typeof useInvitationUpload>,
-  'failureKind'
+  'failureKind' | 'hasUnsavedChanges'
 > & {
   failureKind?: SaveFailureInfo['kind'] | null;
+  hasUnsavedChanges?: boolean;
 };
 
 function UploadButton({ upload }: { upload: UploadButtonState }) {
@@ -41,6 +42,7 @@ function UploadButton({ upload }: { upload: UploadButtonState }) {
     isDraftPersisted,
     isCleaningUp,
     pendingInvitation,
+    hasUnsavedChanges,
     loadingMessage,
     photoProgress,
   } = upload;
@@ -128,6 +130,7 @@ function UploadButton({ upload }: { upload: UploadButtonState }) {
             onGoogleLogin={handleGoogleLogin}
             escapeDisabled={authDialogOpen}
             pendingInvitation={pendingInvitation}
+            hasUnsavedChanges={hasUnsavedChanges}
             skipDashboardHandoff={Boolean(pendingInvitation?.audienceSlug)}
             loadingMessage={loadingMessage}
             photoProgress={photoProgress}

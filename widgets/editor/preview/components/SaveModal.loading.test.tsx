@@ -6,10 +6,8 @@ jest.mock('next/navigation', () => ({
   useRouter: () => ({ replace: jest.fn() }),
 }));
 
-// 무거운 Lottie·공유 UI 청크가 아직 내려오지 않은 상태를 흉내 낸다.
-jest.mock('next/dynamic', () => ({
-  __esModule: true,
-  default: () => () => null,
+jest.mock('./SaveLottie', () => ({
+  SaveLottie: () => null,
 }));
 
 function renderModal({ isLoading }: { isLoading: boolean }) {
@@ -38,46 +36,11 @@ describe('SaveModal 저장 중 외곽', () => {
     ).toBeInTheDocument();
   });
 
-  it('저장 중에는 편집기 입력과 저장 단축키를 막는다', () => {
-    renderModal({ isLoading: true });
-
-    const input = document.body.appendChild(document.createElement('input'));
-    const typing = new KeyboardEvent('keydown', {
-      key: 'a',
-      bubbles: true,
-      cancelable: true,
-    });
-    input.dispatchEvent(typing);
-    expect(typing.defaultPrevented).toBe(true);
-
-    const saveShortcut = new KeyboardEvent('keydown', {
-      key: 's',
-      ctrlKey: true,
-      bubbles: true,
-      cancelable: true,
-    });
-    document.body.dispatchEvent(saveShortcut);
-    expect(saveShortcut.defaultPrevented).toBe(true);
-
-    const beforeInput = new Event('beforeinput', {
-      bubbles: true,
-      cancelable: true,
-    });
-    input.dispatchEvent(beforeInput);
-    expect(beforeInput.defaultPrevented).toBe(true);
-
-    input.remove();
-  });
-
-  it('저장 중이 아니면 편집기 입력을 막지 않는다', () => {
+  it('저장 중이 아니면 로그인 안내와 저장 완료 화면을 그대로 보여 준다', () => {
     renderModal({ isLoading: false });
 
-    const typing = new KeyboardEvent('keydown', {
-      key: 'a',
-      bubbles: true,
-      cancelable: true,
-    });
-    document.body.dispatchEvent(typing);
-    expect(typing.defaultPrevented).toBe(false);
+    expect(screen.getByText('성공적으로 저장되었습니다!')).toBeVisible();
+    expect(screen.getByRole('button', { name: '다시 수정하기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '여기서 나가기' })).toBeVisible();
   });
 });

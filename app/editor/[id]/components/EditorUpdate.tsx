@@ -1,10 +1,10 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { notFound } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-import { EditorDynamicLoading, EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
+import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
 import LoadingSpinner from '@/shared/assets/icons/loadingSpinner.svg';
 import { usePreventBack } from '@/shared/hooks/usePreventBack';
@@ -19,16 +19,14 @@ interface Props {
   uuid: string;
 }
 
-const SavedEditorWorkspace = dynamic(() => import('./SavedEditorWorkspace'), {
-  ssr: false,
-  loading: loadingProps => (
-    <EditorDynamicLoading
-      {...loadingProps}
-      label="편집기"
-      loading={<EditorLoading />}
-    />
-  ),
-});
+const SavedEditorWorkspace = createEditorDynamic(
+  () => import('./SavedEditorWorkspace'),
+  {
+    label: '편집기',
+    title: '편집기를 불러오지 못했어요.',
+    loading: <EditorLoading />,
+  }
+);
 
 function EditorUpdate({ folderId, uuid }: Props) {
   const toolbarRef = useRef<HTMLDivElement>(null);

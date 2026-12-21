@@ -115,7 +115,7 @@ describe('일괄 편집 즉시 반영', () => {
     const opening = inspector();
     expect(effectsToggle).toHaveAttribute('aria-current', 'true');
     expect(
-      opening.getByRole('combobox', { name: '오프닝 카테고리' })
+      await opening.findByRole('combobox', { name: '오프닝 카테고리' })
     ).toBeVisible();
     expect(opening.getByRole('button', { name: '없음' })).toHaveAttribute(
       'aria-pressed',
@@ -134,7 +134,7 @@ describe('일괄 편집 즉시 반영', () => {
       inspector().queryByRole('combobox', { name: '오프닝 카테고리' })
     ).toBeNull();
     expect(
-      inspector().getByRole('group', { name: '배경 효과 카드' })
+      await inspector().findByRole('group', { name: '배경 효과 카드' })
     ).toBeVisible();
 
     category('스크롤 애니메이션').focus();
@@ -147,7 +147,7 @@ describe('일괄 편집 즉시 반영', () => {
       inspector().queryByRole('group', { name: '배경 효과 카드' })
     ).toBeNull();
     expect(
-      inspector().getByRole('group', { name: '스크롤 효과' })
+      await inspector().findByRole('group', { name: '스크롤 효과' })
     ).toBeVisible();
   });
 
@@ -199,10 +199,11 @@ describe('일괄 편집 즉시 반영', () => {
     preview.dispose();
   });
 
-  it('종이 컨페티 배경 효과와 표시 범위를 미리보기에 전달한다', () => {
+  it('종이 컨페티 배경 효과와 표시 범위를 미리보기에 전달한다', async () => {
     openGlobalStyle();
-    const ambient = selectCategory('배경 효과');
-    expect(ambient.getByRole('button', { name: '없음' })).toHaveAttribute(
+    const ambient = inspector();
+    fireEvent.click(category('배경 효과'));
+    expect(await ambient.findByRole('button', { name: '없음' })).toHaveAttribute(
       'aria-pressed',
       'true'
     );
