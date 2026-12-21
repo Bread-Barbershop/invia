@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { notFound } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
+import { EditorDynamicLoading, EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
 import LoadingSpinner from '@/shared/assets/icons/loadingSpinner.svg';
 import { usePreventBack } from '@/shared/hooks/usePreventBack';
@@ -20,7 +21,13 @@ interface Props {
 
 const SavedEditorWorkspace = dynamic(() => import('./SavedEditorWorkspace'), {
   ssr: false,
-  loading: () => <EditorLoading />,
+  loading: loadingProps => (
+    <EditorDynamicLoading
+      {...loadingProps}
+      label="편집기"
+      loading={<EditorLoading />}
+    />
+  ),
 });
 
 function EditorUpdate({ folderId, uuid }: Props) {
@@ -68,11 +75,18 @@ function EditorUpdate({ folderId, uuid }: Props) {
   }
 
   return (
-    <SavedEditorWorkspace
-      initialPoster={savedData.mainPoster}
-      audienceName={savedData.audienceName}
-      toolbarRef={toolbarRef}
-    />
+    <EditorErrorBoundary
+      label="편집기"
+      title="편집기를 불러오지 못했어요."
+      resetKey={`${folderId}:${uuid}`}
+      className="min-h-[240px] w-full"
+    >
+      <SavedEditorWorkspace
+        initialPoster={savedData.mainPoster}
+        audienceName={savedData.audienceName}
+        toolbarRef={toolbarRef}
+      />
+    </EditorErrorBoundary>
   );
 }
 

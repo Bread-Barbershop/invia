@@ -9,6 +9,7 @@ import {
   parseGuestPayload,
   type NormalizedGuestPayload,
 } from '@/app/guest/[id]/validation/parseGuestPayload';
+import { EditorDynamicLoading, EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { ScreenTransitionLoader } from '@/components/molecules/screen-transition-loader';
 import {
   BLANK_EDITOR_DRAFT_KEY,
@@ -23,7 +24,6 @@ import { normalizeOpeningEventType } from '@/shared/utils/invitationOpenings';
 import { hydrateShareUrlState } from '@/shared/utils/shareUrlDefaults';
 
 import { toEditorDraftSavedData } from './draftSavedData';
-import EditorEntryAnalytics from './EditorEntryAnalytics';
 
 import type { SavedData } from '../[id]/types/savedata';
 
@@ -39,7 +39,13 @@ const TemplateEditorEntry = dynamic(() => import('./TemplateEditorEntry'), {
 
 const EditorWorkspace = dynamic(() => import('./EditorWorkspace'), {
   ssr: false,
-  loading: () => <ScreenTransitionLoader label="에디터를 준비하는 중" />,
+  loading: loadingProps => (
+    <EditorDynamicLoading
+      {...loadingProps}
+      label="편집기"
+      loading={<ScreenTransitionLoader label="에디터를 준비하는 중" />}
+    />
+  ),
 });
 
 type SampleManifestItem = {
@@ -324,9 +330,19 @@ function SampleEditorCreate({
 
   return (
     <div className="w-full h-full bg-[#E7E9EB] flex flex-col gap-13 justify-center overflow-x-auto overflow-y-hidden">
-      {/* 초안 복원을 기다리거나 불러오기에 실패한 화면은 편집기가 열린 것이 아니다. */}
-      <EditorEntryAnalytics hasTemplate={false} />
-      <EditorWorkspace savedData={savedData} draftKey={draftKey} />
+      {/* 초안 복원을 기다리거나 불러오기에 실패한 화면, 편집기 청크 로딩 전에는 editor_entry를 기록하지 않는다. */}
+      <EditorErrorBoundary
+        label="편집기"
+        title="편집기를 불러오지 못했어요."
+        resetKey={draftKey}
+        className="min-h-[240px] w-full"
+      >
+        <EditorWorkspace
+          savedData={savedData}
+          draftKey={draftKey}
+          hasTemplate={false}
+        />
+      </EditorErrorBoundary>
     </div>
   );
 }

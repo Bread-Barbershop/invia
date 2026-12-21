@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 
+import { EditorDynamicLoading } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import type { EditorBlock } from '@/shared/types/block';
 
 import type { ComponentType } from 'react';
@@ -13,15 +14,29 @@ export type BlockEditComponentProps = {
 
 type BlockEditComponent = ComponentType<BlockEditComponentProps>;
 
-export function BlockEditLoading() {
+export function BlockEditLoading({
+  error,
+  retry,
+}: {
+  error?: Error | null;
+  retry?: () => void;
+}) {
   return (
-    <div
-      className="h-203 flex-center px-6 text-center text-sm text-text-secondary"
-      role="status"
-      aria-live="polite"
-    >
-      편집 도구를 불러오는 중이에요.
-    </div>
+    <EditorDynamicLoading
+      error={error}
+      retry={retry}
+      label="편집 도구"
+      compact={false}
+      loading={
+        <div
+          className="h-203 flex-center px-6 text-center text-sm text-text-secondary"
+          role="status"
+          aria-live="polite"
+        >
+          편집 도구를 불러오는 중이에요.
+        </div>
+      }
+    />
   );
 }
 

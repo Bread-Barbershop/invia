@@ -1,11 +1,15 @@
 import { motion } from 'framer-motion';
 import { Info, X } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import React, { forwardRef, useEffect, useState } from 'react';
+import React, { forwardRef, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { LinkShareModal } from '@/components/molecules/link-share/LinkShareModal';
+import {
+  EditorErrorBoundary,
+  EditorErrorNotice,
+} from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { DRIVE_NETWORK_USER_MESSAGE } from '@/features/invitation/save/driveNetworkError';
 import type {
   PhotoUploadProgress,
@@ -17,7 +21,60 @@ import {
 } from '@/shared/constants/dashboardPendingInvitation';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 
-import { SaveLottie } from './SaveLottie';
+import { useSavingInputGuard } from '../hooks/useSavingInputGuard';
+
+const loadSaveLottie = () =>
+  import('./SaveLottie').then(module => module.SaveLottie);
+
+const SaveLottieLoadingFallback = ({
+  error,
+  retry,
+}: {
+  error?: Error | null;
+  retry?: () => void;
+}) => (
+  <span className="grid h-[200px] w-[200px] place-items-center">
+    {error ? (
+      <button
+        type="button"
+        onClick={retry}
+        className="cursor-pointer text-xs text-neutral-500 underline"
+      >
+        애니메이션 다시 불러오기
+      </button>
+    ) : null}
+  </span>
+);
+
+const SaveLottieResultFallback = ({
+  error,
+  retry,
+}: {
+  error?: Error | null;
+  retry?: () => void;
+}) => (
+  <span className="grid h-[100px] w-[100px] place-items-center">
+    {error ? (
+      <button
+        type="button"
+        onClick={retry}
+        className="cursor-pointer text-xs text-neutral-500 underline"
+      >
+        애니메이션 다시 불러오기
+      </button>
+    ) : null}
+  </span>
+);
+
+const SaveLoadingLottie = dynamic(loadSaveLottie, {
+  ssr: false,
+  loading: SaveLottieLoadingFallback,
+});
+
+const SaveResultLottie = dynamic(loadSaveLottie, {
+  ssr: false,
+  loading: SaveLottieResultFallback,
+});
 
 interface Props {
   isLoading: boolean;
@@ -176,6 +233,8 @@ const ModalFrame = forwardRef<
   return (
     <>
       <div
+        data-editor-save-overlay="true"
+        aria-hidden="true"
         className="fixed inset-0 z-[100] bg-[rgb(0_0_0_/_8%)]"
         {...backdropDismiss}
       />
@@ -200,7 +259,7 @@ const ModalFrame = forwardRef<
         )}
         {isLoading ? (
           <div className="-mt-2 flex w-full flex-col items-center gap-3 text-center">
-            <SaveLottie variant="loading" loop />
+            <SaveLoadingLottie variant="loading" loop />
             <div className="-mt-8 grid w-full justify-items-center gap-2">
               <div role="status" aria-atomic="true">
                 <SaveLoadingMessage
@@ -319,7 +378,7 @@ const SaveStepView = ({
       )}
     </div>
     <div className="flex w-full flex-col items-center gap-2">
-      <SaveLottie variant={isFail ? 'fail' : 'success'} />
+      <SaveResultLottie variant={isFail ? 'fail' : 'success'} />
       {!isFail && (
         <div className="flex w-full items-start gap-2 rounded-lg border border-[#DBE8FC] bg-[#F5F8FF] px-3 py-2.5 text-left">
           <Info
@@ -402,6 +461,36 @@ export const SaveModal = forwardRef<HTMLDivElement, Props>(
   ) => {
     const router = useRouter();
     const [isSharing, setIsSharing] = useState(false);
+    useSavingInputGuard(isLoading);
+
+    // 공유(QR·링크) UI는 저장 완료 뒤 사용자가 공유 버튼을 눌렀을 때만 내려받는다.
+    const LinkShareModal = useMemo(
+      () =>
+        dynamic(
+          () =>
+            import('@/components/molecules/link-share/LinkShareModal').then(
+              module => module.LinkShareModal
+            ),
+          {
+            ssr: false,
+            loading: ({ error, retry }) =>
+              error ? (
+                <div className="fixed inset-0 z-[100] grid place-items-center bg-[rgb(0_0_0_/_8%)] p-4">
+                  <div className="w-[335px] max-w-[calc(100vw-32px)]">
+                    <EditorErrorNotice
+                      title="공유 창을 불러오지 못했어요."
+                      description="인터넷 연결을 확인한 뒤 다시 시도해 주세요."
+                      onRetry={retry}
+                      onDismiss={() => setIsSharing(false)}
+                      dismissLabel="닫기"
+                    />
+                  </div>
+                </div>
+              ) : null,
+          }
+        ),
+      []
+    );
 
     const handleExit = () => {
       if (
@@ -419,20 +508,29 @@ export const SaveModal = forwardRef<HTMLDivElement, Props>(
 
     if (isSharing && !isLoading && !isFail && pendingInvitation?.guestUrl) {
       return (
-        <LinkShareModal
-          url={pendingInvitation.guestUrl}
-          downloadName={pendingInvitation.qrDownloadName}
-          shareFolderId={pendingInvitation.invitationFolderId}
-          visibility={
-            pendingInvitation.published === false
-              ? 'private'
-              : pendingInvitation.ready === false
-                ? 'pending'
-                : 'public'
-          }
-          pendingNotice="초대장 공개를 준비 중이에요. 준비가 끝나면 링크와 QR로 접속할 수 있어요."
-          onClose={() => setIsSharing(false)}
-        />
+        <EditorErrorBoundary
+          label="공유 창"
+          title="공유 창을 불러오지 못했어요."
+          presentation="modal"
+          resetKey={`${pendingInvitation.guestUrl}:${pendingInvitation.qrDownloadName ?? ''}`}
+          onDismiss={() => setIsSharing(false)}
+          dismissLabel="닫기"
+        >
+          <LinkShareModal
+            url={pendingInvitation.guestUrl}
+            downloadName={pendingInvitation.qrDownloadName}
+            shareFolderId={pendingInvitation.invitationFolderId}
+            visibility={
+              pendingInvitation.published === false
+                ? 'private'
+                : pendingInvitation.ready === false
+                  ? 'pending'
+                  : 'public'
+            }
+            pendingNotice="초대장 공개를 준비 중이에요. 준비가 끝나면 링크와 QR로 접속할 수 있어요."
+            onClose={() => setIsSharing(false)}
+          />
+        </EditorErrorBoundary>
       );
     }
 

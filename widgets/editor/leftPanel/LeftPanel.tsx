@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { useRef } from 'react';
 import { useShallow } from 'zustand/shallow';
 
+import { EditorDynamicLoading } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import SectionArrow from '@/shared/assets/icons/sectionArrow.svg';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
@@ -18,7 +19,13 @@ import { StylePanelSection } from './components/StylePanelSection';
 
 const BulkEdit = dynamic(() => import('./components/BulkEdit'), {
   ssr: false,
-  loading: () => <div aria-hidden="true" className="min-h-64 w-full" />,
+  loading: loadingProps => (
+    <EditorDynamicLoading
+      {...loadingProps}
+      label="전체 스타일 편집"
+      loading={<div aria-hidden="true" className="min-h-64 w-full" />}
+    />
+  ),
 });
 
 /** 전체 스타일이 열려 있을 때 아래 전환 버튼에 표시할 편집 대상 문구를 만든다. */

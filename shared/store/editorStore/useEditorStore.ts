@@ -65,6 +65,7 @@ export const useEditorStore = create<EditorState>()(
             cleanUpFiles: [],
             shareUrlTab: 'url',
             isDirty: false,
+            editRevision: 0,
           }),
       };
     })
@@ -89,6 +90,7 @@ export const selectUploadData = (state: EditorState) => ({
   scrollAnimation: state.scrollAnimation,
   invitationEffects: state.invitationEffects,
   shareUrl: state.shareUrl,
+  editRevision: state.editRevision,
   setInvitationFolderId: state.setInvitationFolderId,
   setInvitationUuid: state.setInvitationUuid,
   setImageFolderId: state.setImageFolderId,

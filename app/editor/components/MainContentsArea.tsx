@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { EditorBgmPlayerProvider } from '@/components/organisms/bgm/context/EditorBgmPlayerContext';
 import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
 import type { EditorDraftKey } from '@/features/editor/draft/editorDraft';
@@ -84,15 +85,33 @@ function MainContentsArea({
   return (
     <EditorBgmPlayerProvider>
       <div className="min-w-[1340px] h-full flex justify-between items-center">
-        <LeftPanel />
+        <EditorErrorBoundary
+          label="왼쪽 편집 패널"
+          title="왼쪽 편집 패널을 불러오지 못했어요."
+          className="ml-5 w-93.75 shrink-0"
+        >
+          <LeftPanel />
+        </EditorErrorBoundary>
         <div className="flex gap-[clamp(20px,calc(20px+(32-20)*((100vw-1340px)/(1920-1340))),32px)] items-center">
           <div className="pl-[clamp(0px,calc(144*((100vw-1340px)/(1920-1340))),144px)]">
             <Preview toolbarRef={toolbarRef} />
           </div>
-          <MenuPanel toolbarRef={toolbarRef} draftKey={draftKey} />
+          <EditorErrorBoundary
+            label="저장·공유 메뉴"
+            title="저장·공유 메뉴를 불러오지 못했어요."
+            className="w-28 shrink-0"
+          >
+            <MenuPanel toolbarRef={toolbarRef} draftKey={draftKey} />
+          </EditorErrorBoundary>
         </div>
 
-        <RightPanel />
+        <EditorErrorBoundary
+          label="우측 설정 패널"
+          title="우측 설정 패널을 불러오지 못했어요."
+          className="mr-5 w-93.75 shrink-0"
+        >
+          <RightPanel />
+        </EditorErrorBoundary>
       </div>
     </EditorBgmPlayerProvider>
   );

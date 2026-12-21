@@ -251,6 +251,7 @@ describe('선택한 템플릿으로 로그인 후 바로 제작', () => {
     expect(
       screen.queryByRole('heading', { name: '클래식 모먼트' })
     ).not.toBeInTheDocument();
+    expect(track).not.toHaveBeenCalled();
 
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
 
@@ -258,6 +259,7 @@ describe('선택한 템플릿으로 로그인 후 바로 제작', () => {
       resolveSession();
     });
     await screen.findByTestId('editor');
+    expect(track).toHaveBeenCalledTimes(1);
     await expectChosenData('showcase-0');
     first.unmount();
     global.fetch = jest.fn().mockResolvedValue({
@@ -372,6 +374,34 @@ describe('선택한 템플릿으로 로그인 후 바로 제작', () => {
     fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }));
     await screen.findByRole('heading', { name: '브릭 시티 웨딩' });
     expect(loadOriginalPosterJson).toHaveBeenCalledTimes(2);
+  });
+
+  it('편집기를 준비하는 동안 화면을 떠나면 editor_entry를 기록하지 않는다', async () => {
+    let releaseTemplate = (value: Record<string, unknown>) => {
+      void value;
+    };
+    jest.mocked(loadOriginalPosterJson).mockImplementationOnce(
+      () =>
+        new Promise<Record<string, unknown>>(resolve => {
+          releaseTemplate = resolve;
+        })
+    );
+
+    const view = render(
+      <TemplateEditorEntry templateId="showcase-18" initialIsLoggedIn />
+    );
+    expect(
+      screen.getByRole('progressbar', { name: '초대장을 준비하는 중' })
+    ).toBeVisible();
+    expect(track).not.toHaveBeenCalled();
+
+    view.unmount();
+    await act(async () => {
+      releaseTemplate({ version: '7.2.0', objects: [] });
+      await Promise.resolve();
+    });
+
+    expect(track).not.toHaveBeenCalled();
   });
 
   it('다른 템플릿을 고르면 먼저 시작한 원본 응답이 화면을 덮지 않는다', async () => {

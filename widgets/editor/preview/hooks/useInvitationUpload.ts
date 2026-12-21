@@ -239,6 +239,8 @@ export const useInvitationUpload = (
     }
     if (isSaveLoadingRef.current || isCleaningUp) return null;
 
+    // 이 저장에 담긴 내용의 변경 버전. 저장이 끝날 때까지 이 값이 그대로여야 저장됨으로 표시한다.
+    const revisionAtStart = editorData.editRevision;
     const newInvitationDraftKey = editorData.invitationUuid
       ? undefined
       : draftKey;
@@ -358,14 +360,20 @@ export const useInvitationUpload = (
       });
       const savedInvitation = await applySaveResult(saveResult, allTasks);
       if (newInvitationDraftKey) await clearEditorDraft(newInvitationDraftKey);
+      // 저장을 시작한 시점의 변경 버전과 지금 버전이 같은 경우에만 저장됨으로 바꾼다.
+      // 저장 중에 BGM·본문·사진·블록·공유 설정이 바뀌었다면 그 변경은 아직 저장되지 않았다.
+      const currentEditor = useEditorStore.getState();
       const currentBgm = useBgmStore.getState();
-      if (
-        currentBgm.userFile === userFile &&
-        currentBgm.selectedBgmId === selectedBgmId &&
-        currentBgm.isLoop === isLoop &&
-        currentBgm.volume === volume
-      ) {
-        useEditorStore.getState().setIsDirty(false);
+      const hasChangesAfterSaveStarted =
+        currentEditor.editRevision !== revisionAtStart ||
+        currentBgm.userFile !== userFile ||
+        currentBgm.selectedBgmId !== selectedBgmId ||
+        currentBgm.isLoop !== isLoop ||
+        currentBgm.volume !== volume ||
+        currentBgm.userFileName !== userFileName ||
+        currentBgm.userDuration !== userDuration;
+      if (!hasChangesAfterSaveStarted) {
+        currentEditor.setIsDirty(false);
       }
 
       if (invitationUuid) {

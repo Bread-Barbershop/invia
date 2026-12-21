@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 
+import { useEditorDirtyTracker } from '@/app/editor/hooks/useEditorDirtyTracker';
 import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
 import {
   DRIVE_NETWORK_USER_MESSAGE,
@@ -33,50 +34,58 @@ jest.mock('@/widgets/mainPoster/context/FabricContext', () => ({
 }));
 
 const mockSave = jest.mocked(saveInvitationFlow);
+type SaveSuccess = Awaited<ReturnType<typeof saveInvitationFlow>>;
+
+function createSaveSuccess(
+  params: { uploadImages?: { id: string; file: File | string }[] } = {}
+): SaveSuccess {
+  return {
+    success: true,
+    invitationUuid: 'invitation-uuid',
+    guestUrl: '/guest/data-file',
+    files: {
+      dataJsonFileId: 'data-file',
+      thumbnailFileId: 'thumbnail-file',
+    },
+    folders: {
+      workspaceFolderId: 'workspace-folder',
+      invitationFolderId: 'invitation-folder',
+      imageFolderId: 'image-folder',
+      audioFolderId: 'audio-folder',
+    },
+    results: {
+      images: {
+        ok: (params.uploadImages ?? []).map(task => ({
+          ...task,
+          fileId: 'uploaded-image-id',
+        })),
+        fail: [],
+      },
+      audio: { ok: [], fail: [] },
+      data: { ok: [], fail: [] },
+    },
+    visibility: {
+      attempted: true,
+      ok: true,
+      published: true,
+      ready: true,
+      status: 'ready',
+      error: undefined,
+    },
+    debug: { refreshedToken: false, usedAccessToken: 'mock-token' },
+  } as unknown as SaveSuccess;
+}
 
 describe('템플릿 사진을 남겨 편집한 갤러리 저장', () => {
   beforeEach(() => {
     useEditorStore.getState().reset();
     useBgmStore.getState().reset();
     global.fetch = jest.fn();
-    mockSave.mockReset().mockImplementation(
-      async params =>
-        ({
-          success: true,
-          invitationUuid: 'invitation-uuid',
-          guestUrl: '/guest/data-file',
-          files: {
-            dataJsonFileId: 'data-file',
-            thumbnailFileId: 'thumbnail-file',
-          },
-          folders: {
-            workspaceFolderId: 'workspace-folder',
-            invitationFolderId: 'invitation-folder',
-            imageFolderId: 'image-folder',
-            audioFolderId: 'audio-folder',
-          },
-          results: {
-            images: {
-              ok: (params.uploadImages ?? []).map(task => ({
-                ...task,
-                fileId: 'uploaded-image-id',
-              })),
-              fail: [],
-            },
-            audio: { ok: [], fail: [] },
-            data: { ok: [], fail: [] },
-          },
-          visibility: {
-            attempted: true,
-            ok: true,
-            published: true,
-            ready: true,
-            status: 'ready',
-            error: undefined,
-          },
-          debug: { refreshedToken: false, usedAccessToken: 'mock-token' },
-        }) as Awaited<ReturnType<typeof saveInvitationFlow>>
-    );
+    mockSave
+      .mockReset()
+      .mockImplementation(async params =>
+        createSaveSuccess({ uploadImages: params.uploadImages })
+      );
   });
 
   it('사진 처리 중 직접 저장을 시작하지 않는다', async () => {
@@ -314,4 +323,100 @@ describe('템플릿 사진을 남겨 편집한 갤러리 저장', () => {
     expect(result.current.failureKind).toBe('unknown');
     consoleErrorSpy.mockRestore();
   });
+
+  it('저장 중 추가 편집이 없으면 저장이 끝난 뒤 저장됨으로 돌아온다', async () => {
+    useEditorStore.getState().setIsDirty(true);
+    const { result } = renderHook(() => {
+      useEditorDirtyTracker(true);
+      return useInvitationUpload();
+    });
+
+    await act(async () => {
+      await result.current.handleUpload();
+    });
+
+    expect(useEditorStore.getState().isDirty).toBe(false);
+  });
+
+  it.each([
+    [
+      '본문 제목',
+      () =>
+        useEditorStore.getState().setTitleData({
+          ...useEditorStore.getState().titleData,
+          color: '#ff0000',
+        }),
+    ],
+    [
+      '사진',
+      () =>
+        useEditorStore
+          .getState()
+          .updateImage('late-image', [
+            new File(['late'], 'late.png', { type: 'image/png' }),
+          ]),
+    ],
+    [
+      '블록',
+      () =>
+        useEditorStore.setState(state => ({
+          block: [
+            ...state.block,
+            {
+              id: 'late-block',
+              type: 'wedding',
+              component: 'greeting',
+              props: {} as never,
+            },
+          ],
+        })),
+    ],
+    [
+      '공유 설정',
+      () =>
+        useEditorStore
+          .getState()
+          .updateShareUrl({ title: '저장 중 바꾼 제목' }),
+    ],
+    [
+      '배경음악',
+      () => useBgmStore.getState().setVolume(0.8),
+    ],
+  ] as const)(
+    '저장이 끝나기 전에 %s이(가) 바뀌면 저장됨 표시로 바꾸지 않는다',
+    async (_, applyLateEdit) => {
+      let resolveSave = (value: SaveSuccess) => {
+        void value;
+      };
+      mockSave.mockImplementationOnce(
+        () =>
+          new Promise<SaveSuccess>(resolve => {
+            resolveSave = resolve;
+          })
+      );
+      useEditorStore.getState().setIsDirty(true);
+      const { result } = renderHook(() => {
+        useEditorDirtyTracker(true);
+        return useInvitationUpload();
+      });
+
+      let pending!: ReturnType<typeof result.current.handleUpload>;
+      await act(async () => {
+        pending = result.current.handleUpload();
+        await Promise.resolve();
+      });
+      expect(mockSave).toHaveBeenCalledTimes(1);
+
+      act(() => {
+        applyLateEdit();
+      });
+
+      await act(async () => {
+        resolveSave(createSaveSuccess());
+        await pending;
+      });
+
+      expect(useEditorStore.getState().isDirty).toBe(true);
+    }
+  );
 });

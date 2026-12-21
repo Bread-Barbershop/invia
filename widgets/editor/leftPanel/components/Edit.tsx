@@ -2,6 +2,7 @@
 import dynamic from 'next/dynamic';
 import { useShallow } from 'zustand/shallow';
 
+import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { BlockEditorAppearanceContext } from '@/components/organisms/wrapper/LeftEditorWrapper';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
 import {
@@ -37,8 +38,28 @@ function Edit() {
       isEmpty: !state.block.some(item => isBlockEnabled(item.component)),
     }))
   );
-  if (selectedId === 'mainPoster') return <MainPoster />;
-  if (selectedId === 'shareUrl') return <ShareUrl />;
+  if (selectedId === 'mainPoster')
+    return (
+      <EditorErrorBoundary
+        label="표지 편집 도구"
+        title="표지 편집 도구를 불러오지 못했어요."
+        resetKey={selectedId}
+        className="w-full"
+      >
+        <MainPoster />
+      </EditorErrorBoundary>
+    );
+  if (selectedId === 'shareUrl')
+    return (
+      <EditorErrorBoundary
+        label="공유 썸네일 편집 도구"
+        title="공유 썸네일 편집 도구를 불러오지 못했어요."
+        resetKey={selectedId}
+        className="w-full"
+      >
+        <ShareUrl />
+      </EditorErrorBoundary>
+    );
 
   const isLegacyMusicSelected = block?.component === 'bgm';
   if (!block || !selectedId || isLegacyMusicSelected)
@@ -67,7 +88,14 @@ function Edit() {
         ) : null
       }
     >
-      <EditInfo key={selectedId} blockInfo={block} id={selectedId} />
+      <EditorErrorBoundary
+        label="블록 편집 도구"
+        title="편집 도구를 불러오지 못했어요."
+        resetKey={selectedId}
+        className="w-full"
+      >
+        <EditInfo key={selectedId} blockInfo={block} id={selectedId} />
+      </EditorErrorBoundary>
     </BlockEditorAppearanceContext.Provider>
   );
 }

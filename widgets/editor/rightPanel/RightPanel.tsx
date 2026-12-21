@@ -5,6 +5,10 @@ import dynamic from 'next/dynamic';
 import { useRef } from 'react';
 import { useShallow } from 'zustand/shallow';
 
+import {
+  EditorDynamicLoading,
+  EditorErrorBoundary,
+} from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationBar';
 import { resolveMealMenuStyle } from '@/components/organisms/mealMenu/mealMenuContent';
@@ -14,8 +18,21 @@ import { cn } from '@/shared/utils/cn';
 
 import { useComponentType } from './hooks/useComponentType';
 
-function PanelLoading() {
-  return <div aria-hidden="true" className="min-h-40 w-full" />;
+function PanelLoading({
+  error,
+  retry,
+}: {
+  error?: Error | null;
+  retry?: () => void;
+}) {
+  return (
+    <EditorDynamicLoading
+      error={error}
+      retry={retry}
+      label="설정 패널"
+      loading={<div aria-hidden="true" className="min-h-40 w-full" />}
+    />
+  );
 }
 
 const TypePanel = dynamic(() => import('./components/TypePanel'), {
@@ -108,7 +125,14 @@ function RightPanel() {
           key={category}
           className="min-h-0 w-full overflow-x-hidden overflow-y-auto px-5 pt-1.5 pb-6 [scrollbar-color:#d4d4d8_transparent] [scrollbar-width:thin]"
         >
-          <GlobalStyleDetails category={category} />
+          <EditorErrorBoundary
+            label="전체 스타일 설정"
+            title="전체 스타일 설정을 불러오지 못했어요."
+            resetKey={category}
+            className="w-full"
+          >
+            <GlobalStyleDetails category={category} />
+          </EditorErrorBoundary>
         </div>
         <EditorHelpCallout
           calloutId="right-panel"
@@ -126,7 +150,13 @@ function RightPanel() {
     >
       <div className="w-93.75 min-h-0 h-full flex-1 bg-white rounded-lg shadow-edit flex-center flex-col px-5">
         <div className="w-full flex-1 min-h-0 flex flex-col">
-          <AnimatePresence mode="wait">
+          <EditorErrorBoundary
+            label="블록 설정 패널"
+            title="설정 패널을 불러오지 못했어요."
+            resetKey={`${selectedId}:${isPosterSelected}:${hasBlockDesign}`}
+            className="w-full"
+          >
+            <AnimatePresence mode="wait">
             {hasBlockDesign ? (
               <motion.div
                 key="type"
@@ -178,7 +208,8 @@ function RightPanel() {
                 <PosterPanel />
               </motion.div>
             ) : null}
-          </AnimatePresence>
+            </AnimatePresence>
+          </EditorErrorBoundary>
         </div>
       </div>
       <EditorHelpCallout

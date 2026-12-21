@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { EditorDynamicLoading, EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { ScreenTransitionLoader } from '@/components/molecules/screen-transition-loader';
 import {
   loadEditorDraft,
@@ -25,13 +26,18 @@ import { createDefaultShareUrlState } from '@/shared/utils/shareUrlDefaults';
 import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
 
 import { toEditorDraftSavedData } from './draftSavedData';
-import EditorEntryAnalytics from './EditorEntryAnalytics';
 
 import type { SavedData } from '../[id]/types/savedata';
 
 const EditorWorkspace = dynamic(() => import('./EditorWorkspace'), {
   ssr: false,
-  loading: () => <ScreenTransitionLoader label="에디터를 준비하는 중" />,
+  loading: loadingProps => (
+    <EditorDynamicLoading
+      {...loadingProps}
+      label="편집기"
+      loading={<ScreenTransitionLoader label="에디터를 준비하는 중" />}
+    />
+  ),
 });
 
 export async function prepareTemplateEditorData(
@@ -205,8 +211,14 @@ export default function TemplateEditorEntry({
   if (readyTemplateId === templateId && savedData)
     return (
       <div className="flex h-full w-full flex-col justify-center overflow-x-auto overflow-y-hidden bg-[#E7E9EB]">
-        <EditorEntryAnalytics hasTemplate />
-        <EditorWorkspace savedData={savedData} draftKey={draftKey} />
+        <EditorErrorBoundary
+          label="편집기"
+          title="편집기를 불러오지 못했어요."
+          resetKey={templateId}
+          className="min-h-[240px] w-full"
+        >
+          <EditorWorkspace savedData={savedData} draftKey={draftKey} hasTemplate />
+        </EditorErrorBoundary>
       </div>
     );
 
