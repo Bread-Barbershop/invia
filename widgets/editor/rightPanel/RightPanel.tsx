@@ -1,26 +1,77 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
+import dynamic from 'next/dynamic';
 import { useRef } from 'react';
 import { useShallow } from 'zustand/shallow';
 
 import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationBar';
-import Bgm from '@/components/organisms/bgm/Bgm';
 import { resolveMealMenuStyle } from '@/components/organisms/mealMenu/mealMenuContent';
-import { MealMenuDesignCards } from '@/components/organisms/mealMenu/MealMenuDesignCards';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { GlobalStyleCategory } from '@/shared/types/block';
 import { cn } from '@/shared/utils/cn';
 
-import { AmbientStylePanel } from '../leftPanel/components/AmbientStylePanel';
-import { AppearanceStylePanel } from '../leftPanel/components/AppearanceStylePanel';
-import { InvitationEffectsControls } from '../leftPanel/components/InvitationEffectsControls';
-import { ScrollAnimationControls } from '../leftPanel/components/ScrollAnimationControls';
-
-import { PosterPanel } from './components/PosterPanel';
-import TypePanel from './components/TypePanel';
 import { useComponentType } from './hooks/useComponentType';
+
+function PanelLoading() {
+  return <div aria-hidden="true" className="min-h-40 w-full" />;
+}
+
+const TypePanel = dynamic(() => import('./components/TypePanel'), {
+  ssr: false,
+  loading: PanelLoading,
+});
+
+const PosterPanel = dynamic(
+  () => import('./components/PosterPanel').then(module => module.PosterPanel),
+  { ssr: false, loading: PanelLoading }
+);
+
+const MealMenuDesignCards = dynamic(
+  () =>
+    import('@/components/organisms/mealMenu/MealMenuDesignCards').then(
+      module => module.MealMenuDesignCards
+    ),
+  { ssr: false, loading: PanelLoading }
+);
+
+const InvitationEffectsControls = dynamic(
+  () =>
+    import('../leftPanel/components/InvitationEffectsControls').then(
+      module => module.InvitationEffectsControls
+    ),
+  { ssr: false, loading: PanelLoading }
+);
+
+const AmbientStylePanel = dynamic(
+  () =>
+    import('../leftPanel/components/AmbientStylePanel').then(
+      module => module.AmbientStylePanel
+    ),
+  { ssr: false, loading: PanelLoading }
+);
+
+const Bgm = dynamic(() => import('@/components/organisms/bgm/Bgm'), {
+  ssr: false,
+  loading: PanelLoading,
+});
+
+const ScrollAnimationControls = dynamic(
+  () =>
+    import('../leftPanel/components/ScrollAnimationControls').then(
+      module => module.ScrollAnimationControls
+    ),
+  { ssr: false, loading: PanelLoading }
+);
+
+const AppearanceStylePanel = dynamic(
+  () =>
+    import('../leftPanel/components/AppearanceStylePanel').then(
+      module => module.AppearanceStylePanel
+    ),
+  { ssr: false, loading: PanelLoading }
+);
 
 function RightPanel() {
   const { block, selectedId, isEdit, category, updateBlock } = useEditorStore(
@@ -139,11 +190,7 @@ function RightPanel() {
   );
 }
 
-function GlobalStyleDetails({
-  category,
-}: {
-  category: GlobalStyleCategory;
-}) {
+function GlobalStyleDetails({ category }: { category: GlobalStyleCategory }) {
   switch (category) {
     case 'opening':
       return <InvitationEffectsControls />;

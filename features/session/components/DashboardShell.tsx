@@ -1,7 +1,7 @@
 import { ReactNode, Suspense } from 'react';
 
 import { getAuthSession } from '@/app/api/auth/_lib/getAuthSession';
-import EditorSaveStatus from '@/features/editor/save-status/EditorSaveStatus';
+import EditorSaveStatusLazy from '@/features/editor/save-status/EditorSaveStatusLazy';
 import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
 import { cn } from '@/shared/utils/cn';
 
@@ -75,7 +75,7 @@ export default async function DashboardShell({
         <div className="flex items-center gap-4">
           {isEditor && (
             <Suspense fallback={null}>
-              <EditorSaveStatus />
+              <EditorSaveStatusLazy />
             </Suspense>
           )}
           <HeaderPrivacyNoticeButton />

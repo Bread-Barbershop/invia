@@ -31,7 +31,7 @@ describe('RightPanel 컴포넌트 테스트', () => {
     jest.clearAllMocks();
   });
 
-  it('포스터 선택 시 포스터·타입 탭 없이 표지 선택 패널만 보여준다', () => {
+  it('포스터 선택 시 포스터·타입 탭 없이 표지 선택 패널만 보여준다', async () => {
     mockUseEditorStore.mockReturnValue({
       block: [],
       selectedId: 'mainPoster',
@@ -47,13 +47,13 @@ describe('RightPanel 컴포넌트 테스트', () => {
     expect(screen.queryByRole('tablist')).toBeNull();
     expect(screen.queryByRole('tab', { name: '포스터' })).toBeNull();
     expect(screen.queryByRole('tab', { name: '타입' })).toBeNull();
-    expect(screen.getByTestId('poster-panel')).toBeInTheDocument();
+    expect(await screen.findByTestId('poster-panel')).toBeInTheDocument();
     expect(screen.queryByTestId('type-panel')).toBeNull();
   });
 
   it.each(['gallery', 'calendar'])(
     '%s 블록 선택 시 포스터·타입 탭 없이 타입 선택 패널만 보여준다',
-    component => {
+    async component => {
       mockUseEditorStore.mockReturnValue({
         block: [{ id: 'component-1', component }],
         selectedId: 'component-1',
@@ -69,7 +69,7 @@ describe('RightPanel 컴포넌트 테스트', () => {
       expect(screen.queryByRole('tablist')).toBeNull();
       expect(screen.queryByRole('tab', { name: '포스터' })).toBeNull();
       expect(screen.queryByRole('tab', { name: '타입' })).toBeNull();
-      expect(screen.getByTestId('type-panel')).toBeInTheDocument();
+      expect(await screen.findByTestId('type-panel')).toBeInTheDocument();
       expect(screen.queryByTestId('poster-panel')).toBeNull();
     }
   );
@@ -99,7 +99,7 @@ describe('RightPanel 컴포넌트 테스트', () => {
     mockUseComponentType.mockReturnValue({ typeArray: STABLE_TYPE_ARRAY });
 
     const { rerender } = render(<RightPanel />);
-    expect(screen.getByTestId('type-panel')).toBeInTheDocument();
+    expect(await screen.findByTestId('type-panel')).toBeInTheDocument();
 
     mockUseEditorStore.mockReturnValue({
       block: [{ id: 'comp-1', component: 'gallery' }],

@@ -1,9 +1,13 @@
+import dynamic from 'next/dynamic';
 import React, { useEffect, useRef, useState } from 'react';
 
 import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import { shouldIgnoreEditorShortcut } from '@/shared/utils/editorShortcutGuard';
 
-import ComponentsPopup from './ComponentsPopup';
+const ComponentsPopup = dynamic(() => import('./ComponentsPopup'), {
+  ssr: false,
+  loading: () => null,
+});
 
 function AddPageButton() {
   const [isTab, setIsTab] = useState(false);

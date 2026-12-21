@@ -15,6 +15,7 @@ import {
 } from '@/components/molecules/picture/test-utils/cropControls';
 import { updateFileToDrive } from '@/features/invitation/save/updateFileToDrive';
 import { uploadFileToDrive } from '@/features/invitation/save/uploadFileToDrive';
+import Gallery from '@/components/organisms/gallery/Gallery';
 import { blockRegistry } from '@/shared/data/registry/registry';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { EditorBlock } from '@/shared/types/block';
@@ -35,7 +36,7 @@ jest.mock('@/widgets/mainPoster/context/FabricContext', () => ({
   }),
 }));
 
-const { editComponent: Gallery, viewComponent: GalleryPreview } = blockRegistry.gallery;
+const { viewComponent: GalleryPreview } = blockRegistry.gallery;
 const originalFetch = global.fetch;
 const originalCreate = URL.createObjectURL;
 const originalRevoke = URL.revokeObjectURL;
@@ -138,13 +139,14 @@ describe('갤러리 자르기 저장', () => {
         isGuestPage
       />
     );
-    expect(screen.getByRole('img', { name: '갤러리 사진 1 / 2' })).toHaveAttribute(
+    expect(
+      screen.getByRole('img', { name: '갤러리 사진 1 / 2' })
+    ).toHaveAttribute(
       'src',
       'https://lh3.googleusercontent.com/d/' + originalId
     );
-    expect(screen.getByRole('img', { name: '갤러리 사진 2 / 2' })).toHaveAttribute(
-      'src',
-      'https://lh3.googleusercontent.com/d/' + cropId
-    );
+    expect(
+      screen.getByRole('img', { name: '갤러리 사진 2 / 2' })
+    ).toHaveAttribute('src', 'https://lh3.googleusercontent.com/d/' + cropId);
   });
 });

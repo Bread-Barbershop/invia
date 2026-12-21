@@ -1,16 +1,33 @@
 'use client';
-import React from 'react';
+import dynamic from 'next/dynamic';
 import { useShallow } from 'zustand/shallow';
 
-import ShareUrl from '@/components/organisms/share-url/ShareUrl';
 import { BlockEditorAppearanceContext } from '@/components/organisms/wrapper/LeftEditorWrapper';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
-import { blockRegistry } from '@/shared/data/registry/registry';
+import {
+  blockEditComponents,
+  BlockEditLoading,
+} from '@/shared/data/registry/editComponents';
 import { supportsSectionStyle } from '@/shared/data/sectionStyles';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
-import { MainPoster } from '@/widgets/mainPoster/components/MainPoster';
 
 import { SectionStyleControls } from './SectionStyleControls';
+
+const MainPoster = dynamic(
+  () =>
+    import('@/widgets/mainPoster/components/MainPoster').then(
+      module => module.MainPoster
+    ),
+  { ssr: false, loading: BlockEditLoading }
+);
+
+const ShareUrl = dynamic(
+  () =>
+    import('@/components/organisms/share-url/ShareUrl').then(
+      module => module.default
+    ),
+  { ssr: false, loading: BlockEditLoading }
+);
 
 function Edit() {
   const { block, selectedId, isEmpty } = useEditorStore(
@@ -41,11 +58,7 @@ function Edit() {
     );
   }
 
-  const EditInfo = blockRegistry[block.component]
-    .editComponent as React.ComponentType<{
-    blockInfo: typeof block;
-    id: string;
-  }>;
+  const EditInfo = blockEditComponents[block.component];
   return (
     <BlockEditorAppearanceContext.Provider
       value={

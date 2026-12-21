@@ -1,15 +1,21 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 import { usePublicSession } from '@/features/session/components/PublicSessionProvider';
 import { useAuthGate } from '@/features/session/hooks/useAuthGate';
 import { useConfirm } from '@/shared/hooks/useConfirm';
-import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { useEditorDirtyStore } from '@/shared/store/useEditorDirtyStore';
 
 import DrivePermissionRequiredModal from './DrivePermissionRequiredModal';
 import LoginModal from './LoginModal';
-import PrivacyNoticeModal from './PrivacyNoticeModal';
+
+const PrivacyNoticeModal = dynamic(() => import('./PrivacyNoticeModal'), {
+  ssr: false,
+  loading: () => null,
+});
 
 import type { MouseEvent } from 'react';
 
@@ -42,7 +48,11 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
   } = useAuthGate({ initialIsLoggedIn });
   const pathname = usePathname();
   const { confirm } = useConfirm();
-  const isDirty = useEditorStore(state => state.isDirty);
+  const isDirty = useEditorDirtyStore(state => state.isDirty);
+  const [hasOpenedPrivacy, setHasOpenedPrivacy] = useState(isPrivacyNoticeOpen);
+  if (isPrivacyNoticeOpen && !hasOpenedPrivacy) {
+    setHasOpenedPrivacy(true);
+  }
   const modals = (
     <>
       <LoginModal
@@ -51,11 +61,13 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
         onClose={closeLogin}
         onGoogleLogin={loginWithGoogle}
       />
-      <PrivacyNoticeModal
-        open={isPrivacyNoticeOpen}
-        onClose={closePrivacyNotice}
-        onConfirm={confirmPrivacyNotice}
-      />
+      {hasOpenedPrivacy && (
+        <PrivacyNoticeModal
+          open={isPrivacyNoticeOpen}
+          onClose={closePrivacyNotice}
+          onConfirm={confirmPrivacyNotice}
+        />
+      )}
       <DrivePermissionRequiredModal
         open={isDrivePermissionRequiredOpen}
         isLoading={isLoginPending}

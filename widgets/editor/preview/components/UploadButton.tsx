@@ -1,3 +1,4 @@
+import dynamic from 'next/dynamic';
 import React, { useRef, useState } from 'react';
 
 import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
@@ -15,9 +16,12 @@ import {
   useSaveShortcut,
 } from '../hooks/useSaveShortcut';
 
-import { SaveModal } from './SaveModal';
-
 import type { useInvitationUpload } from '../hooks/useInvitationUpload';
+
+const SaveModal = dynamic(
+  () => import('./SaveModal').then(module => module.SaveModal),
+  { ssr: false, loading: () => null }
+);
 
 type UploadButtonState = Omit<
   ReturnType<typeof useInvitationUpload>,

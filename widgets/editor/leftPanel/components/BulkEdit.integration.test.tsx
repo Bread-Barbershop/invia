@@ -75,10 +75,10 @@ function expectFontPreviewBackground(backgroundColor: string) {
 describe('일괄 편집 즉시 반영', () => {
   beforeEach(() => useEditorStore.getState().reset());
 
-  it('프리셋을 해제하면 기본 스타일 편집을 다시 보여준다', () => {
+  it('프리셋을 해제하면 기본 스타일 편집을 다시 보여준다', async () => {
     openGlobalStyle();
     fireEvent.click(
-      inspector().getByRole('button', { name: '오션 블루 분위기 적용' })
+      await screen.findByRole('button', { name: '오션 블루 분위기 적용' })
     );
     expect(category('분위기 프리셋')).toHaveAccessibleDescription('오션 블루');
     const fonts = selectCategory('글꼴');

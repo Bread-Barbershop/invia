@@ -1,11 +1,15 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
 
 import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import type { AudienceGroup } from '@/features/invitation/audiences/model';
 
-import InvitationAudiencesDialog from './InvitationAudiencesDialog';
+const InvitationAudiencesDialog = dynamic(
+  () => import('./InvitationAudiencesDialog'),
+  { ssr: false, loading: () => null }
+);
 
 function openAudienceEditor(group: AudienceGroup) {
   const params = new URLSearchParams({ uuid: group.invitationUuid });
@@ -46,10 +50,7 @@ export default function InvitationAudiencesButton({
       >
         하객별 구분
       </button>
-      <EditorHelpCallout
-        calloutId="audiences-button"
-        targetRef={triggerRef}
-      />
+      <EditorHelpCallout calloutId="audiences-button" targetRef={triggerRef} />
       {audienceName && (
         <p
           title={`${audienceName} 편집 중`}

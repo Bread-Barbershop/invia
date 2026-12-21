@@ -331,21 +331,27 @@ describe('선택한 템플릿으로 로그인 후 바로 제작', () => {
     expect(
       screen.queryByRole('button', { name: 'Google로 계속하기' })
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '마이 데이 포토' })).toBeVisible();
+    expect(
+      screen.getByRole('heading', { name: '마이 데이 포토' })
+    ).toBeVisible();
 
-    fireEvent.click(screen.getByRole('button', { name: '로그인하고 시작하기' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: '로그인하고 시작하기' })
+    );
 
     expect(
       screen.getByRole('button', { name: '개인정보 안내 확인' })
     ).toBeVisible();
   });
 
-  it('잘못된 ID일 때 인증이나 빈 초대장을 열지 않고 다시 고를 수 있게 한다', () => {
+  it('잘못된 ID일 때 인증이나 빈 초대장을 열지 않고 다시 고를 수 있게 한다', async () => {
     render(<EditorCreate initialIsLoggedIn={false} />);
-    expect(track).not.toHaveBeenCalled();
     expect(
-      screen.getByRole('heading', { name: '이 템플릿을 찾을 수 없어요.' })
+      await screen.findByRole('heading', {
+        name: '이 템플릿을 찾을 수 없어요.',
+      })
     ).toBeVisible();
+    expect(track).not.toHaveBeenCalled();
     expect(screen.queryByTestId('editor')).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: '개인정보 안내 확인' })

@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -22,13 +23,16 @@ import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog'
 import type { PersistedEditorBlock } from '@/shared/types/block';
 import { createDefaultShareUrlState } from '@/shared/utils/shareUrlDefaults';
 import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
-import { FabricProvider } from '@/widgets/mainPoster/context/FabricContext';
 
 import { toEditorDraftSavedData } from './draftSavedData';
 import EditorEntryAnalytics from './EditorEntryAnalytics';
-import MainContentsArea from './MainContentsArea';
 
 import type { SavedData } from '../[id]/types/savedata';
+
+const EditorWorkspace = dynamic(() => import('./EditorWorkspace'), {
+  ssr: false,
+  loading: () => <ScreenTransitionLoader label="에디터를 준비하는 중" />,
+});
 
 export async function prepareTemplateEditorData(
   templateId: string
@@ -200,12 +204,10 @@ export default function TemplateEditorEntry({
 
   if (readyTemplateId === templateId && savedData)
     return (
-      <FabricProvider initialData={savedData.mainPoster}>
-        <div className="flex h-full w-full flex-col justify-center overflow-x-auto overflow-y-hidden bg-[#E7E9EB]">
-          <EditorEntryAnalytics hasTemplate />
-          <MainContentsArea savedData={savedData} draftKey={draftKey} />
-        </div>
-      </FabricProvider>
+      <div className="flex h-full w-full flex-col justify-center overflow-x-auto overflow-y-hidden bg-[#E7E9EB]">
+        <EditorEntryAnalytics hasTemplate />
+        <EditorWorkspace savedData={savedData} draftKey={draftKey} />
+      </div>
     );
 
   const showTransitionLoader =

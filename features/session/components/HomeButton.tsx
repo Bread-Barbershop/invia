@@ -6,14 +6,14 @@ import React from 'react';
 
 import InviaLogo from '@/shared/assets/logo/invia-logo.svg';
 import { useConfirm } from '@/shared/hooks/useConfirm';
-import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { useEditorDirtyStore } from '@/shared/store/useEditorDirtyStore';
 import { cn } from '@/shared/utils/cn';
 
 function HomeButton({ className = '' }: { className?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const { confirm } = useConfirm();
-  const isDirty = useEditorStore(state => state.isDirty);
+  const isDirty = useEditorDirtyStore(state => state.isDirty);
 
   const handleHomeClick = async (e: React.MouseEvent) => {
     if (pathname.startsWith('/editor') && isDirty) {
