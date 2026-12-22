@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useEffect, useState, type Dispatch } from 'react';
 
 import { ToastContainer } from '@/components/molecules/toast/ToastContainer';
+import { BODY_BULK_DATA, TITLE_BULK_DATA } from '@/shared/data/sample/bulkData';
 import { useToastStore } from '@/shared/store/useToastStore';
 import type { EditorBlock } from '@/shared/types/block';
 
@@ -16,6 +17,8 @@ jest.mock('@/shared/store/editorStore/useEditorStore', () => ({
   useEditorStore: (selector: unknown) =>
     (selector as CallableFunction)({
       updateBlock: mockUpdateBlock,
+      titleData: TITLE_BULK_DATA,
+      bodyData: BODY_BULK_DATA,
     }),
 }));
 
@@ -51,12 +54,15 @@ jest.mock('./PlaceMap', () => ({
 }));
 
 import { Place } from './Place';
+import { PlacePreview } from './PlacePreview';
 
 /** 주소를 고르면 블록이 갱신되는 편집기 상태를 재현하는 테스트용 껍데기. */
 function PlaceWithLiveBlock({
   props: initialProps,
+  withPreview = false,
 }: {
   props: EditorBlock<'place'>['props'];
+  withPreview?: boolean;
 }) {
   const [props, setProps] = useState(initialProps);
 
@@ -68,16 +74,17 @@ function PlaceWithLiveBlock({
     );
   }, []);
 
+  const blockInfo: EditorBlock<'place'> = {
+    id: 'place-block-1',
+    type: 'birthday',
+    component: 'place',
+    props,
+  };
   return (
-    <Place
-      blockInfo={{
-        id: 'place-block-1',
-        type: 'birthday',
-        component: 'place',
-        props,
-      }}
-      id="place-block-1"
-    />
+    <>
+      <Place blockInfo={blockInfo} id={blockInfo.id} />
+      {withPreview && <PlacePreview blockInfo={blockInfo} className="" />}
+    </>
   );
 }
 
@@ -110,6 +117,65 @@ describe('Place', () => {
       lat: 37.54,
       ...propsPartial,
     },
+  });
+
+  it('기존 초대장은 네 앱을 모두 제공하고 바로가기를 껐다 켜도 앱 선택을 유지한다', async () => {
+    const user = userEvent.setup();
+    const { props } = createBlock({ openMap: true, openNavi: true });
+    render(<PlaceWithLiveBlock props={props} withPreview />);
+    for (const name of ['네이버지도', '카카오맵', '티맵', '구글맵']) {
+      expect(screen.getByRole('checkbox', { name })).toBeChecked();
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    }
+    await user.click(screen.getByRole('checkbox', { name: '카카오맵' }));
+    expect(mockUpdateBlock).toHaveBeenLastCalledWith('place-block-1', {
+      navigationApps: ['naver', 'tmap', 'google'],
+    });
+    expect(
+      screen.queryByRole('button', { name: '카카오맵' })
+    ).not.toBeInTheDocument();
+    const toggle = screen.getByRole('checkbox', {
+      name: '내비 앱 바로가기 버튼',
+    });
+    await user.click(toggle);
+    await waitFor(() =>
+      expect(screen.queryByText('길 안내')).not.toBeInTheDocument()
+    );
+    expect(
+      screen.queryByRole('group', { name: '길 안내 앱 선택' })
+    ).not.toBeInTheDocument();
+    await user.click(toggle);
+    expect(
+      screen.getByRole('checkbox', { name: '카카오맵' })
+    ).not.toBeChecked();
+    expect(
+      screen.queryByRole('button', { name: '카카오맵' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '구글맵' })).toBeInTheDocument();
+  });
+
+  it('전체 해제 시 길 안내를 숨기고 빠르게 다시 선택한 앱은 한 번만 표시한다', async () => {
+    const user = userEvent.setup();
+    const { props } = createBlock({ openMap: true, openNavi: true });
+    render(<PlaceWithLiveBlock props={props} withPreview />);
+    await user.click(screen.getByRole('button', { name: '전체 해제' }));
+    expect(mockUpdateBlock).toHaveBeenLastCalledWith('place-block-1', {
+      navigationApps: [],
+    });
+    await waitFor(() =>
+      expect(screen.queryByText('길 안내')).not.toBeInTheDocument()
+    );
+    const google = screen.getByRole('checkbox', { name: '구글맵' });
+    await user.click(google);
+    expect(screen.getByRole('button', { name: '구글맵' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '티맵' })
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '전체 선택' }));
+    await user.dblClick(google);
+    expect(google).toBeChecked();
+    expect(screen.getByRole('button', { name: '구글맵' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '티맵' })).toBeInTheDocument();
   });
 
   it.each(['엔터', '검색 버튼'])(

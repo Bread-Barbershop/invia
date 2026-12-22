@@ -28,6 +28,8 @@ import { sanitizeEnglishTitleInput } from '@/shared/utils/stringUtils';
 import { Popup } from '../popup/Popup';
 
 import { NaverMapScript } from './NaverMapScript';
+import { NavigationOptions } from './NavigationOptions';
+import { NavigationReveal } from './NavigationReveal';
 import { hasPlaceCoordinates } from './placeCoordinates';
 import { PlaceMap } from './PlaceMap';
 import { SketchMapModeTabs, SketchMapPanel } from './sketch/SketchMapPanel';
@@ -330,10 +332,18 @@ export function Place({ blockInfo, id }: Props) {
                   onChange={() => handleUpdateBlock('openNavi', !openNavi)}
                   checked={openNavi}
                 >
-                  <span className="text-[13px]">
-                    내비 앱 바로가기 버튼(카카오, 티맵, 네이버)
-                  </span>
+                  <span className="text-[13px]">내비 앱 바로가기 버튼</span>
                 </Checkbox>
+                <NavigationReveal>
+                  {openNavi && (
+                    <NavigationOptions
+                      value={blockInfo.props.navigationApps}
+                      onChange={navigationApps =>
+                        updateBlock(id, { navigationApps })
+                      }
+                    />
+                  )}
+                </NavigationReveal>
               </div>
             )}
           </div>

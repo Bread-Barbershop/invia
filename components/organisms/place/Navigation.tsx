@@ -1,20 +1,27 @@
 /* eslint-disable @next/next/no-img-element -- Tiny bundled app icons render faster without Next image optimization. */
 import {
+  AnimatePresence,
+  motion,
+  useIsPresent,
+  useReducedMotion,
+} from 'framer-motion';
+
+import {
   openGoogleMap,
   openKakaoMap,
   openNaverMap,
   openTMap,
 } from '@/app/api/place/navigation';
 import { Button } from '@/components/atoms/button';
-import googleMapIcon from '@/shared/assets/icons/google-map.png';
-import kakaoMapIcon from '@/shared/assets/icons/kakao-map.png';
-import naverMapIcon from '@/shared/assets/icons/naver-map.png';
-import tmapIcon from '@/shared/assets/icons/tmap.png';
 import { useConfirm } from '@/shared/hooks/useConfirm';
+import { cn } from '@/shared/utils/cn';
 
-// 4개 버튼을 2×2로 고정해 320px 폭에서도 한 줄에 3개+1개로 어긋나지 않게 한다.
-// 좁은 컨테이너(≤ 19rem)나 큰 글씨에서는 아이콘과 라벨을 세로로 쌓아 잘림을 막는다.
-const NAVIGATION_GRID_CLASS = '@container grid w-full grid-cols-2 gap-2';
+import {
+  NAVIGATION_APPS,
+  type NavigationApp,
+  type NavigationAppId,
+} from './navigationApps';
+
 const NAVIGATION_BUTTON_CLASS =
   'h-auto min-h-[38px] w-full min-w-0 gap-1 px-1 py-2 shadow-btn-drop-black @max-[19rem]:flex-col @max-[19rem]:gap-0.5';
 const NAVIGATION_ICON_CLASS =
@@ -22,18 +29,51 @@ const NAVIGATION_ICON_CLASS =
 const NAVIGATION_LABEL_CLASS =
   'text-center text-sm leading-tight break-keep text-text-tertiary';
 
-type NavigationType = 'naver' | 'kakao' | 'tmap' | 'google';
-
 interface Props {
   lat: number;
   lng: number;
   name: string;
+  apps?: readonly NavigationApp[];
 }
 
-export function Navigation({ lat, lng, name }: Props) {
-  const { confirm } = useConfirm();
+function AppButton({
+  app,
+  stacked,
+  onClick,
+}: {
+  app: NavigationApp;
+  stacked: boolean;
+  onClick: () => void;
+}) {
+  const present = useIsPresent();
+  return (
+    <Button
+      variant="bordered"
+      size="sm"
+      disabled={!present}
+      aria-hidden={!present}
+      className={cn(NAVIGATION_BUTTON_CLASS, stacked && 'flex-col gap-0.5')}
+      onClick={onClick}
+    >
+      <img
+        src={app.icon.src}
+        alt=""
+        width={14}
+        height={14}
+        decoding="async"
+        className={NAVIGATION_ICON_CLASS}
+      />
+      <span className={NAVIGATION_LABEL_CLASS}>{app.label}</span>
+    </Button>
+  );
+}
 
-  const openNavigation = (type: NavigationType) => {
+export function Navigation({ lat, lng, name, apps = NAVIGATION_APPS }: Props) {
+  const { confirm } = useConfirm();
+  const reduceMotion = useReducedMotion();
+  const threeApps = apps.length === 3;
+
+  const openNavigation = (type: NavigationAppId) => {
     switch (type) {
       case 'naver':
         openNaverMap(lat, lng, name);
@@ -50,7 +90,7 @@ export function Navigation({ lat, lng, name }: Props) {
     }
   };
 
-  const handleNavigation = async (type: NavigationType) => {
+  const handleNavigation = async (type: NavigationAppId) => {
     const pathname = window.location.pathname;
     const shouldConfirm = pathname.startsWith('/editor');
 
@@ -66,82 +106,43 @@ export function Navigation({ lat, lng, name }: Props) {
       yPosition: 'center',
     });
 
-    if (
-      // 추후 수정되거나 삭제될 부분
-      isConfirm
-    ) {
+    if (isConfirm) {
       openNavigation(type);
     }
   };
 
   return (
-    <div className="w-full min-w-0 space-y-1">
+    <div className="@container w-full min-w-0 space-y-1">
       <p className="font-bold text-center text-text-tertiary">길 안내</p>
-      <div className={NAVIGATION_GRID_CLASS}>
-        <Button
-          variant="bordered"
-          size="sm"
-          className={NAVIGATION_BUTTON_CLASS}
-          onClick={() => handleNavigation('naver')}
-        >
-          <img
-            src={naverMapIcon.src}
-            alt=""
-            width={14}
-            height={14}
-            decoding="async"
-            className={NAVIGATION_ICON_CLASS}
-          />
-          <p className={NAVIGATION_LABEL_CLASS}>네이버지도</p>
-        </Button>
-        <Button
-          variant="bordered"
-          size="sm"
-          className={NAVIGATION_BUTTON_CLASS}
-          onClick={() => handleNavigation('kakao')}
-        >
-          <img
-            src={kakaoMapIcon.src}
-            alt=""
-            width={14}
-            height={14}
-            decoding="async"
-            className={NAVIGATION_ICON_CLASS}
-          />
-          <p className={NAVIGATION_LABEL_CLASS}>카카오맵</p>
-        </Button>
-        <Button
-          variant="bordered"
-          size="sm"
-          className={NAVIGATION_BUTTON_CLASS}
-          onClick={() => handleNavigation('tmap')}
-        >
-          <img
-            src={tmapIcon.src}
-            alt=""
-            width={14}
-            height={14}
-            decoding="async"
-            className={NAVIGATION_ICON_CLASS}
-          />
-          <p className={NAVIGATION_LABEL_CLASS}>티맵</p>
-        </Button>
-        <Button
-          variant="bordered"
-          size="sm"
-          className={NAVIGATION_BUTTON_CLASS}
-          onClick={() => handleNavigation('google')}
-        >
-          <img
-            src={googleMapIcon.src}
-            alt=""
-            width={14}
-            height={14}
-            decoding="async"
-            className={NAVIGATION_ICON_CLASS}
-          />
-          <p className={NAVIGATION_LABEL_CLASS}>구글맵</p>
-        </Button>
+      <div
+        className={cn(
+          'relative grid w-full gap-2',
+          apps.length === 1 ? 'grid-cols-1' : 'grid-cols-2',
+          threeApps && '@min-[17em]:grid-cols-3'
+        )}
+      >
+        <AnimatePresence initial={false} mode="popLayout">
+          {apps.map((app, index) => (
+            <motion.div
+              key={app.id}
+              layout={reduceMotion ? false : 'position'}
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.9, y: 6 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, scale: 0.9, y: 4 }}
+              transition={{ duration: reduceMotion ? 0 : 0.2, ease: 'easeOut' }}
+              className={cn(
+                'flex min-w-0',
+                threeApps && index === 2 && 'col-span-2 @min-[17em]:col-span-1'
+              )}
+            >
+              <AppButton
+                app={app}
+                stacked={threeApps}
+                onClick={() => handleNavigation(app.id)}
+              />
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </div>
   );

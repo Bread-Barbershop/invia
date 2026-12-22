@@ -15,6 +15,8 @@ import {
 
 import { NaverMapScript } from './NaverMapScript';
 import { Navigation } from './Navigation';
+import { selectedNavigationApps } from './navigationApps';
+import { NavigationReveal } from './NavigationReveal';
 import { hasPlaceCoordinates } from './placeCoordinates';
 import { PlaceMap } from './PlaceMap';
 import { buildPlaceMapSearchUrl } from './placeMapSearchUrl';
@@ -60,6 +62,7 @@ export const PlacePreview = ({
   const { lat, lng } = blockInfo.props;
   const hasCoordinates = hasPlaceCoordinates(lng, lat);
   const showMap = blockInfo.props.openMap && hasCoordinates;
+  const apps = selectedNavigationApps(blockInfo.props.navigationApps);
   // 지도를 켰는데 좌표가 없으면 지도·내비가 조용히 사라지지 않도록 안내를 남긴다.
   const mapUnavailable = blockInfo.props.openMap && !hasCoordinates;
   const trimmedAddress = placeAddress?.trim() ?? '';
@@ -181,13 +184,16 @@ export const PlacePreview = ({
         </div>
       )}
 
-      {showMap && blockInfo.props.openNavi && (
-        <Navigation
-          lat={blockInfo.props.lat}
-          lng={blockInfo.props.lng}
-          name={blockInfo.props.placeAddress}
-        />
-      )}
+      <NavigationReveal>
+        {showMap && blockInfo.props.openNavi && apps.length > 0 && (
+          <Navigation
+            apps={apps}
+            lat={lat}
+            lng={lng}
+            name={blockInfo.props.placeAddress}
+          />
+        )}
+      </NavigationReveal>
     </MiddlePreviewWrapper>
   );
 };
