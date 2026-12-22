@@ -26,7 +26,11 @@ const SHARE_TITLE = 'Invia 초대장 편집기';
 const COARSE_POINTER_QUERY = '(pointer: coarse)';
 const emptySubscribe = () => () => {};
 
-export type EditorLinkShareResult = 'shared' | 'copied' | 'failed' | 'dismissed';
+export type EditorLinkShareResult =
+  | 'shared'
+  | 'copied'
+  | 'failed'
+  | 'dismissed';
 
 export type EditorLinkKind = 'saved' | 'template' | 'draft';
 
@@ -128,10 +132,9 @@ export async function sendEditorLinkToSelf(
 }
 
 /**
- * 모바일 `/editor` 차단 화면에서 현재 편집 링크를 PC로 보내는 버튼.
+ * 모바일 편집 화면에서 현재 편집 링크를 PC로 보내는 버튼.
  *
- * 1340px 미만 안내 화면 안에서만 렌더되며, 안내 문구와 버튼을 함께 그려
- * `EditorViewportGuard` 수정을 import·렌더 한 줄로 줄인다.
+ * 모바일 편집기의 더보기 메뉴에서 사용한다.
  */
 export default function MobileEditorShareButton() {
   const toast = useToast();

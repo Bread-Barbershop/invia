@@ -46,7 +46,7 @@ export const FAQ_ITEMS: FaqItem[] = [
       '데스크톱',
     ],
     answer:
-      '초대장 편집은 PC 브라우저 창 너비 1,340px 이상에서 할 수 있어요. 공유받은 초대장을 열거나 홈과 갤러리에서 템플릿을 둘러보는 일은 모바일과 PC에서 모두 가능해요.',
+      '네, 모바일과 PC 모두 초대장을 만들고 볼 수 있어요. 모바일에서는 편집 화면 아래의 페이지·편집·스타일·더보기 메뉴로 초대장을 꾸밀 수 있어요.',
   },
   {
     id: 'start-with-template',
@@ -133,7 +133,14 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'google-login',
     category: 'account',
     question: '왜 Google 로그인이 필요한가요?',
-    keywords: ['로그인', '구글', '드라이브', '구글드라이브', 'GoogleDrive', 'Drive'],
+    keywords: [
+      '로그인',
+      '구글',
+      '드라이브',
+      '구글드라이브',
+      'GoogleDrive',
+      'Drive',
+    ],
     answer:
       'Google 로그인은 나의 저장소에 초대장을 저장하고 마이페이지에서 다시 불러오는 데 필요해요. 나의 저장소는 로그인한 Google 계정에 연결돼 있어요. 공유받은 초대장을 보는 하객은 Google 계정으로 로그인할 필요가 없어요.',
   },
@@ -157,7 +164,14 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'drive-storage',
     category: 'account',
     question: '초대장 데이터는 어디에 저장되나요?',
-    keywords: ['드라이브', '구글드라이브', 'GoogleDrive', 'Drive', '저장', '위치'],
+    keywords: [
+      '드라이브',
+      '구글드라이브',
+      'GoogleDrive',
+      'Drive',
+      '저장',
+      '위치',
+    ],
     answer:
       '편집 내용과 업로드한 사진·음원 같은 파일은 저장할 때 로그인한 Google 계정에 연결된 나의 저장소에 저장돼요. 마이페이지에서도 해당 계정으로 로그인해 저장한 초대장을 열 수 있어요.',
   },

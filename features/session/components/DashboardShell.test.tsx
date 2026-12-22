@@ -4,8 +4,7 @@ import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 
 import DashboardShell from './DashboardShell';
 
-// 편집기 셸은 데스크톱 전용이다. 이 폭 미만에서는 EditorViewportGuard가 전체 화면 안내를
-// 띄우므로, 뒤에 깔리던 데스크톱 헤더·푸터(952px)를 렌더하지 않아야 한다. (NEW-20)
+// 작은 화면의 편집기에서는 모바일 상단 바와 하단 메뉴만 표시한다.
 const DESKTOP_ONLY_CLASS = `max-[${DESKTOP_CONTENT_MIN_WIDTH}px]:hidden`;
 
 jest.mock('@/app/api/auth/_lib/getAuthSession', () => ({

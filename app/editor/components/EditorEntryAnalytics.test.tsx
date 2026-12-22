@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { track } from '@vercel/analytics';
 import { StrictMode } from 'react';
 
@@ -13,43 +13,6 @@ jest.mock('@/shared/store/useEditorCalloutStore', () => ({
       hideAllCallouts: jest.fn(),
     }),
 }));
-
-jest.mock('next/navigation', () => ({
-  usePathname: () => '/editor',
-  useRouter: () => ({
-    replace: jest.fn(),
-  }),
-}));
-
-jest.mock('@/widgets/editor/preview/components/SaveLottie', () => ({
-  SaveLottie: () => <div data-testid="save-lottie" />,
-}));
-
-jest.mock('@/features/session/components/HomeButton', () => {
-  const MockHomeButton = () => <button type="button">Home</button>;
-  MockHomeButton.displayName = 'MockHomeButton';
-  return MockHomeButton;
-});
-
-jest.mock('@/features/session/components/HeaderPrivacyNoticeButton', () => {
-  const MockHeaderPrivacyNoticeButton = () => (
-    <button type="button">Privacy</button>
-  );
-  MockHeaderPrivacyNoticeButton.displayName = 'MockHeaderPrivacyNoticeButton';
-  return MockHeaderPrivacyNoticeButton;
-});
-
-jest.mock('@/features/session/components/FooterPolicyLink', () => {
-  const MockFooterPolicyLink = () => <div>Policy</div>;
-  MockFooterPolicyLink.displayName = 'MockFooterPolicyLink';
-  return MockFooterPolicyLink;
-});
-
-jest.mock('./MobileEditorShareButton', () => {
-  const MockMobileEditorShareButton = () => <div>Share</div>;
-  MockMobileEditorShareButton.displayName = 'MockMobileEditorShareButton';
-  return MockMobileEditorShareButton;
-});
 
 const mockedTrack = jest.mocked(track);
 
@@ -102,22 +65,10 @@ describe('editor_entry 계측', () => {
     expect(mockedTrack).toHaveBeenCalledTimes(1);
   });
 
-  it('1340px 미만 제작 제한 화면에서는 절대 기록하지 않는다', () => {
-    window.innerWidth = 1339;
-    renderEditorEntry(true);
-
-    expect(
-      screen.getByRole('region', { name: '데스크톱 브라우저 권장 안내' })
-    ).toBeInTheDocument();
-    expect(mockedTrack).not.toHaveBeenCalled();
-  });
-
-  it('좁은 화면에서 넓히면 그때 편집기가 열리며 한 번 기록한다', () => {
+  it('모바일에서도 진입을 기록하고 창을 넓혀도 중복 기록하지 않는다', () => {
     window.innerWidth = 390;
     renderEditorEntry(false);
-
-    expect(mockedTrack).not.toHaveBeenCalled();
-
+    expect(mockedTrack).toHaveBeenCalledTimes(1);
     act(() => {
       window.innerWidth = 1440;
       window.dispatchEvent(new Event('resize'));

@@ -11,7 +11,11 @@ import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { cn } from '@/shared/utils/cn';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
 
-export function InvitationReplayButton() {
+export function InvitationReplayButton({
+  onReplay,
+}: {
+  onReplay?: () => void;
+}) {
   const {
     blocks = [],
     settings,
@@ -47,7 +51,10 @@ export function InvitationReplayButton() {
   return (
     <button
       type="button"
-      onClick={replayInvitationEffects}
+      onClick={() => {
+        onReplay?.();
+        replayInvitationEffects();
+      }}
       disabled={!canReplay}
       data-replay-pending={isHighlighted ? 'true' : undefined}
       className={cn(

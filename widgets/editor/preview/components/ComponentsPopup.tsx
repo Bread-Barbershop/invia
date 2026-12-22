@@ -14,7 +14,7 @@ import {
 import { createPortal } from 'react-dom';
 
 import type { MealMenuStyle } from '@/components/organisms/mealMenu/mealMenuContent';
-import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import {
   getInvitationTemplates,
   type InvitationTemplateType,
@@ -42,6 +42,7 @@ interface Props {
 const emptySubscribe = () => () => {};
 
 function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
+  const compact = useCompactEditor();
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -94,7 +95,7 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
   useLayoutEffect(() => {
     const button = anchorRef.current;
     const dialog = dialogRef.current;
-    if (!open || isPickerOpen || !button || !dialog) return;
+    if (compact || !open || isPickerOpen || !button || !dialog) return;
 
     return autoUpdate(button, dialog, () => {
       const { bottom, right } = button.getBoundingClientRect();
@@ -104,25 +105,17 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
         12,
         window.innerWidth - width - 12
       );
-      setMenuPosition({ top: bottom + 8, left });
+      const top = clampFloatingValue(
+        bottom + 8,
+        12,
+        window.innerHeight - dialog.offsetHeight - 12
+      );
+      setMenuPosition({ top, left });
     });
-  }, [open, mounted, isPickerOpen, anchorRef]);
+  }, [compact, open, mounted, isPickerOpen, anchorRef]);
 
   useEffect(() => {
     if (!open) return;
-
-    const closeIfViewportGuardActive = () => {
-      if (
-        window.innerWidth < DESKTOP_CONTENT_MIN_WIDTH &&
-        !isApplying &&
-        !useConfirmStore.getState().isOpen
-      ) {
-        handleClose();
-      }
-    };
-
-    closeIfViewportGuardActive();
-    window.addEventListener('resize', closeIfViewportGuardActive);
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Tab' && !useConfirmStore.getState().isOpen) {
@@ -139,7 +132,6 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      window.removeEventListener('resize', closeIfViewportGuardActive);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [open, handleClose, isApplying]);
@@ -179,6 +171,7 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
       setSearchQuery('');
       setTemplatePickerType(null);
       onPopClose();
+      compact?.open(null);
     }
   };
 
@@ -189,6 +182,7 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
     addBlock(mealMenuPickerType, 'mealMenu', id, { menuStyle: style });
     selectedBlock(id);
     setIsEdit(false);
+    compact?.open('edit');
     handleClose();
   };
 
@@ -207,7 +201,7 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
           transition={{ duration: REVEAL_DURATION_SECONDS, ease: 'easeOut' }}
         >
           <div
-            className="absolute inset-0 pointer-events-auto"
+            className="absolute inset-0 pointer-events-auto max-[1340px]:bg-black/20"
             {...backdropDismiss}
           />
           <div
@@ -215,8 +209,8 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
             aria-modal="true"
             aria-label={dialogLabel}
             ref={dialogRef}
-            style={isPickerOpen ? undefined : menuPosition}
-            className={`absolute flex flex-col gap-3 overflow-hidden bg-white shadow-edit pointer-events-auto ${isPickerOpen ? 'left-1/2 top-1/2 h-[min(820px,calc(100dvh-64px))] min-h-[min(580px,calc(100dvh-64px))] w-[min(1040px,calc(100vw-48px))] -translate-x-1/2 -translate-y-1/2 rounded-2xl' : 'bottom-3 max-h-99.5 w-164 rounded-md'}`}
+            style={compact || isPickerOpen ? undefined : menuPosition}
+            className={`absolute flex flex-col gap-3 overflow-hidden bg-white shadow-edit pointer-events-auto ${compact ? 'bottom-0 left-1/2 -translate-x-1/2 h-[90dvh] w-full rounded-t-3xl pb-[env(safe-area-inset-bottom)] min-[680px]:bottom-1/2 min-[680px]:translate-y-1/2 min-[680px]:w-[min(780px,calc(100vw-44px))] min-[680px]:max-h-[780px] min-[680px]:rounded-3xl' : isPickerOpen ? 'left-1/2 top-1/2 h-[min(820px,calc(100dvh-64px))] min-h-[min(580px,calc(100dvh-64px))] w-[min(1040px,calc(100vw-48px))] -translate-x-1/2 -translate-y-1/2 rounded-2xl' : 'max-h-[min(398px,calc(100dvh-24px))] w-164 rounded-md'}`}
           >
             {mealMenuPickerType ? (
               <MealMenuTemplatePicker
@@ -247,11 +241,12 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
                   </p>
                   <button
                     type="button"
+                    autoFocus={Boolean(compact)}
                     aria-label="블록 추가 닫기"
                     title="닫기 (Esc)"
                     onClick={handleClose}
                     disabled={isApplying}
-                    className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-700 disabled:opacity-50"
+                    className="grid size-7 max-[1340px]:size-11 shrink-0 cursor-pointer place-items-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-700 disabled:opacity-50"
                   >
                     <X size={16} aria-hidden="true" />
                   </button>
@@ -277,6 +272,14 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
                   currentType={currentType}
                   onOpenTemplatePicker={handleOpenTemplatePicker}
                   onOpenMealMenuPicker={setMealMenuPickerType}
+                  onAdded={
+                    compact
+                      ? () => {
+                          handleClose();
+                          compact.open('edit');
+                        }
+                      : undefined
+                  }
                 />
               </>
             )}

@@ -11,7 +11,6 @@ import {
   useState,
 } from 'react';
 
-import NoticeConfirmButton from '@/components/atoms/button/NoticeConfirmButton';
 import {
   SHOWCASE_CATEGORY_LABELS,
   SHOWCASE_INVITATIONS,
@@ -81,17 +80,12 @@ function ShowcasePreviewModal({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const pcNoticeRef = useRef<HTMLDialogElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   const backdropDismiss = useBackdropDismiss<HTMLDialogElement>(onClose);
-  const closePcNotice = () => pcNoticeRef.current?.close();
-  const pcNoticeBackdropDismiss = useBackdropDismiss<HTMLDialogElement>(
-    closePcNotice,
-    'outside-dialog'
-  );
   const design = invitations[index];
-  const previous = invitations[(index - 1 + invitations.length) % invitations.length];
+  const previous =
+    invitations[(index - 1 + invitations.length) % invitations.length];
   const next = invitations[(index + 1) % invitations.length];
   const move = useShowcasePageCurl({
     pageRef,
@@ -133,7 +127,10 @@ function ShowcasePreviewModal({
   }, [onClose]);
 
   const frame = (
-    <div ref={pageRef} className="relative h-full w-full max-w-[430px] overflow-hidden bg-white">
+    <div
+      ref={pageRef}
+      className="relative h-full w-full max-w-[430px] overflow-hidden bg-white"
+    >
       <PreviewFrame
         key={design.id}
         id={design.id}
@@ -175,7 +172,11 @@ function ShowcasePreviewModal({
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <ShowcaseShareButton key={design.id} id={design.id} name={design.name} />
+            <ShowcaseShareButton
+              key={design.id}
+              id={design.id}
+              name={design.name}
+            />
             <button
               ref={closeButtonRef}
               type="button"
@@ -273,16 +274,12 @@ function ShowcasePreviewModal({
             {String(index + 1).padStart(2, '0')}{' '}
             <span className="mx-2 opacity-40">/</span> {invitations.length}
           </p>
-          <button
-            type="button"
-            onClick={event => {
-              event.currentTarget.focus({ preventScroll: true });
-              pcNoticeRef.current?.showModal();
-            }}
+          <Link
+            href={`/editor?template=${encodeURIComponent(design.id)}`}
             className={`${SHOWCASE_ACTION_CLASS_NAME} max-w-full justify-self-center min-[800px]:hidden`}
           >
             이거 쓸래요
-          </button>
+          </Link>
           <button
             type="button"
             onClick={() => move(1)}
@@ -294,29 +291,6 @@ function ShowcasePreviewModal({
           </button>
         </nav>
       </section>
-      <dialog
-        ref={pcNoticeRef}
-        {...pcNoticeBackdropDismiss}
-        aria-labelledby="showcase-pc-notice-title"
-        aria-describedby="showcase-pc-notice-description"
-        className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-dvh w-full max-w-none overflow-auto overscroll-contain rounded-t-[22px] border border-black/8 bg-[#F9F8F3] px-6 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] text-text-plain backdrop:bg-black/40"
-      >
-        <h2
-          id="showcase-pc-notice-title"
-          className="break-keep text-[22px] font-bold tracking-[-0.045em]"
-        >
-          {design.name} 시작하기
-        </h2>
-        <p
-          id="showcase-pc-notice-description"
-          className="mt-3 mb-5 break-keep text-sm leading-relaxed text-black/60"
-        >
-          이 템플릿은 PC에서 로그인한 뒤 사용할 수 있어요.
-        </p>
-        <div className="flex justify-center">
-          <NoticeConfirmButton onClick={closePcNotice} />
-        </div>
-      </dialog>
     </dialog>
   );
 }

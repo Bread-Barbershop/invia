@@ -28,6 +28,7 @@ const COLORS = {
 };
 
 interface Props {
+  onAdded?: () => void;
   scrollContainerRef: RefObject<HTMLDivElement | null>;
   searchQuery?: string;
   activeCategory?: string;
@@ -38,6 +39,7 @@ interface Props {
 }
 
 function ContentsArea({
+  onAdded,
   scrollContainerRef,
   searchQuery = '',
   activeCategory = 'all',
@@ -92,6 +94,7 @@ function ContentsArea({
 
     selectedBlock(id);
     setIsEdit(false);
+    onAdded?.();
   };
 
   const handleAddAll = (category: (typeof componentCls)[number]) => {
@@ -137,7 +140,7 @@ function ContentsArea({
       ) : (
         visibleCategories.map(items => (
           <div key={items.english} data-type={items.english}>
-            <div className="font-semibold flex justify-between items-center h-11">
+            <div className="font-semibold flex justify-between items-center min-h-11 flex-wrap gap-1">
               <div className="flex items-center gap-1.5">
                 <h2 className="text-sm font-semibold">{items.korea}</h2>
                 {!query && items.english === currentType && (
@@ -169,9 +172,9 @@ function ContentsArea({
               </div>
             </div>
             <div>
-              <ul className="grid grid-cols-5 gap-x-7 gap-y-0.5 ">
+              <ul className="grid grid-cols-2 min-[420px]:grid-cols-3 min-[650px]:grid-cols-5 gap-x-2 min-[1340px]:gap-x-7 gap-y-0.5">
                 {items.list.map((item, index) => (
-                  <li key={index} className="h-11 w-25.25">
+                  <li key={index} className="h-11 w-full min-[1340px]:w-25.25">
                     <button
                       type="button"
                       className="flex size-full items-center gap-0.5 rounded-sm transition-opacity hover:opacity-80"

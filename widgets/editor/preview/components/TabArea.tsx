@@ -1,6 +1,7 @@
 import { Search, X } from 'lucide-react';
 
 import { CategoryRail } from '@/components/molecules/category-rail/CategoryRail';
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import {
   componentCls,
   type SampleDataType,
@@ -24,6 +25,7 @@ function TabArea({
   onSearchChange,
   currentType = null,
 }: Props) {
+  const compact = useCompactEditor();
   const orderedCategories: SampleDataType[] = prioritizeComponentCategories(
     componentCls,
     currentType
@@ -77,8 +79,8 @@ function TabArea({
             value={searchQuery}
             onChange={e => onSearchChange?.(e.target.value)}
             placeholder="블록 검색"
-            autoFocus
-            className="h-8 w-full rounded-md border border-neutral-200 bg-neutral-50 pl-8 pr-7 text-xs text-text-primary placeholder:text-text-tertiary focus:border-primary focus:bg-white focus:outline-none transition-colors"
+            autoFocus={!compact}
+            className="h-8 max-[1340px]:h-11 max-[1340px]:text-base w-full rounded-md border border-neutral-200 bg-neutral-50 pl-8 pr-7 text-xs text-text-primary placeholder:text-text-tertiary focus:border-primary focus:bg-white focus:outline-none transition-colors"
           />
           {searchQuery && (
             <button

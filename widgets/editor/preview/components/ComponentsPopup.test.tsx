@@ -19,17 +19,6 @@ jest.mock('@/shared/data/invitationTemplates', () => ({
 }));
 
 describe('ComponentsPopup 닫기', () => {
-  const originalInnerWidth = window.innerWidth;
-
-  beforeEach(() => {
-    // 편집기 폭 가드(1340px)에 걸리지 않도록 데스크톱 폭으로 연다.
-    window.innerWidth = 1440;
-  });
-
-  afterEach(() => {
-    window.innerWidth = originalInnerWidth;
-  });
-
   const createAnchorRef = () => {
     const button = document.createElement('button');
     document.body.appendChild(button);

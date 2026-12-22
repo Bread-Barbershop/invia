@@ -24,7 +24,7 @@ import { parseInvitationBackgroundColor } from '@/shared/utils/invitationBackgro
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
 import { INVITATION_OPENINGS } from '@/shared/utils/invitationOpenings';
 
-function BulkEdit() {
+function BulkEdit({ onSelect }: { onSelect?: () => void }) {
   const summaryId = useId();
   const musicLabel = useBgmStore(state => {
     if (state.selectedBgmId === USER_BGM_ID) {
@@ -145,7 +145,9 @@ function BulkEdit() {
       className="flex w-full flex-col gap-2 rounded-b-lg border border-stroke-neutral border-t-border-divider bg-white px-5 pt-3.5 pb-[18px] shadow-edit"
     >
       <p className="mb-1 text-xs leading-[1.4] text-text-secondary">
-        항목을 선택하면 우측 패널에서 상세 설정을 편집해요.
+        {onSelect
+          ? '초대장 전체에 적용할 스타일을 골라 보세요.'
+          : '항목을 선택하면 우측 패널에서 상세 설정을 편집해요.'}
       </p>
       {rows.map(({ id, label, summary, dotColor }) => {
         const active = id === category;
@@ -158,7 +160,10 @@ function BulkEdit() {
             aria-describedby={`${summaryId}-${id}`}
             aria-controls="editor-global-style-inspector"
             aria-current={active}
-            onClick={() => setCategory(id)}
+            onClick={() => {
+              setCategory(id);
+              onSelect?.();
+            }}
             className={cn(
               'flex min-h-12 w-full cursor-pointer items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2.5 text-left transition-[border-color,background-color,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none',
               active

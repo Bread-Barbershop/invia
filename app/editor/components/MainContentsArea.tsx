@@ -2,10 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import {
-  EditorErrorBoundary,
-  EditorErrorNotice,
-} from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
+import { EditorErrorNotice } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { ScreenTransitionLoader } from '@/components/molecules/screen-transition-loader';
 import { EditorBgmPlayerProvider } from '@/components/organisms/bgm/context/EditorBgmPlayerContext';
 import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
@@ -14,10 +11,7 @@ import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import { usePreventBack } from '@/shared/hooks/usePreventBack';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useEditorCalloutStore } from '@/shared/store/useEditorCalloutStore';
-import LeftPanel from '@/widgets/editor/leftPanel/LeftPanel';
-import MenuPanel from '@/widgets/editor/menuPanel/OrderPanel';
-import Preview from '@/widgets/editor/preview/Preview';
-import RightPanel from '@/widgets/editor/rightPanel/RightPanel';
+import EditorStage from '@/widgets/editor/EditorStage';
 
 import { useInitData } from '../[id]/hooks/useInitData';
 import { useEditorDirtyTracker } from '../hooks/useEditorDirtyTracker';
@@ -36,7 +30,8 @@ function MainContentsArea({
   // 템플릿·샘플·복원 초안은 스토어 초기화가 끝나기 전에는 편집기 패널을
   // 마운트하지 않는다. 초기화 도중의 편집·저장으로 데이터가 어긋나는 것을 막는다.
   const [isStoreReady, setIsStoreReady] = useState(!savedData);
-  const [isDirtyTrackerEnabled, setIsDirtyTrackerEnabled] = useState(!savedData);
+  const [isDirtyTrackerEnabled, setIsDirtyTrackerEnabled] =
+    useState(!savedData);
   const [initError, setInitError] = useState(false);
   const [initAttempt, setInitAttempt] = useState(0);
   const reset = useEditorStore(state => state.reset);
@@ -112,35 +107,7 @@ function MainContentsArea({
 
   return (
     <EditorBgmPlayerProvider>
-      <div className="min-w-[1340px] h-full flex justify-between items-center">
-        <EditorErrorBoundary
-          label="왼쪽 편집 패널"
-          title="왼쪽 편집 패널을 불러오지 못했어요."
-          className="ml-5 w-93.75 shrink-0"
-        >
-          <LeftPanel />
-        </EditorErrorBoundary>
-        <div className="flex gap-[clamp(20px,calc(20px+(32-20)*((100vw-1340px)/(1920-1340))),32px)] items-center">
-          <div className="pl-[clamp(0px,calc(144*((100vw-1340px)/(1920-1340))),144px)]">
-            <Preview toolbarRef={toolbarRef} />
-          </div>
-          <EditorErrorBoundary
-            label="저장·공유 메뉴"
-            title="저장·공유 메뉴를 불러오지 못했어요."
-            className="w-28 shrink-0"
-          >
-            <MenuPanel toolbarRef={toolbarRef} draftKey={draftKey} />
-          </EditorErrorBoundary>
-        </div>
-
-        <EditorErrorBoundary
-          label="우측 설정 패널"
-          title="우측 설정 패널을 불러오지 못했어요."
-          className="mr-5 w-93.75 shrink-0"
-        >
-          <RightPanel />
-        </EditorErrorBoundary>
-      </div>
+      <EditorStage toolbarRef={toolbarRef} draftKey={draftKey} />
     </EditorBgmPlayerProvider>
   );
 }

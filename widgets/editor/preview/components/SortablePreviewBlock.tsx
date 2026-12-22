@@ -5,6 +5,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { GripVertical } from 'lucide-react';
 import { useCallback } from 'react';
 
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import { cn } from '@/shared/utils/cn';
 
 import type { ReactNode } from 'react';
@@ -35,6 +36,7 @@ export function SortablePreviewBlock({
   onSelect,
   children,
 }: Props) {
+  const compact = useCompactEditor();
   const {
     setNodeRef,
     setActivatorNodeRef,
@@ -43,7 +45,7 @@ export function SortablePreviewBlock({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id });
+  } = useSortable({ id, disabled: Boolean(compact) });
   const setRefs = useCallback(
     (element: HTMLDivElement | null) => {
       setNodeRef(element);
@@ -58,7 +60,7 @@ export function SortablePreviewBlock({
       data-preview-block-id={id}
       className={cn(
         'group/preview-block relative select-none',
-        selected && 'cursor-grab',
+        selected && !compact && 'cursor-grab',
         isDragging && 'z-50 cursor-grabbing shadow-xl ring-1 ring-primary'
       )}
       style={{
@@ -66,19 +68,21 @@ export function SortablePreviewBlock({
         transition,
         ...(isDragging ? { backgroundColor, opacity: 0.9 } : {}),
       }}
-      onClick={onSelect}
+      onClick={event => {
+        if (!compact || canDragPreviewBlock(event.target)) onSelect();
+      }}
       onDragStart={event => event.preventDefault()}
       onMouseDown={event => {
-        if (!canDragPreviewBlock(event.target)) return;
+        if (compact || !canDragPreviewBlock(event.target)) return;
         listeners?.onMouseDown?.(event);
       }}
       onTouchStart={event => {
-        if (!canDragPreviewBlock(event.target)) return;
+        if (compact || !canDragPreviewBlock(event.target)) return;
         listeners?.onTouchStart?.(event);
       }}
     >
       {children}
-      {selected && (
+      {selected && !compact && (
         <button
           ref={setActivatorNodeRef}
           type="button"

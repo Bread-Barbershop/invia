@@ -55,7 +55,7 @@ function TemplateDetails({ template }: { template: InvitationTemplate }) {
   const colors = Object.values(template.colors);
 
   return (
-    <div className="grid shrink-0 grid-cols-[1.5fr_0.65fr_1fr] gap-6 border-t border-neutral-200 px-6 py-3.5">
+    <div className="hidden md:grid shrink-0 grid-cols-[1.5fr_0.65fr_1fr] gap-6 border-t border-neutral-200 px-6 py-3.5">
       <div className="min-w-0">
         <p className="mb-1.5 text-xs font-semibold text-neutral-700">
           포함 페이지
@@ -130,19 +130,19 @@ function InvitationTemplatePicker({
       className="flex min-h-0 flex-1 flex-col"
       aria-label="초대장 템플릿 선택"
     >
-      <header className="flex shrink-0 items-start justify-between px-7 pb-2 pt-6">
+      <header className="flex shrink-0 items-start justify-between px-4 sm:px-7 pb-2 pt-4 sm:pt-6">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.22em] text-neutral-400">
+          <p className="hidden sm:block text-[11px] font-semibold tracking-[0.22em] text-neutral-400">
             INVITATION COLLECTION
           </p>
-          <h2 className="mt-1 text-[22px] font-semibold tracking-tight text-neutral-900">
+          <h2 className="mt-1 text-lg sm:text-[22px] font-semibold tracking-tight text-neutral-900">
             {getCategoryName(type)} 초대장 스타일
           </h2>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 hidden sm:block text-sm text-neutral-500">
             마음에 드는 디자인을 고르고, 사진과 문구를 바꿔 보세요.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           <button
             type="button"
             aria-label="블록 추가로 돌아가기"
@@ -152,7 +152,7 @@ function InvitationTemplatePicker({
             className="flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-neutral-600 hover:bg-neutral-100 disabled:opacity-50"
           >
             <ArrowLeft size={16} />
-            블록 추가
+            <span className="hidden sm:inline">블록 추가</span>
           </button>
           <button
             type="button"
@@ -166,7 +166,7 @@ function InvitationTemplatePicker({
         </div>
       </header>
 
-      <div className="mx-7 flex shrink-0 items-center gap-6 border-b border-neutral-200">
+      <div className="mx-4 sm:mx-7 flex shrink-0 items-center gap-6 border-b border-neutral-200">
         <nav aria-label="초대장 종류" className="min-w-0 flex-1">
           <CategoryRail>
             <div className="flex gap-8">
@@ -194,7 +194,7 @@ function InvitationTemplatePicker({
 
       <div
         key={type}
-        className="grid min-h-0 flex-1 grid-cols-3 gap-4 overflow-y-auto px-7 py-4"
+        className="grid min-h-0 flex-1 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 overflow-y-auto px-4 sm:px-7 py-4"
       >
         {templates.map(template => {
           const isSelected = template.id === selectedId;
@@ -247,8 +247,8 @@ function InvitationTemplatePicker({
 
       {selectedTemplate && <TemplateDetails template={selectedTemplate} />}
 
-      <footer className="flex shrink-0 items-center justify-between border-t border-neutral-200 px-7 py-4">
-        <p className="max-w-[66%] text-sm leading-5 text-neutral-500">
+      <footer className="flex shrink-0 flex-col gap-2 sm:flex-row items-center justify-between border-t border-neutral-200 px-4 sm:px-7 py-4">
+        <p className="sm:max-w-[66%] text-sm leading-5 text-neutral-500">
           적용하면 현재 포스터와 페이지 구성이 선택한 템플릿으로 교체됩니다.
         </p>
         <UtilityButton
@@ -256,7 +256,7 @@ function InvitationTemplatePicker({
           disabled={!selectedTemplate || isApplying}
           aria-label="선택한 템플릿 적용"
           onClick={onApply}
-          className="h-11 min-w-40 rounded-full bg-black px-7 text-sm font-semibold text-white hover:bg-neutral-800 disabled:bg-neutral-300"
+          className="h-11 shrink-0 sm:min-w-40 rounded-full bg-black px-4 sm:px-7 text-sm font-semibold text-white hover:bg-neutral-800 disabled:bg-neutral-300"
         >
           {isApplying ? '적용 중…' : '이 템플릿으로 시작하기'}
         </UtilityButton>
