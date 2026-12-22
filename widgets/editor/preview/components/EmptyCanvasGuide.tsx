@@ -1,9 +1,16 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { SHOWCASE_PHOTOS } from '@/shared/data/showcaseImages';
+import { templateImageUrl } from '@/shared/utils/media/templateMedia';
+
 import styles from '../../mobile/mobileEditor.module.css';
 
-const images = ['garden-bouquet', 'garden-table', 'garden-walk'];
+const images = [
+  SHOWCASE_PHOTOS.gardenBouquet,
+  templateImageUrl('19a599e05cf8d34ade5f4bb5.webp'),
+  SHOWCASE_PHOTOS.gardenWalk,
+];
 
 export default function EmptyCanvasGuide({
   onChoosePoster,
@@ -23,7 +30,7 @@ export default function EmptyCanvasGuide({
               width={120}
               height={156}
               unoptimized
-              src={'/images/showcase/' + name + '.webp'}
+              src={name}
             />
           ))}
         </div>

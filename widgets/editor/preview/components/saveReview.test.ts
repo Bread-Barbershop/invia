@@ -1,5 +1,6 @@
 import { Canvas, Textbox } from 'fabric';
 
+import cyanotype from '@/public/templates/json/exhibition_06.v1.json';
 import splitDate from '@/public/templates/json/wedding_05.v1.json';
 
 import { applyCoverChanges, collectSaveReview } from './saveReview';
@@ -44,6 +45,22 @@ it.each([
   expect(result.changes).toEqual([expect.objectContaining({ before, after })]);
   expect(result.manual).toEqual([]);
   expect(result.notices).toEqual([]);
+});
+
+it('잔상 표지는 장소만 본문과 맞추고 작가명과 전시 기간, 관람 시간은 직접 확인한다', () => {
+  const result = collectSaveReview(
+    { getObjects: () => cyanotype.objects },
+    [calendar, { ...place, props: { placeName: '성수 전시실' } }],
+    share
+  );
+  expect(result.changes).toEqual([
+    expect.objectContaining({ field: 'place', after: '성수 전시실' }),
+  ]);
+  expect(result.manual).toEqual([
+    '서윤재 개인전',
+    '2027. 05. 07 — 05. 16',
+    '12:00 – 19:00',
+  ]);
 });
 
 it('일자가 별도 레이어인 원본은 월 및 요일과 일자를 모두 제안한다', () => {

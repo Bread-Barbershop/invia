@@ -207,7 +207,7 @@ describe('템플릿 사진을 남겨 편집한 갤러리 저장', () => {
 
   it('샘플 URL과 새 파일이 섞인 상태에서 파일만 업로드하고 본문 URL을 유지한다', async () => {
     const file = new File(['photo'], 'my-photo.png', { type: 'image/png' });
-    const sample = '/images/showcase/birthday-evening.webp';
+    const sample = 'https://cdn.invia.co.kr/images/66522777f3298964572d8483.webp';
     const id = await setGallery([file, sample]);
     const { result } = renderHook(() => useInvitationUpload());
     await act(async () => {

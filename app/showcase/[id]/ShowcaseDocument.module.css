@@ -1,4 +1,24 @@
+.preview {
+  --controls-top: max(10px, calc(env(safe-area-inset-top, 0px) - 6px));
+  --controls-height: calc(var(--controls-top) + 44px + 10px);
+}
+
+.controls {
+  position: sticky;
+  z-index: 50;
+  top: 0;
+  display: flex;
+  align-items: center;
+  min-height: var(--controls-height);
+  padding: var(--controls-top)
+    max(10px, calc(env(safe-area-inset-right, 0px) - 6px)) 10px
+    max(10px, calc(env(safe-area-inset-left, 0px) - 6px));
+  background-color: inherit;
+}
+
 .standalone {
+  --dock-height: calc(71px + env(safe-area-inset-bottom, 0px));
+
   padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
 }
 
@@ -34,8 +54,10 @@
 
 @media not all and (min-width: 800px) {
   :global(html:not([data-showcase-desktop-preview])) .poster {
-    height: 100vh;
-    height: 100dvh;
+    /* 작은 화면에서도 표지 하단 날짜가 제작 버튼 뒤로 넘어가지 않게 한다. */
+    min-height: min(130vw, 480px);
+    height: calc(100vh - var(--controls-height) - var(--dock-height, 0px));
+    height: calc(100dvh - var(--controls-height) - var(--dock-height, 0px));
   }
 
   :global(html:not([data-showcase-desktop-preview])) .poster img {

@@ -1,6 +1,6 @@
 # 초대장을 받아 펼쳐 보는 화면
 
-> 2026-11 이후 본문 사진은 Drive 호스팅으로 이전했습니다(`docs/showcase-photos.md`).
+> 공개 템플릿 사진은 Cloudflare R2에서 관리합니다(`docs/showcase-photos.md`).
 > 아래 생성 이미지는 포스터 표지 등에 계속 쓰이는 에셋의 제작 기록입니다.
 
 기존 23종의 카드 표지와 게스트 블록을 유지하면서, 초대장의 도착부터 읽고 접어 두는 흐름까지 구성했습니다.
@@ -38,4 +38,4 @@
 
 - `paper-grain.webp`, `party-bunting.webp`, `first-cake.webp`: `public/templates/json/firstBirthday_01.v1.json`에 포함된 기존 이미지에서 추출했습니다.
 - `conference-speaker.webp`, `conference-hall.webp`: `public/samples/seminar_01/images/`의 기존 연사 사진과 행사장 사진을 WebP로 최적화했습니다.
-- 이 에셋들의 서비스 경로는 모두 `public/images/showcase/`입니다.
+- 초기 로컬 경로는 `public/images/showcase/`였습니다.

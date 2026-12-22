@@ -110,7 +110,7 @@ export function Navigation({ lat, lng, name, apps = NAVIGATION_APPS }: Props) {
 
   return (
     <div className="@container w-full min-w-0 space-y-1">
-      <p className="font-bold text-center text-text-tertiary">길 안내</p>
+      <p className="font-bold text-center text-text-tertiary [[data-invitation-dark]_&]:text-white/85">길 안내</p>
       {/* 큰 글씨로 세 앱이 한 줄에 안 들어가면 마지막 버튼을 다음 줄에 배치한다. */}
       <div
         className={cn(

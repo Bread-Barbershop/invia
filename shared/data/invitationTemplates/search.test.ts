@@ -2,6 +2,62 @@ import { INVITATION_TEMPLATES, getInvitationTemplates } from './catalog';
 import { filterInvitationTemplates } from './search';
 
 describe('표지·템플릿 검색', () => {
+  it('파티 에디션에서 돌잔치, 생일, 브라이덜샤워를 두 편씩 찾는다', () => {
+    const results = filterInvitationTemplates(
+      INVITATION_TEMPLATES,
+      '파티 에디션'
+    );
+    expect(results.map(item => item.id)).toEqual([
+      'showcase-89',
+      'showcase-90',
+      'showcase-91',
+      'showcase-92',
+      'showcase-93',
+      'showcase-94',
+    ]);
+  });
+
+  it('세로선으로 실제 구분선 블록을 쓴 초대장을 분류별로 찾는다', () => {
+    const results = filterInvitationTemplates(INVITATION_TEMPLATES, '세로선');
+    expect(results.map(item => item.id)).toEqual(
+      expect.arrayContaining(['showcase-32', 'showcase-77', 'showcase-89'])
+    );
+    const weddings = filterInvitationTemplates(
+      INVITATION_TEMPLATES,
+      '청첩장 세로선'
+    );
+    expect(weddings.map(item => item.id).sort()).toEqual([
+      'showcase-81',
+      'showcase-85',
+      'showcase-86',
+      'showcase-87',
+      'showcase-88',
+    ]);
+  });
+
+  it('필름앨범으로 스냅 사진을 담은 네 장을 찾는다', () => {
+    const results = filterInvitationTemplates(INVITATION_TEMPLATES, '필름앨범');
+    expect(results.map(item => item.id).sort()).toEqual([
+      'showcase-77',
+      'showcase-78',
+      'showcase-86',
+      'showcase-88',
+    ]);
+  });
+
+  it('프린트 컬렉션의 네 가지 초대장을 한 번에 찾는다', () => {
+    const results = filterInvitationTemplates(
+      INVITATION_TEMPLATES,
+      '프린트 컬렉션'
+    );
+    expect(results.map(item => item.id)).toEqual([
+      'showcase-81',
+      'showcase-82',
+      'showcase-83',
+      'showcase-84',
+    ]);
+  });
+
   it('검색어가 비어 있으면 카탈로그 전체를 그대로 돌려준다', () => {
     expect(filterInvitationTemplates(INVITATION_TEMPLATES, '')).toBe(
       INVITATION_TEMPLATES

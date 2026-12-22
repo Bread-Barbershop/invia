@@ -21,7 +21,12 @@ export const INVITATION_TEMPLATES: InvitationTemplate[] =
         ...(design.tags ?? []),
         '사진·문구 편집 가능',
       ],
-      searchKeywords: design.venue ? [design.venue] : [],
+      searchKeywords: [
+        ...(design.venue ? [design.venue] : []),
+        ...(design.sections.some(section => section.component === 'divider')
+          ? ['세로선', '세로 구분선']
+          : []),
+      ],
       colors: {
         background: design.palette[0],
         accent: design.palette[1],
@@ -31,7 +36,9 @@ export const INVITATION_TEMPLATES: InvitationTemplate[] =
       posterImage: original.thumbnailUrl,
       posterJsonUrl: original.jsonUrl,
       fontFamilies: original.fontFamilies,
-      blockTypes: design.sections.map(section => section.component),
+      blockTypes: design.sections
+        .map(section => section.component)
+        .filter(component => component !== 'divider'),
     };
   });
 

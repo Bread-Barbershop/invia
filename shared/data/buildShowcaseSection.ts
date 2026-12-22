@@ -19,7 +19,10 @@ function richText(...paragraphs: string[]) {
     type: 'doc',
     content: paragraphs.map(text => ({
       type: 'paragraph',
-      content: [{ type: 'text', text }],
+      content: text.split('\n').flatMap<JSONContent>((line, index) => [
+        ...(index ? [{ type: 'hardBreak' }] : []),
+        ...(line ? [{ type: 'text', text: line }] : []),
+      ]),
     })),
   };
   return { messageJson, messageHtml: tiptapJsonToHtmlUniversal(messageJson) };
@@ -69,6 +72,7 @@ export function buildShowcaseSection(
     case 'greeting':
       return block('greeting', {
         title: section.title ?? design.heading,
+        checkedSubTitle: section.subTitle !== '',
         subTitle: section.subTitle ?? design.eyebrow,
         ...(section.paragraphLayout === 'letter' && {
           paragraphLayout: section.paragraphLayout,
@@ -166,7 +170,11 @@ export function buildShowcaseSection(
         bride: section.bride ?? DEFAULT_SHOWCASE_COUPLE.bride,
         showTitle: true,
         showContent: true,
-        showProfileImage: false,
+        showProfileImage: !!section.portraits,
+        ...(section.portraits && {
+          groomImage: { id: `${id}-groom`, image: [section.portraits.groom] },
+          brideImage: { id: `${id}-bride`, image: [section.portraits.bride] },
+        }),
         ...richText(section.story),
       });
     case 'picture': {
@@ -175,6 +183,7 @@ export function buildShowcaseSection(
         title: section.title,
         isTitle: true,
         image: [section.image],
+        ...(section.imageRatio && { imageRatio: section.imageRatio }),
         isContents: !!caption,
         contentsJson: caption ? caption.messageJson : null,
         contentsHtml: caption ? caption.messageHtml : null,
@@ -187,23 +196,24 @@ export function buildShowcaseSection(
         isSubTitle: !!section.subTitle,
         template: section.template,
         ratio: section.ratio,
+        showAllPhotos: section.showAllPhotos ?? false,
         images: [...section.images],
         isPopupViewer: true,
         isAutoPlay: false,
       });
-    case 'interview':
+    case 'interview': {
+      const questions = 'questions' in section ? section.questions : [section];
       return block('interview', {
         title: section.title,
         checkedSubTitle: false,
-        questions: [
-          {
-            id: `${id}-question`,
-            question: section.question,
-            answer: richText(section.answer),
-            image: [section.image],
-          },
-        ],
+        questions: questions.map(({ question, answer, image }, i) => ({
+          id: i === 0 ? `${id}-question` : `${id}-question-${i}`,
+          question,
+          answer: richText(answer),
+          image: [image],
+        })),
       });
+    }
     case 'timeline':
       return block('timeline', {
         title: section.title,
@@ -268,6 +278,7 @@ export function buildShowcaseSection(
         ],
       });
     }
+    case 'divider':
     case 'transportation':
     case 'afterParty': {
       const { component, ...props } = section;

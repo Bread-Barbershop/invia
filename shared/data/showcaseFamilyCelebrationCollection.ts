@@ -22,8 +22,8 @@ export const familyCelebrationCollection: ShowcaseInvitation[] = [
     eyebrow: '가족이 보내는 편지',
     heading: '어머니께 드리는 꽃편지',
     message: [
-      '어머니의 생신을 맞아 자녀와 손주들이 모입니다.',
-      '따뜻한 밥 한 끼와 반가운 이야기로 생신상을 함께 채워 주세요.',
+      '어머니는 생신날이면 꼭 저희가 좋아하는 반찬부터 물으세요.',
+      '올해는 저희가 먼저 물어봤습니다. 어머니가 고르신 음식으로 한 상 차리고 아이들이 쓴 편지도 읽어 드리려고 해요.',
     ],
     date: '2027-05-08',
     time: '12:00',
@@ -47,6 +47,7 @@ export const familyCelebrationCollection: ShowcaseInvitation[] = [
         ratio: '4:3',
         images: [SHOWCASE_PHOTOS.flowerLetter, SHOWCASE_PHOTOS.flowerAlbum],
       },
+      { component: 'divider', height: 56, color: '#773845' },
       {
         component: 'calendar',
         title: '함께하는 날',

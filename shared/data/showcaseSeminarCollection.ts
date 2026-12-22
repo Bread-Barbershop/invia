@@ -1,3 +1,5 @@
+import { templateImageUrl } from '../utils/media/templateMedia';
+
 import { SHOWCASE_PHOTOS } from './showcaseImages';
 
 import type { ShowcaseInvitation } from './showcaseInvitations';
@@ -228,7 +230,7 @@ export const seminarCollection: ShowcaseInvitation[] = [
         component: 'picture',
         title: '답사 노트의 첫 장',
         caption: '계단의 폭과 난간의 그림자를 바탕으로 사람의 동선을 읽습니다.',
-        image: '/images/showcase/city.webp',
+        image: templateImageUrl('8f1c20a62f364f167a0af5ad.webp'),
       },
       {
         component: 'greeting',
@@ -340,7 +342,7 @@ export const seminarCollection: ShowcaseInvitation[] = [
         component: 'picture',
         title: '세 잔을 놓는 테이블',
         caption: '각 자리에는 커핑 스푼과 기록 카드, 입을 헹굴 물이 놓입니다.',
-        image: '/images/showcase/coffee.webp',
+        image: templateImageUrl('7e48327fca1a077c344fa0f8.webp'),
       },
       {
         component: 'notice',
@@ -530,9 +532,9 @@ export const seminarCollection: ShowcaseInvitation[] = [
               '식당 앞에 두 대까지 가능합니다. 자리가 없으면 성미산로 공영주차장(도보 4분, 유료)을 이용하시면 됩니다.',
           },
           {
-            question: '아이와 함께 가도 되나요?',
+            question: '유모차가 테이블 옆에 들어갈까요?',
             answer:
-              '괜찮습니다. 다만 식당이 작아서 유모차는 입구 한쪽에 세워 두어야 해요. 아이 먹을 것은 따로 챙겨 오시면 좋습니다.',
+              '테이블 사이가 좁아 유모차는 입구에 세워 주세요. 아이가 먹을 음식은 따로 챙겨 오시면 좋아요.',
           },
         ],
       },
@@ -712,7 +714,7 @@ export const seminarCollection: ShowcaseInvitation[] = [
               '그렇습니다. 혼자 오시는 분이 절반쯤 됩니다. 옆자리와 가볍게 인사하고 각자 쓰시면 됩니다.',
           },
           {
-            question: '아이와 함께 가도 되나요?',
+            question: '아이랑 같이 편지를 써도 될까요?',
             answer:
               '작업실이 좁아 열 명이면 가득 찹니다. 아쉽지만 이번 모임은 어른만 모시려 합니다. 다음 달 낮 모임에는 아이 자리를 따로 만들 예정입니다.',
           },

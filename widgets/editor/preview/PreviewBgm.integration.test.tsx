@@ -58,6 +58,7 @@ describe('편집기 전역 배경음악 미리보기', () => {
       audio.dispatchEvent(new Event('play'));
     });
     expect(audio.getAttribute('src')).toBe(track.src);
+    expect(audio.preload).toBe('none');
     expect(audio.loop).toBe(true);
     expect(audio.volume).toBe(0.5);
     expect(

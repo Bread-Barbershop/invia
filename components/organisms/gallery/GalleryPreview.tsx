@@ -65,6 +65,7 @@ function GalleryPreview({
               blockInfo.props.isPopupViewer ? handleImageClick : undefined
             }
             isAutoPlay={Boolean(blockInfo.props.isAutoPlay)}
+            showAllPhotos={blockInfo.props.showAllPhotos}
           />
         </div>
       )}

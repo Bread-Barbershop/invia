@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect } from 'react';
 
+import GuestBgm from '@/app/guest/[id]/components/GuestBgm';
 import GuestRenderer from '@/app/guest/[id]/components/GuestRenderer';
 import { GuestSurfaceProvider } from '@/components/organisms/wrapper/GuestSurfaceContext';
 import {
@@ -14,6 +15,7 @@ import { SHOWCASE_ACTION_CLASS_NAME } from '@/features/showcase/components/showc
 import { useShowcaseAmbientOverride } from '@/features/showcase/components/showcaseAmbientPreview';
 import type { buildShowcaseInvitation } from '@/shared/data/buildShowcaseInvitation';
 import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog';
+import { buildShowcaseBgmData } from '@/shared/data/showcaseBgm';
 import type { ShowcaseInvitation } from '@/shared/data/showcaseInvitations';
 import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
 
@@ -73,10 +75,17 @@ export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
   return (
     <article
       aria-label={`${design.name} 초대장`}
-      className={embedded ? undefined : styles.standalone}
+      className={
+        embedded ? styles.preview : `${styles.preview} ${styles.standalone}`
+      }
       style={{ backgroundColor: template.colors.background }}
     >
-      <div className="sticky top-0 z-50 h-0">
+      <div className={styles.controls} style={{ color: template.colors.text }}>
+        <GuestBgm
+          key={design.id}
+          mode="showcase"
+          bgm={buildShowcaseBgmData(design.id)}
+        />
         <ReadingModeToolbar>
           <ReadingModeToggle large={largeText} onToggle={toggleReadingMode} />
         </ReadingModeToolbar>

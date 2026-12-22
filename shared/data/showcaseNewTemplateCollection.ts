@@ -69,7 +69,7 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
         component: 'countdown',
         title: '예식까지',
         onDayMessage: '오늘입니다. 마당에서 기다리고 있을게요.',
-        afterMessage: '함께해 주셔서 고마웠습니다. 사진은 곧 보내 드릴게요.',
+        afterMessage: '책방 주인분이 찍어 주신 사진이 도착하면 같이 봐요.',
       },
       {
         component: 'gallery',
@@ -146,7 +146,7 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
         title: '복장',
         colors: ['#F7F3EA', '#6F7F5E', '#B08968'],
         guidelines: [
-          '정해진 색은 없습니다. 편한 옷으로 오세요.',
+          '마당에 오래 앉아 계실 수 있게 편한 옷을 입고 오세요.',
           '마당이 비탈이라 굽이 낮은 신발을 권합니다.',
           '해가 지면 쌀쌀합니다. 얇은 겉옷을 하나 챙겨 주세요.',
         ],
@@ -190,7 +190,7 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
         component: 'account',
         title: '마음 전하실 곳',
         message:
-          '축의금은 사양하려 했는데, 마음을 전하고 싶어 하시는 분들이 계셔서 계좌만 조용히 적어 둡니다. 오셔서 함께해 주시는 것만으로 충분합니다.',
+          '책방 마당에는 따로 접수대를 두지 않습니다. 계좌를 물어보신 분들은 아래에서 확인하실 수 있어요.',
         groups: [
           {
             name: '신랑 측',
@@ -207,19 +207,19 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
         title: '자주 묻는 질문',
         items: [
           {
-            question: '아이와 함께 가도 되나요?',
+            question: '아이가 책방에서 뭘 하며 기다리면 좋을까요?',
             answer:
-              '물론입니다. 마당 한쪽에 돗자리와 낮은 의자를 두고, 아이가 먹을 수 있는 과일과 주스를 준비하겠습니다. 책장 아래 작은 그림책도 몇 권 꺼내 두겠습니다.',
+              '마당 돗자리 옆 낮은 책장에 그림책 몇 권을 골라 둘게요. 간식으로 과일과 주스도 준비해요.',
           },
           {
-            question: '주차는 어떻게 하나요?',
+            question: '책방 앞에 차를 세울 수 있나요?',
             answer:
-              '골목 안에는 세울 수 없습니다. 서교공영주차장에 세우시고 다섯 분쯤 걸어오시면 됩니다. 예식 시간 세 시간은 저희가 확인해 드리니, 나가실 때 말씀해 주세요.',
+              '골목 안에는 주차할 수 없어요. 서교공영주차장에서 걸어서 5분입니다. 주차 확인은 3시간까지 해 드리니 돌아가실 때 말씀해 주세요.',
           },
           {
-            question: '늦게 도착하면 어떻게 하나요?',
+            question: '저녁에만 들러도 괜찮을까요?',
             answer:
-              '예식은 서른 분이면 끝나고, 그 뒤로는 마당에서 저녁을 먹습니다. 늦으셔도 자리는 그대로 두고 따뜻한 것만 새로 데워 드릴게요.',
+              '예식은 30분 정도 걸려요. 식이 끝나면 다 같이 마당으로 나오니 도착하시는 대로 식탁에 합류해 주세요.',
           },
         ],
       },
@@ -259,7 +259,7 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
     message: [
       '한 해 동안 그린 그림 중에서 백 장을 골라 엽서로 찍었습니다. 큰 전시가 아니라, 작업실 문을 열고 손님을 맞는 작은 마켓입니다.',
       '엽서는 한 장에 삼천 원, 다섯 장을 고르면 만 이천 원입니다. 포장은 신문지와 실로만 합니다.',
-      '따뜻한 차를 끓여 두겠습니다. 오래 머무셔도 괜찮습니다.',
+      '차를 마시며 엽서를 천천히 고르세요. 받는 사람 얼굴이 떠오를 때까지요.',
       '셈 · 모래 · 유월',
     ],
     sections: [
@@ -378,9 +378,9 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
               '카드 단말기는 없습니다. 현금이나 계좌이체로 받습니다. 계좌이체를 원하시면 계산할 때 말씀해 주세요. 현금이 없으시면 가까운 편의점에서 찾아오셔도 됩니다.',
           },
           {
-            question: '아이와 함께 가도 되나요?',
+            question: '아이도 엽서를 골라 볼 수 있을까요?',
             answer:
-              '괜찮습니다. 다만 작업실에 날카로운 판화 도구와 잉크가 있어요. 아이 손이 닿지 않는 자리에 엽서를 낮게 걸어 두었으니, 그 앞에서 함께 보시면 좋겠습니다.',
+              '엽서 몇 장은 아이 눈높이에 맞춰 낮게 걸었어요. 판화 도구와 잉크가 놓인 작업대에는 가까이 가지 않도록 곁에서 봐 주세요.',
           },
           {
             question: '엽서가 다 떨어지면 어떻게 하나요?',
@@ -438,7 +438,7 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
         component: 'countdown',
         title: '전 부치기까지',
         onDayMessage: '오늘입니다. 팬부터 달궈 두었습니다.',
-        afterMessage: '와 주셔서 고맙습니다. 남은 전은 싸 드렸어요.',
+        afterMessage: '싸 드린 전은 내일 아침에 팬에 살짝 데워 드세요.',
       },
       {
         component: 'calendar',
@@ -521,7 +521,7 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
       {
         component: 'checklist',
         title: '빈손으로 오세요',
-        description: '와 주시는 것만으로 충분합니다. 다만 몇 가지만 미리 알려 주세요.',
+        description: '전 부칠 재료도 앞치마도 다 있어요. 옷에 기름이 튈 수 있으니 편하게 입고 오세요.',
         items: [
           { label: '양말', note: '마루에 앉으니 따뜻한 양말을 신고 오시면 좋아요.' },
           {
@@ -530,7 +530,7 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
           },
           {
             label: '주차',
-            note: '골목 안은 주차가 어려워요. 연희공원 공영주차장에서 걸어 6분입니다.',
+            note: '집 앞 골목이 좁아요. 연희공원 공영주차장에서 집까지는 걸어서 6분이에요.',
           },
           {
             label: '반려동물',
@@ -587,9 +587,9 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
         title: '자주 묻는 질문',
         items: [
           {
-            question: '몇 시까지 있어도 되나요?',
+            question: '막차를 놓치면 자고 가도 돼요?',
             answer:
-              '막차 시간만 지키시면 됩니다. 열두 시가 넘으면 조용히 정리하지만, 재우고 가셔도 괜찮아요. 이불은 두 채 준비해 두었습니다.',
+              '이불 두 채를 꺼내 뒀어요. 자고 갈 분은 미리 얘기해 주세요. 자정쯤엔 전 부치던 자리도 정리할게요.',
           },
           {
             question: '음식 알레르기가 있어요.',
@@ -597,9 +597,9 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
               '미리 알려 주세요. 해물파전은 해물을 빼고 따로 부쳐 드릴 수 있습니다. 밀가루가 어려우시면 메밀 반죽으로 한 판 준비하겠습니다.',
           },
           {
-            question: '아이와 함께 가도 되나요?',
+            question: '유아용 의자가 있을까요?',
             answer:
-              '괜찮습니다. 다만 마루에 뜨거운 팬이 오가지 않도록 아이는 안방 쪽에 앉히려 합니다. 유아용 의자와 그림책도 있어요.',
+              '뜨거운 팬이 오가는 마루에서 조금 떨어진 안방에 유아용 의자를 두려고 해요. 옆에 그림책도 몇 권 놔둘게요.',
           },
         ],
       },
@@ -639,7 +639,7 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
     message: [
       '3월에 결혼하는 지유가 요즘 자주 하는 말이 "조용히 한잔하고 싶다"였습니다. 그래서 결혼식 이야기는 잠시 접어 두고, 지유가 좋아하는 성수의 작은 바를 하룻밤 빌렸습니다.',
       '촛불 켜고 작은 케이크 세 개 놓고, 잔은 다섯 개만 올립니다. 각자 지유에게 하고 싶은 말을 한 장 적어 오시면, 그걸 모아 봉투 하나에 담아 드릴게요.',
-      '선물은 정말 필요 없습니다. 신부는 실버나 아이보리 한 조각만 걸치고 오면 되고, 우리는 옆에서 사진이나 찍고 있겠습니다.',
+      '지유한테는 은색 귀걸이를 하고 오라고 했어요. 저희가 카메라는 챙겨 갈게요.',
       '수아 · 민지 올림',
     ],
     sections: [
@@ -744,7 +744,7 @@ export const newTemplateCollection: ShowcaseInvitation[] = [
         title: '실버와 아이보리',
         colors: ['#F2EDE6', '#C9C4C9', '#3E2C35'],
         guidelines: [
-          '신부가 실버나 아이보리 한 조각을 걸치고 오기로 했습니다. 같은 계열로 맞춰 오시면 사진이 훨씬 예쁘게 나와요.',
+          '아이보리 니트나 은빛 핀처럼 옷장에 있는 걸로 하나만 맞춰 주세요.',
           '바가 좁고 조명이 낮습니다. 굽이 높은 신발보다 편한 구두나 부츠를 권합니다.',
           '사진은 필름 카메라로 찍습니다. 번쩍이는 액세서리보다 매트한 소재가 잘 나옵니다.',
         ],

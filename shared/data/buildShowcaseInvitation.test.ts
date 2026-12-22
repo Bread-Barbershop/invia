@@ -1,10 +1,9 @@
-import { existsSync } from 'node:fs';
-import path from 'node:path';
-
 import { showcaseItems } from '@/app/(home)/components/showcaseItems';
 import { normalizeGuestBlock } from '@/app/guest/[id]/validation/normalizeGuestBlock';
+import { isTemplateImageUrl } from '@/shared/utils/media/templateMedia';
 import { parseStrictDate } from '@/shared/utils/dateValidation';
 
+import { SHOWCASE_PHOTOS } from './showcaseImages';
 import { buildShowcaseInvitation as buildScheduledShowcaseInvitation } from './buildShowcaseInvitation';
 import {
   getShowcaseInvitation,
@@ -95,7 +94,7 @@ describe('첫 화면 초대장 샘플', () => {
       },
     ]);
     expect(notice?.props.noticeList?.[0]?.image).toEqual([
-      '/images/showcase/kindergarten-garland.webp',
+      SHOWCASE_PHOTOS.kindergartenGarland,
     ]);
     expect(notice?.props.noticeList?.[0]?.content.messageHtml).toContain(
       '<strong>좌석</strong>'
@@ -261,13 +260,10 @@ describe('첫 화면 초대장 샘플', () => {
   });
 
   it.each(SHOWCASE_INVITATIONS)(
-    '$name의 본문 사진은 로컬 파일이거나 공개 Drive 주소다',
+    '$name의 본문 사진은 공개 R2 이미지 주소다',
     design => {
       const { blocks } = buildShowcaseInvitation(design);
       // 사진 블록뿐 아니라 인터뷰·연사·후원사 등 중첩된 이미지 필드도 확인한다.
-      // 저장소 용량을 늘리지 않도록 본문 사진은 Drive에 두고 링크로 불러온다.
-      const isHostedPhoto = (image: string) =>
-        /^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+$/.test(image);
       function checkImages(value: unknown): void {
         if (!value || typeof value !== 'object') return;
         for (const [key, child] of Object.entries(value)) {
@@ -275,11 +271,7 @@ describe('첫 화면 초대장 샘플', () => {
             expect(Array.isArray(child)).toBe(true);
             for (const image of child as string[]) {
               expect(typeof image).toBe('string');
-              if (isHostedPhoto(image)) continue;
-              expect(image).toMatch(/^\/(images|samples|templates)\//);
-              expect(
-                existsSync(path.join(process.cwd(), 'public', image))
-              ).toBe(true);
+              expect(isTemplateImageUrl(image)).toBe(true);
             }
           } else {
             checkImages(child);

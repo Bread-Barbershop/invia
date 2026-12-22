@@ -1,3 +1,5 @@
+import { templateImageUrl } from '../utils/media/templateMedia';
+
 import { SHOWCASE_PHOTOS } from './showcaseImages';
 
 import type { ShowcaseInvitation } from './showcaseInvitations';
@@ -58,6 +60,7 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
         caption:
           '새 옷을 고르던 날보다 오늘 표정이 더 좋아 보여서, 셔터를 누르고 한참 웃었어요.',
       },
+      { component: 'divider', height: 70, color: '#A2764F' },
       {
         component: 'timeline',
         title: '아침이 흐르는 순서',
@@ -90,7 +93,7 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'dressCode',
-        title: '정원에 어울리는 차림',
+        title: '잔디밭에 앉을 때',
         colors: ['#F3EDE2', '#B9C6B0', '#A2764F'],
         guidelines: [
           '햇살이 오래 머무는 자리예요. 모자나 얇은 스카프가 있으면 좋아요.',
@@ -105,6 +108,7 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
           '식탁보를 고르던 날이요. 두 사람이 좋아하는 색이 이렇게 다르다는 걸 알게 됐는데, 그게 이상하게 웃겼어요.',
         image: SHOWCASE_PHOTOS.b1GardenBench,
       },
+      { component: 'divider', height: 48, color: '#A2764F' },
       {
         component: 'place',
         title: '샴페인 테라스로 오시는 길',
@@ -128,9 +132,9 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
               '마음만으로 충분해요. 다만 은서가 좋아하는 책이 있다면 한 권씩 모아 선반을 채워 주고 싶습니다.',
           },
           {
-            question: '아이와 함께 가도 괜찮을까요?',
+            question: '유모차를 가져가도 될까요?',
             answer:
-              '물론이에요. 테라스 옆 잔디에 돗자리를 펴 둘게요. 유모차를 둘 자리도 있습니다.',
+              '테라스 옆에 세워 두시면 돼요. 바로 앞 잔디에는 아이와 함께 앉을 수 있게 돗자리를 펼쳐 둘게요.',
           },
         ],
       },
@@ -191,6 +195,7 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
         image: SHOWCASE_PHOTOS.b2HotelBride,
         caption: '리본핀 하나만 달았는데도 오늘은 유난히 예뻐서, 다들 한참을 바라봤어요.',
       },
+      { component: 'divider', height: 48, color: '#7C5F8F' },
       {
         component: 'calendar',
         title: '우리의 밤',
@@ -303,6 +308,7 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
         component: 'greeting',
         paragraphLayout: 'letter',
       },
+      { component: 'divider', height: 62, color: '#B98C88' },
       {
         component: 'picture',
         title: '리본과 편지',
@@ -345,6 +351,7 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
           '리본은 저희가 준비해요. 머리에 하나씩 달고 사진을 남겨요.',
         ],
       },
+      { component: 'divider', height: 52, color: '#B98C88' },
       {
         component: 'mealMenu',
         title: '애프터눈 티 세트',
@@ -375,9 +382,9 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
               '써 오시면 더 좋지만, 현장에서 카드에 짧게 적어도 괜찮아요. 펜은 준비해 두었습니다.',
           },
           {
-            question: '늦게 도착하면 어떻게 하나요?',
+            question: '차는 몇 시까지 마셔요?',
             answer:
-              '티타임은 네 시까지 이어져요. 늦으시면 메시지를 하나 남겨 주세요. 자리는 그대로 두겠습니다.',
+              '네 시까지예요. 늦게 오시는 분은 메시지 주세요. 도착하실 때 맞춰 찻물을 새로 올릴게요.',
           },
         ],
       },
@@ -509,11 +516,12 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
         template: 'galleryType1',
         ratio: '3:4',
         images: [
-          'https://lh3.googleusercontent.com/d/1uSp4716ghS0jvR8ukLYUMmP_rmkCKpgx',
-          'https://lh3.googleusercontent.com/d/1K7fxnrR6jsKCChXhMWu6m3Giz5mpDSWT',
-          'https://lh3.googleusercontent.com/d/1hai-RloYAIAjMcmEnUNFr5bozXsWPt1P',
+          templateImageUrl('73f2327a21b202bdf095552f.jpg'),
+          templateImageUrl('cf3565f8adb601959a1f526a.jpg'),
+          templateImageUrl('31f50b4f9c01efcf8d2d27f7.jpg'),
         ],
       },
+      { component: 'divider', height: 50, color: '#FA7564' },
       {
         component: 'place',
         title: '오시는 길',
@@ -551,11 +559,12 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
   {
     name: '자정까지, 샴페인',
     description:
-      '한남동 스위트룸에서 여는 검은 드레스와 샴페인의 밤. 결혼을 앞둔 서연을 위한 열두 자리.',
-    tags: ['브라이덜 샤워', '나이트 파티', '샴페인', '친구 모임'],
-    palette: ['#1A0F13', '#C9A227', '#F6EDE2'],
-    eyebrow: 'A CHAMPAGNE NIGHT',
-    heading: '자정까지, 샴페인',
+      '한남동에서 친구 열둘이 모여 서연이의 대학 시절 사진을 꺼내 보는 밤.',
+    tags: ['브라이덜 샤워', '나이트 파티', '샴페인', '친구 모임', '필름앨범'],
+    palette: ['#1C0E12', '#E9BB73', '#F9EADB'],
+    automaticBodyColor: true,
+    eyebrow: 'SEOYEON’S BRIDAL SHOWER',
+    heading: '서연이한테 들키기 전에',
     date: '2027-03-13',
     time: '19:30',
     venue: '한남동 아틀리에 스위트 · 12층',
@@ -563,224 +572,146 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
     venueLat: 37.5345,
     venueLng: 127.0012,
     font: '고운 바탕',
-    bodyFont: '나눔 스퀘어 네오',
+    bodyFont: '고운 바탕',
+    bodyFontSize: '16px',
     sectionStyle: 'plain',
     id: 'showcase-77',
     poster: {
       filename: 'bridalShower_06',
-      fontFamilies: [
-        'Cormorant Garamond',
-        '고운 바탕',
-      ],
+      fontFamilies: ['Italianno', 'DM Sans', '고운 바탕'],
     },
-    bgmId: 'slow-burn-tonight',
+    bgmId: 'window-seat',
     type: 'bridalShower',
     message: [
-      '{{eventDate:weekday}} 저녁 일곱 시 반, 한남동 호텔 열두 층 스위트룸을 하루 빌렸습니다. 5월에 결혼하는 서연을 위해 친구 열둘이 모이는 자리예요.',
-      '드레스 코드는 검정과 골드입니다. 짧은 드레스도 검정 니트도 좋으니, 한 가지만 반짝여 주세요. 신발은 편한 것으로 오셔도 됩니다.',
-      '샴페인은 첫 잔부터 마지막 잔까지 계속 채워 둡니다. 술이 약하시면 무알코올로 따로 준비해 두었어요. 늦게 오셔도 자리는 남겨 두었습니다.',
-      '열두 시에 케이크를 자르고, 그 전에 서연에게 한 줄씩 말해 주세요. 편지는 쓰지 않으셔도 됩니다. 그 자리에서 말로 해 주세요.',
+      '지난주에 서연이가 물어봤어.\n“우리 열둘이 다 나온 사진이 있긴 한가?”',
+      '졸업식 사진엔 내가 없고,\n부산 갔을 땐 지혜가 찍어 줬더라.',
+      '그래서 방 하나 빌리고 삼각대도 챙겼어.\n서연이 결혼 전에 드디어 한 장 찍자.',
     ],
     sections: [
-      {
-        component: 'greeting',
-        paragraphLayout: 'letter',
-      },
+      { component: 'greeting', subTitle: '', paragraphLayout: 'letter' },
+      { component: 'divider', height: 70, color: '#B58A55' },
       {
         component: 'picture',
-        title: '열두 층, 문을 열면',
-        image: SHOWCASE_PHOTOS.champagneVanity,
-        caption:
-          '화장대 불은 켜 두었습니다. 드레스 고칠 곳이 있으면 이 방에서 하세요.',
+        title: '오늘의 열세 번째 멤버',
+        image: SHOWCASE_PHOTOS.toastCamera,
+        imageRatio: '4/3',
+        caption: '대학 때 같이 쓰던 필름 카메라야.\n어제 타이머도 시험해 봤어.',
       },
       {
         component: 'calendar',
-        title: '날짜',
-        template: 'calendarType5',
-      },
-      {
-        component: 'countdown',
-        title: '건배까지',
-        onDayMessage: '오늘 밤입니다. 열두 층에서 기다릴게요.',
-        afterMessage: '함께 건배해 주셔서 고맙습니다.',
-      },
-      {
-        component: 'timeline',
-        title: '밤의 순서',
-        items: [
-          {
-            time: '19:30',
-            title: '도착과 첫 잔',
-            description:
-              '문 앞에서 이름을 말하지 않으셔도 됩니다. 초인종을 누르면 바로 열어 드려요.',
-          },
-          {
-            time: '20:30',
-            title: '저녁',
-            description: '한 상으로 차립니다. 자리는 그때그때 비는 곳에 앉으세요.',
-          },
-          {
-            time: '21:30',
-            title: '조용한 퀴즈와 사진',
-            description:
-              '서연에 대해 얼마나 아는지, 종이 한 장으로 확인합니다. 틀려도 벌은 없어요.',
-          },
-          {
-            time: '22:30',
-            title: '케이크',
-            description: '초는 열두 개 대신 하나만 꽂습니다. 끄는 사람은 서연이에요.',
-          },
-          {
-            time: '23:30',
-            title: '마지막 건배',
-            description:
-              '자정 전에 한 번 더 잔을 채우고, 열두 시 반에 헤어집니다.',
-          },
-        ],
-      },
-      {
-        component: 'gallery',
-        title: '그날의 방',
-        template: 'galleryType5',
-        ratio: '4:3',
-        images: [
-          SHOWCASE_PHOTOS.champagneToast,
-          SHOWCASE_PHOTOS.champagneLounge,
-          SHOWCASE_PHOTOS.champagneTable,
-          SHOWCASE_PHOTOS.champagneWindow,
-          SHOWCASE_PHOTOS.champagneVanity,
-          SHOWCASE_PHOTOS.champagneCake,
-        ],
-      },
-      {
-        component: 'mealMenu',
-        title: '저녁상',
-        subtitle: 'Late Dinner',
-        style: 'bistro',
-        courses: [
-          {
-            name: '먼저',
-            dishes: [
-              {
-                name: '캐비어와 사워크림',
-                description: '블리니 위에 올려 한 입씩.',
-              },
-            ],
-          },
-          {
-            name: '저녁',
-            dishes: [
-              {
-                name: '트러플 크림 파스타',
-                description: '한 접시씩 따뜻하게 서빙합니다.',
-              },
-              {
-                name: '구운 채소와 부라타',
-                description: '식기 옆에 두고 천천히 집어 드세요.',
-              },
-            ],
-          },
-          {
-            name: '마무리',
-            dishes: [
-              {
-                name: '초콜릿 케이크',
-                description: '자정 직전에 자릅니다.',
-              },
-            ],
-          },
-        ],
-        note: '무알코올 샴페인과 탄산수를 따로 준비합니다. 다른 마실 것을 가져오셔도 좋습니다.',
-      },
-      {
-        component: 'dressCode',
-        title: '드레스 코드',
-        colors: ['#1A0F13', '#C9A227', '#F6EDE2'],
-        guidelines: [
-          '검정과 골드. 짧은 드레스도, 검정 니트와 슬랙스도 좋습니다.',
-          '한 가지만 반짝여 주세요. 귀걸이 하나, 작은 클러치 하나면 충분합니다.',
-        ],
+        title: '다들 몇 시쯤 와?',
+        template: 'calendarType2',
       },
       {
         component: 'place',
-        title: '오시는 곳',
-        detail: '· 12층, 엘리베이터에서 오른쪽 끝 문',
+        title: '오늘 모일 곳',
+        detail:
+          '12층 엘리베이터에서 내려 오른쪽 끝이야. 현관에 검정 리본을 걸어 둘게.',
       },
       {
         component: 'transportation',
-        title: '오시는 길',
+        title: '한남동까지',
         subwayLine: '6호선',
         subwayStation: '한강진역',
         subwayExit: '2번 출구',
         subwayWalk:
-          '한강진역 2번 출구에서 이태원로를 따라 8분. 밤에는 골목이 어두우니 천천히 오세요.',
-        busRoutes: '한남동 주민센터 정류장 · 110, 140',
-        parkingHours: '호텔 주차는 발렛만 됩니다(유료).',
-        alternativeParking:
-          '대신 지하철이나 택시를 권합니다. 열두 시가 넘으면 대리운전을 불러 드릴게요.',
+          '이태원로를 따라 걷다가 이태원로54길로 들어와. 골목에서 전화하면 내려갈게.',
+      },
+      {
+        component: 'dressCode',
+        title: '서연이만 샴페인색',
+        colors: ['#201B1C', '#58454A', '#C9A567'],
+        guidelines: [
+          '우리는 검정으로 맞추자. 퇴근하고 오는 사람은 입고 온 셔츠에 검정 재킷만 걸쳐도 돼.',
+          '금색 귀걸이 빌릴 사람은 화장대 맨 위 칸 열어 봐.',
+        ],
+      },
+      {
+        component: 'timeline',
+        title: '한 통에 서른여섯 장',
+        items: [
+          {
+            time: '19:30',
+            title: '도착하는 대로 한 장씩',
+            description: '문 열어 준 사람이 다음 사람을 찍어 주기.',
+          },
+          { time: '20:30', title: '테이블을 붙이고 저녁 먹기' },
+          {
+            time: '21:30',
+            title: '그때 그 사진',
+            description:
+              '각자 골라 온 사진을 벽에 쏠 거야. 언제 어디서 찍었는지 서연이가 맞혀 보는 시간.',
+          },
+          { time: '22:30', title: '초콜릿 케이크 자르기' },
+          {
+            time: '23:30',
+            title: '필름 마지막 세 장은 단체 사진',
+            description: '삼각대 앞에 열둘 다 모여서 한 장은 꼭 건지자.',
+          },
+        ],
+      },
+      { component: 'divider', height: 44, color: '#B58A55' },
+      {
+        component: 'gallery',
+        title: '창가 쪽은 이런 느낌',
+        template: 'galleryType7',
+        ratio: '1:1',
+        showAllPhotos: true,
+        images: [
+          SHOWCASE_PHOTOS.toastGlasses,
+          SHOWCASE_PHOTOS.toastLipstick,
+          SHOWCASE_PHOTOS.champagneCake,
+          SHOWCASE_PHOTOS.toastWindow,
+        ],
+      },
+      {
+        component: 'mealMenu',
+        title: '서연이가 고른 저녁',
+        subtitle: 'LATE DINNER',
+        style: 'bistro',
+        courses: [
+          { name: '첫 잔', dishes: ['샴페인과 작은 블리니'] },
+          {
+            name: '저녁',
+            dishes: ['트러플 크림 파스타', '구운 채소와 부라타'],
+          },
+          { name: '디저트', dishes: ['다크 초콜릿 케이크'] },
+        ],
+        note: '무알코올 스파클링은 병목에 흰 끈을 묶어 둘게.',
       },
       {
         component: 'notice',
-        title: '알아두실 점',
-        heading: '열두 자리, 한밤의 방',
+        title: '오래된 사진을 찾습니다',
+        heading: '휴대폰 앨범 맨 위로 쭉 올려 봐',
         preset: 'shooting',
-        message: [
-          {
-            label: '사진',
-            body: '찍고 싶은 만큼 찍으세요. 서연이 싫어하는 각도만 피하면 됩니다.',
-          },
-          {
-            label: '시간',
-            body: '열두 시 반에 방을 정리합니다. 다음 날 일정이 있으면 먼저 가셔도 괜찮습니다.',
-          },
-          {
-            label: '조용히',
-            body: '옆 방이 있어 목소리를 조금만 낮춰 주세요. 문은 닫아 두겠습니다.',
-          },
-        ],
         image: SHOWCASE_PHOTOS.champagneTable,
-      },
-      {
-        component: 'checklist',
-        title: '오시기 전에',
-        description: '자리를 미리 잡아 두려고 여쭙습니다.',
-        items: [
-          {
-            label: '참석 여부',
-            note: '{{eventDate-7}}까지 알려 주세요. 열두 자리가 차면 마감합니다.',
-          },
-          {
-            label: '드레스 코드',
-            note: '검정과 골드. 신발은 편한 것으로 오세요.',
-          },
-          {
-            label: '선물',
-            note: '준비하지 않으셔도 됩니다. 편지도 괜찮아요.',
-          },
-        ],
+        message:
+          '{{eventDate-3}}까지 서연이랑 찍은 사진 한 장을 나한테만 보내 줘. 날짜는 비밀로 할 거니까 사진 위에 적힌 건 내가 가릴게.',
       },
       {
         component: 'faq',
-        title: '자주 묻는 질문',
+        title: '단톡방에 올라온 질문',
         items: [
           {
-            question: '혼자 가도 괜찮을까요?',
+            question: '졸업 앨범밖에 없는데?',
+            answer: '그거면 충분해. 책을 쫙 펴고 휴대폰으로 찍어 보내 줘.',
+          },
+          {
+            question: '막차 타려면 일찍 나가야 해.',
             answer:
-              '혼자 오시는 분이 넷입니다. 앉는 자리는 그 자리에서 정하니 편하게 오세요.',
+              '먼저 가야 하는 시간을 알려 줘. 다 모이면 단체 사진부터 당겨 찍게.',
           },
           {
-            question: '늦게 도착하면 어떻게 하나요?',
-            answer: '열두 시까지는 문을 열어 둡니다. 많이 늦으시면 미리 알려 주세요.',
-          },
-          {
-            question: '주차는 되나요?',
-            answer: '호텔 발렛만 됩니다. 대신 지하철이나 택시를 권합니다.',
+            question: '사진 올려도 돼?',
+            answer:
+              '우리끼리 먼저 돌려 보고, 다들 마음에 든다는 사진만 올리자.',
           },
         ],
       },
       {
         component: 'closingComment',
-        message: '문 열어 두고 기다릴게요. 늦어도 괜찮습니다. — 서연의 친구들',
+        message:
+          '인화는 열두 장으로 할게.\n다음에 만날 때 한 장씩 나눠 갖자.\n\n은지가',
       },
     ],
   },

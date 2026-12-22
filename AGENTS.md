@@ -26,3 +26,9 @@
 - 테스트 가이드 상세: `.agents/rules/test-code-guide.md`
 - Next.js 타입 검사는 별도 `tsc --noEmit` 대신 `npm run build` 단계에서 Next.js 내부 컴파일러가 전체 타입 게이트 역할을 수행합니다.
 - Node/Jest 환경에서 Tiptap HTML 변환 시 `tiptapJsonToHtmlUniversal` 유틸리티를 사용합니다.
+
+## 템플릿 미디어 관리
+
+- 공개 템플릿의 표지 사진, 본문 사진, 일러스트와 내장 배경음악은 `teambred.official@gmail.com`의 Cloudflare R2 버킷 `invia-template-media`에 올립니다. 원본과 변환본 모두 Git과 Google Drive에 새로 보관하지 않습니다. 코드와 템플릿 JSON에는 `https://cdn.invia.co.kr`의 미디어 경로만 사용합니다. Base64로 삽입하지 않습니다.
+- [미디어 등록 방법](./docs/showcase-photos.md)에 따라 파일 내용으로 키를 만들고, 브라우저가 CDN에 직접 요청하도록 합니다. 내장곡의 기존 ID는 유지합니다. 고객이 직접 올린 사진·음악은 공개 버킷으로 옮기지 않고 기존 저장 경로와 권한을 유지합니다.
+- 배포 전에 로그인 없이 원본 일치 여부, 표지 렌더링, 본문 표시, 음악 재생과 구간 요청을 확인합니다. 기존 초대장에서 쓰는 경로를 바꿀 때는 호환 경로와 이전 배포의 의존성을 먼저 확인합니다.

@@ -2,7 +2,7 @@
 
 import { DotLottieReact, type DotLottie } from '@lottiefiles/dotlottie-react';
 import clsx from 'clsx';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import soundLottie from '../assets/sound_lottie.json';
 
@@ -17,6 +17,7 @@ interface BgmToggleButtonProps {
   onToggle: () => void;
   className?: string;
   inline?: boolean;
+  trackTitle?: string;
 }
 
 function prefersReducedMotion() {
@@ -31,7 +32,9 @@ export default function BgmToggleButton({
   onToggle,
   className,
   inline = false,
+  trackTitle,
 }: BgmToggleButtonProps) {
+  const trackTitleId = useId();
   const [loadedPlayer, setLoadedPlayer] = useState<DotLottie | null>(null);
   const syncedPlayerRef = useRef<DotLottie | null>(null);
 
@@ -68,14 +71,16 @@ export default function BgmToggleButton({
       type="button"
       onClick={onToggle}
       aria-label={isOn ? '배경음악 끄기' : '배경음악 켜기'}
+      aria-describedby={trackTitle ? trackTitleId : undefined}
       className={clsx(
         // 44px 터치 영역 안에서 기존 32px 원의 중심 위치를 유지한다.
-        'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full',
+        'flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-full',
+        trackTitle ? 'max-w-[calc(100%-112px)] gap-2 px-1.5' : 'w-11',
         !inline && 'absolute right-4 top-4 z-50 -m-1.5',
         className
       )}
     >
-      <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-black/45 backdrop-blur-md">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-black/45 backdrop-blur-md">
         <DotLottieReact
           data={soundLottie}
           loop={false}
@@ -85,6 +90,14 @@ export default function BgmToggleButton({
           aria-hidden="true"
         />
       </span>
+      {trackTitle && (
+        <span
+          id={trackTitleId}
+          className="truncate text-xs font-medium tracking-wide"
+        >
+          {trackTitle}
+        </span>
+      )}
     </button>
   );
 }

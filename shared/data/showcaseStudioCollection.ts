@@ -113,7 +113,7 @@ export const studioCollection: ShowcaseInvitation[] = [
         subwayExit: '2번 출구',
         subwayWalk: '큰길에서 골목으로 한 번만 들어오면 됩니다. 도보 7분.',
         busRoutes: '망원초등학교 정류장 하차 · 7011, 6712',
-        parkingHours: '건물 주차 공간은 없습니다.',
+        parkingHours: '스튜디오에 딸린 주차장이 없습니다.',
         alternativeParking: '망원동 공영주차장(도보 4분, 유료)',
       },
       {

@@ -1,6 +1,3 @@
-import { existsSync, statSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { BGM_LIST } from '@/components/organisms/bgm/data/bgmList';
 
 import { SHOWCASE_INVITATIONS } from './showcaseInvitations';
@@ -10,8 +7,6 @@ import {
   getShowcaseBgmItem,
   SHOWCASE_BGM,
 } from './showcaseBgm';
-
-const publicPath = (src: string) => join(process.cwd(), 'public', src);
 
 describe('쇼케이스 템플릿 기본 배경음악', () => {
   it('모든 템플릿에 배경음악이 하나씩 배정되어 있고, 목록에 없는 곡·템플릿은 없다', () => {
@@ -66,17 +61,13 @@ describe('쇼케이스 템플릿 기본 배경음악', () => {
     }
   });
 
-  it('배경음악 항목의 음원 파일이 저장소에 있고, 길이 표기가 맞다', () => {
+  it('내장곡마다 고유한 R2 재생 주소가 있고 길이 표기가 맞다', () => {
+    expect(new Set(BGM_LIST.map(item => item.src)).size).toBe(BGM_LIST.length);
     for (const bgm of BGM_LIST) {
-      expect(bgm.src).toBe(`/audio/${bgm.title}.mp3`);
-      expect(bgm.duration).toMatch(/^\d{2}:\d{2}$/);
-
-      const filePath = publicPath(bgm.src);
-      expect(existsSync(filePath)).toBe(true);
-      if (existsSync(filePath)) {
-        // 빈 파일이나 잘린 다운로드가 배포되지 않도록 최소 용량을 확인한다.
-        expect(statSync(filePath).size).toBeGreaterThan(100_000);
-      }
+      expect(bgm.src).toMatch(
+        /^https:\/\/cdn\.invia\.co\.kr\/audio\/[0-9a-f]{24}\.mp3$/
+      );
+      expect(bgm.duration).toMatch(/^\d{2}:[0-5]\d$/);
     }
   });
 

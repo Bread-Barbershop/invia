@@ -150,6 +150,17 @@ describe('갤러리 템플릿 이미지 로딩 속성', () => {
     });
   });
 
+  it('2열 그리드의 전체 보기에서는 더 보기 없이 두 줄을 모두 표시한다', () => {
+    const { rerender } = render(<GalleryType7 preview={preview} ratio="1:1" />);
+    const more = () => screen.queryByRole('button', { name: '갤러리 더 보기' });
+    expect(more()).toBeInTheDocument();
+    rerender(<GalleryType7 preview={preview} ratio="1:1" showAllPhotos />);
+    expect(more()).not.toBeInTheDocument();
+    expect(screen.getAllByRole('img')).toHaveLength(4);
+    rerender(<GalleryType7 preview={preview} ratio="1:1" />);
+    expect(more()).toBeInTheDocument();
+  });
+
   it('2열 그리드(galleryType7)는 모든 사진을 지연 로딩한다', () => {
     render(
       <GalleryType7 preview={preview} ratio="1:1" />

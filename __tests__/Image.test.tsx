@@ -11,8 +11,21 @@ jest.mock('@/shared/assets/icons/loadingSpinner.svg', () => {
 });
 
 describe('Image 컴포넌트 테스트', () => {
+  it('공개 템플릿 사진은 CDN 원본 URL을 그대로 요청한다', () => {
+    const src = 'https://cdn.invia.co.kr/images/66522777f3298964572d8483.webp';
+    render(<Image src={src} alt="정원" width={120} height={156} />);
+    const photo = screen.getByAltText('정원');
+    expect(photo).toHaveAttribute('src', src);
+    expect(photo).not.toHaveAttribute('srcset');
+  });
+
   it('기본 이미지 렌더링 및 로딩 완료 후 상태 변경 테스트', async () => {
-    const { container } = render(<Image {...ImageStories.Default.args} />);
+    const { container } = render(
+      <Image
+        {...ImageStories.Default.args}
+        alt={ImageStories.Default.args!.alt}
+      />
+    );
 
     // 처음 렌더링 시에는 LoadingSpinner(animate-spin 클래스 포함)가 보여야 함
     expect(container.querySelector('.animate-spin')).toBeInTheDocument();
@@ -31,7 +44,12 @@ describe('Image 컴포넌트 테스트', () => {
   });
 
   it('이미지 로드 에러 시 스켈레톤 상태 테스트', async () => {
-    const { container } = render(<Image {...ImageStories.Skeleton.args} />);
+    const { container } = render(
+      <Image
+        {...ImageStories.Skeleton.args}
+        alt={ImageStories.Skeleton.args!.alt}
+      />
+    );
 
     // 처음에 로딩 표시
     expect(container.querySelector('.animate-spin')).toBeInTheDocument();
@@ -50,10 +68,19 @@ describe('Image 컴포넌트 테스트', () => {
   });
   it('wrapperClassName prop이 래퍼 엘리먼트에 올바르게 적용된다', () => {
     const { container } = render(
-      <Image {...ImageStories.Default.args} wrapperClassName="w-full flex justify-center custom-wrapper-class" />
+      <Image
+        {...ImageStories.Default.args}
+        alt={ImageStories.Default.args!.alt}
+        wrapperClassName="w-full flex justify-center custom-wrapper-class"
+      />
     );
 
     const wrapper = container.firstElementChild;
-    expect(wrapper).toHaveClass('w-full', 'flex', 'justify-center', 'custom-wrapper-class');
+    expect(wrapper).toHaveClass(
+      'w-full',
+      'flex',
+      'justify-center',
+      'custom-wrapper-class'
+    );
   });
 });
