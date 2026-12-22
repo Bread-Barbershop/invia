@@ -142,7 +142,9 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     editor.selectedBlock('notice');
     render(<LeftPanel />);
 
-    const detail = within(screen.getByRole('region', { name: '공지사항' }));
+    const detail = within(
+      await screen.findByRole('region', { name: '공지사항' })
+    );
     const heading = detail.getByRole('heading', {
       name: '공지사항 편집 페이지',
     });
@@ -184,7 +186,7 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     expect(title).toHaveFocus();
   });
 
-  it('상세 편집에서 블록을 바꾸면 선택한 블록의 설정 한 쌍을 바로 표시한다', () => {
+  it('상세 편집에서 블록을 바꾸면 선택한 블록의 설정 한 쌍을 바로 표시한다', async () => {
     const editor = useEditorStore.getState();
     editor.addBlock('wedding', 'notice', 'notice', { sectionStyle: 'paper' });
     editor.addBlock('wedding', 'place', 'place', {
@@ -194,12 +196,14 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     editor.selectedBlock('notice');
     render(<Edit />);
     expect(
-      screen.getByRole('combobox', { name: '블록 카드 스타일' })
+      await screen.findByRole('combobox', { name: '블록 카드 스타일' })
     ).toHaveTextContent('종이 카드');
 
     act(() => editor.selectedBlock('place'));
 
-    const detail = within(screen.getByRole('region', { name: '예식 장소' }));
+    const detail = within(
+      await screen.findByRole('region', { name: '예식 장소' })
+    );
     const heading = detail.getByRole('heading', {
       name: '예식 장소 편집 페이지',
     });
@@ -219,7 +223,7 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     ).toHaveLength(1);
   });
 
-  it('포스터, 공유 썸네일, 초대장 전체 효과와 비활성 방명록에는 개별 설정을 표시하지 않는다', () => {
+  it('포스터, 공유 썸네일, 초대장 전체 효과와 비활성 방명록에는 개별 설정을 표시하지 않는다', async () => {
     const editor = useEditorStore.getState();
     editor.addBlock('wedding', 'guestbook', 'guestbook');
     render(<Edit />);
@@ -234,7 +238,7 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     ]) {
       act(() => editor.selectedBlock(id));
 
-      expect(screen.getByText(copy)).toBeVisible();
+      expect(await screen.findByText(copy)).toBeVisible();
       expect(
         screen.queryByRole('combobox', { name: '블록 카드 스타일' })
       ).toBeNull();
@@ -288,7 +292,7 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     const defaultStyle = within(
       screen.getByRole('group', { name: '카드 스타일' })
     );
-    const blockStyle = screen.getByRole('combobox', {
+    const blockStyle = await screen.findByRole('combobox', {
       name: '블록 카드 스타일',
     });
     expect(
@@ -340,14 +344,14 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     ['divider', '기본 구분선 유지'],
   ] as const)(
     '%s의 개별 스타일과 효과를 직렬화한 뒤 공개 미리보기에서 복원한다',
-    (component, defaultLabel) => {
+    async (component, defaultLabel) => {
       const editor = useEditorStore.getState();
       editor.setSectionStyle('paper');
       editor.addBlock('wedding', component, 'layout');
       editor.selectedBlock('layout');
       render(<Edit />);
 
-      const card = screen.getByRole('combobox', {
+      const card = await screen.findByRole('combobox', {
         name: '블록 카드 스타일',
       });
       const effect = screen.getByRole('combobox', {

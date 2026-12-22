@@ -251,6 +251,7 @@ describe('선택한 템플릿으로 로그인 후 바로 제작', () => {
     expect(
       screen.queryByRole('heading', { name: '클래식 모먼트' })
     ).not.toBeInTheDocument();
+    expect(track).not.toHaveBeenCalled();
 
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
 
@@ -258,6 +259,7 @@ describe('선택한 템플릿으로 로그인 후 바로 제작', () => {
       resolveSession();
     });
     await screen.findByTestId('editor');
+    expect(track).toHaveBeenCalledTimes(1);
     await expectChosenData('showcase-0');
     first.unmount();
     global.fetch = jest.fn().mockResolvedValue({
@@ -331,21 +333,27 @@ describe('선택한 템플릿으로 로그인 후 바로 제작', () => {
     expect(
       screen.queryByRole('button', { name: 'Google로 계속하기' })
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '마이 데이 포토' })).toBeVisible();
+    expect(
+      screen.getByRole('heading', { name: '마이 데이 포토' })
+    ).toBeVisible();
 
-    fireEvent.click(screen.getByRole('button', { name: '로그인하고 시작하기' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: '로그인하고 시작하기' })
+    );
 
     expect(
       screen.getByRole('button', { name: '개인정보 안내 확인' })
     ).toBeVisible();
   });
 
-  it('잘못된 ID일 때 인증이나 빈 초대장을 열지 않고 다시 고를 수 있게 한다', () => {
+  it('잘못된 ID일 때 인증이나 빈 초대장을 열지 않고 다시 고를 수 있게 한다', async () => {
     render(<EditorCreate initialIsLoggedIn={false} />);
-    expect(track).not.toHaveBeenCalled();
     expect(
-      screen.getByRole('heading', { name: '이 템플릿을 찾을 수 없어요.' })
+      await screen.findByRole('heading', {
+        name: '이 템플릿을 찾을 수 없어요.',
+      })
     ).toBeVisible();
+    expect(track).not.toHaveBeenCalled();
     expect(screen.queryByTestId('editor')).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: '개인정보 안내 확인' })
@@ -366,6 +374,34 @@ describe('선택한 템플릿으로 로그인 후 바로 제작', () => {
     fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }));
     await screen.findByRole('heading', { name: '브릭 시티 웨딩' });
     expect(loadOriginalPosterJson).toHaveBeenCalledTimes(2);
+  });
+
+  it('편집기를 준비하는 동안 화면을 떠나면 editor_entry를 기록하지 않는다', async () => {
+    let releaseTemplate = (value: Record<string, unknown>) => {
+      void value;
+    };
+    jest.mocked(loadOriginalPosterJson).mockImplementationOnce(
+      () =>
+        new Promise<Record<string, unknown>>(resolve => {
+          releaseTemplate = resolve;
+        })
+    );
+
+    const view = render(
+      <TemplateEditorEntry templateId="showcase-18" initialIsLoggedIn />
+    );
+    expect(
+      screen.getByRole('progressbar', { name: '초대장을 준비하는 중' })
+    ).toBeVisible();
+    expect(track).not.toHaveBeenCalled();
+
+    view.unmount();
+    await act(async () => {
+      releaseTemplate({ version: '7.2.0', objects: [] });
+      await Promise.resolve();
+    });
+
+    expect(track).not.toHaveBeenCalled();
   });
 
   it('다른 템플릿을 고르면 먼저 시작한 원본 응답이 화면을 덮지 않는다', async () => {

@@ -114,3 +114,38 @@ describe('하객의 배경음악 재생 취소', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 });
+
+describe('배경음악 재생 안내', () => {
+  it('대표 포스터 준비 이벤트가 오면 재생 안내를 표시한다', () => {
+    render(<GuestBgm bgm={libraryBgm} />);
+    expect(
+      screen.queryByText('클릭하면 음악이 재생됩니다')
+    ).not.toBeInTheDocument();
+
+    act(() => {
+      window.dispatchEvent(new Event('guest-main-poster-ready'));
+    });
+
+    expect(screen.getByText('클릭하면 음악이 재생됩니다')).toBeInTheDocument();
+  });
+
+  it('대표 포스터 준비 이벤트가 없어도 잠시 뒤 재생 안내를 표시한다', () => {
+    jest.useFakeTimers();
+    try {
+      render(<GuestBgm bgm={libraryBgm} />);
+      expect(
+        screen.queryByText('클릭하면 음악이 재생됩니다')
+      ).not.toBeInTheDocument();
+
+      act(() => {
+        jest.advanceTimersByTime(1_200);
+      });
+
+      expect(
+        screen.getByText('클릭하면 음악이 재생됩니다')
+      ).toBeInTheDocument();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+});

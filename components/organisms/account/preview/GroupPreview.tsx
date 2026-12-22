@@ -35,14 +35,14 @@ export const GroupPreview = ({
     <div
       className={cn(
         styles.card,
-        'relative flex w-70 flex-col justify-center overflow-hidden rounded-lg border border-border-button shadow-btn-drop-black'
+        'relative flex w-full flex-col justify-center overflow-hidden rounded-lg border border-border-button shadow-btn-drop-black'
       )}
     >
       <Button
         id={headerId}
         className={cn(
           styles.groupButton,
-          'h-[43px] w-full border-none py-2 text-sm font-bold enabled:active:bg-btn-hover',
+          'relative h-auto min-h-[43px] w-full border-none px-10 py-2 text-sm font-bold enabled:active:bg-btn-hover',
           isOpenAccount && 'rounded-b-none'
         )}
         style={{ fontFamily }}

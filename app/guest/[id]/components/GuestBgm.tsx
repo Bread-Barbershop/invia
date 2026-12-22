@@ -21,6 +21,7 @@ interface GuestBgmProps {
 
 const USER_BGM_ID = 'user-bgm';
 const PREVIEW_CONTROL_TOP = '!top-[var(--phone-frame-bgm-top,2rem)]';
+const HINT_FALLBACK_DELAY_MS = 1_200;
 
 function driveAudioUrl(fileId: string) {
   return `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download`;
@@ -59,7 +60,7 @@ function GuestBgm({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isOn, setIsOn] = useState(false);
   const [isHintDismissed, setIsHintDismissed] = useState(false);
-  const [isPosterReady, setIsPosterReady] = useState(false);
+  const [isHintReady, setIsHintReady] = useState(false);
   const [directFailedUserBgmFileId, setDirectFailedUserBgmFileId] = useState<
     string | null
   >(null);
@@ -202,14 +203,20 @@ function GuestBgm({
   }, []);
 
   useEffect(() => {
-    const handlePosterReady = () => setIsPosterReady(true);
+    const handlePosterReady = () => setIsHintReady(true);
 
     window.addEventListener('guest-main-poster-ready', handlePosterReady, {
       once: true,
     });
+    // 대표 포스터가 없거나 로드에 실패해 준비 이벤트가 오지 않아도 안내가 보이게 한다.
+    const fallbackTimer = window.setTimeout(
+      handlePosterReady,
+      HINT_FALLBACK_DELAY_MS
+    );
 
     return () => {
       window.removeEventListener('guest-main-poster-ready', handlePosterReady);
+      window.clearTimeout(fallbackTimer);
     };
   }, []);
 
@@ -245,7 +252,7 @@ function GuestBgm({
       ) : (
         bgmToggle
       )}
-      {selectedAudioSrc && isPosterReady && (
+      {selectedAudioSrc && isHintReady && (
         <BgmPlaybackHint
           className={
             readingToggle

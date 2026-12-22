@@ -1,9 +1,6 @@
-import {
-  AnimatePresence,
-  motion,
-  useIsPresent,
-  useReducedMotion,
-} from 'framer-motion';
+import { AnimatePresence, motion, useIsPresent } from 'framer-motion';
+
+import { usePrefersReducedMotion } from '@/components/organisms/gallery/hooks/usePrefersReducedMotion';
 
 import type { ReactNode } from 'react';
 
@@ -29,7 +26,7 @@ function ExpandingSection({ children }: { children: ReactNode }) {
 }
 
 export function NavigationReveal({ children }: { children: ReactNode }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = usePrefersReducedMotion();
   if (reduceMotion) return children;
 
   return (

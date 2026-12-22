@@ -1,16 +1,40 @@
 'use client';
-import React from 'react';
 import { useShallow } from 'zustand/shallow';
 
-import ShareUrl from '@/components/organisms/share-url/ShareUrl';
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
+import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { BlockEditorAppearanceContext } from '@/components/organisms/wrapper/LeftEditorWrapper';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
-import { blockRegistry } from '@/shared/data/registry/registry';
+import {
+  blockEditComponents,
+  BlockEditLoading,
+} from '@/shared/data/registry/editComponents';
 import { supportsSectionStyle } from '@/shared/data/sectionStyles';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
-import { MainPoster } from '@/widgets/mainPoster/components/MainPoster';
 
 import { SectionStyleControls } from './SectionStyleControls';
+
+const MainPoster = createEditorDynamic(
+  () =>
+    import('@/widgets/mainPoster/components/MainPoster').then(
+      module => module.MainPoster
+    ),
+  {
+    label: '표지 편집 도구',
+    loading: <BlockEditLoading />,
+  }
+);
+
+const ShareUrl = createEditorDynamic(
+  () =>
+    import('@/components/organisms/share-url/ShareUrl').then(
+      module => module.default
+    ),
+  {
+    label: '공유 썸네일 편집 도구',
+    loading: <BlockEditLoading />,
+  }
+);
 
 function Edit() {
   const { block, selectedId, isEmpty } = useEditorStore(
@@ -20,8 +44,28 @@ function Edit() {
       isEmpty: !state.block.some(item => isBlockEnabled(item.component)),
     }))
   );
-  if (selectedId === 'mainPoster') return <MainPoster />;
-  if (selectedId === 'shareUrl') return <ShareUrl />;
+  if (selectedId === 'mainPoster')
+    return (
+      <EditorErrorBoundary
+        label="표지 편집 도구"
+        title="표지 편집 도구를 불러오지 못했어요."
+        resetKey={selectedId}
+        className="w-full"
+      >
+        <MainPoster />
+      </EditorErrorBoundary>
+    );
+  if (selectedId === 'shareUrl')
+    return (
+      <EditorErrorBoundary
+        label="공유 썸네일 편집 도구"
+        title="공유 썸네일 편집 도구를 불러오지 못했어요."
+        resetKey={selectedId}
+        className="w-full"
+      >
+        <ShareUrl />
+      </EditorErrorBoundary>
+    );
 
   const isLegacyMusicSelected = block?.component === 'bgm';
   if (!block || !selectedId || isLegacyMusicSelected)
@@ -41,11 +85,7 @@ function Edit() {
     );
   }
 
-  const EditInfo = blockRegistry[block.component]
-    .editComponent as React.ComponentType<{
-    blockInfo: typeof block;
-    id: string;
-  }>;
+  const EditInfo = blockEditComponents[block.component];
   return (
     <BlockEditorAppearanceContext.Provider
       value={
@@ -54,7 +94,14 @@ function Edit() {
         ) : null
       }
     >
-      <EditInfo key={selectedId} blockInfo={block} id={selectedId} />
+      <EditorErrorBoundary
+        label="블록 편집 도구"
+        title="편집 도구를 불러오지 못했어요."
+        resetKey={selectedId}
+        className="w-full"
+      >
+        <EditInfo key={selectedId} blockInfo={block} id={selectedId} />
+      </EditorErrorBoundary>
     </BlockEditorAppearanceContext.Provider>
   );
 }

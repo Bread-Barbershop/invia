@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 
+import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import type { SaveFailureInfo } from '@/features/invitation/save/saveInvitationFlow';
 import DrivePermissionRequiredModal from '@/features/session/components/DrivePermissionRequiredModal';
@@ -21,9 +22,10 @@ import type { useInvitationUpload } from '../hooks/useInvitationUpload';
 
 type UploadButtonState = Omit<
   ReturnType<typeof useInvitationUpload>,
-  'failureKind'
+  'failureKind' | 'hasUnsavedChanges'
 > & {
   failureKind?: SaveFailureInfo['kind'] | null;
+  hasUnsavedChanges?: boolean;
 };
 
 function UploadButton({ upload }: { upload: UploadButtonState }) {
@@ -40,6 +42,7 @@ function UploadButton({ upload }: { upload: UploadButtonState }) {
     isDraftPersisted,
     isCleaningUp,
     pendingInvitation,
+    hasUnsavedChanges,
     loadingMessage,
     photoProgress,
   } = upload;
@@ -109,22 +112,32 @@ function UploadButton({ upload }: { upload: UploadButtonState }) {
       <EditorHelpCallout calloutId="upload-button" targetRef={saveButtonRef} />
       {reviewDialog}
       {isModalOpen && (
-        <SaveModal
-          ref={modalRef}
-          isLoading={isLoading}
-          isFail={isFail}
-          failureKind={failureKind}
-          authRequired={isAuthRequired}
-          isDraftPersisted={isDraftPersisted}
-          onGoogleLogin={handleGoogleLogin}
-          escapeDisabled={authDialogOpen}
-          pendingInvitation={pendingInvitation}
-          skipDashboardHandoff={Boolean(pendingInvitation?.audienceSlug)}
-          loadingMessage={loadingMessage}
-          photoProgress={photoProgress}
-          retry={() => void handleUpload()}
-          onClose={handleClose}
-        />
+        <EditorErrorBoundary
+          label="저장·공유 창"
+          title="저장·공유 창을 불러오지 못했어요."
+          presentation="modal"
+          resetKey={isModalOpen}
+          onDismiss={handleClose}
+          dismissLabel="닫기"
+        >
+          <SaveModal
+            ref={modalRef}
+            isLoading={isLoading}
+            isFail={isFail}
+            failureKind={failureKind}
+            authRequired={isAuthRequired}
+            isDraftPersisted={isDraftPersisted}
+            onGoogleLogin={handleGoogleLogin}
+            escapeDisabled={authDialogOpen}
+            pendingInvitation={pendingInvitation}
+            hasUnsavedChanges={hasUnsavedChanges}
+            skipDashboardHandoff={Boolean(pendingInvitation?.audienceSlug)}
+            loadingMessage={loadingMessage}
+            photoProgress={photoProgress}
+            retry={() => void handleUpload()}
+            onClose={handleClose}
+          />
+        </EditorErrorBoundary>
       )}
       <LoginModal
         open={auth.isLoginOpen}

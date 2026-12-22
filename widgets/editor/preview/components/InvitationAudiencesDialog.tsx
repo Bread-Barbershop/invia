@@ -54,6 +54,8 @@ const LOAD_ERROR = '하객 그룹을 불러오지 못했어요.';
 const CREATE_ERROR = '하객 그룹을 추가하지 못했어요. 다시 시도해 주세요.';
 const DELETE_ERROR = '하객 그룹을 삭제하지 못했어요. 다시 시도해 주세요.';
 const SAVE_ERROR = '현재 초대장을 저장하지 못했어요. 다시 시도해 주세요.';
+const RESAVE_REQUIRED_ERROR =
+  '저장하는 동안 내용이 바뀌었어요. 최신 내용으로 다시 저장해 주세요.';
 
 const FIELD_CLASS =
   'block h-10 w-full rounded-lg border border-border-neutral bg-bg-base px-3 text-sm text-text-primary placeholder:text-neutral-500 transition-colors focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary aria-invalid:border-status-error aria-invalid:focus-visible:border-status-error aria-invalid:focus-visible:outline-status-error disabled:cursor-not-allowed disabled:bg-bg-sub disabled:text-text-secondary';
@@ -232,6 +234,7 @@ export default function InvitationAudiencesDialog({
           preserveVisibility: Boolean(editor.invitationFolderId),
         });
         if (!saved) throw new Error(SAVE_ERROR);
+        if (saved.hasUnsavedChanges) throw new Error(RESAVE_REQUIRED_ERROR);
       }
 
       setPendingAction(null);

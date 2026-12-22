@@ -49,7 +49,7 @@ export function CalendarType5({
                 key={idx}
                 aria-hidden="true"
                 className={cn(
-                  'w-full h-11 shrink-0 flex items-center justify-between text-[color:var(--calendar-text,#1f2937)]',
+                  'w-full min-h-11 shrink-0 flex items-center justify-between text-[color:var(--calendar-text,#1f2937)]',
                   isTarget && 'text-text-wedding'
                 )}
                 style={isTarget ? { color: accentColor } : undefined}
@@ -70,8 +70,8 @@ export function CalendarType5({
                   </span>
                 </div>
                 {isTarget && (
-                  <div className="flex flex-col flex-1 items-center justify-center text-sm font-bold leading-tight">
-                    <span className="mb-0.5">{targetLabel}</span>
+                  <div className="flex min-w-0 flex-col flex-1 items-center justify-center gap-0.5 py-1 text-sm font-bold leading-tight">
+                    <span>{targetLabel}</span>
                     <span>{timeLabel}</span>
                   </div>
                 )}

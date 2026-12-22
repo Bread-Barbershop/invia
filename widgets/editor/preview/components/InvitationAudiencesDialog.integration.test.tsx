@@ -615,4 +615,25 @@ describe('하객별 구분', () => {
     await waitFor(() => expect(openEditor).toHaveBeenCalledWith(basicAudience));
     expect(save).toHaveBeenCalledWith({ preserveVisibility: true });
   });
+  it('저장 중 변경이 남아 있으면 hasUnsavedChanges를 알리고 편집기를 전환하지 않는다', async () => {
+    const user = userEvent.setup();
+    mockList([basicAudience, familyAudience], familyAudience.slug);
+    useEditorStore.setState({ invitationFolderId: familyAudience.folderId });
+    save.mockResolvedValueOnce({ ...savedBasicInvitation, hasUnsavedChanges: true });
+    render(<Dialog />);
+
+    const target = await screen.findByRole('button', { name: '기본' });
+    act(() => useBgmStore.getState().setVolume(0.35));
+    await user.click(target);
+    await user.click(screen.getByRole('button', { name: '저장 후 계속' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '저장하는 동안 내용이 바뀌었어요. 최신 내용으로 다시 저장해 주세요.'
+    );
+    expect(openEditor).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('button', { name: '저장 후 계속' })
+    ).toBeVisible();
+  });
 });
+

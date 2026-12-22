@@ -58,7 +58,14 @@
   --text-base: 1.25rem;
   font-size: 1.25rem;
   line-height: 1.55;
+  word-break: keep-all;
   overflow-wrap: anywhere;
+  text-wrap-style: pretty;
+}
+
+/* 짧은 제목과 버튼은 마지막 글자만 다음 줄에 남지 않도록 줄 길이를 맞춘다. */
+.largeBody :where(h2, h3, button, a, p[class~='text-center']) {
+  text-wrap-style: balance;
 }
 
 .largeBody

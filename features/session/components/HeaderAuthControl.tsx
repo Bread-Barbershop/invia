@@ -1,15 +1,27 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
+import { useState } from 'react';
 
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
 import { usePublicSession } from '@/features/session/components/PublicSessionProvider';
 import { useAuthGate } from '@/features/session/hooks/useAuthGate';
 import { useConfirm } from '@/shared/hooks/useConfirm';
-import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { useEditorDirtyStore } from '@/shared/store/useEditorDirtyStore';
 
 import DrivePermissionRequiredModal from './DrivePermissionRequiredModal';
 import LoginModal from './LoginModal';
-import PrivacyNoticeModal from './PrivacyNoticeModal';
+
+const PrivacyNoticeModal = createEditorDynamic(
+  () => import('./PrivacyNoticeModal'),
+  {
+    label: '개인정보 안내',
+    title: '개인정보 안내를 불러오지 못했어요.',
+    presentation: 'modal',
+    className: 'w-[335px] max-w-[calc(100vw-32px)]',
+    loading: null,
+  }
+);
 
 import type { MouseEvent } from 'react';
 
@@ -42,7 +54,11 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
   } = useAuthGate({ initialIsLoggedIn });
   const pathname = usePathname();
   const { confirm } = useConfirm();
-  const isDirty = useEditorStore(state => state.isDirty);
+  const isDirty = useEditorDirtyStore(state => state.isDirty);
+  const [hasOpenedPrivacy, setHasOpenedPrivacy] = useState(isPrivacyNoticeOpen);
+  if (isPrivacyNoticeOpen && !hasOpenedPrivacy) {
+    setHasOpenedPrivacy(true);
+  }
   const modals = (
     <>
       <LoginModal
@@ -51,11 +67,16 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
         onClose={closeLogin}
         onGoogleLogin={loginWithGoogle}
       />
-      <PrivacyNoticeModal
-        open={isPrivacyNoticeOpen}
-        onClose={closePrivacyNotice}
-        onConfirm={confirmPrivacyNotice}
-      />
+      {hasOpenedPrivacy && (
+        <PrivacyNoticeModal
+          open={isPrivacyNoticeOpen}
+          onClose={closePrivacyNotice}
+          onConfirm={confirmPrivacyNotice}
+          onErrorDismiss={closePrivacyNotice}
+          errorDismissLabel="닫기"
+          errorResetKey={isPrivacyNoticeOpen}
+        />
+      )}
       <DrivePermissionRequiredModal
         open={isDrivePermissionRequiredOpen}
         isLoading={isLoginPending}

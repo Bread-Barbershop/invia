@@ -48,12 +48,15 @@ describe('전체 스타일 탐색과 우측 상세 설정', () => {
 
     await user.click(screen.getByRole('button', { name: '전체 스타일' }));
     const menu = within(
-      screen.getByRole('navigation', { name: '전체 스타일 항목' })
+      await screen.findByRole('navigation', { name: '전체 스타일 항목' })
     );
     const inspector = screen.getByRole('complementary', {
       name: '전체 스타일 상세 설정',
     });
     const details = within(inspector);
+    expect(
+      await details.findByRole('heading', { name: '분위기 프리셋' })
+    ).toBeVisible();
     const menuItems = menu.getAllByRole('button');
     expect(menuItems).toHaveLength(8);
     expect(
@@ -63,9 +66,6 @@ describe('전체 스타일 탐색과 우측 상세 설정', () => {
       'aria-current',
       'true'
     );
-    expect(
-      details.getByRole('heading', { name: '분위기 프리셋' })
-    ).toBeVisible();
     inspector.firstElementChild!.scrollTop = 180;
 
     await user.click(menu.getByRole('button', { name: '배경 편집' }));
@@ -210,7 +210,9 @@ describe('전체 스타일의 배경 음악', () => {
     const details = within(
       screen.getByRole('complementary', { name: '전체 스타일 상세 설정' })
     );
-    expect(details.getByRole('heading', { name: '배경 음악' })).toBeVisible();
+    expect(
+      await details.findByRole('heading', { name: '배경 음악' })
+    ).toBeVisible();
     expect(details.getByRole('radio', { name: '없음' })).toBeChecked();
 
     await user.click(details.getByRole('radio', { name: 'Toward Tomorrow' }));
@@ -241,7 +243,7 @@ describe('전체 스타일의 배경 음악', () => {
       const view = renderMusicSettings();
       await user.click(screen.getByRole('button', { name: '전체 스타일' }));
       await user.click(screen.getByRole('button', { name: '배경 음악' }));
-      const none = screen.getByRole('radio', { name: '없음' });
+      const none = await screen.findByRole('radio', { name: '없음' });
       expect(none).not.toBeChecked();
       expect(useBgmStore.getState().selectedBgmId).toBe(savedTrack);
       expect(useEditorStore.getState().isDirty).toBe(false);

@@ -4,23 +4,73 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useRef } from 'react';
 import { useShallow } from 'zustand/shallow';
 
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
+import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationBar';
-import Bgm from '@/components/organisms/bgm/Bgm';
 import { resolveMealMenuStyle } from '@/components/organisms/mealMenu/mealMenuContent';
-import { MealMenuDesignCards } from '@/components/organisms/mealMenu/MealMenuDesignCards';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { GlobalStyleCategory } from '@/shared/types/block';
 import { cn } from '@/shared/utils/cn';
 
-import { AmbientStylePanel } from '../leftPanel/components/AmbientStylePanel';
-import { AppearanceStylePanel } from '../leftPanel/components/AppearanceStylePanel';
-import { InvitationEffectsControls } from '../leftPanel/components/InvitationEffectsControls';
-import { ScrollAnimationControls } from '../leftPanel/components/ScrollAnimationControls';
-
-import { PosterPanel } from './components/PosterPanel';
-import TypePanel from './components/TypePanel';
 import { useComponentType } from './hooks/useComponentType';
+
+const panelLoading = <div aria-hidden="true" className="min-h-40 w-full" />;
+
+const TypePanel = createEditorDynamic(() => import('./components/TypePanel'), {
+  label: '설정 패널',
+  loading: panelLoading,
+});
+
+const PosterPanel = createEditorDynamic(
+  () => import('./components/PosterPanel').then(module => module.PosterPanel),
+  { label: '설정 패널', loading: panelLoading }
+);
+
+const MealMenuDesignCards = createEditorDynamic(
+  () =>
+    import('@/components/organisms/mealMenu/MealMenuDesignCards').then(
+      module => module.MealMenuDesignCards
+    ),
+  { label: '설정 패널', loading: panelLoading }
+);
+
+const InvitationEffectsControls = createEditorDynamic(
+  () =>
+    import('../leftPanel/components/InvitationEffectsControls').then(
+      module => module.InvitationEffectsControls
+    ),
+  { label: '설정 패널', loading: panelLoading }
+);
+
+const AmbientStylePanel = createEditorDynamic(
+  () =>
+    import('../leftPanel/components/AmbientStylePanel').then(
+      module => module.AmbientStylePanel
+    ),
+  { label: '설정 패널', loading: panelLoading }
+);
+
+const Bgm = createEditorDynamic(
+  () => import('@/components/organisms/bgm/Bgm'),
+  { label: '설정 패널', loading: panelLoading }
+);
+
+const ScrollAnimationControls = createEditorDynamic(
+  () =>
+    import('../leftPanel/components/ScrollAnimationControls').then(
+      module => module.ScrollAnimationControls
+    ),
+  { label: '설정 패널', loading: panelLoading }
+);
+
+const AppearanceStylePanel = createEditorDynamic(
+  () =>
+    import('../leftPanel/components/AppearanceStylePanel').then(
+      module => module.AppearanceStylePanel
+    ),
+  { label: '설정 패널', loading: panelLoading }
+);
 
 function RightPanel() {
   const { block, selectedId, isEdit, category, updateBlock } = useEditorStore(
@@ -57,7 +107,14 @@ function RightPanel() {
           key={category}
           className="min-h-0 w-full overflow-x-hidden overflow-y-auto px-5 pt-1.5 pb-6 [scrollbar-color:#d4d4d8_transparent] [scrollbar-width:thin]"
         >
-          <GlobalStyleDetails category={category} />
+          <EditorErrorBoundary
+            label="전체 스타일 설정"
+            title="전체 스타일 설정을 불러오지 못했어요."
+            resetKey={category}
+            className="w-full"
+          >
+            <GlobalStyleDetails category={category} />
+          </EditorErrorBoundary>
         </div>
         <EditorHelpCallout
           calloutId="right-panel"
@@ -75,7 +132,13 @@ function RightPanel() {
     >
       <div className="w-93.75 min-h-0 h-full flex-1 bg-white rounded-lg shadow-edit flex-center flex-col px-5">
         <div className="w-full flex-1 min-h-0 flex flex-col">
-          <AnimatePresence mode="wait">
+          <EditorErrorBoundary
+            label="블록 설정 패널"
+            title="설정 패널을 불러오지 못했어요."
+            resetKey={`${selectedId}:${isPosterSelected}:${hasBlockDesign}`}
+            className="w-full"
+          >
+            <AnimatePresence mode="wait">
             {hasBlockDesign ? (
               <motion.div
                 key="type"
@@ -127,7 +190,8 @@ function RightPanel() {
                 <PosterPanel />
               </motion.div>
             ) : null}
-          </AnimatePresence>
+            </AnimatePresence>
+          </EditorErrorBoundary>
         </div>
       </div>
       <EditorHelpCallout
@@ -139,11 +203,7 @@ function RightPanel() {
   );
 }
 
-function GlobalStyleDetails({
-  category,
-}: {
-  category: GlobalStyleCategory;
-}) {
+function GlobalStyleDetails({ category }: { category: GlobalStyleCategory }) {
   switch (category) {
     case 'opening':
       return <InvitationEffectsControls />;

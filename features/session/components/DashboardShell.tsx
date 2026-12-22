@@ -1,7 +1,8 @@
 import { ReactNode, Suspense } from 'react';
 
 import { getAuthSession } from '@/app/api/auth/_lib/getAuthSession';
-import EditorSaveStatus from '@/features/editor/save-status/EditorSaveStatus';
+import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
+import EditorSaveStatusLazy from '@/features/editor/save-status/EditorSaveStatusLazy';
 import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
 import { cn } from '@/shared/utils/cn';
 
@@ -74,9 +75,15 @@ export default async function DashboardShell({
 
         <div className="flex items-center gap-4">
           {isEditor && (
-            <Suspense fallback={null}>
-              <EditorSaveStatus />
-            </Suspense>
+            <EditorErrorBoundary
+              label="헤더 저장 상태"
+              title="저장 상태를 불러오지 못했어요."
+              fallback={null}
+            >
+              <Suspense fallback={null}>
+                <EditorSaveStatusLazy />
+              </Suspense>
+            </EditorErrorBoundary>
           )}
           <HeaderPrivacyNoticeButton />
         </div>
