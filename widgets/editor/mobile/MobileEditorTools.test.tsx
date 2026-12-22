@@ -172,6 +172,62 @@ describe('모바일 편집 메뉴', () => {
     expect(useEditorStore.getState().selectedId).toBe('a');
     await waitFor(() => expect(screen.getByText('내용 편집기')).toBeVisible());
   });
+  it('번호와 직접 입력한 제목으로 찾고 원래 순서에서 같은 이름을 오간다', async () => {
+    const store = useEditorStore.getState();
+    store.addBlock('wedding', 'gallery', 'a');
+    store.addBlock('wedding', 'calendar', 'b');
+    store.addBlock('wedding', 'greeting', 'c');
+    store.addBlock('wedding', 'greeting', 'd');
+    store.updateBlock<'greeting'>('d', { title: '처음 만난 날' });
+    render(<MobileEditor />);
+    press('페이지');
+    press('페이지 찾기');
+    const input = screen.getByRole('textbox', { name: '페이지 찾기' });
+    const search = (term: string) =>
+      fireEvent.change(input, { target: { value: term } });
+    const list = screen.getByRole('list', { name: '페이지 순서' });
+    const found = () => list.querySelector('[data-found]');
+    search('05');
+    expect(found()).toHaveTextContent('처음 만난 날');
+    search('처음만난');
+    expect(found()).toHaveTextContent('05');
+    search('인사말');
+    expect(found()).toHaveTextContent('04');
+    press('뒤에서 일치하는 페이지');
+    expect(found()).toHaveTextContent('05');
+    press('앞에서 일치하는 페이지');
+    expect(found()).toHaveTextContent('04');
+    search('없는 페이지');
+    expect(found()).toBeNull();
+    await waitFor(() => expect(screen.getByText('결과 없음')).toBeVisible());
+    expect(
+      screen.getAllByRole('button', { name: /페이지 순서 변경/ })
+    ).toHaveLength(4);
+    search('표지');
+    expect(found()).toHaveTextContent('01표지');
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(screen.getByRole('button', { name: '페이지 찾기' })).toBeVisible();
+    expect(found()).toBeNull();
+    expect(useEditorStore.getState().block.map(b => b.id)).toEqual([
+      'a',
+      'b',
+      'c',
+      'd',
+    ]);
+  });
+  it('뒤로 가면 찾기부터 닫고 페이지 목록을 유지한다', async () => {
+    const store = useEditorStore.getState();
+    for (const id of ['a', 'b', 'c', 'd'])
+      store.addBlock('wedding', 'gallery', id);
+    render(<MobileEditor />);
+    press('페이지');
+    press('페이지 찾기');
+    fireEvent(window, new Event('invia:editor-back', { cancelable: true }));
+    expect(screen.queryByRole('textbox', { name: '페이지 찾기' })).toBeNull();
+    await waitFor(() =>
+      expect(screen.getByRole('list', { name: '페이지 순서' })).toBeVisible()
+    );
+  });
   it('페이지를 이동하고 삭제 취소 시 원본을 유지한다', async () => {
     const store = useEditorStore.getState();
     store.addBlock('wedding', 'gallery', 'a');

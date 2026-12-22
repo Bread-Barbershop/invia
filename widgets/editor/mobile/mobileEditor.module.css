@@ -405,7 +405,7 @@
 .arrange,
 .more > button,
 .more > div > button,
-.pages > div > button {
+.pageAdd > div > button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -421,7 +421,7 @@
   border: 0;
 }
 .arrange,
-.pages > div > button {
+.pageAdd > div > button {
   color: #205fbf;
   background: #edf4ff;
 }
@@ -429,8 +429,7 @@
   margin: 4px auto 8px;
   width: calc(100% - 40px);
 }
-.more,
-.pages {
+.more {
   padding: 4px 16px 22px;
 }
 .more {
@@ -442,8 +441,126 @@
   padding: 0;
   border: 0;
 }
+/* 검색창에 포커스가 있어도 목록의 스크롤 위치가 달라지지 않게 분리한다. */
+.body[data-tool='pages'] {
+  overflow: clip;
+}
+.pages {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+}
+.pageTools {
+  flex: none;
+  padding: 4px 16px 8px;
+}
+.pageAdd:not([hidden]),
+.pageFind {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+}
+.pageAdd {
+  gap: 8px;
+}
+.pageAdd > button,
+.pageFind button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 44px;
+  width: 44px;
+  border-radius: 14px;
+  color: #434952;
+}
+.pageAdd > button {
+  background: #f4f5f7;
+  height: 48px;
+  width: 48px;
+}
+.pageFind {
+  border-radius: 15px;
+  background: #f4f5f7;
+  padding-left: 14px;
+}
+.pageFind input {
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  background: none;
+  color: #20242a;
+}
+.pageFind:focus-within {
+  box-shadow: inset 0 0 0 1.5px #5085d5;
+  background: #f4f8ff;
+}
+.pageFind input:focus-visible {
+  outline: none;
+}
+.pageFind span {
+  color: #596375;
+  font-size: 12px;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.pages li strong {
+  font-size: 14px;
+  font-weight: 550;
+  text-align: left;
+  line-height: 1.45;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pages li small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: #656e7b;
+}
+.pages li[data-found] {
+  background: #e9f2ff;
+  box-shadow: inset 0 0 0 1px #82afea;
+  color: #174d9c;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pageFind,
+  .pageAdd:not([hidden]) {
+    animation: pageToolReveal 0.3s ease-out;
+  }
+  .pages li[data-found] > button:first-child {
+    animation: foundPage 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes pageToolReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes foundPage {
+  from {
+    opacity: 0.55;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
 .pages ol {
-  margin-top: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 2px 16px 22px;
 }
 .pages li {
   display: flex;
@@ -468,6 +585,7 @@
 }
 .pages li > button:first-child {
   flex: 1;
+  min-width: 0;
   justify-content: flex-start;
   padding-left: 14px;
   gap: 16px;
