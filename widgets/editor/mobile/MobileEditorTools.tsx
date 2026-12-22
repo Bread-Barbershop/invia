@@ -13,7 +13,7 @@ import {
   PencilLine,
   X,
 } from 'lucide-react';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 import MobileEditorShareButton from '@/app/editor/components/MobileEditorShareButton';
 import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
@@ -37,6 +37,7 @@ import RightPanel from '../rightPanel/RightPanel';
 
 import MobileBlockList from './MobileBlockList';
 import styles from './mobileEditor.module.css';
+import { useSheetDrag } from './useSheetDrag';
 
 import type { useInvitationUpload } from '../preview/hooks/useInvitationUpload';
 
@@ -77,10 +78,14 @@ export default function MobileEditorTools({
         : tool === 'design' || tool === 'poster'
           ? 'edit'
           : tool;
-  const isSheet = Boolean(tool && tool !== 'poster');
-  const [expanded, setExpanded] = useState(false);
+  const sheetTool = tool === 'poster' ? null : tool;
+  const isSheet = Boolean(sheetTool);
+  const { sheetRef, expanded, setExpanded, gripProps } = useSheetDrag(
+    sheetTool,
+    split,
+    () => open(null)
+  );
   const title = useRef<HTMLHeadingElement>(null);
-  const dragY = useRef<number | null>(null);
   const reduceMotion = usePrefersReducedMotion();
   const back =
     tool === 'details' ? 'style' : tool === 'transfer' ? 'more' : null;
@@ -181,6 +186,7 @@ export default function MobileEditorTools({
               />
             )}{' '}
             <motion.section
+              ref={sheetRef}
               aria-labelledby="mobile-tool-title"
               className={styles.sheet}
               data-expanded={expanded}
@@ -201,23 +207,7 @@ export default function MobileEditorTools({
                 <div
                   className={styles.grip}
                   aria-hidden="true"
-                  onPointerDown={event => {
-                    dragY.current = event.clientY;
-                    event.currentTarget.setPointerCapture(event.pointerId);
-                  }}
-                  onPointerCancel={() => {
-                    dragY.current = null;
-                  }}
-                  onPointerUp={event => {
-                    if (dragY.current === null) return;
-                    const delta = event.clientY - dragY.current;
-                    dragY.current = null;
-                    if (delta < -30) setExpanded(true);
-                    if (delta > 45) {
-                      if (expanded) setExpanded(false);
-                      else open(null);
-                    }
-                  }}
+                  {...gripProps}
                 />
               )}{' '}
               <div className={styles.heading}>
