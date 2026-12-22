@@ -10,9 +10,12 @@ import naverMapIcon from '@/shared/assets/icons/naver-map.png';
 import tmapIcon from '@/shared/assets/icons/tmap.png';
 import { useConfirm } from '@/shared/hooks/useConfirm';
 
+// 큰 글씨에서도 앱 이름이 한 줄에 들어갈 너비를 먼저 확보하고 남은 공간을 나눈다.
+const NAVIGATION_BUTTON_CLASS =
+  'h-auto min-h-[38px] w-auto min-w-max flex-1 gap-1 p-1 shadow-btn-drop-black @max-[19rem]:flex-col';
 const NAVIGATION_ICON_CLASS =
   'block size-3.5 shrink-0 self-center object-contain align-middle';
-const NAVIGATION_LABEL_CLASS = 'relative top-px text-sm text-text-tertiary';
+const NAVIGATION_LABEL_CLASS = 'text-sm leading-tight text-text-tertiary';
 
 interface Props {
   lat: number;
@@ -64,11 +67,11 @@ export function Navigation({ lat, lng, name }: Props) {
   return (
     <div className="w-full min-w-0 space-y-1">
       <p className="font-bold text-center text-text-tertiary">길 안내</p>
-      <div className="flex flex-row flex-wrap items-center justify-center gap-2">
+      <div className="@container flex flex-wrap gap-2">
         <Button
           variant="bordered"
           size="sm"
-          className="h-[38px] w-26.5 shadow-btn-drop-black"
+          className={NAVIGATION_BUTTON_CLASS}
           onClick={() => handleNavigation('naver')}
         >
           <img
@@ -84,7 +87,7 @@ export function Navigation({ lat, lng, name }: Props) {
         <Button
           variant="bordered"
           size="sm"
-          className="h-[38px] w-26.5 gap-[6px] shadow-btn-drop-black"
+          className={NAVIGATION_BUTTON_CLASS}
           onClick={() => handleNavigation('kakao')}
         >
           <img
@@ -100,7 +103,7 @@ export function Navigation({ lat, lng, name }: Props) {
         <Button
           variant="bordered"
           size="sm"
-          className="h-[38px] w-26.5 shadow-btn-drop-black"
+          className={NAVIGATION_BUTTON_CLASS}
           onClick={() => handleNavigation('tmap')}
         >
           <img
@@ -117,4 +120,3 @@ export function Navigation({ lat, lng, name }: Props) {
     </div>
   );
 }
-

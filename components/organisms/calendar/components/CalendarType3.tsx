@@ -60,7 +60,8 @@ export function CalendarType3({
               key={idx}
               aria-hidden="true"
               className={cn(
-                'relative flex flex-col items-center justify-start text-sm font-lineseed z-1 h-11.5',
+                'relative flex min-h-11.5 flex-col items-center text-sm font-lineseed z-1',
+                !clock && 'justify-center',
                 dayObj.isCurrentMonth
                   ? 'text-[color:var(--calendar-text,var(--color-text-tertiary))]'
                   : 'text-[color:var(--calendar-muted-text,var(--color-text-tertiary))] opacity-[var(--calendar-outside-month-opacity,0.3)]'

@@ -46,8 +46,9 @@
 .title {
   font-size: var(--menu-title-size);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.45;
   letter-spacing: -0.05em;
+  text-wrap: balance;
 }
 
 .subtitle {
@@ -166,6 +167,15 @@
 
 .minimal .dishes:only-child {
   grid-column: 1 / -1;
+}
+
+:global([data-invia-large-text]) .paper {
+  --menu-detail-size: 1.125rem;
+  --menu-dish-size: 1.25rem;
+}
+
+:global([data-invia-large-text]) .minimal .course {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .tasting {

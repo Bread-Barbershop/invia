@@ -18,6 +18,7 @@ import { CalendarTemplates, DDayCountdown } from './components';
 import { CalendarCard } from './components/CalendarCard';
 import { getCalendarTitleDefaults, KOR_DAYS } from './constants/calendar';
 import { useCalendarData } from './hooks/useCalendarData';
+import { parseCalendarClock } from './utils/utils';
 
 import type { CSSProperties } from 'react';
 
@@ -51,6 +52,11 @@ export function CalendarPreview({
   } = blockInfo.props;
   const cardType = isCalendarCardType(template) ? template : undefined;
   const largeText = useInvitationStyleContext()?.largeText === true;
+  // 7열 월력의 날짜 칸에는 확대된 시각까지 들어가지 않아 날짜 안내 줄에 표시한다.
+  const separateClock =
+    largeText && showCalendar && template === 'calendarType3'
+      ? parseCalendarClock(time)
+      : null;
   const language = requestedLanguage ?? (cardType ? 'ko' : 'en');
   const { title: defaultTitle, subTitle: defaultSubTitle } =
     getCalendarTitleDefaults(blockInfo.type);
@@ -67,7 +73,15 @@ export function CalendarPreview({
     monthGridLabel,
     targetLabel,
     timeLabel,
-  } = useCalendarData({ date, time, language, template, type: blockInfo.type });
+  } = useCalendarData({
+    date,
+    time: separateClock
+      ? `${separateClock.hour}:${String(separateClock.minute).padStart(2, '0')}`
+      : time,
+    language,
+    template,
+    type: blockInfo.type,
+  });
 
   const isDateIncomplete = !date || date.length < 10;
   const hasSavedMessage =
@@ -111,7 +125,7 @@ export function CalendarPreview({
       ) : (
         <>
           {/* String Date Display */}
-          {showStringDate && !(showCalendar && cardType) && (
+          {(showStringDate || separateClock) && !(showCalendar && cardType) && (
             <div
               className="flex flex-col items-center tracking-[-0.01rem] leading-[1.2] text-base font-normal text-[color:var(--calendar-text,var(--color-text-primary))] min-h-[40px] justify-center"
               style={{
@@ -119,7 +133,7 @@ export function CalendarPreview({
                 fontSize: `max(1rem, ${fontSize ?? '1rem'})`,
               }}
             >
-              <p>{stringDateFormatted}</p>
+              {showStringDate && <p>{stringDateFormatted}</p>}
               <p>{formattedTime}</p>
             </div>
           )}
@@ -144,7 +158,7 @@ export function CalendarPreview({
                 currentMonth={currentMonth}
                 calendarDays={calendarDays}
                 headerDays={largeText ? KOR_DAYS : headerDays}
-                time={time}
+                time={separateClock ? undefined : time}
                 timeInfo={timeInfo}
                 language={language}
                 monthText={monthText}

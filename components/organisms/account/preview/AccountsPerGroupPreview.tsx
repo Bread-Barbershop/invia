@@ -97,34 +97,34 @@ export const AccountsPerGroupPreview = ({
                   key={j}
                   role="listitem"
                   aria-label={`${accountLabel} ${displayAccount}`}
-                  className="flex min-h-13 w-full shrink-0 items-center gap-2 pl-3 pr-2"
+                  className="grid min-h-13 w-full shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 pl-3 pr-2 text-start [overflow-wrap:anywhere]"
+                  style={{ fontFamily }}
                 >
-                  <div
-                    className="flex h-full w-full flex-col justify-center text-start"
-                    style={{ fontFamily }}
-                  >
+                  <div className="min-w-0">
                     <p
-                      className={cn(
-                        styles.holder,
-                        'text-[13px] text-start font-semibold'
-                      )}
+                      className={cn(styles.holder, 'text-[13px] font-semibold')}
                     >
                       {displayName}
                     </p>
-                    <p className={cn(styles.accountValue, 'text-[13px] font-normal')}>
+                    <p className={cn(styles.accountValue, 'text-[13px]')}>
                       {displayBank}
                     </p>
-                    <p className={cn(styles.accountValue, 'text-[13px] font-normal')}>
-                      {displayAccount}
-                    </p>
                   </div>
+                  <p
+                    className={cn(
+                      styles.accountValue,
+                      'col-span-full text-[13px]'
+                    )}
+                  >
+                    {displayAccount}
+                  </p>
                   {!hideActions && (
                     <Button
                       type="button"
                       variant="borderless"
                       className={cn(
                         styles.copyButton,
-                        'size-11 shrink-0 flex-center'
+                        'col-start-2 row-start-1 size-11 flex-center'
                       )}
                       aria-label={`${accountLabel} 복사`}
                       title="계좌번호 복사"

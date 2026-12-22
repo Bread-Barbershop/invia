@@ -94,7 +94,7 @@ export function DDayCountdown({
         <div
           role="group"
           aria-label="디데이 카운트다운"
-          className="w-full bg-transparent border-t border-[color:var(--calendar-divider,var(--color-border-divider))] py-6 px-6 flex flex-col items-center justify-center gap-4 text-center font-bold"
+          className="@container w-full bg-transparent border-t border-[color:var(--calendar-divider,var(--color-border-divider))] py-6 flex flex-col items-center justify-center gap-4 text-center text-xs font-bold"
         >
           {isToday && <p className={summaryClassName}>{todayMessage}</p>}
           {clock.now < clock.target && (
@@ -105,13 +105,10 @@ export function DDayCountdown({
               <p className="sr-only">{accessibleSummary}</p>
               <div
                 aria-hidden="true"
-                className="flex w-full justify-between items-center text-center text-[color:var(--calendar-muted-text,#8e8e8e)]"
+                className="grid w-full max-w-80 grid-cols-2 gap-y-3 @min-[14em]:grid-cols-4 text-center text-[color:var(--calendar-muted-text,#8e8e8e)]"
               >
                 {segments.map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="flex flex-col gap-1 items-center w-1/4"
-                  >
+                  <div key={label} className="flex flex-col gap-1 items-center">
                     <span className="text-xs font-serif tracking-wider">
                       {label}
                     </span>
