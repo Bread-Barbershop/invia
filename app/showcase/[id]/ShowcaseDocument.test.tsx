@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 
 import GuestRenderer from '@/app/guest/[id]/components/GuestRenderer';
 import { SHOWCASE_AMBIENT_ATTRIBUTE } from '@/features/showcase/components/showcaseAmbientPreview';
@@ -54,7 +60,13 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
       expect(audio).not.toHaveAttribute('src');
       expect(audio.play).not.toHaveBeenCalled();
       const play = screen.getByRole('button', { name: '배경음악 켜기' });
-      expect(play).toHaveTextContent(title);
+      const toolbar = screen.getByRole('group', { name: '초대장 보기 설정' });
+      expect(within(toolbar).getAllByRole('button')).toEqual([
+        screen.getByRole('button', { name: '큰 글씨로 보기' }),
+        play,
+      ]);
+      expect(within(play).getByText(title)).not.toBeVisible();
+      expect(play).toHaveClass('h-11', 'w-11');
       expect(play).toHaveAccessibleDescription(title);
       fireEvent.click(play);
       fireEvent(audio, new Event('canplay'));

@@ -74,8 +74,7 @@ export default function BgmToggleButton({
       aria-describedby={trackTitle ? trackTitleId : undefined}
       className={clsx(
         // 44px 터치 영역 안에서 기존 32px 원의 중심 위치를 유지한다.
-        'flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-full',
-        trackTitle ? 'max-w-[calc(100%-112px)] gap-2 px-1.5' : 'w-11',
+        'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full',
         !inline && 'absolute right-4 top-4 z-50 -m-1.5',
         className
       )}
@@ -91,10 +90,7 @@ export default function BgmToggleButton({
         />
       </span>
       {trackTitle && (
-        <span
-          id={trackTitleId}
-          className="truncate text-xs font-medium tracking-wide"
-        >
+        <span id={trackTitleId} hidden>
           {trackTitle}
         </span>
       )}

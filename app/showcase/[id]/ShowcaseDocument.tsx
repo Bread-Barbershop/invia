@@ -6,10 +6,7 @@ import { useEffect } from 'react';
 import GuestBgm from '@/app/guest/[id]/components/GuestBgm';
 import GuestRenderer from '@/app/guest/[id]/components/GuestRenderer';
 import { GuestSurfaceProvider } from '@/components/organisms/wrapper/GuestSurfaceContext';
-import {
-  ReadingModeToggle,
-  ReadingModeToolbar,
-} from '@/features/invitation/reading/InvitationReadingMode';
+import { ReadingModeToggle } from '@/features/invitation/reading/InvitationReadingMode';
 import { useReadingMode } from '@/features/invitation/reading/useReadingMode';
 import { SHOWCASE_ACTION_CLASS_NAME } from '@/features/showcase/components/showcaseActionStyles';
 import { useShowcaseAmbientOverride } from '@/features/showcase/components/showcaseAmbientPreview';
@@ -80,15 +77,15 @@ export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
       }
       style={{ backgroundColor: template.colors.background }}
     >
-      <div className={styles.controls} style={{ color: template.colors.text }}>
+      <div className={styles.controls}>
         <GuestBgm
           key={design.id}
           mode="showcase"
           bgm={buildShowcaseBgmData(design.id)}
+          readingToggle={
+            <ReadingModeToggle large={largeText} onToggle={toggleReadingMode} />
+          }
         />
-        <ReadingModeToolbar>
-          <ReadingModeToggle large={largeText} onToggle={toggleReadingMode} />
-        </ReadingModeToolbar>
       </div>
       <header className={styles.poster} data-opening-poster>
         <h1 className="sr-only">{design.name}</h1>
