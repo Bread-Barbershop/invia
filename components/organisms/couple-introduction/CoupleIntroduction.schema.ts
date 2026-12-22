@@ -1,5 +1,9 @@
 ﻿import type { JSONContent } from '@tiptap/react';
 
+function createEmptyProfileImage(): { id: string; image: (File | string)[] } {
+  return { id: '', image: [] };
+}
+
 export const coupleIntroductionSchema = {
   type: null,
   fields: {
@@ -12,17 +16,11 @@ export const coupleIntroductionSchema = {
       required: true,
     },
     groomImage: {
-      default: {
-        id: '',
-        image: [] as Array<File | string>,
-      },
+      default: createEmptyProfileImage(),
       required: false,
     },
     brideImage: {
-      default: {
-        id: '',
-        image: [] as Array<File | string>,
-      },
+      default: createEmptyProfileImage(),
       required: false,
     },
     title: {

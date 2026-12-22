@@ -227,8 +227,14 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     expect(studio.blocks.find(block => block.component === 'coupleIntroduction')?.props)
       .toMatchObject({
         showProfileImage: true,
-        groomImage: { image: ['/images/showcase/poppy-lapel.webp'] },
-        brideImage: { image: ['/images/showcase/poppy-ear.webp'] },
+        groomImage: {
+          id: expect.stringMatching(/\S/),
+          image: ['/images/showcase/poppy-lapel.webp'],
+        },
+        brideImage: {
+          id: expect.stringMatching(/\S/),
+          image: ['/images/showcase/poppy-ear.webp'],
+        },
       });
   });
 
