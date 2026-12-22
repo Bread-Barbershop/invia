@@ -7,6 +7,7 @@ import homeBackgroundImage from '@/shared/assets/images/home/home-background.png
 import { cn } from '@/shared/utils/cn';
 
 import DashboardNavigation from './DashboardNavigation';
+import styles from './DashboardNavigation.module.css';
 import FooterPolicyLink from './FooterPolicyLink';
 import HeaderPrivacyNoticeButton from './HeaderPrivacyNoticeButton';
 import HomeButton from './HomeButton';
@@ -32,7 +33,7 @@ export default async function DashboardShell({
 
   const shell = (
     <div
-      className={`relative isolate min-h-dvh grid grid-rows-[auto_1fr_auto] ${
+      className={`relative isolate min-h-dvh ${hasResponsiveHeader ? styles.shell : ''} grid grid-rows-[auto_1fr_auto] ${
         minimumWidth ? 'overflow-x-auto' : 'overflow-x-hidden'
       } ${isEditor ? 'bg-[#E7E9EB]' : 'bg-transparent'}`}
       style={{
@@ -57,7 +58,7 @@ export default async function DashboardShell({
         <div
           className={cn(
             'flex h-full items-center gap-8',
-            hasResponsiveHeader && 'max-lg:gap-2'
+            hasResponsiveHeader && 'max-lg:contents'
           )}
         >
           <HomeButton
@@ -70,7 +71,12 @@ export default async function DashboardShell({
           />
         </div>
 
-        <div className="flex items-center gap-4">
+        <div
+          className={cn(
+            'flex items-center gap-4',
+            hasResponsiveHeader && 'max-lg:ml-auto max-lg:mr-1 max-lg:h-11'
+          )}
+        >
           {isEditor && (
             <EditorErrorBoundary
               label="헤더 저장 상태"
@@ -82,7 +88,7 @@ export default async function DashboardShell({
               </Suspense>
             </EditorErrorBoundary>
           )}
-          <HeaderPrivacyNoticeButton />
+          <HeaderPrivacyNoticeButton compact={hasResponsiveHeader} />
         </div>
       </header>
 
@@ -95,14 +101,25 @@ export default async function DashboardShell({
       <footer
         className={cn(
           'h-10 bg-transparent flex items-center justify-between px-10',
+          hasResponsiveHeader &&
+            'max-lg:h-auto max-lg:min-h-12 max-lg:flex-wrap max-lg:gap-x-3 max-lg:px-5 max-lg:pb-[env(safe-area-inset-bottom)] max-lg:text-xs',
           isEditor && EDITOR_DESKTOP_ONLY_CHROME_CLASS
         )}
       >
-        <FooterPolicyLink className="text-text-secondary" />
+        <FooterPolicyLink
+          className={cn(
+            'text-text-secondary',
+            hasResponsiveHeader &&
+              'max-lg:flex max-lg:min-h-11 max-lg:items-center'
+          )}
+        />
 
         <div className="text-text-secondary">
           © {new Date().getFullYear()}{' '}
-          <span className="font-semibold">Invia</span>. All rights reserved.
+          <span className="font-semibold">Invia</span>
+          <span className={hasResponsiveHeader ? 'max-lg:hidden' : undefined}>
+            . All rights reserved.
+          </span>
         </div>
       </footer>
     </div>

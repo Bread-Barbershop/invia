@@ -10,9 +10,10 @@ import type { MouseEvent } from 'react';
 
 type FooterPolicyLinkProps = {
   className?: string;
+  onNavigate?: () => void;
 };
 
-function FooterPolicyLink({ className }: FooterPolicyLinkProps) {
+function FooterPolicyLink({ className, onNavigate }: FooterPolicyLinkProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { confirm } = useConfirm();
@@ -35,7 +36,12 @@ function FooterPolicyLink({ className }: FooterPolicyLinkProps) {
   };
 
   return (
-    <Link href="/policy" className={className} onClick={handleClick}>
+    <Link
+      href="/policy"
+      className={className}
+      onClick={handleClick}
+      onNavigate={onNavigate}
+    >
       개인정보 처리방침
     </Link>
   );

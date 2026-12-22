@@ -1,10 +1,12 @@
 'use client';
 
-import { Menu } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { cn } from '@/shared/utils/cn';
 
+import styles from './DashboardNavigation.module.css';
+import FooterPolicyLink from './FooterPolicyLink';
 import HeaderAuthControl from './HeaderAuthControl';
 import NavMenu from './NavMenu';
 
@@ -38,10 +40,13 @@ export default function DashboardNavigation({
       }
     };
 
+    const dismissOnScroll = () => setIsOpen(false);
+    window.addEventListener('scroll', dismissOnScroll, { passive: true });
     wideViewport.addEventListener('change', closeOnDesktop);
     document.addEventListener('pointerdown', dismissOnOutsidePress);
 
     return () => {
+      window.removeEventListener('scroll', dismissOnScroll);
       wideViewport.removeEventListener('change', closeOnDesktop);
       document.removeEventListener('pointerdown', dismissOnOutsidePress);
     };
@@ -49,13 +54,16 @@ export default function DashboardNavigation({
 
   const closeAndFocusToggle = () => {
     setIsOpen(false);
-    toggleRef.current?.focus();
+    toggleRef.current?.focus({ preventScroll: true });
   };
 
   return (
     <div
       ref={wrapperRef}
-      className="flex h-full items-center"
+      className={cn(
+        'flex h-full items-center',
+        responsive && 'max-lg:order-last'
+      )}
       onBlur={event => {
         if (
           event.relatedTarget instanceof Node &&
@@ -83,28 +91,57 @@ export default function DashboardNavigation({
           aria-label="메뉴"
           aria-controls={navId}
           aria-expanded={isOpen}
-          onClick={() => setIsOpen(open => !open)}
-          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-plain hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-black lg:hidden"
+          onClick={event => {
+            // 터치가 버튼에 포커스를 주지 않는 브라우저에서도 Escape와 Tab을 이어 쓴다.
+            event.currentTarget.focus({ preventScroll: true });
+            setIsOpen(open => !open);
+          }}
+          className={cn(
+            styles.toggle,
+            'size-11 shrink-0 cursor-pointer rounded-full text-text-plain transition-colors hover:bg-black/5 aria-expanded:bg-black/5 focus-visible:outline-2 focus-visible:outline-black motion-reduce:transition-none lg:hidden'
+          )}
         >
           <Menu className="size-5" aria-hidden="true" />
+          <X className="size-5" aria-hidden="true" />
         </button>
+      )}
+      {responsive && (
+        <div
+          aria-hidden="true"
+          className={cn(
+            'fixed inset-x-0 top-14 bottom-0 bg-black/10 transition-opacity duration-(--duration-default) motion-reduce:transition-none lg:hidden',
+            !isOpen && 'pointer-events-none opacity-0'
+          )}
+          onClick={closeAndFocusToggle}
+        />
       )}
       <nav
         id={navId}
         aria-label="주 메뉴"
+        data-open={isOpen}
         className={cn(
           'flex h-full items-center gap-6',
-          responsive &&
-            'max-lg:absolute max-lg:inset-x-4 max-lg:top-full max-lg:h-auto max-lg:max-h-[calc(100dvh-4.5rem)] max-lg:flex-col max-lg:items-stretch max-lg:gap-1 max-lg:overflow-y-auto max-lg:rounded-xl max-lg:bg-white max-lg:p-2 max-lg:shadow-lg max-lg:[&>:is(a,button)]:min-h-11',
-          responsive &&
-            'max-lg:transition-[opacity,translate,visibility] max-lg:duration-(--duration-dropdown) max-lg:ease-out max-lg:motion-reduce:transition-none',
-          responsive &&
-            !isOpen &&
-            'max-lg:pointer-events-none max-lg:invisible max-lg:-translate-y-1 max-lg:opacity-0'
+          responsive && styles.panel
         )}
       >
-        <NavMenu onNavigate={isOpen ? closeAndFocusToggle : undefined} />
-        <HeaderAuthControl initialIsLoggedIn={initialIsLoggedIn} />
+        <NavMenu
+          responsive={responsive}
+          onNavigate={isOpen ? closeAndFocusToggle : undefined}
+        />
+        <HeaderAuthControl
+          onAction={isOpen ? closeAndFocusToggle : undefined}
+          responsive={responsive}
+          initialIsLoggedIn={initialIsLoggedIn}
+        />
+        {responsive && (
+          <div className="mx-3 mt-1 flex shrink-0 items-center justify-between border-t border-black/8 text-xs text-text-secondary lg:hidden">
+            <FooterPolicyLink
+              className="flex min-h-11 items-center underline-offset-4 hover:underline"
+              onNavigate={closeAndFocusToggle}
+            />
+            <span>© Invia</span>
+          </div>
+        )}
       </nav>
     </div>
   );

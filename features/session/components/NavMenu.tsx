@@ -10,10 +10,18 @@ import { trackHomeGalleryClick } from '@/shared/utils/analytics';
 
 import { DASHBOARD_SHELL_NAV_MENU } from '../config/dashboardShell.config';
 
+import DashboardNavLabel from './DashboardNavLabel';
+
 const HEADER_NAV_LINK_CLASS =
   'flex items-center border-b border-transparent px-2 py-[6.5px] text-[16px] font-semibold text-text-plain transition-colors hover:border-black hover:text-black';
 
-function NavMenu({ onNavigate }: { onNavigate?: () => void }) {
+function NavMenu({
+  onNavigate,
+  responsive = false,
+}: {
+  onNavigate?: () => void;
+  responsive?: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const { confirm } = useConfirm();
@@ -64,11 +72,14 @@ function NavMenu({ onNavigate }: { onNavigate?: () => void }) {
         <Link
           key={`${menu.title}-${menu.href}`}
           href={menu.href}
+          aria-current={pathname === menu.href ? 'page' : undefined}
           className={HEADER_NAV_LINK_CLASS}
           onClick={event => handleNavMenuClick(event, menu.href)}
           onNavigate={onNavigate}
         >
-          {menu.title}
+          <DashboardNavLabel responsive={responsive} item={menu.href}>
+            {menu.title}
+          </DashboardNavLabel>
         </Link>
       ))}
     </Fragment>
