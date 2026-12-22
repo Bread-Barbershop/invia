@@ -1,0 +1,202 @@
+import { FabricImage, type Canvas, type Textbox } from 'fabric';
+import { ImagePlus, Plus } from 'lucide-react';
+import Image from 'next/image';
+import { useCallback, useEffect, useRef } from 'react';
+
+import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { cn } from '@/shared/utils/cn';
+
+import { useFabricContext } from '../context/FabricContext';
+import { isTextboxObject } from '../utils/fabricUtils';
+import { getImagePanelMode } from '../utils/imageSlot';
+import { posterFieldForText } from '../utils/posterReviewFields';
+
+function posterTexts(canvas: Canvas) {
+  return canvas
+    .getObjects()
+    .filter(isTextboxObject)
+    .filter(
+      object => object.visible && object.editable && !object.get('isLocked')
+    );
+}
+
+function posterPhotos(canvas: Canvas) {
+  return canvas.getObjects().filter(object => {
+    const mode = getImagePanelMode(object);
+    if (!object.visible || !mode) return false;
+    return mode !== 'user-image' || !object.get('isLocked');
+  });
+}
+
+// 표지에서 선택한 항목을 우선하고, 선택이 없을 때 첫 항목을 보여 준다.
+export function selectPosterLayer(canvas: Canvas, tab: 'text' | 'image') {
+  const active = canvas.getActiveObject();
+  if (isTextboxObject(active) && active.isEditing) active.exitEditing();
+  if (tab === 'image' && getImagePanelMode(active)) return;
+  const layers = tab === 'text' ? posterTexts(canvas) : posterPhotos(canvas);
+  if (layers.some(layer => layer === active)) return;
+  if (layers.length) canvas.setActiveObject(layers[0]);
+  else canvas.discardActiveObject();
+  canvas.requestRenderAll();
+}
+
+function startNew(canvas: Canvas, tab: 'text' | 'image') {
+  canvas.discardActiveObject();
+  canvas.requestRenderAll();
+  // selection:cleared는 배경색 탭으로 이동한다. 새 항목 입력 중에는 현재 탭을 유지한다.
+  useEditorStore.getState().setActiveTab(tab);
+}
+
+export function MobilePosterText({ canvas }: { canvas: Canvas }) {
+  const { createTextBox, syncActiveObjectInfo } = useFabricContext();
+  const input = useRef<HTMLTextAreaElement>(null);
+  const pending = useRef<Textbox | null>(null);
+  const items = posterTexts(canvas);
+  const current = items.find(item => item === canvas.getActiveObject());
+
+  useEffect(() => {
+    if (current?.isEditing) current.exitEditing();
+  }, [current]);
+
+  // 한글 조합 중에는 캔버스만 갱신하고 입력이 끝났을 때 한 번만 실행 취소 이력을 남긴다.
+  const commit = useCallback(() => {
+    const target = pending.current;
+    pending.current = null;
+    if (!target || target.canvas !== canvas || canvas.disposed) return;
+    if (target.text.trim()) canvas.fire('object:modified', { target });
+    else {
+      canvas.remove(target);
+      canvas.requestRenderAll();
+    }
+  }, [canvas]);
+  useEffect(() => commit, [commit]);
+
+  function write(value: string) {
+    if (!current) {
+      if (!value) return;
+      pending.current = createTextBox(canvas, value);
+      return;
+    }
+    if (!pending.current && !current.get('posterReviewField')) {
+      const field = posterFieldForText(current.text);
+      if (field) current.set('posterReviewField', field);
+    }
+    current.set('text', value);
+    current.setCoords();
+    canvas.requestRenderAll();
+    pending.current = current;
+    useEditorStore.getState().setIsDirty(true);
+    syncActiveObjectInfo(canvas);
+  }
+
+  return (
+    <div className="mx-5 mb-3 flex flex-col gap-2">
+      {items.length > 0 && (
+        <div className="flex items-center gap-2">
+          <select
+            aria-label="수정할 표지 문구"
+            className="h-11 min-w-0 flex-1 truncate rounded-xl bg-bg-sub px-3 text-text-primary"
+            value={current ? items.indexOf(current) : ''}
+            onChange={event => {
+              const target = items[Number(event.target.value)];
+              if (!target) return;
+              canvas.setActiveObject(target);
+              canvas.requestRenderAll();
+            }}
+          >
+            {!current && (
+              <option value="" disabled>
+                새 문구
+              </option>
+            )}
+            {items.map((item, index) => (
+              <option key={item.get('id') ?? index} value={index}>
+                {index + 1}. {item.text.trim() || '빈 문구'}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="flex h-11 shrink-0 items-center gap-1 rounded-xl bg-primary/10 px-3 text-sm font-semibold text-primary"
+            onClick={() => {
+              startNew(canvas, 'text');
+              input.current?.focus();
+            }}
+          >
+            <Plus size={16} />
+            문구 추가
+          </button>
+        </div>
+      )}
+      <textarea
+        ref={input}
+        aria-label="표지 문구"
+        placeholder="표지에 넣을 문구를 입력하세요"
+        className="w-full resize-none rounded-xl border border-border-neutral bg-white px-3 py-2.5 leading-6 text-text-primary transition-colors duration-300 focus:border-primary focus:outline-none"
+        rows={2}
+        value={current?.text ?? ''}
+        onChange={event => write(event.target.value)}
+        onBlur={commit}
+      />
+    </div>
+  );
+}
+
+export function MobilePosterPhotos({ canvas }: { canvas: Canvas }) {
+  const photos = posterPhotos(canvas);
+  if (!photos.length) return null;
+  const active = canvas.getActiveObject();
+  return (
+    <div className="mx-5 mb-3">
+      <div
+        role="group"
+        aria-label="교체할 표지 사진 선택"
+        className="flex items-center gap-2 overflow-x-auto pb-1"
+      >
+        {photos.map((photo, index) => {
+          const src = photo instanceof FabricImage ? photo.getSrc() : '';
+          return (
+            <button
+              key={photo.get('id') ?? index}
+              type="button"
+              aria-label={`표지 사진 ${index + 1}`}
+              aria-pressed={active === photo}
+              onClick={() => {
+                canvas.setActiveObject(photo);
+                canvas.requestRenderAll();
+              }}
+              className={cn(
+                'relative size-14 shrink-0 overflow-hidden rounded-xl border-2 bg-bg-sub p-0.5 transition-colors duration-300',
+                active === photo ? 'border-primary' : 'border-transparent'
+              )}
+            >
+              {src ? (
+                <Image
+                  unoptimized
+                  width={48}
+                  height={48}
+                  alt=""
+                  src={src}
+                  className="size-full rounded-lg object-cover"
+                />
+              ) : (
+                <ImagePlus className="mx-auto" size={18} />
+              )}
+              <span className="absolute bottom-1 left-1 rounded-md bg-black/60 px-1.5 text-xs text-white">
+                {index + 1}
+              </span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          className="flex size-14 shrink-0 flex-col items-center justify-center gap-1 rounded-xl bg-bg-sub text-xs font-medium"
+          onClick={() => startNew(canvas, 'image')}
+        >
+          <Plus size={16} />
+          추가
+        </button>
+      </div>
+    </div>
+  );
+}

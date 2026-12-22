@@ -122,6 +122,24 @@ describe('prepareImageForCanvas', () => {
     expect(result.preparedBytes).toBeLessThan(result.originalBytes);
   });
 
+  it.each(['photo.jpg', 'photo.JPEG', 'photo.png', 'photo.webp'])(
+    '형식 정보가 없는 %s도 디코딩하고 다시 인코딩한다',
+    async name => {
+      const result = await prepareImageForCanvas(createImageFile('', 512, name));
+      expect(result.decoder).toBe('bitmap');
+      expect(toDataUrlSpy).toHaveBeenCalled();
+    }
+  );
+
+  it.each([['', 'file.pdf'], ['application/pdf', 'photo.jpg']])(
+    '사진인지 확인할 수 없는 파일은 거부한다 (%s, %s)',
+    async (type, name) => {
+      await expect(prepareImageForCanvas(createImageFile(type, 512, name)))
+        .rejects.toMatchObject({ code: 'unsupported_type' });
+      expect(toDataUrlSpy).not.toHaveBeenCalled();
+    }
+  );
+
   it('이미지가 아닌 파일은 unsupported_type으로 거부한다', async () => {
     const file = new File(['pdf'], 'invitation.pdf', { type: 'application/pdf' });
 

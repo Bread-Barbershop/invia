@@ -206,6 +206,7 @@ export const BackgroundImagePanel = () => {
       <ImagePreview
         src={imageSrc}
         alt="배경 이미지 미리보기"
+        replaceable
         inputRef={inputRef}
         onUploadClick={handleImageUpload}
         onInputChange={handleChangeImage}
