@@ -32,7 +32,10 @@ function GalleryPreview({
 
   const variant = (blockInfo.props.template ??
     'galleryType1') as GalleryVariant;
-  const ratio = (blockInfo.props.ratio ?? '1:1') as RatioType;
+  const ratio =
+    variant === 'galleryType8'
+      ? '1:1'
+      : ((blockInfo.props.ratio ?? '1:1') as RatioType);
 
   const handleImageClick = (index: number) => {
     setActiveIndex(index);

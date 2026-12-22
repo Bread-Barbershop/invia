@@ -1,3 +1,16 @@
+export const galleryAlbumNames = {
+  galleryType8: '기본 3×3',
+  galleryType9: '빛의 잔상',
+  galleryType10: '비단 커튼',
+  galleryType11: '겹친 인화지',
+} as const;
+
+export type GalleryAlbumType = keyof typeof galleryAlbumNames;
+
+export function isGalleryAlbumType(type?: string): type is GalleryAlbumType {
+  return !!type && Object.hasOwn(galleryAlbumNames, type);
+}
+
 export const galleryTemplate = [
   'galleryType1',
   'galleryType2',
@@ -6,6 +19,7 @@ export const galleryTemplate = [
   'galleryType5',
   'galleryType6',
   'galleryType7',
+  ...Object.keys(galleryAlbumNames),
 ];
 
 export const calendarCardNames = {

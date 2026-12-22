@@ -2,6 +2,7 @@ import { ComponentType } from 'react';
 
 import { GalleryTemplateProps, GalleryVariant } from '../types/galleryType';
 
+import { LightAlbum, CurtainAlbum, PrintAlbum } from './GalleryAlbum';
 import GalleryNavButtons from './GalleryNavButtons';
 import GalleryType1 from './GalleryType1';
 import GalleryType2 from './GalleryType2';
@@ -10,6 +11,7 @@ import GalleryType4 from './GalleryType4';
 import GalleryType5 from './GalleryType5';
 import GalleryType6 from './GalleryType6';
 import GalleryType7 from './GalleryType7';
+import SquareGallery from './SquareGallery';
 
 export const GalleryTemplate = {
   galleryType1: GalleryType1,
@@ -19,6 +21,10 @@ export const GalleryTemplate = {
   galleryType5: GalleryType5,
   galleryType6: GalleryType6,
   galleryType7: GalleryType7,
+  galleryType8: SquareGallery,
+  galleryType9: LightAlbum,
+  galleryType10: CurtainAlbum,
+  galleryType11: PrintAlbum,
 } satisfies Record<GalleryVariant, ComponentType<GalleryTemplateProps>>;
 
 export { GalleryNavButtons };
