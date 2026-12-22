@@ -1,5 +1,5 @@
 import { ArrowLeft, Check } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { UtilityButton } from '@/components/atoms/button';
 import { CategoryRail } from '@/components/molecules/category-rail/CategoryRail';
@@ -11,6 +11,7 @@ import {
 } from '@/shared/data/invitationTemplates';
 
 import InvitationTemplatePoster from './InvitationTemplatePoster';
+import TemplatePreviewDialog from './TemplatePreviewDialog';
 
 interface Props {
   type: InvitationTemplateType;
@@ -112,6 +113,7 @@ function InvitationTemplatePicker({
   onClose,
   onApply,
 }: Props) {
+  const [previewing, setPreviewing] = useState(false);
   const activeCategoryRef = useRef<HTMLButtonElement>(null);
   const templates = getInvitationTemplates(type);
   const selectedTemplate = templates.find(
@@ -206,7 +208,11 @@ function InvitationTemplatePicker({
               data-template-id={template.id}
               aria-pressed={isSelected}
               aria-label={`${template.name} 템플릿 선택`}
-              onClick={() => onSelect(template.id)}
+              aria-haspopup="dialog"
+              onClick={() => {
+                onSelect(template.id);
+                setPreviewing(true);
+              }}
               disabled={isApplying}
               className={`relative flex min-w-0 flex-col items-center rounded-2xl border-2 bg-white p-3.5 text-left transition-all disabled:cursor-wait ${isSelected ? 'border-black shadow-[0_8px_24px_rgba(0,0,0,0.12)]' : 'border-neutral-200 hover:border-neutral-400 hover:shadow-md'}`}
             >
@@ -254,13 +260,26 @@ function InvitationTemplatePicker({
         <UtilityButton
           variant="primary"
           disabled={!selectedTemplate || isApplying}
-          aria-label="선택한 템플릿 적용"
-          onClick={onApply}
+          aria-label="선택한 템플릿 미리보기"
+          aria-haspopup="dialog"
+          onClick={() => setPreviewing(true)}
           className="h-11 shrink-0 sm:min-w-40 rounded-full bg-black px-4 sm:px-7 text-sm font-semibold text-white hover:bg-neutral-800 disabled:bg-neutral-300"
         >
-          {isApplying ? '적용 중…' : '이 템플릿으로 시작하기'}
+          {isApplying ? '적용 중…' : '미리보기'}
         </UtilityButton>
       </footer>
+      {previewing && selectedTemplate && (
+        <TemplatePreviewDialog
+          selectedId={selectedTemplate.id}
+          templates={templates}
+          onSelect={onSelect}
+          onClose={() => setPreviewing(false)}
+          onChoose={() => {
+            setPreviewing(false);
+            onApply();
+          }}
+        />
+      )}
     </div>
   );
 }

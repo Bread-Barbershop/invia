@@ -49,7 +49,8 @@ export function PosterPanelView({
             <button
               type="button"
               key={template.id}
-              aria-label={`${template.name} 표지 적용`}
+              aria-haspopup="dialog"
+              aria-label={`${template.name} 표지 미리보기`}
               disabled={isApplying}
               onClick={() => onSelectTemplate(template.id)}
               className="group flex flex-col overflow-hidden rounded-lg border border-black/5 text-left transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-50"

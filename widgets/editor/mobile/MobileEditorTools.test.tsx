@@ -123,6 +123,32 @@ describe('모바일 편집 메뉴', () => {
     expect(useEditorStore.getState().isEdit).toBe(false);
     expect(screen.queryByText('글꼴')).not.toBeInTheDocument();
   });
+  it('표지와 단일 페이지를 고정하고 두 페이지부터 손잡이를 제공한다', async () => {
+    const store = useEditorStore.getState();
+    store.addBlock('wedding', 'gallery', 'a');
+    const first = render(<MobileEditor />);
+    press('페이지');
+    expect(
+      screen.queryByRole('button', { name: /페이지 순서 변경/ })
+    ).not.toBeInTheDocument();
+    first.unmount();
+    store.addBlock('wedding', 'calendar', 'b');
+    render(<MobileEditor />);
+    press('페이지');
+    expect(
+      screen.getAllByRole('button', { name: /페이지 순서 변경/ })
+    ).toHaveLength(2);
+    expect(
+      screen.queryByRole('button', { name: '표지 페이지 순서 변경' })
+    ).not.toBeInTheDocument();
+    press('갤러리 페이지 순서 변경');
+    expect(
+      screen.getByRole('list', { name: '페이지 순서' })
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /02.*갤러리/ }));
+    expect(useEditorStore.getState().selectedId).toBe('a');
+    await waitFor(() => expect(screen.getByText('내용 편집기')).toBeVisible());
+  });
   it('페이지를 이동하고 삭제 취소 시 원본을 유지한다', async () => {
     const store = useEditorStore.getState();
     store.addBlock('wedding', 'gallery', 'a');

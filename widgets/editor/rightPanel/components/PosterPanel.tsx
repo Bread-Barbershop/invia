@@ -8,6 +8,7 @@ import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog';
 import { filterInvitationTemplates } from '@/shared/data/invitationTemplates/search';
 import type { InvitationTemplateType } from '@/shared/data/invitationTemplates/types';
+import TemplatePreviewDialog from '@/widgets/editor/preview/components/TemplatePreviewDialog';
 import { useInvitationTemplate } from '@/widgets/editor/preview/hooks/useInvitationTemplate';
 
 import { PosterPanelView } from './PosterPanelView';
@@ -29,6 +30,7 @@ export const PosterPanel = () => {
     'all'
   );
   const [searchQuery, setSearchQuery] = useState('');
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const compact = useCompactEditor();
   const { applyTemplate, isApplying } = useInvitationTemplate({
     onApplied: compact && !compact.split ? () => compact.open(null) : undefined,
@@ -96,9 +98,26 @@ export const PosterPanel = () => {
       <PosterPanelView
         templates={templates}
         isApplying={isApplying}
-        onSelectTemplate={id => void applyTemplate(id, { posterOnly: true })}
+        onSelectTemplate={setPreviewId}
         onResetSearch={() => setSearchQuery('')}
       />
+      {previewId && (
+        <TemplatePreviewDialog
+          posterOnly
+          selectedId={previewId}
+          templates={
+            templates.some(t => t.id === previewId)
+              ? templates
+              : INVITATION_TEMPLATES
+          }
+          onSelect={setPreviewId}
+          onClose={() => setPreviewId(null)}
+          onChoose={() => {
+            setPreviewId(null);
+            void applyTemplate(previewId, { posterOnly: true });
+          }}
+        />
+      )}
     </section>
   );
 };

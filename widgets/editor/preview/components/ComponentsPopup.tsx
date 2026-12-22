@@ -118,6 +118,8 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
     if (!open) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || document.querySelector('dialog[open]'))
+        return;
       if (event.key === 'Tab' && !useConfirmStore.getState().isOpen) {
         const dialog = dialogRef.current;
         if (dialog) trapFocus(event, dialog);

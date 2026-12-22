@@ -345,6 +345,28 @@
   gap: 16px;
   height: 54px;
 }
+.pages li > button:first-child,
+.dragHandle {
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.dragHandle {
+  touch-action: none;
+  color: #7b8190;
+  cursor: grab;
+}
+.pages li[data-dragging] {
+  position: relative;
+  z-index: 1;
+  background: white;
+  box-shadow:
+    0 10px 30px rgb(18 32 52 / 14%),
+    0 0 0 1px #b4ceff;
+}
+.pages li[data-dragging] .dragHandle {
+  color: #174d9c;
+  cursor: grabbing;
+}
 .pages li span {
   font-size: 12px;
   font-weight: 500;
@@ -396,6 +418,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .pages li {
+    transition: none !important;
+  }
   .sheet,
   .dock button,
   .segments button,
