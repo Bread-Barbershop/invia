@@ -26,6 +26,8 @@ import {
 } from '@/shared/utils/invitationOpenings';
 
 import { SHOWCASE_AMBIENT_ATTRIBUTE } from './showcaseAmbientPreview';
+import styles from './ShowcasePreview.module.css';
+import { useShowcaseScroll } from './useShowcaseScroll';
 
 import type { MouseEvent, ReactNode, RefObject } from 'react';
 
@@ -124,6 +126,8 @@ export default function ShowcaseGalleryEffects({
   const [playedOpening, setPlayedOpening] = useState<InvitationOpening>();
   const [previewing, setPreviewing] = useState(false);
   const [ambient, setAmbient] = useState<AmbientEffect | ''>('');
+  const stageRef = useRef<HTMLDivElement>(null);
+  useShowcaseScroll(iframeRef, stageRef);
   const contentRef = useRef<HTMLDivElement>(null);
   const playButtonRef = useRef<HTMLButtonElement>(null);
   const completeOpening = useCallback(() => {
@@ -224,7 +228,7 @@ export default function ShowcaseGalleryEffects({
       <div
         role="group"
         aria-label="초대장 효과 체험"
-        className="relative z-10 flex shrink-0 items-center gap-1.5 border-b border-black/8 px-2 py-1 min-[800px]:px-3"
+        className={`${styles.effects} relative z-10 flex shrink-0 items-center gap-1.5 border-b border-black/8 px-2 py-1 min-[800px]:px-3`}
       >
         <div className="flex min-w-0 flex-1 items-center rounded-lg bg-white text-text-plain ring-1 ring-inset ring-black/12">
           <EffectSelect
@@ -254,8 +258,14 @@ export default function ShowcaseGalleryEffects({
           {replay ? '다시 보기' : '재생하기'}
         </button>
       </div>
-      <div className="relative isolate min-h-0 flex-1 overflow-hidden">
-        <div ref={contentRef} className="h-full">
+      <div
+        ref={stageRef}
+        className="relative isolate min-h-0 flex-1 min-[800px]:overflow-hidden"
+      >
+        <div
+          ref={contentRef}
+          className={`${styles.content} min-[800px]:h-full`}
+        >
           {children}
         </div>
         {previewing && (

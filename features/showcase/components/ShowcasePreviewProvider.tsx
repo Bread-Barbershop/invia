@@ -21,6 +21,7 @@ import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 import PreviewFrame from './PreviewFrame';
 import { SHOWCASE_ACTION_CLASS_NAME } from './showcaseActionStyles';
 import ShowcaseGalleryEffects from './ShowcaseGalleryEffects';
+import styles from './ShowcasePreview.module.css';
 import ShowcaseShareButton from './ShowcaseShareButton';
 import { useShowcasePageCurl } from './useShowcasePageCurl';
 
@@ -152,7 +153,7 @@ function ShowcasePreviewModal({
         onClose();
       }}
       {...backdropDismiss}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-[#252522] backdrop:bg-black/55 backdrop:backdrop-blur-sm open:flex open:items-center open:justify-center min-[800px]:p-9"
+      className={`${styles.dialog} fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-[#252522] backdrop:bg-black/55 backdrop:backdrop-blur-sm open:flex open:items-center open:justify-center min-[800px]:p-9`}
     >
       <section className="relative flex h-full w-full flex-col overflow-hidden bg-[#F5F4F0] min-[800px]:max-h-[920px] min-[800px]:max-w-[1050px] min-[800px]:rounded-[24px] min-[800px]:shadow-2xl">
         <header className="flex shrink-0 items-center justify-between gap-2 border-b border-black/8 pt-[max(3.5px,env(safe-area-inset-top))] pr-2.5 pb-[3.5px] pl-3.5 max-[359px]:gap-1 max-[359px]:pr-1 max-[359px]:pl-2.5 min-[800px]:px-7 min-[800px]:py-4">

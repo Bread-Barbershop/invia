@@ -326,6 +326,59 @@ describe('초대장 카드 미리보기', () => {
     }
   });
 
+  it('모바일에서 본문 스크롤 방향과 양 끝에 맞춰 안팎의 도구를 함께 전환한다', async () => {
+    const viewport = jest.replaceProperty(window, 'innerWidth', 390);
+    try {
+      const user = userEvent.setup();
+      render(
+        <ShowcasePreviewProvider>
+          <SampleCard />
+        </ShowcasePreviewProvider>
+      );
+      await user.click(
+        screen.getByRole('button', { name: '생신 초대 미리보기' })
+      );
+      const dialog = screen.getByRole('dialog');
+      const iframe = dialog.querySelector('iframe')!;
+      const doc = iframe.contentDocument!;
+      const root =
+        doc.documentElement ?? doc.appendChild(doc.createElement('html'));
+      Object.defineProperties(root, {
+        scrollHeight: { value: 2000 },
+        clientHeight: { value: 600 },
+      });
+      fireEvent.load(iframe);
+
+      function scrollTo(y: number, hidden: boolean) {
+        root.scrollTop = y;
+        fireEvent.scroll(doc);
+        for (const element of [dialog, root]) {
+          expect(element.hasAttribute('data-showcase-reading')).toBe(hidden);
+        }
+      }
+
+      scrollTo(15, false);
+      scrollTo(32, true);
+      scrollTo(170, true);
+      scrollTo(163, true);
+      scrollTo(158, false);
+      scrollTo(200, true);
+      scrollTo(1400, false);
+      scrollTo(1420, false);
+      scrollTo(0, false);
+      scrollTo(100, true);
+      fireEvent.keyDown(doc, { key: 'Tab' });
+      expect(dialog).not.toHaveAttribute('data-showcase-reading');
+
+      scrollTo(160, true);
+      viewport.replaceValue(800);
+      fireEvent(window, new Event('resize'));
+      scrollTo(280, false);
+    } finally {
+      viewport.restore();
+    }
+  });
+
   it('초대장 iframe에서 온 Escape 메시지만 받아 미리보기를 닫는다', async () => {
     const user = userEvent.setup();
     render(

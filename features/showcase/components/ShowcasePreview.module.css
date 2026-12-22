@@ -1,0 +1,39 @@
+@media not all and (min-width: 800px) {
+  /* 도구는 원래 레이아웃에 두고, 그 아래 초대장만 화면 끝까지 확장한다. */
+  .content {
+    position: absolute;
+    inset: calc(0px - var(--showcase-top, 0px)) 0
+      calc(0px - var(--showcase-bottom, 0px));
+  }
+
+  .dialog > section > header,
+  .dialog > section > nav,
+  .effects {
+    z-index: 10;
+    background: inherit;
+    transition:
+      transform var(--duration-fade) cubic-bezier(0.22, 1, 0.36, 1),
+      opacity var(--duration-default) ease;
+  }
+
+  .dialog[data-showcase-reading] > section > header,
+  .dialog[data-showcase-reading] .effects {
+    transform: translateY(calc(0px - var(--showcase-top)));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .dialog[data-showcase-reading] > section > nav {
+    transform: translateY(100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog > section > header,
+  .dialog > section > nav,
+  .effects {
+    transition: none;
+  }
+}
