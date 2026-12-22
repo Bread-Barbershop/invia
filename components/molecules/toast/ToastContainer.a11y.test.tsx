@@ -56,6 +56,18 @@ describe('토스트 안내 읽기', () => {
     expect(screen.queryByRole('alert')).toBeEmptyDOMElement();
   });
 
+  it('자동 숨김이 끝날 때까지 0.5초간 안내 문구를 유지한다', () => {
+    render(<ToastContainer />);
+    act(() => useToastStore.getState().showToast('저장 완료'));
+
+    act(() => jest.advanceTimersByTime(3000));
+    expect(useToastStore.getState().isVisible).toBe(false);
+    act(() => jest.advanceTimersByTime(499));
+    expect(screen.getByRole('status')).toHaveTextContent('저장 완료');
+    act(() => jest.advanceTimersByTime(1));
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
   it('안내가 없어도 live region은 화면에 남아 새 메시지를 기다린다', () => {
     render(<ToastContainer />);
 

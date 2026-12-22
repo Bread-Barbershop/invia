@@ -18,6 +18,7 @@ import {
   resolveFloatingTop,
   type FloatingPlacementMode,
 } from '@/shared/utils/floatingPosition';
+import { REVEAL_DURATION_SECONDS } from '@/shared/utils/motionSettings';
 
 interface Props {
   isOpen: boolean;
@@ -137,7 +138,7 @@ export default function TextEditorColorPickerPopover({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.18, ease: 'easeInOut' }}
+          transition={{ duration: REVEAL_DURATION_SECONDS, ease: 'easeInOut' }}
         >
           <SmallColorPicker
             defaultValue={initialHex}

@@ -258,7 +258,7 @@ describe('updateInvitation Route Handler 테스트', () => {
           scrollAnimation: {
             animationType: 'none',
             triggerMode: 'down-only',
-            animationDurationMs: 700,
+            animationDurationMs: 1200,
             animationEasing: 'natural',
           },
         },
@@ -322,7 +322,7 @@ describe('updateInvitation Route Handler 테스트', () => {
           scrollAnimation: {
             animationType: 'none',
             triggerMode: 'down-only',
-            animationDurationMs: 700,
+            animationDurationMs: 1200,
             animationEasing: 'natural',
           },
         },

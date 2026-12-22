@@ -58,7 +58,7 @@ export const GroupPreview = ({
         <div
           aria-hidden="true"
           className={cn(
-            'absolute right-2 flex-center size-8 transition-transform animate-expand shrink-0',
+            'absolute right-2 flex-center size-8 transition-transform motion-safe:animate-expand motion-reduce:transition-none shrink-0',
             isOpenAccount && 'rotate-180'
           )}
         >

@@ -10,6 +10,7 @@ import PhoneIcon from '@/shared/assets/icons/phoneIcon.svg';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 import { useBodyFontInfo } from '@/shared/hooks/useBodyFontInfo';
 import { useTitleFontInfo } from '@/shared/hooks/useTitleFontInfo';
+import { REVEAL_DURATION_SECONDS } from '@/shared/utils/motionSettings';
 import {
   formatPhoneNumber,
   toPhoneHrefNumber,
@@ -80,7 +81,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: 'easeInOut' }}
+            transition={{ duration: REVEAL_DURATION_SECONDS, ease: 'easeInOut' }}
             onCancel={event => {
               event.preventDefault();
               closePopup();
@@ -95,7 +96,7 @@ function PhonePreviewPopup({ groups = [], hideActions = false }: Props) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: 'easeInOut' }}
+              transition={{ duration: REVEAL_DURATION_SECONDS, ease: 'easeInOut' }}
               onClick={event => event.stopPropagation()}
             >
               <AccessibleCloseButton

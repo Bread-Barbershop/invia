@@ -230,7 +230,7 @@ function AudiencePicker({
         onClose();
       }}
       {...backdropDismiss}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(420px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white p-0 text-text-plain shadow-xl backdrop:bg-black/50 motion-safe:animate-[fade-in_180ms_ease-out]"
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(420px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white p-0 text-text-plain shadow-xl backdrop:bg-black/50 motion-safe:animate-fade-in"
     >
       <section className="p-6" onClick={event => event.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">

@@ -18,7 +18,7 @@ const getToastVisibilityClass = (
 };
 
 const toastWrapperClass =
-  'fixed top-10 left-1/2 -translate-x-1/2 z-[50000] w-fit max-w-[calc(100vw-32px)] transition-all duration-300 pointer-events-none';
+  'fixed top-10 left-1/2 -translate-x-1/2 z-[50000] w-fit max-w-[calc(100vw-32px)] transition-all duration-(--duration-fade) motion-reduce:transition-none pointer-events-none';
 
 export const ToastContainer = ({
   store = useToastStore,

@@ -365,7 +365,7 @@ function PreviewFrame({
           syncPreviewPosterLayout(event.currentTarget);
           setIsLoaded(true);
         }}
-        className={`h-full w-full border-0 transition-opacity duration-300 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
+        className={`h-full w-full border-0 transition-opacity duration-(--duration-fade) motion-reduce:transition-none ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
       />
     </>
   );

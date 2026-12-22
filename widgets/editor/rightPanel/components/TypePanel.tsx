@@ -60,7 +60,7 @@ function TypePanel({ typeArray, selectedId }: Props) {
             key={item}
             aria-pressed={isSelected}
             className={cn(
-              'aspect-square relative w-40 h-40 rounded-lg border bg-[#FAFAFB] transition-[border-color,box-shadow,background-color] duration-150',
+              'aspect-square relative w-40 h-40 rounded-lg border bg-[#FAFAFB] transition-[border-color,box-shadow,background-color] duration-300',
               isSelected
                 ? 'border-primary bg-white shadow-[0_0_14px_rgb(66_133_244_/_16%)]'
                 : 'border-text-primary/5 hover:border-primary/30'

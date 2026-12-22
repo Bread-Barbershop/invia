@@ -360,7 +360,7 @@ describe('일괄 스크롤 애니메이션 편집', () => {
     expect(parsed.payload.bulkData.scrollAnimation).toEqual({
       animationType: 'none',
       triggerMode: 'down-only',
-      animationDurationMs: 700,
+      animationDurationMs: 1200,
       animationEasing: 'natural',
     });
   });

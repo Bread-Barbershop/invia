@@ -25,6 +25,7 @@ import { useConfirmStore } from '@/shared/store/useConfirmStore';
 import type { InvitationType } from '@/shared/types/block';
 import { clampFloatingValue } from '@/shared/utils/floatingPosition';
 import { trapFocus } from '@/shared/utils/focusTrap';
+import { REVEAL_DURATION_SECONDS } from '@/shared/utils/motionSettings';
 import { useInvitationTemplate } from '@/widgets/editor/preview/hooks/useInvitationTemplate';
 
 import ContentsArea from './ContentsArea';
@@ -203,7 +204,7 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
+          transition={{ duration: REVEAL_DURATION_SECONDS, ease: 'easeOut' }}
         >
           <div
             className="absolute inset-0 pointer-events-auto"

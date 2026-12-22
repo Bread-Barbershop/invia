@@ -129,10 +129,10 @@ function GalleryType3({
         isSelected ? `${MAX_WIDTH}px` : `${MIN_WIDTH}px`;
       card.style.opacity = isSelected ? '1' : '0.75';
       card.style.transition = isSelected
-        ? 'width 0.45s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.35s ease-out'
-        : 'width 0.55s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.55s cubic-bezier(0.25, 1, 0.5, 1)';
+        ? 'width var(--duration-photo) cubic-bezier(0.25, 1, 0.5, 1), opacity var(--duration-photo) ease-out'
+        : 'width var(--duration-photo) cubic-bezier(0.25, 1, 0.5, 1), opacity var(--duration-photo) cubic-bezier(0.25, 1, 0.5, 1)';
       visual.style.transition =
-        'transform 0.45s cubic-bezier(0.25, 1, 0.5, 1)';
+        'transform var(--duration-photo) cubic-bezier(0.25, 1, 0.5, 1)';
     });
   }, [isLoopActive, prefersReducedMotion]);
 
@@ -161,7 +161,7 @@ function GalleryType3({
         className="overflow-hidden py-10 touch-pan-y touch-pinch-zoom select-none cursor-grab active:cursor-grabbing"
       >
         <div
-          className="flex items-stretch gap-2 transition-[height] duration-300"
+          className="flex items-stretch gap-2 transition-[height] duration-(--duration-photo) motion-reduce:transition-none"
           style={{ height: rowHeight }}
         >
           {slides.map((src, i) => (
@@ -182,7 +182,7 @@ function GalleryType3({
                     i > 0
                       ? `translateX(${MAX_WIDTH - MIN_WIDTH}px)`
                       : 'translateX(0px)',
-                  transition: 'transform 0.45s cubic-bezier(0.25, 1, 0.5, 1)',
+                  transition: 'transform var(--duration-photo) cubic-bezier(0.25, 1, 0.5, 1)',
                 }}
               >
                 <GalleryPhotoCard

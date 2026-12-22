@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useIsPresent } from 'framer-motion';
 
 import { usePrefersReducedMotion } from '@/components/organisms/gallery/hooks/usePrefersReducedMotion';
+import { REVEAL_DURATION_SECONDS } from '@/shared/utils/motionSettings';
 
 import type { ReactNode } from 'react';
 
@@ -18,7 +19,7 @@ function ExpandingSection({ children }: { children: ReactNode }) {
         transitionEnd: { overflow: 'visible' },
       }}
       exit={{ height: 0, opacity: 0, overflow: 'hidden' }}
-      transition={{ duration: 0.22, ease: 'easeOut' }}
+      transition={{ duration: REVEAL_DURATION_SECONDS, ease: 'easeOut' }}
     >
       {children}
     </motion.div>
