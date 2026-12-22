@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { createPortal } from 'react-dom';
 
 import { createEditorDynamic } from './createEditorDynamic';
 
@@ -65,6 +66,23 @@ describe('createEditorDynamic 명시적 재시도', () => {
     expect(loader).toHaveBeenCalledTimes(1);
   });
 
+  it('정상 로드한 포털은 열림 상태가 바뀌어도 다시 로드하지 않고 닫힌다', async () => {
+    function Notice({ open }: { open: boolean }) {
+      return open ? createPortal(<div role="dialog" />, document.body) : null;
+    }
+    const loader = jest.fn(async () => Notice);
+    const Modal = createEditorDynamic(loader, { label: '개인정보 안내' });
+    const { rerender } = render(<Modal open errorResetKey />);
+    await screen.findByRole('dialog');
+
+    rerender(<Modal open={false} errorResetKey={false} />);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    rerender(<Modal open errorResetKey />);
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    expect(loader).toHaveBeenCalledTimes(1);
+  });
+
   it('fallback을 넘기면 오류 안내 대신 최소 정적 대체 UI를 보여 준다', async () => {
     const loader = jest
       .fn<Promise<ComponentType>, []>()
@@ -92,9 +110,7 @@ describe('createEditorDynamic 명시적 재시도', () => {
       loading: null,
     });
 
-    render(
-      <Modal onErrorDismiss={onErrorDismiss} errorDismissLabel="닫기" />
-    );
+    render(<Modal onErrorDismiss={onErrorDismiss} errorDismissLabel="닫기" />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       '공유 창을 불러오지 못했어요.'
