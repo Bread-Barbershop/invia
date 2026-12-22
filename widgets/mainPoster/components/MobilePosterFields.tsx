@@ -3,13 +3,17 @@ import { ImagePlus, Plus } from 'lucide-react';
 import Image from 'next/image';
 import { useCallback, useEffect, useRef } from 'react';
 
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { cn } from '@/shared/utils/cn';
 
 import { useFabricContext } from '../context/FabricContext';
 import { isTextboxObject } from '../utils/fabricUtils';
 import { getImagePanelMode } from '../utils/imageSlot';
+import { placeNewText } from '../utils/mobilePosterText';
 import { posterFieldForText } from '../utils/posterReviewFields';
+
+import { MobileTextPreview } from './MobileTextPreview';
 
 function posterTexts(canvas: Canvas) {
   return canvas
@@ -49,7 +53,9 @@ function startNew(canvas: Canvas, tab: 'text' | 'image') {
 
 export function MobilePosterText({ canvas }: { canvas: Canvas }) {
   const { createTextBox, syncActiveObjectInfo } = useFabricContext();
+  const compact = useCompactEditor();
   const input = useRef<HTMLTextAreaElement>(null);
+  const creating = useRef<Textbox | null>(null);
   const pending = useRef<Textbox | null>(null);
   const items = posterTexts(canvas);
   const current = items.find(item => item === canvas.getActiveObject());
@@ -62,6 +68,7 @@ export function MobilePosterText({ canvas }: { canvas: Canvas }) {
   const commit = useCallback(() => {
     const target = pending.current;
     pending.current = null;
+    creating.current = null;
     if (!target || target.canvas !== canvas || canvas.disposed) return;
     if (target.text.trim()) canvas.fire('object:modified', { target });
     else {
@@ -98,15 +105,20 @@ export function MobilePosterText({ canvas }: { canvas: Canvas }) {
   function write(value: string) {
     if (!current) {
       if (!value) return;
-      pending.current = createTextBox(canvas, value);
+      const layer = createTextBox(canvas, value);
+      creating.current = layer;
+      pending.current = layer;
       return;
     }
     if (!pending.current && !current.get('posterReviewField')) {
       const field = posterFieldForText(current.text);
       if (field) current.set('posterReviewField', field);
     }
+    const previousHeight = current.height;
     current.set('text', value);
-    current.setCoords();
+    if (creating.current === current && previousHeight !== current.height)
+      placeNewText(canvas, current);
+    else current.setCoords();
     canvas.requestRenderAll();
     pending.current = current;
     useEditorStore.getState().setIsDirty(true);
@@ -177,6 +189,9 @@ export function MobilePosterText({ canvas }: { canvas: Canvas }) {
         onChange={event => write(event.target.value)}
         onBlur={commit}
       />
+      {compact && !compact.split && current && (
+        <MobileTextPreview input={input} canvas={canvas} text={current} />
+      )}
     </div>
   );
 }
