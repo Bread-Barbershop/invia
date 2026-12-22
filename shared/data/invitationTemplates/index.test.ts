@@ -102,6 +102,37 @@ afterAll(() => {
 });
 
 describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
+  it.each([
+    ['showcase-81', '2028. 12. 28   THU   16:30'],
+    ['showcase-82', '2028. 12. 28   THU   15:00'],
+    ['showcase-83', '2028. 12. 28   THU   18:00'],
+    ['showcase-84', '2028. 12. 28 — 01. 06'],
+  ])(
+    '%s의 표지 그림을 교체할 수 있고 새 일정으로 본문과 함께 열린다',
+    async (id, dateText) => {
+      const { posterJson, blocks } = await createInvitationTemplate(
+        id,
+        '2028-12-28'
+      );
+      expect(posterJson.objects).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            type: 'Image',
+            slot: expect.objectContaining({ filled: true, replaceable: true }),
+          }),
+          expect.objectContaining({
+            type: 'Textbox',
+            editable: true,
+            text: dateText,
+          }),
+        ])
+      );
+      expect(
+        blocks.find(block => block.component === 'calendar')?.props
+      ).toMatchObject({ date: '2028-12-28' });
+    }
+  );
+
   it('그림엽서 마켓은 개막일과 그 이후에 사흘간의 운영 일정을 표시한다', async () => {
     const editor = await createInvitationTemplate('showcase-67', '2026-12-18');
     const schedule =
@@ -131,14 +162,14 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     expect(INVITATION_TEMPLATES.map(item => item.id)).toEqual(
       SHOWCASE_INVITATIONS.map(item => item.id)
     );
-    expect(getInvitationTemplates('all')).toHaveLength(75);
-    expect(getInvitationTemplates('wedding')).toHaveLength(17);
+    expect(getInvitationTemplates('all')).toHaveLength(79);
+    expect(getInvitationTemplates('wedding')).toHaveLength(18);
     expect(getInvitationTemplates('seminar')).toHaveLength(15);
-    expect(getInvitationTemplates('birthday')).toHaveLength(13);
+    expect(getInvitationTemplates('birthday')).toHaveLength(14);
     expect(getInvitationTemplates('firstBirthday')).toHaveLength(12);
     expect(getInvitationTemplates('bridalShower')).toHaveLength(6);
-    expect(getInvitationTemplates('homeParty')).toHaveLength(4);
-    expect(getInvitationTemplates('exhibition')).toHaveLength(5);
+    expect(getInvitationTemplates('homeParty')).toHaveLength(5);
+    expect(getInvitationTemplates('exhibition')).toHaveLength(6);
     expect(getInvitationTemplates('yearEnd')).toHaveLength(3);
     expect(new Set(SHOWCASE_INVITATIONS.map(item => item.id)).size).toBe(
       SHOWCASE_INVITATIONS.length
@@ -154,6 +185,7 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     );
     expect(getInvitationTemplates('homeParty').map(item => item.id)).toEqual([
       'showcase-69',
+      'showcase-83',
       'showcase-52',
       'showcase-53',
       'showcase-54',
@@ -170,6 +202,7 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     );
     expect(getInvitationTemplates('exhibition').map(item => item.id)).toEqual([
       'showcase-67',
+      'showcase-84',
       'showcase-55',
       'showcase-56',
       'showcase-57',

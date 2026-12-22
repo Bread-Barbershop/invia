@@ -2,6 +2,19 @@ import { INVITATION_TEMPLATES, getInvitationTemplates } from './catalog';
 import { filterInvitationTemplates } from './search';
 
 describe('표지·템플릿 검색', () => {
+  it('프린트 컬렉션의 네 가지 초대장을 한 번에 찾는다', () => {
+    const results = filterInvitationTemplates(
+      INVITATION_TEMPLATES,
+      '프린트 컬렉션'
+    );
+    expect(results.map(item => item.id)).toEqual([
+      'showcase-81',
+      'showcase-82',
+      'showcase-83',
+      'showcase-84',
+    ]);
+  });
+
   it('검색어가 비어 있으면 카탈로그 전체를 그대로 돌려준다', () => {
     expect(filterInvitationTemplates(INVITATION_TEMPLATES, '')).toBe(
       INVITATION_TEMPLATES

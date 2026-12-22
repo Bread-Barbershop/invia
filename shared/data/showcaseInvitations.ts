@@ -11,6 +11,7 @@ import { SHOWCASE_PHOTOS } from './showcaseImages';
 import { kitchenExhibitionCollection } from './showcaseKitchenExhibitionCollection';
 import { newTemplateCollection } from './showcaseNewTemplateCollection';
 import { petBirthdayCollection } from './showcasePetBirthdayCollection';
+import { printCollection } from './showcasePrintCollection';
 import { seminarCollection } from './showcaseSeminarCollection';
 import { studioCollection } from './showcaseStudioCollection';
 import { wreathClassCollection } from './showcaseWreathClassCollection';
@@ -3526,6 +3527,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   ...birthdayCollection,
   ...seminarCollection,
   ...newTemplateCollection,
+  ...printCollection,
   ...familyCelebrationCollection,
   ...bridalShowerCollection,
   ...studioCollection,

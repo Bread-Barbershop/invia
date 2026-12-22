@@ -79,6 +79,10 @@ export const SHOWCASE_FILLED_PHOTO_FRAMES: Partial<Record<string, PhotoFrame>> =
     'showcase-67': [187.5, 359, 319, 442],
     'showcase-69': [187.5, 257, 287, 366],
     'showcase-70': [187.5, 235, 375, 470],
+    'showcase-81': [187.5, 406, 375, 812],
+    'showcase-82': [187.5, 410, 336, 336],
+    'showcase-83': [187.5, 387, 333, 333],
+    'showcase-84': [187.5, 372, 375, 500],
   };
 
 // These gallery thumbnails include composed artwork that can differ from the
@@ -94,6 +98,8 @@ const SHOWCASE_STAMP_OVERRIDES: Partial<
   'showcase-21': [190, 420, 180],
   'showcase-22': [187, 355, 222],
   'showcase-68': [187.5, 312, 318],
+  'showcase-81': [187.5, 469, 304],
+  'showcase-84': [187.5, 354, 330],
 };
 
 const SHOWCASE_LOGO_STAMP_IDS = new Set([

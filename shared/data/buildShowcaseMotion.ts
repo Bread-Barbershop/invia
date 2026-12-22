@@ -275,6 +275,11 @@ const AMBIENT_OVERRIDES: Record<string, AmbientEffect | 'none'> = {
   'showcase-77': 'bokeh',
   'showcase-78': 'petals',
   'showcase-79': 'petals',
+  // 필름과 인쇄 질감이 있는 표지는 원화 위로 효과가 겹치지 않게 둔다.
+  'showcase-81': 'none',
+  'showcase-82': 'confetti',
+  'showcase-83': 'none',
+  'showcase-84': 'none',
 };
 
 // 카드 스타일이 종이·테두리인 템플릿은 사진과 인터뷰를 양옆에서 모으는

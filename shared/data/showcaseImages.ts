@@ -319,4 +319,16 @@ export const SHOWCASE_PHOTOS = {
   kitchenTable: '/images/showcase/kitchen-table.webp',
   kitchenHands: '/images/showcase/kitchen-hands.webp',
   kitchenPortrait: '/images/showcase/kitchen-portrait.webp',
+  // 제주 웨딩, 체리 케이크, 파스타 클럽, 잔상
+  jejuBreakers: '/images/showcase/jeju-breakers.webp',
+  jejuDaisies: '/images/showcase/jeju-daisies.webp',
+  jejuRings: '/images/showcase/jeju-rings.webp',
+  jejuTable: '/images/showcase/jeju-table.webp',
+  wishCat: '/images/showcase/wish-cat.webp',
+  pastaNests: '/images/showcase/pasta-nests.webp',
+  cyanotypeFern: '/images/showcase/cyanotype-fern.webp',
+  cyanotypeGrass: '/images/showcase/cyanotype-grass.webp',
+  cyanotypeHydrangea: '/images/showcase/cyanotype-hydrangea.webp',
+  cyanotypePoppies: '/images/showcase/cyanotype-poppies.webp',
+  cyanotypeGallery: '/images/showcase/cyanotype-gallery.webp',
 } as const;
