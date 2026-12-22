@@ -1,10 +1,4 @@
-import {
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { track } from '@vercel/analytics';
 
 import MobileHomeHero from './MobileHomeHero';
@@ -91,42 +85,12 @@ describe('모바일 홈 첫 화면 CTA (P3)', () => {
     expect(primary).toHaveAttribute('href', '/gallery');
   });
 
-  it('버튼에서 PC 제작을 안내하고 아래에 같은 안내를 반복하지 않는다', () => {
+  it('모바일 제작 링크로 바로 편집기에 들어갈 수 있다', () => {
     render(<MobileHomeHero />);
-
-    const secondary = screen.getByRole('button', {
-      name: '무료로 제작하기 (PC)',
-    });
-    expect(secondary).toHaveAttribute('aria-haspopup', 'dialog');
     expect(
-      screen.queryByText('초대장 제작은 PC에서 이용할 수 있습니다.')
-    ).not.toBeInTheDocument();
+      screen.getByRole('link', { name: '무료로 제작하기' })
+    ).toHaveAttribute('href', '/editor');
   });
-
-  it('보조 행동으로 열린 PC 이용 안내를 닫는다', async () => {
-    render(<MobileHomeHero />);
-
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-
-    fireEvent.click(
-      screen.getByRole('button', { name: '무료로 제작하기 (PC)' })
-    );
-
-    const guide = screen.getByRole('dialog', {
-      name: '초대장은 PC에서 만들어 주세요',
-    });
-    expect(guide).toHaveAccessibleDescription(
-      /브라우저 창의 너비가 1340px 이상/
-    );
-    expect(guide).toHaveTextContent(/창을 최대화해 주세요/);
-    const closeButton = within(guide).getByRole('button', { name: '알겠어요' });
-    expect(closeButton).toBeInTheDocument();
-    fireEvent.click(closeButton);
-    await waitFor(() =>
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    );
-  });
-
   it('주 행동은 PC 안내 모달을 열지 않는다', () => {
     render(<MobileHomeHero />);
 

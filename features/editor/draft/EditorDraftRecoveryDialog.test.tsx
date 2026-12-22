@@ -1,4 +1,10 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import EditorViewportGuard from '@/app/editor/components/EditorViewportGuard';
@@ -104,7 +110,10 @@ function renderDialog(
 
 describe('EditorDraftRecoveryDialog', () => {
   beforeEach(() => {
-    jest.mocked(discardEditorDraft).mockReset().mockResolvedValue({ status: 'discarded' });
+    jest
+      .mocked(discardEditorDraft)
+      .mockReset()
+      .mockResolvedValue({ status: 'discarded' });
   });
 
   it('초안 내용과 저장 시각을 알려 주는 대화상자로 열린다', () => {
@@ -113,9 +122,9 @@ describe('EditorDraftRecoveryDialog', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(dialog).toHaveAccessibleName('작성 중이던 초대장이 있어요');
-    expect(screen.getByTestId('editor-draft-recovery-summary')).toHaveTextContent(
-      '아직 제목을 넣지 않은 초대장'
-    );
+    expect(
+      screen.getByTestId('editor-draft-recovery-summary')
+    ).toHaveTextContent('아직 제목을 넣지 않은 초대장');
     expect(screen.getByTestId('editor-draft-recovery-facts')).toHaveTextContent(
       '표지 아직 없음'
     );
@@ -141,7 +150,10 @@ describe('EditorDraftRecoveryDialog', () => {
           { id: 'block-3', component: 'place' },
         ] as EditorDraftSnapshot['blocks'],
         images: [
-          { id: 'gallery', file: new File(['a'], 'a.png', { type: 'image/png' }) },
+          {
+            id: 'gallery',
+            file: new File(['a'], 'a.png', { type: 'image/png' }),
+          },
         ],
         mainPoster: {
           version: '7.1.0',
@@ -150,9 +162,9 @@ describe('EditorDraftRecoveryDialog', () => {
       }),
     });
 
-    expect(screen.getByTestId('editor-draft-recovery-summary')).toHaveTextContent(
-      '민수와 서연의 결혼식'
-    );
+    expect(
+      screen.getByTestId('editor-draft-recovery-summary')
+    ).toHaveTextContent('민수와 서연의 결혼식');
     const facts = screen.getByTestId('editor-draft-recovery-facts');
     expect(facts).toHaveTextContent('표지 선택함');
     expect(facts).toHaveTextContent('블록 3개');
@@ -176,7 +188,7 @@ describe('EditorDraftRecoveryDialog', () => {
     ).toHaveTextContent('표지를 고르지 않아 하객이 보는 첫 화면이 비어 있어요');
   });
 
-  it('창을 좁히면 안내 링크로 이동하고 다시 넓히면 초안 삭제 확인으로 돌아온다', async () => {
+  it('화면 폭이 바뀌어도 초안 삭제 확인과 취소 버튼 포커스를 유지한다', async () => {
     const originalWidth = window.innerWidth;
     const resize = (width: number) => {
       act(() => {
@@ -203,11 +215,7 @@ describe('EditorDraftRecoveryDialog', () => {
         screen.getByRole('button', { name: '초안 삭제 후 새로 시작' })
       );
       resize(390);
-      expect(screen.queryByRole('dialog', { hidden: true })).toBeNull();
-      expect(screen.getByRole('link', { name: '홈으로 돌아가기' })).toHaveFocus();
-      await user.tab();
-      expect(screen.getByRole('link', { name: '갤러리 둘러보기' })).toHaveFocus();
-      await user.keyboard('{Escape}');
+      expect(screen.getByRole('button', { name: '취소' })).toHaveFocus();
       resize(1440);
       expect(screen.getByRole('button', { name: '취소' })).toHaveFocus();
       expect(onResume).not.toHaveBeenCalled();
@@ -221,9 +229,7 @@ describe('EditorDraftRecoveryDialog', () => {
     renderDialog();
 
     await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: '이어서 작성' })
-      ).toHaveFocus()
+      expect(screen.getByRole('button', { name: '이어서 작성' })).toHaveFocus()
     );
   });
 
@@ -240,8 +246,12 @@ describe('EditorDraftRecoveryDialog', () => {
     renderDialog();
 
     expect(screen.getAllByRole('button')).toHaveLength(2);
-    expect(screen.getByRole('button', { name: '이어서 작성' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '초안 삭제 후 새로 시작' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: '이어서 작성' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: '초안 삭제 후 새로 시작' })
+    ).toBeInTheDocument();
   });
 
   it('로그인 상태면 로그인 전 안내 대신 기기에 남은 초안이라고 알려 준다', () => {
@@ -291,7 +301,9 @@ describe('EditorDraftRecoveryDialog', () => {
   it('초안 삭제는 한 번 더 묻고, 취소하면 아무것도 지우지 않는다', async () => {
     const { onDiscard } = renderDialog();
 
-    fireEvent.click(screen.getByRole('button', { name: '초안 삭제 후 새로 시작' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: '초안 삭제 후 새로 시작' })
+    );
 
     const confirmGroup = screen.getByRole('group', { name: '초안 삭제 확인' });
     expect(confirmGroup).toHaveTextContent('되돌릴 수 없어요');
@@ -315,10 +327,15 @@ describe('EditorDraftRecoveryDialog', () => {
     const draft = createDraft();
     const { onDiscard } = renderDialog({ draft });
 
-    fireEvent.click(screen.getByRole('button', { name: '초안 삭제 후 새로 시작' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: '초안 삭제 후 새로 시작' })
+    );
     fireEvent.click(screen.getByRole('button', { name: '삭제하고 시작' }));
 
-    expect(discardEditorDraft).toHaveBeenCalledWith(BLANK_EDITOR_DRAFT_KEY, draft);
+    expect(discardEditorDraft).toHaveBeenCalledWith(
+      BLANK_EDITOR_DRAFT_KEY,
+      draft
+    );
     await waitFor(() => expect(onDiscard).toHaveBeenCalledTimes(1));
   });
 
@@ -326,10 +343,14 @@ describe('EditorDraftRecoveryDialog', () => {
     jest.mocked(discardEditorDraft).mockResolvedValueOnce({ status: 'failed' });
     const { onDiscard } = renderDialog();
 
-    fireEvent.click(screen.getByRole('button', { name: '초안 삭제 후 새로 시작' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: '초안 삭제 후 새로 시작' })
+    );
     fireEvent.click(screen.getByRole('button', { name: '삭제하고 시작' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('초안을 삭제하지 못했어요');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '초안을 삭제하지 못했어요'
+    );
     expect(screen.getByRole('button', { name: '삭제하고 시작' })).toBeEnabled();
     expect(onDiscard).not.toHaveBeenCalled();
   });
@@ -346,7 +367,9 @@ describe('EditorDraftRecoveryDialog', () => {
   it('삭제 확인 중의 Escape는 확인만 닫고 초안은 그대로 둔다', () => {
     const { onResume, onDiscard } = renderDialog();
 
-    fireEvent.click(screen.getByRole('button', { name: '초안 삭제 후 새로 시작' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: '초안 삭제 후 새로 시작' })
+    );
     fireEvent.keyDown(document, { key: 'Escape' });
 
     expect(onDiscard).not.toHaveBeenCalled();

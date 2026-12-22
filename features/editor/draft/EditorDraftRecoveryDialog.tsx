@@ -1,9 +1,8 @@
 'use client';
 
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { EditorViewportBlockedContext } from '@/features/editor/EditorViewportBlockedContext';
 import {
   disableBodyScroll,
   getHiddenRoot,
@@ -49,16 +48,15 @@ export default function EditorDraftRecoveryDialog({
   onDraftChange,
   onDiscard,
 }: EditorDraftRecoveryDialogProps) {
-  const viewportBlocked = useContext(EditorViewportBlockedContext);
   const dialogRef = useRef<HTMLDivElement>(null);
   const resumeButtonRef = useRef<HTMLButtonElement>(null);
   const cancelDiscardButtonRef = useRef<HTMLButtonElement>(null);
   const discardPendingRef = useRef(false);
   const [isConfirmingDiscard, setIsConfirmingDiscard] = useState(false);
   const [isDiscarding, setIsDiscarding] = useState(false);
-  const [discardNotice, setDiscardNotice] = useState<'changed' | 'failed' | null>(
-    null
-  );
+  const [discardNotice, setDiscardNotice] = useState<
+    'changed' | 'failed' | null
+  >(null);
 
   // 기본값을 렌더 중에 계산하지 않도록 마운트 시각을 한 번만 잡는다.
   const [mountedAt] = useState(() => Date.now());
@@ -80,7 +78,6 @@ export default function EditorDraftRecoveryDialog({
   }, []);
 
   useEffect(() => {
-    if (viewportBlocked) return;
     const enableRestore = disableBodyScroll();
     getHiddenRoot();
 
@@ -91,7 +88,7 @@ export default function EditorDraftRecoveryDialog({
       enableRestore();
       removeHiddenRoot();
     };
-  }, [handleKeyDown, viewportBlocked]);
+  }, [handleKeyDown]);
 
   const cancelDiscard = useCallback(() => {
     if (discardPendingRef.current) return;
@@ -100,7 +97,6 @@ export default function EditorDraftRecoveryDialog({
   }, []);
 
   useEffect(() => {
-    if (viewportBlocked) return;
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
 
@@ -115,14 +111,16 @@ export default function EditorDraftRecoveryDialog({
 
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [cancelDiscard, isConfirmingDiscard, onResume, viewportBlocked]);
+  }, [cancelDiscard, isConfirmingDiscard, onResume]);
 
   useEffect(() => {
-    if (isDiscarding || viewportBlocked) return;
+    if (isDiscarding) return;
 
-    const button = isConfirmingDiscard ? cancelDiscardButtonRef : resumeButtonRef;
+    const button = isConfirmingDiscard
+      ? cancelDiscardButtonRef
+      : resumeButtonRef;
     button.current?.focus();
-  }, [isConfirmingDiscard, isDiscarding, viewportBlocked]);
+  }, [isConfirmingDiscard, isDiscarding]);
 
   async function confirmDiscard() {
     if (discardPendingRef.current) return;
@@ -146,7 +144,7 @@ export default function EditorDraftRecoveryDialog({
     }
   }
 
-  if (viewportBlocked || typeof document === 'undefined') return null;
+  if (typeof document === 'undefined') return null;
 
   return createPortal(
     <div
@@ -157,14 +155,19 @@ export default function EditorDraftRecoveryDialog({
       aria-describedby={`${SUMMARY_ID} ${FACTS_ID} ${SAVED_AT_ID} ${DESCRIPTION_ID}`}
       data-editor-popup="draft-recovery"
     >
-      <div className="absolute inset-0 bg-[rgb(0_0_0_/_28%)]" aria-hidden="true" />
+      <div
+        className="absolute inset-0 bg-[rgb(0_0_0_/_28%)]"
+        aria-hidden="true"
+      />
 
       <div
         ref={dialogRef}
         className="relative flex w-[min(420px,calc(100vw-40px))] flex-col gap-5 rounded-3xl bg-white p-7 shadow-edit"
       >
         <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold text-text-secondary">이 기기의 초안</p>
+          <p className="text-xs font-semibold text-text-secondary">
+            이 기기의 초안
+          </p>
           <h1
             id={TITLE_ID}
             className="break-keep text-[22px] font-bold leading-8 text-text-plain"

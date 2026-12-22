@@ -1,0 +1,137 @@
+import { createRef, useState } from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+
+import {
+  CompactEditorContext,
+  type EditorTool,
+} from '@/features/editor/CompactEditorContext';
+import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+
+import MobileEditorTools from './MobileEditorTools';
+
+import type { useInvitationUpload } from '../preview/hooks/useInvitationUpload';
+
+jest.mock('@/features/session/components/HomeButton', () => () => null);
+jest.mock('@/app/editor/components/MobileEditorShareButton', () => () => null);
+jest.mock(
+  '../preview/components/InvitationPreviewButton',
+  () =>
+    function Preview() {
+      return <button>미리보기</button>;
+    }
+);
+jest.mock(
+  '../preview/components/UploadButton',
+  () =>
+    function Save() {
+      return <button>저장</button>;
+    }
+);
+jest.mock('../preview/components/InvitationAudiencesButton', () => () => null);
+jest.mock('../preview/components/AdditionalFeaturesButton', () => () => null);
+jest.mock('../preview/components/ShareUrlButton', () => ({
+  ShareUrlButton: () => null,
+}));
+jest.mock('../preview/components/AddPageButton', () => () => null);
+jest.mock('../leftPanel/components/InvitationReplayButton', () => ({
+  InvitationReplayButton: () => null,
+}));
+jest.mock(
+  '../leftPanel/components/Edit',
+  () =>
+    function Edit() {
+      return <p>내용 편집기</p>;
+    }
+);
+jest.mock(
+  '../leftPanel/components/BulkEdit',
+  () =>
+    function Styles({ onSelect }: { onSelect: () => void }) {
+      return <button onClick={onSelect}>글꼴</button>;
+    }
+);
+jest.mock(
+  '../rightPanel/RightPanel',
+  () =>
+    function Details() {
+      return <p>상세 도구</p>;
+    }
+);
+const mockConfirm = jest.fn();
+jest.mock('@/shared/hooks/useConfirm', () => ({
+  useConfirm: () => ({ confirm: mockConfirm }),
+}));
+
+function MobileEditor() {
+  const [tool, open] = useState<EditorTool | null>(null);
+  const controls = { tool, open };
+  return (
+    <CompactEditorContext.Provider value={controls}>
+      <MobileEditorTools
+        toolbarRef={createRef<HTMLDivElement>()}
+        upload={{} as ReturnType<typeof useInvitationUpload>}
+        controls={controls}
+      />
+    </CompactEditorContext.Provider>
+  );
+}
+const press = (name: string) =>
+  fireEvent.click(screen.getByRole('button', { name }));
+
+describe('모바일 편집 메뉴', () => {
+  beforeEach(() => {
+    useEditorStore.setState({ block: [], selectedId: null, isEdit: false });
+    mockConfirm.mockReset();
+  });
+  it('도구는 하나씩 열고, 표지는 직접 배치를 마친 뒤 원래 화면으로 돌아간다', async () => {
+    render(<MobileEditor />);
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    press('편집');
+    expect(useEditorStore.getState().selectedId).toBe('mainPoster');
+    press('디자인');
+    await waitFor(() => expect(screen.getByText('상세 도구')).toBeVisible());
+    press('내용');
+    press('표지에서 직접 배치');
+    press('완료');
+    await waitFor(() =>
+      expect(screen.queryByRole('region')).not.toBeInTheDocument()
+    );
+    expect(
+      screen.getByRole('navigation', { name: '초대장 편집' })
+    ).toBeVisible();
+  });
+  it('스타일에서 상세 화면으로 이동하고 이전 목록으로 돌아온다', () => {
+    render(<MobileEditor />);
+    press('스타일');
+    press('글꼴');
+    expect(useEditorStore.getState().isEdit).toBe(true);
+    expect(screen.getByText('상세 도구')).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.getByRole('button', { name: '글꼴' })).toBeInTheDocument();
+    press('편집');
+    expect(useEditorStore.getState().isEdit).toBe(false);
+    expect(screen.queryByText('글꼴')).not.toBeInTheDocument();
+  });
+  it('페이지를 이동하고 삭제 취소 시 원본을 유지한다', async () => {
+    const store = useEditorStore.getState();
+    store.addBlock('wedding', 'gallery', 'a');
+    store.addBlock('wedding', 'calendar', 'b');
+    mockConfirm.mockResolvedValueOnce(false);
+    render(<MobileEditor />);
+    press('페이지');
+    fireEvent.click(screen.getAllByRole('button', { name: /페이지 관리/ })[0]);
+    press('아래로');
+    expect(useEditorStore.getState().block.map(({ id }) => id)).toEqual([
+      'b',
+      'a',
+    ]);
+    press('삭제');
+    await waitFor(() => expect(mockConfirm).toHaveBeenCalledTimes(1));
+    expect(useEditorStore.getState().block).toHaveLength(2);
+    press('복제');
+    expect(useEditorStore.getState().block).toHaveLength(3);
+    expect(useEditorStore.getState().selectedId).toBe(
+      useEditorStore.getState().block[2].id
+    );
+  });
+});

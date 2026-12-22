@@ -28,7 +28,13 @@ type UploadButtonState = Omit<
   hasUnsavedChanges?: boolean;
 };
 
-function UploadButton({ upload }: { upload: UploadButtonState }) {
+function UploadButton({
+  upload,
+  compact = false,
+}: {
+  upload: UploadButtonState;
+  compact?: boolean;
+}) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const tabRef = useRef<HTMLDivElement>(null);
   const saveButtonRef = useRef<HTMLButtonElement>(null);
@@ -101,7 +107,7 @@ function UploadButton({ upload }: { upload: UploadButtonState }) {
         className="w-full h-11 bg-white rounded-lg shadow-edit flex-center flex-col gap-0.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
         onClick={() => void requestSave()}
       >
-        <span>모두 저장하기</span>
+        <span>{compact ? '저장' : '모두 저장하기'}</span>
         <kbd
           aria-hidden="true"
           className="text-[10px] font-medium leading-none tracking-wide text-text-secondary"
