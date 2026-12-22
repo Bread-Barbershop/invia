@@ -44,6 +44,8 @@ describe('hasGuestBlockContent 빈 블록 하객 숨김 규칙', () => {
     ['video', { image: ['cover.jpg'], checkThumbnail: true }],
     ['video', { videoUrl: 'https://example.com/v' }],
     ['transportation', { navigationUrl: 'https://example.com' }],
+    ['transportation', { navigationUrl: 'https://www.google.com/search?q=서울' }],
+    ['transportation', { navigationUrl: 'https://maps.app.goo.gl/' }],
     ['afterParty', { mapUrl: 'https://example.com' }],
     ['video', { title: '동영상', videoUrl: '', image: [] }],
     [
@@ -73,6 +75,14 @@ describe('hasGuestBlockContent 빈 블록 하객 숨김 규칙', () => {
     [
       'transportation',
       { navigationUrl: 'https://map.naver.com/p/search/서울역' },
+    ],
+    [
+      'transportation',
+      { navigationUrl: 'https://maps.app.goo.gl/AbCdEf123' },
+    ],
+    [
+      'transportation',
+      { navigationUrl: 'https://www.google.co.kr/maps/place/서울역' },
     ],
     ['afterParty', { mapUrl: 'https://map.naver.com/p/search/서울역' }],
     ['gallery', { images: [new File(['test'], 'photo.jpg')] }],

@@ -6,6 +6,7 @@ import type { EditorBlock } from '@/shared/types/block';
 
 import { LeftEditorWrapper } from '../wrapper/LeftEditorWrapper';
 
+import { safeNavigationUrl } from './navigationUrl';
 import { sanitizeTransportationText } from './sanitizeTransportationText';
 import { transportationSchema } from './Transportation.schema';
 
@@ -74,6 +75,9 @@ export function TransportationBlock({
         FIELD_MAX_LENGTHS[key]
       ),
     });
+  const navigationUrl = String(blockInfo.props.navigationUrl ?? '');
+  const showNavigationUrlError =
+    navigationUrl.trim().length > 0 && safeNavigationUrl(navigationUrl) === null;
 
   return (
     <LeftEditorWrapper ariaLabel="교통 / 주차" className="gap-3">
@@ -113,6 +117,12 @@ export function TransportationBlock({
                   }
                   className="h-9 w-full min-w-0 rounded-md border border-border-divider px-2 text-sm text-text-primary outline-none focus:border-primary"
                 />
+                {field.key === 'navigationUrl' && showNavigationUrlError && (
+                  <span role="alert" className="text-xs text-red-600">
+                    지원되는 지도 서비스(네이버·카카오·티맵·구글 지도)의
+                    HTTPS 링크를 등록해 주세요.
+                  </span>
+                )}
               </label>
             ))}
           </section>

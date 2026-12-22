@@ -38,7 +38,20 @@ jest.mock('./PlaceMap', () => ({
 }));
 
 jest.mock('./Navigation', () => ({
-  Navigation: () => <div>길찾기</div>,
+  Navigation: ({
+    lat,
+    lng,
+    name,
+  }: {
+    lat: number;
+    lng: number;
+    name: string;
+  }) => (
+    <div>
+      <span>길찾기</span>
+      <span data-testid="navigation-props">{`${lat},${lng},${name}`}</span>
+    </div>
+  ),
 }));
 
 import { PlacePreview } from './PlacePreview';
@@ -319,6 +332,20 @@ describe('PlacePreview', () => {
       '37.5402, 127.04'
     );
     expect(screen.getByText('길찾기')).toBeInTheDocument();
+    expect(screen.getByTestId('navigation-props')).toHaveTextContent(
+      '37.5402,127.04,서울특별시 성동구 뚝섬로 273'
+    );
+  });
+
+  it('길 안내를 끄면 좌표가 있어도 길찾기를 보여 주지 않는다', () => {
+    render(
+      <PlacePreview
+        blockInfo={createBlock({ openMap: true, openNavi: false })}
+        className="test-place"
+      />
+    );
+
+    expect(screen.queryByText('길찾기')).not.toBeInTheDocument();
   });
 
   it('약도 모드라도 지도를 끄면 약도를 그리지 않는다', () => {

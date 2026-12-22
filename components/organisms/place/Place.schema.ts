@@ -1,5 +1,7 @@
 import type { SketchMapData } from '@/shared/map/sketch/sketchTypes';
 
+import type { NavigationAppId } from './navigationApps';
+
 export const placeSchema = {
   type: null,
   fields: {
@@ -46,6 +48,10 @@ export const placeSchema = {
     openNavi: {
       default: false,
       required: true,
+    },
+    navigationApps: {
+      default: null as NavigationAppId[] | null,
+      required: false,
     },
     mapLocked: {
       default: false,
