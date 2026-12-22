@@ -20,6 +20,7 @@ import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 
 import PreviewFrame from './PreviewFrame';
 import { SHOWCASE_ACTION_CLASS_NAME } from './showcaseActionStyles';
+import ShowcaseCompare from './ShowcaseCompare';
 import ShowcaseGalleryEffects from './ShowcaseGalleryEffects';
 import styles from './ShowcasePreview.module.css';
 import ShowcaseShareButton from './ShowcaseShareButton';
@@ -86,6 +87,14 @@ function ShowcasePreviewModal({
   const pageRef = useRef<HTMLDivElement>(null);
   const backdropDismiss = useBackdropDismiss<HTMLDialogElement>(onClose);
   const design = invitations[index];
+  const [lastId, setLastId] = useState<string>();
+  const selectDesign = useCallback(
+    (id: string) => {
+      setLastId(design.id);
+      onSelect(id);
+    },
+    [design.id, onSelect]
+  );
   const previous =
     invitations[(index - 1 + invitations.length) % invitations.length];
   const next = invitations[(index + 1) % invitations.length];
@@ -95,7 +104,7 @@ function ShowcasePreviewModal({
     currentId: design.id,
     previous,
     next,
-    onSelect,
+    onSelect: selectDesign,
   });
 
   useEffect(() => {
@@ -165,13 +174,12 @@ function ShowcasePreviewModal({
               aria-hidden="true"
               className="h-3 w-px shrink-0 bg-black/15"
             />
-            <span className="min-w-0 truncate text-[12px] text-black/55 max-[359px]:text-[11.5px]">
-              초대장 미리보기
-              <span aria-live="polite" className="min-[800px]:hidden">
-                {' - '}
-                {design.name}
-              </span>
-            </span>
+            <ShowcaseCompare
+              designs={invitations}
+              index={index}
+              lastId={lastId}
+              onSelect={selectDesign}
+            />
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <ShowcaseShareButton
@@ -262,8 +270,9 @@ function ShowcasePreviewModal({
         >
           <button
             type="button"
+            disabled={invitations.length === 1}
             onClick={() => move(-1)}
-            className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full text-[12px] transition-colors hover:bg-black/5 min-[800px]:min-h-10 min-[800px]:px-3"
+            className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full text-[12px] disabled:invisible transition-colors hover:bg-black/5 min-[800px]:min-h-10 min-[800px]:px-3"
             aria-label="이전 초대장"
           >
             <ArrowLeft size={16} aria-hidden="true" />
@@ -284,8 +293,9 @@ function ShowcasePreviewModal({
           </Link>
           <button
             type="button"
+            disabled={invitations.length === 1}
             onClick={() => move(1)}
-            className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full text-[12px] transition-colors hover:bg-black/5 min-[800px]:min-h-10 min-[800px]:px-3"
+            className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full text-[12px] disabled:invisible transition-colors hover:bg-black/5 min-[800px]:min-h-10 min-[800px]:px-3"
             aria-label="다음 초대장"
           >
             <span className="hidden min-[800px]:inline">다음</span>
