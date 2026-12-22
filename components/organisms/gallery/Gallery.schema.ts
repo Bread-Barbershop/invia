@@ -35,5 +35,6 @@ export const gallerySchema = {
       default: false,
       required: false,
     },
+    showAllPhotos: { default: false, required: false },
   },
 } as const;

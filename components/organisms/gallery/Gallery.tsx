@@ -158,6 +158,14 @@ function Gallery({ blockInfo, id }: Props) {
                 팝업뷰어(사진을 터치하여 크게 볼 수 있어요.)
               </span>
             </Checkbox>
+            {template === 'galleryType7' && (
+              <Checkbox
+                checked={Boolean(blockInfo.props.showAllPhotos)}
+                onChange={e => updateBlock(id, { showAllPhotos: e.target.checked })}
+              >
+                <span className="text-[13px]">사진 전체 펼쳐 보기</span>
+              </Checkbox>
+            )}
             {supportsFilmEffect && (
               <Checkbox
                 onChange={handleAutoPlayChange}

@@ -13,8 +13,16 @@ export const DEFAULT_SHOWCASE_COUPLE = {
   bride: '김아현',
 } as const;
 
+type InterviewQuestion = {
+  question: string;
+  answer: string;
+  image: string;
+};
+
 export type ShowcaseSection =
-  | ({ component: 'divider' } & ReturnType<typeof normalizeDividerSettings>)
+  | ({ component: 'divider' } & Partial<
+      ReturnType<typeof normalizeDividerSettings>
+    >)
   | {
       component: 'greeting';
       title?: string;
@@ -69,6 +77,7 @@ export type ShowcaseSection =
       story: string;
       groom?: string;
       bride?: string;
+      portraits?: { groom: string; bride: string };
     }
   | {
       component: 'picture';
@@ -84,14 +93,12 @@ export type ShowcaseSection =
       images: string[];
       template: GalleryVariant;
       ratio: RatioType;
+      showAllPhotos?: boolean;
     }
-  | {
-      component: 'interview';
-      title: string;
-      question: string;
-      answer: string;
-      image: string;
-    }
+  | ({ component: 'interview'; title: string } & (
+      | InterviewQuestion
+      | { questions: InterviewQuestion[] }
+    ))
   | {
       component: 'timeline';
       title: string;

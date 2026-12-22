@@ -31,6 +31,7 @@ export type ShowcaseInvitation = {
   font: string;
   bodyFont?: string;
   bodyFontSize?: `${number}px`;
+  automaticBodyColor?: boolean;
   eyebrow: string;
   heading: string;
   message: string[];

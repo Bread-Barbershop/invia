@@ -19,4 +19,5 @@ export interface GalleryTemplateProps {
   ratio: RatioType;
   imageClick?: (index: number) => void;
   isAutoPlay?: boolean;
+  showAllPhotos?: boolean;
 }

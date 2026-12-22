@@ -170,7 +170,11 @@ export function buildShowcaseSection(
         bride: section.bride ?? DEFAULT_SHOWCASE_COUPLE.bride,
         showTitle: true,
         showContent: true,
-        showProfileImage: false,
+        showProfileImage: !!section.portraits,
+        ...(section.portraits && {
+          groomImage: { id: `${id}-groom`, image: [section.portraits.groom] },
+          brideImage: { id: `${id}-bride`, image: [section.portraits.bride] },
+        }),
         ...richText(section.story),
       });
     case 'picture': {
@@ -192,23 +196,24 @@ export function buildShowcaseSection(
         isSubTitle: !!section.subTitle,
         template: section.template,
         ratio: section.ratio,
+        showAllPhotos: section.showAllPhotos ?? false,
         images: [...section.images],
         isPopupViewer: true,
         isAutoPlay: false,
       });
-    case 'interview':
+    case 'interview': {
+      const questions = 'questions' in section ? section.questions : [section];
       return block('interview', {
         title: section.title,
         checkedSubTitle: false,
-        questions: [
-          {
-            id: `${id}-question`,
-            question: section.question,
-            answer: richText(section.answer),
-            image: [section.image],
-          },
-        ],
+        questions: questions.map(({ question, answer, image }, i) => ({
+          id: i === 0 ? `${id}-question` : `${id}-question-${i}`,
+          question,
+          answer: richText(answer),
+          image: [image],
+        })),
       });
+    }
     case 'timeline':
       return block('timeline', {
         title: section.title,

@@ -116,14 +116,14 @@ export const PlacePreview = ({
         <NaverMapScript onReady={() => setIsScriptLoaded(true)} />
       )}
       <section
-        className="flex flex-col justify-center items-center text-text-primary"
+        className="flex flex-col justify-center items-center text-text-primary [[data-invitation-dark]_&]:text-white"
         style={detailStyle}
       >
         <p className="font-normal">{placeAddress}</p>
         <p className="font-normal">{placeDescription}</p>
       </section>
       {checkedPlaceTel && Boolean(placeTel?.trim()) && (
-        <p className="font-normal text-text-tertiary" style={detailStyle}>
+        <p className="font-normal text-text-tertiary [[data-invitation-dark]_&]:text-white/85" style={detailStyle}>
           {telHref ? (
             <a
               href={telHref}
@@ -162,7 +162,7 @@ export const PlacePreview = ({
 
       {mapUnavailable && (!isGuestPage || Boolean(addressSearchUrl)) && (
         <div className="flex w-full flex-col items-center gap-2">
-          <p role="status" className="text-center text-sm text-text-secondary">
+          <p role="status" className="text-center text-sm text-text-secondary [[data-invitation-dark]_&]:text-white/85">
             {isGuestPage
               ? '지도에서 행사장 위치를 확인해 주세요.'
               : trimmedAddress

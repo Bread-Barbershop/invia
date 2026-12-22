@@ -38,6 +38,7 @@ export function buildShowcaseInvitation(
         fontSize: design.bodyFontSize ?? '14px',
         fontWeight: '400',
         color: text,
+        ...(design.automaticBodyColor && { colorMode: 'automatic' as const }),
         isDefault: false,
       },
       isZoom: false,

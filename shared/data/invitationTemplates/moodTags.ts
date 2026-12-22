@@ -77,6 +77,8 @@ export const TEMPLATE_MOOD_TAGS: Record<string, readonly string[]> = {
   'showcase-81': ['여름', '내추럴', '빈티지', '로맨틱'],
   'showcase-85': ['가을', '내추럴', '로맨틱', '따뜻한'],
   'showcase-86': ['봄', '미니멀', '화사', '경쾌'],
+  'showcase-87': ['전통', '봄', '따뜻한', '우아'],
+  'showcase-88': ['다크', '시크', '로맨틱', '빈티지'],
 
   // 세미나 — 큰 질문과 선명한 인사이트
   'showcase-12': ['모던', '화려', '시크'],

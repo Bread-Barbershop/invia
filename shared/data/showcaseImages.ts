@@ -1,7 +1,27 @@
 // 홈 쇼케이스 본문 사진 — 저장소 용량을 늘리지 않도록 Google Drive에서 바로 불러온다.
 // 파일은 Drive의 invia-showcase-images 폴더(링크 공개)에 있고, 앱의 Image 컴포넌트가 그대로 렌더링한다.
 export const SHOWCASE_PHOTOS = {
-  // 노을까지 한 정거장 · 꽃 한 송이씩 (showcase-85, 86)
+  // 세로선 청첩장 (showcase-85~88)
+  danceClose: '/images/showcase/dance-close.webp',
+  danceVinyl: '/images/showcase/dance-vinyl.webp',
+  danceSpin: '/images/showcase/dance-spin.webp',
+  danceCoupes: '/images/showcase/dance-coupes.webp',
+  danceHall: '/images/showcase/dance-hall.webp',
+  danceSmile: '/images/showcase/dance-smile.webp',
+  hanokPorch: '/images/showcase/hanok-porch.webp',
+  hanokTea: '/images/showcase/hanok-tea.webp',
+  hanokSmile: '/images/showcase/hanok-smile.webp',
+  hanokGift: '/images/showcase/hanok-gift.webp',
+  hanokGate: '/images/showcase/hanok-gate.webp',
+  hanokPair: '/images/showcase/hanok-pair.webp',
+  veilCoffee: '/images/showcase/veil-coffee.webp',
+  veilBus: '/images/showcase/veil-bus.webp',
+  veilLaugh: '/images/showcase/veil-laugh.webp',
+  veilRings: '/images/showcase/veil-rings.webp',
+  poppyGroom: '/images/showcase/poppy-groom.webp',
+  poppyBride: '/images/showcase/poppy-bride.webp',
+  poppyBooth: '/images/showcase/poppy-booth.webp',
+  poppyCheek: '/images/showcase/poppy-cheek.webp',
   veilEmbrace: '/images/showcase/veil-embrace.webp',
   veilPath: '/images/showcase/veil-path.webp',
   veilCalla: '/images/showcase/veil-calla.webp',
