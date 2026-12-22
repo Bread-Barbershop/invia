@@ -75,7 +75,7 @@ export default function BgmToggleButton({
         className
       )}
     >
-      <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-black/[16%] backdrop-blur-md">
+      <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-black/45 backdrop-blur-md">
         <DotLottieReact
           data={soundLottie}
           loop={false}

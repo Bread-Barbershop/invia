@@ -41,6 +41,7 @@ describe('BgmToggleButton', () => {
 
     const circle = button.firstElementChild;
     expect(circle).toHaveClass('h-8', 'w-8');
+    expect(circle).toHaveClass('bg-black/45');
   });
 
   it('음악 버튼이 편집기 포스터 위에 표시되는 레이어를 유지한다', () => {
