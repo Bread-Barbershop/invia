@@ -15,7 +15,7 @@ function Editor() {
   const compact = useCompactEditor();
   return (
     <>
-      <input aria-label="문구" />
+      <input aria-label="문구" data-split={compact?.split} />
       <button type="button" onClick={() => compact?.open('edit')}>
         {compact ? (compact.tool ?? '모바일') : '데스크톱'}
       </button>
@@ -54,6 +54,24 @@ describe('EditorViewportGuard', () => {
       expect(mockHideAllCallouts).toHaveBeenCalled();
     }
   );
+  it('휴대폰에서 태블릿 폭으로 바꾸면 편집 중인 패널은 열린 채 옆으로 이동한다', () => {
+    window.innerWidth = 679;
+    render(
+      <EditorViewportGuard>
+        <Editor />
+      </EditorViewportGuard>
+    );
+    fireEvent.click(screen.getByText('모바일'));
+    const input = screen.getByRole('textbox');
+    expect(input).toHaveAttribute('data-split', 'false');
+    act(() => {
+      window.innerWidth = 680;
+      window.dispatchEvent(new Event('resize'));
+    });
+    expect(input).toHaveAttribute('data-split', 'true');
+    expect(screen.getByText('edit')).toBeInTheDocument();
+  });
+
   it('경계에서 레이아웃만 바뀌고 작성 중인 화면은 유지된다', () => {
     window.innerWidth = 1340;
     render(

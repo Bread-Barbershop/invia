@@ -55,11 +55,12 @@ type Props = {
 };
 
 export default function MobileEditorTools({
-  controls: { tool, open },
+  controls: { tool, open, split },
   toolbarRef,
   upload,
   audienceName,
 }: Props) {
+  const applying = useEditorStore(state => state.isApplyingPosterTemplate);
   const block = useEditorStore(state => state.block);
   const selectedId = useEditorStore(state => state.selectedId);
   const { typeArray } = useComponentType({ block, selectedId });
@@ -106,7 +107,7 @@ export default function MobileEditorTools({
   };
 
   useEffect(() => {
-    if (!tool) return;
+    if (!tool || applying) return;
     const onKey = (event: KeyboardEvent) => {
       if (
         event.key !== 'Escape' ||
@@ -120,7 +121,7 @@ export default function MobileEditorTools({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [tool, back, open]);
+  }, [tool, back, open, applying]);
 
   useEffect(() => {
     if (!isSheet) return;
@@ -141,7 +142,7 @@ export default function MobileEditorTools({
   };
   return (
     <>
-      <header className={styles.topbar}>
+      <header className={styles.topbar} inert={applying}>
         <HomeButton className="px-0" />
         <div className={styles.actions}>
           <InvitationPreviewButton />
@@ -154,23 +155,31 @@ export default function MobileEditorTools({
           <ShareUrlButton />
         </div>
       )}
+      {applying && (
+        <div role="status" className={styles.pending}>
+          표지를 적용하고 있어요
+        </div>
+      )}
       <AnimatePresence>
         {isSheet && (
           <motion.div
             className={styles.overlay}
+            inert={applying}
             key="sheet"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reduceMotion ? 0 : 0.3 }}
           >
-            <button
-              type="button"
-              aria-label="초대장으로 돌아가기"
-              tabIndex={-1}
-              className={styles.backdrop}
-              onClick={() => open(null)}
-            />
+            {!split && (
+              <button
+                type="button"
+                aria-label="초대장으로 돌아가기"
+                tabIndex={-1}
+                className={styles.backdrop}
+                onClick={() => open(null)}
+              />
+            )}{' '}
             <motion.section
               aria-labelledby="mobile-tool-title"
               className={styles.sheet}
@@ -180,35 +189,37 @@ export default function MobileEditorTools({
                 tool === 'transfer' ||
                 (tool === 'pages' && block.length < 3)
               }
-              initial={{ y: reduceMotion ? 0 : '100%' }}
+              initial={{ y: reduceMotion ? 0 : split ? 12 : '100%' }}
               animate={{ y: 0 }}
               exit={{
-                y: reduceMotion ? 0 : '100%',
+                y: reduceMotion ? 0 : split ? 12 : '100%',
                 transition: { duration: reduceMotion ? 0 : 0.3 },
               }}
               transition={transition}
             >
-              <div
-                className={styles.grip}
-                aria-hidden="true"
-                onPointerDown={event => {
-                  dragY.current = event.clientY;
-                  event.currentTarget.setPointerCapture(event.pointerId);
-                }}
-                onPointerCancel={() => {
-                  dragY.current = null;
-                }}
-                onPointerUp={event => {
-                  if (dragY.current === null) return;
-                  const delta = event.clientY - dragY.current;
-                  dragY.current = null;
-                  if (delta < -30) setExpanded(true);
-                  if (delta > 45) {
-                    if (expanded) setExpanded(false);
-                    else open(null);
-                  }
-                }}
-              />
+              {!split && (
+                <div
+                  className={styles.grip}
+                  aria-hidden="true"
+                  onPointerDown={event => {
+                    dragY.current = event.clientY;
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                  }}
+                  onPointerCancel={() => {
+                    dragY.current = null;
+                  }}
+                  onPointerUp={event => {
+                    if (dragY.current === null) return;
+                    const delta = event.clientY - dragY.current;
+                    dragY.current = null;
+                    if (delta < -30) setExpanded(true);
+                    if (delta > 45) {
+                      if (expanded) setExpanded(false);
+                      else open(null);
+                    }
+                  }}
+                />
+              )}{' '}
               <div className={styles.heading}>
                 {back && (
                   <button
@@ -222,17 +233,19 @@ export default function MobileEditorTools({
                 <h2 id="mobile-tool-title" ref={title} tabIndex={-1}>
                   {label}
                 </h2>
-                <button
-                  type="button"
-                  aria-label={expanded ? '패널 줄이기' : '패널 펼치기'}
-                  onClick={() => setExpanded(value => !value)}
-                >
-                  {expanded ? (
-                    <ChevronsDown size={19} />
-                  ) : (
-                    <ChevronsUp size={19} />
-                  )}
-                </button>
+                {!split && (
+                  <button
+                    type="button"
+                    aria-label={expanded ? '패널 줄이기' : '패널 펼치기'}
+                    onClick={() => setExpanded(value => !value)}
+                  >
+                    {expanded ? (
+                      <ChevronsDown size={19} />
+                    ) : (
+                      <ChevronsUp size={19} />
+                    )}
+                  </button>
+                )}
                 <button
                   type="button"
                   aria-label="패널 닫기"
@@ -312,7 +325,7 @@ export default function MobileEditorTools({
           </motion.div>
         )}
       </AnimatePresence>
-      <div className={styles.dock} ref={toolbarRef}>
+      <div className={styles.dock} ref={toolbarRef} inert={applying}>
         {tool === 'poster' || (share && !tool) ? (
           <div className={styles.done}>
             <button

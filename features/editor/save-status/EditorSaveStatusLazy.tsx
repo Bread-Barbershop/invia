@@ -1,7 +1,7 @@
 'use client';
 
 import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
-import { useCompactEditorViewport } from '@/features/editor/CompactEditorContext';
+import { useEditorViewport } from '@/features/editor/CompactEditorContext';
 
 const EditorSaveStatus = createEditorDynamic(
   () => import('./EditorSaveStatus'),
@@ -28,6 +28,6 @@ const EditorSaveStatus = createEditorDynamic(
  * 상태 표시만 따로 지연 로딩한다. 청크가 실패해도 헤더와 편집기는 그대로 남는다.
  */
 export default function EditorSaveStatusLazy() {
-  const compact = useCompactEditorViewport();
-  return compact === false ? <EditorSaveStatus /> : null;
+  const layout = useEditorViewport();
+  return layout === 'desktop' ? <EditorSaveStatus /> : null;
 }

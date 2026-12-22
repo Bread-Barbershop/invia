@@ -6,27 +6,28 @@ import { ScreenTransitionLoader } from '@/components/molecules/screen-transition
 import {
   CompactEditorContext,
   type EditorTool,
-  useCompactEditorViewport,
+  useEditorViewport,
 } from '@/features/editor/CompactEditorContext';
 import { useEditorCalloutStore } from '@/shared/store/useEditorCalloutStore';
 
 import type { ReactNode } from 'react';
 
 function EditorViewportGuard({ children }: { children: ReactNode }) {
-  const compact = useCompactEditorViewport();
+  const layout = useEditorViewport();
+  const compact = layout === 'phone' || layout === 'split';
   const [tool, open] = useState<EditorTool | null>(null);
-  if (compact === false && tool !== null) open(null);
+  if (layout === 'desktop' && tool !== null) open(null);
   const hideAllCallouts = useEditorCalloutStore(state => state.hideAllCallouts);
   const controls = useMemo(
-    () => (compact ? { tool, open } : null),
-    [compact, tool]
+    () => (compact ? { tool, open, split: layout === 'split' } : null),
+    [compact, layout, tool]
   );
 
   useEffect(() => {
     if (compact) hideAllCallouts();
   }, [compact, hideAllCallouts]);
 
-  if (compact === null)
+  if (layout === null)
     return <ScreenTransitionLoader label="에디터를 준비하는 중" />;
 
   // 폭이 바뀌어도 같은 편집기와 Fabric 캔버스를 유지한다.

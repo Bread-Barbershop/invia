@@ -62,9 +62,9 @@ jest.mock('@/shared/hooks/useConfirm', () => ({
   useConfirm: () => ({ confirm: mockConfirm }),
 }));
 
-function MobileEditor() {
+function MobileEditor({ split = false }: { split?: boolean }) {
   const [tool, open] = useState<EditorTool | null>(null);
-  const controls = { tool, open };
+  const controls = { tool, open, split };
   return (
     <CompactEditorContext.Provider value={controls}>
       <MobileEditorTools
@@ -99,6 +99,17 @@ describe('모바일 편집 메뉴', () => {
     expect(
       screen.getByRole('navigation', { name: '초대장 편집' })
     ).toBeVisible();
+  });
+  it('두 칸에서는 초대장을 가리는 배경과 펼치기 버튼을 제외한다', () => {
+    render(<MobileEditor split />);
+    press('편집');
+    expect(screen.getByText('내용 편집기')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '초대장으로 돌아가기' })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '패널 펼치기' })
+    ).not.toBeInTheDocument();
   });
   it('스타일에서 상세 화면으로 이동하고 이전 목록으로 돌아온다', () => {
     render(<MobileEditor />);

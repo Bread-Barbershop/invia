@@ -502,3 +502,225 @@
     margin-bottom: 0;
   }
 }
+
+/* 태블릿과 넓은 가로 화면은 초대장을 덮지 않고 옆에서 편집한다. */
+.workspace[data-split] {
+  --panel-gap: clamp(10px, calc(3vw - 12px), 22px);
+  --card-shift: calc(187.5px + var(--panel-gap));
+  background: radial-gradient(ellipse at 55% 35%, #fcfcfb, #f1f2f4);
+  row-gap: clamp(6px, 1.8dvh, 22px);
+  padding: 0 0 max(14px, env(safe-area-inset-bottom));
+}
+.workspace[data-split] .topbar {
+  width: min(100%, 1060px);
+  justify-self: center;
+  padding: calc(12px + env(safe-area-inset-top)) clamp(18px, 3vw, 36px) 0;
+  border: 0;
+  background: none;
+}
+.workspace[data-split] .dock {
+  justify-self: center;
+  width: min(85vw, 438px);
+  border: 1px solid #171e2910;
+  border-radius: 26px;
+  padding: 5px;
+  box-shadow: 0 6px 24px #1e273311;
+}
+.workspace[data-split] .preview,
+.workspace[data-split] .overlay {
+  place-self: center;
+  width: 375px;
+  height: 100%;
+  max-height: 812px;
+  border-radius: 22px;
+  box-shadow:
+    0 1px 4px #2328310b,
+    0 12px 44px #292c3410;
+  overflow: hidden;
+  zoom: var(--editor-scale, 1);
+}
+.workspace[data-split] .preview {
+  left: 0;
+  transition: left 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.workspace[data-split][data-open] .preview {
+  left: calc(0px - var(--card-shift));
+}
+.workspace[data-split] .overlay {
+  left: var(--card-shift);
+}
+.workspace[data-split] .sheet {
+  height: 100%;
+  border-radius: 22px;
+  box-shadow: none;
+  padding-top: 10px;
+}
+.workspace[data-split] .body {
+  zoom: 1;
+}
+.body[data-tool='style'] > nav {
+  border: 0;
+  box-shadow: none;
+}
+.workspace[data-split] .heading {
+  border-bottom: 1px solid #1118270d;
+}
+.workspace[data-split] .segments {
+  margin-top: 10px;
+}
+@media (max-height: 540px) {
+  .workspace[data-split] {
+    padding-bottom: max(4px, env(safe-area-inset-bottom));
+    row-gap: 5px;
+  }
+  .workspace[data-split] .topbar {
+    padding-top: env(safe-area-inset-top);
+  }
+  .workspace[data-split] .dock {
+    padding: 2px 6px;
+  }
+  .workspace[data-split] .sheet {
+    padding: 0;
+  }
+  .workspace[data-split] .heading {
+    padding-bottom: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace[data-split] .preview {
+    transition: none;
+  }
+}
+/* 데스크톱 헤더 56px, 하단 40px를 뺀 영역 안에서만 도구를 축소한다. */
+.desktop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-width: 1340px;
+  max-width: 1670px;
+  margin: auto;
+  zoom: var(--editor-scale, 1);
+  height: max(480px, calc((100dvh - 96px) / var(--editor-scale, 1)));
+}
+.center {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, calc(20px + (100vw - 1340px) * 0.02069), 32px);
+  height: min(100%, 812px);
+}
+.center > div:first-child {
+  height: 100%;
+  max-height: 812px;
+  zoom: var(--preview-scale, 1);
+}
+.center :global(#preview-container) {
+  height: 100%;
+}
+
+.desktop > aside,
+.desktop > div:last-child {
+  max-height: min(100%, 810px);
+}
+@media (max-height: 908px) {
+  .desktop > [data-editor-left-panel] {
+    max-height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+  }
+  .desktop > [data-editor-left-panel] > div {
+    flex-shrink: 0;
+  }
+  .center > div:nth-child(2) {
+    max-height: 100%;
+    gap: clamp(6px, calc(6dvh - 32px), 16px);
+  }
+}
+@media (max-height: 626px) {
+  .center > div:nth-child(2) {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+.desktop .welcome {
+  border-radius: 14px;
+}
+@media (max-height: 580px) {
+  .welcome > div {
+    padding: 14px 24px 8px;
+  }
+  .prints {
+    height: 98px;
+    margin-bottom: 20px;
+  }
+  .welcome p {
+    margin: 8px auto 18px;
+    font-size: 14px;
+  }
+}
+@media (max-height: 465px) {
+  .prints {
+    height: 76px;
+    margin-bottom: 15px;
+  }
+  .welcome h2 {
+    font-size: 19px;
+  }
+  .welcome p {
+    display: none;
+  }
+  .welcome button {
+    height: 44px;
+    margin-top: 12px;
+    font-size: 15px;
+  }
+  .welcome a {
+    margin-top: 0;
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .welcome > div {
+    padding: 10px 28px 0;
+  }
+}
+@media (max-height: 340px) {
+  .prints {
+    display: none;
+  }
+}
+
+.pending {
+  grid-area: 2/1;
+  z-index: 4;
+  place-self: center;
+  padding: 13px 20px;
+  border-radius: 24px;
+  background: #242528ed;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: 0 6px 18px #171b2614;
+}
+
+/* 캔버스 비율은 그대로 두고 좁은 영역의 남는 높이에 맞춘다. */
+.workspace[data-paper] .preview {
+  width: calc(375px * var(--paper-fit, 1));
+  overflow: hidden;
+  border-radius: 16px;
+}
+.workspace[data-paper] .preview :global(#preview-container) {
+  zoom: var(--paper-fit, 1);
+}
+.workspace[data-split][data-paper] .overlay {
+  left: calc(187.5px * var(--paper-fit, 1) + var(--panel-gap));
+}
+.workspace:not([data-arranging]) .preview [data-canvas='true'] {
+  box-shadow: none;
+}
+@media (max-width: 375px) {
+  .workspace:not([data-split]) .preview {
+    border-radius: 0;
+  }
+}

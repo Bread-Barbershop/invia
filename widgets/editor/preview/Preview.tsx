@@ -45,7 +45,6 @@ import { effectiveStylePreset } from '@/shared/utils/effectiveStylePreset';
 import { usesDarkInvitationCards } from '@/shared/utils/invitationBackgroundColor';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
 import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
-import MobileEditorWelcome from '@/widgets/editor/mobile/MobileEditorWelcome';
 import { MainPosterPreview } from '@/widgets/mainPoster/components/MainPosterPreview';
 
 import { EditorCanvasOpeningPreview } from './components/EditorCanvasOpeningPreview';
@@ -241,24 +240,16 @@ function Preview({
           ref={previewScrollContainerRef}
           className="overflow-y-auto h-full w-full box-border scrollbar-hide"
         >
-          {visibleBlocks.length === 0 &&
-            !selectedId &&
-            (compact ? (
-              <MobileEditorWelcome
-                onChoose={() => {
-                  selectedBlock('mainPoster');
-                  setIsEdit(false);
-                  compact.open('design');
-                }}
-              />
-            ) : (
-              <EmptyCanvasGuide
-                onChoosePoster={() => {
-                  selectedBlock('mainPoster');
-                  setIsEdit(false);
-                }}
-              />
-            ))}
+          {visibleBlocks.length === 0 && !selectedId && (
+            <EmptyCanvasGuide
+              compact={Boolean(compact)}
+              onChoosePoster={() => {
+                selectedBlock('mainPoster');
+                setIsEdit(false);
+                compact?.open('design');
+              }}
+            />
+          )}
           <div className="relative isolate flex min-h-full flex-col font-lineseed">
             <InvitationBackgroundTexture
               color={backgroundColor}

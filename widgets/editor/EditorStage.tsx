@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type RefObject } from 'react';
 
 import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import type { EditorDraftKey } from '@/features/editor/draft/editorDraft';
+import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import LeftPanel from '@/widgets/editor/leftPanel/LeftPanel';
 import MenuPanel from '@/widgets/editor/menuPanel/OrderPanel';
 import Preview from '@/widgets/editor/preview/Preview';
@@ -22,21 +23,44 @@ export default function EditorStage({
   draftKey?: EditorDraftKey;
 }) {
   const compact = useCompactEditor();
+  const applying = useEditorStore(state => state.isApplyingPosterTemplate);
+  const hasContent = useEditorStore(state =>
+    Boolean(state.selectedId || state.block?.length)
+  );
+  const preview = useRef<HTMLDivElement>(null);
   const workspace = useRef<HTMLDivElement>(null);
   const mobile = Boolean(compact);
-  useEffect(() => {
+  const split = Boolean(compact?.split);
+  useLayoutEffect(() => {
     const element = workspace.current;
-    if (!mobile || !element) return;
+    if (!element) return;
     const viewport = window.visualViewport;
     function resize() {
       if (!element || (viewport && viewport.scale !== 1)) return;
-      element.style.setProperty(
-        '--editor-scale',
-        String(Math.min(window.innerWidth / 375, 1))
-      );
-      if (viewport) {
+      // 375px 캔버스 좌표계를 유지하면서 두 장 사이의 간격까지 같이 맞춘다.
+      const scale = mobile
+        ? Math.min(1, window.innerWidth / (split ? 800 : 375))
+        : Math.min(1, Math.max(0.92, (window.innerHeight - 96) / 812));
+      element.style.setProperty('--editor-scale', String(scale));
+      if (!mobile) {
+        // 높이가 낮은 노트북에서는 도구의 글자 크기를 지키고 표지를 조금 더 줄인다.
+        const previewScale = Math.min(
+          1,
+          Math.max(0.84, (window.innerHeight - 96) / (812 * scale))
+        );
+        element.style.setProperty('--preview-scale', String(previewScale));
+      }
+      if (mobile && viewport) {
         element.style.setProperty('--editor-height', viewport.height + 'px');
         element.style.setProperty('--editor-top', viewport.offsetTop + 'px');
+      }
+      if (mobile && preview.current) {
+        // 본문과 조작 버튼이 지나치게 작아지지 않도록 축소에 하한을 둔다.
+        const fit = Math.min(
+          1,
+          Math.max(split ? 0.72 : 0.86, preview.current.clientHeight / 812)
+        );
+        element.style.setProperty('--paper-fit', String(fit));
       }
     }
     resize();
@@ -49,21 +73,23 @@ export default function EditorStage({
       viewport?.removeEventListener('scroll', resize);
       for (const property of [
         '--editor-scale',
+        '--paper-fit',
         '--editor-height',
         '--editor-top',
+        '--preview-scale',
       ])
         element.style.removeProperty(property);
     };
-  }, [mobile]);
+  }, [mobile, split]);
   const sheetOpen = Boolean(compact?.tool && compact.tool !== 'poster');
   return (
     <div
       ref={workspace}
-      className={
-        compact
-          ? styles.workspace
-          : 'min-w-[1340px] h-full flex justify-between items-center'
-      }
+      data-split={split || undefined}
+      data-open={sheetOpen || undefined}
+      data-paper={(mobile && hasContent) || undefined}
+      data-arranging={compact?.tool === 'poster' || undefined}
+      className={compact ? styles.workspace : styles.desktop}
     >
       {!compact && (
         <EditorErrorBoundary
@@ -74,20 +100,15 @@ export default function EditorStage({
           <LeftPanel />
         </EditorErrorBoundary>
       )}
-      <div
-        className={
-          compact
-            ? 'contents'
-            : 'flex gap-[clamp(20px,calc(20px+(32-20)*((100vw-1340px)/(1920-1340))),32px)] items-center'
-        }
-      >
+      <div className={compact ? 'contents' : styles.center}>
         <div
           className={
             compact
               ? styles.preview
               : 'pl-[clamp(0px,calc(144*((100vw-1340px)/(1920-1340))),144px)]'
           }
-          inert={sheetOpen}
+          ref={preview}
+          inert={sheetOpen && (!split || applying)}
         >
           <Preview toolbarRef={toolbarRef} />
         </div>

@@ -15,6 +15,7 @@ export type EditorTool =
   | 'transfer';
 
 export const CompactEditorContext = createContext<{
+  split: boolean;
   tool: EditorTool | null;
   open: (tool: EditorTool | null) => void;
 } | null>(null);
@@ -26,10 +27,16 @@ function subscribeResize(callback: () => void) {
   return () => window.removeEventListener('resize', callback);
 }
 
-export function useCompactEditorViewport() {
+// 캔버스와 설정을 동시에 열 때 각각 최소 320px과 바깥 여백이 필요하다.
+export function getEditorLayout(width: number) {
+  if (width >= DESKTOP_CONTENT_MIN_WIDTH) return 'desktop';
+  return width >= 680 ? 'split' : 'phone';
+}
+
+export function useEditorViewport() {
   return useSyncExternalStore(
     subscribeResize,
-    () => window.innerWidth < DESKTOP_CONTENT_MIN_WIDTH,
+    () => getEditorLayout(window.innerWidth),
     () => null
   );
 }
