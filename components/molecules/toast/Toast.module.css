@@ -1,0 +1,107 @@
+.region {
+  --inset: max(
+    12px,
+    env(safe-area-inset-left, 0px),
+    env(safe-area-inset-right, 0px)
+  );
+  z-index: 50000;
+  position: fixed;
+  inset-inline: var(--inset);
+  top: calc(env(safe-area-inset-top, 0px) + 64px);
+  width: max-content;
+  max-width: min(375px, 100% - 2 * var(--inset));
+  margin-inline: auto;
+  pointer-events: none;
+  opacity: 0;
+}
+.region[data-visible='true'] {
+  opacity: 1;
+}
+.bar {
+  box-sizing: border-box;
+  display: flex;
+  width: fit-content;
+  min-height: 46px;
+  max-width: min(100%, 375px);
+  align-items: center;
+  gap: 10px;
+  padding: 11px 18px 11px 13px;
+  border-radius: 20px;
+  background: #23262c;
+  color: #fff;
+  box-shadow:
+    0 4px 9px #1118220d,
+    0 10px 28px #11182221;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  text-align: left;
+}
+.message {
+  min-width: 0;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--signal);
+  color: #20232a;
+}
+.success {
+  --signal: #a4e8c4;
+}
+.error {
+  --signal: #ffb8b4;
+}
+.warning {
+  --signal: #ffdc94;
+}
+.info {
+  --signal: #bcd9ff;
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .region {
+    top: calc(env(safe-area-inset-top, 0px) + 54px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .region {
+    transition:
+      opacity var(--duration-fade, 0.5s) ease,
+      transform var(--duration-fade, 0.5s) cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .region[data-animation='slide'][data-visible='false'] {
+    transform: translateY(-12px);
+  }
+  .region[data-animation='slide'] .icon {
+    animation: arrive var(--duration-fade, 0.5s) cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .region[data-animation='slide'] .success path {
+    animation: drawCheck var(--duration-fade, 0.5s) ease-out;
+    stroke-dasharray: 28;
+  }
+}
+@keyframes arrive {
+  from {
+    transform: scale(0.78);
+  }
+  68% {
+    transform: scale(1.06);
+  }
+}
+@keyframes drawCheck {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

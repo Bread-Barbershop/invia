@@ -1,32 +1,24 @@
 import { VariantProps } from 'class-variance-authority';
+import { Check, Info, TriangleAlert, X } from 'lucide-react';
 
-import ErrorIcon from '@/shared/assets/icons/error.svg';
-import InfoIcon from '@/shared/assets/icons/Info.svg';
-import SuccessIcon from '@/shared/assets/icons/toastcheck.svg';
-import WarningIcon from '@/shared/assets/icons/warning.svg';
-
+import styles from './Toast.module.css';
 import { toastBarVariants } from './ToastBar.style';
 
 interface ToastBarProps extends VariantProps<typeof toastBarVariants> {
   message: string;
 }
 
-const toastBarIcons = {
-  success: <SuccessIcon />,
-  error: <ErrorIcon />,
-  warning: <WarningIcon />,
-  info: <InfoIcon />,
-};
+const icons = { success: Check, error: X, warning: TriangleAlert, info: Info };
 
-export const ToastBar = ({ variant = 'success', message }: ToastBarProps) => {
-  const currentVariant = variant ?? 'success';
-
+export const ToastBar = ({ variant, message }: ToastBarProps) => {
+  const current = variant ?? 'success';
+  const Icon = icons[current];
   return (
-    <div className={toastBarVariants({ variant: currentVariant })}>
-      <div className="absolute left-2 flex size-6 items-center justify-center">
-        {toastBarIcons[currentVariant]}
-      </div>
-      <span className="whitespace-nowrap text-center">{message}</span>
+    <div className={toastBarVariants({ variant: current })}>
+      <span className={styles.icon} aria-hidden="true">
+        <Icon size={16} strokeWidth={2.4} />
+      </span>
+      <span className={styles.message}>{message}</span>
     </div>
   );
 };
