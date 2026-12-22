@@ -189,6 +189,7 @@ export default function MobileEditorTools({
                 ref={sheetRef}
                 aria-labelledby="mobile-tool-title"
                 className={styles.sheet}
+                data-canvas={poster && tool === 'edit' ? 'true' : undefined}
                 data-expanded={expanded}
                 data-short={
                   tool === 'more' ||
@@ -323,6 +324,7 @@ export default function MobileEditorTools({
           <div className={styles.done}>
             <button
               type="button"
+              data-canvas={share ? undefined : 'true'}
               onClick={() => edit(share ? 'shareUrl' : 'mainPoster')}
             >
               <PencilLine size={17} />
@@ -346,6 +348,7 @@ export default function MobileEditorTools({
                 key={id}
                 type="button"
                 aria-expanded={activeTab === id}
+                data-canvas={id === 'edit' && poster ? 'true' : undefined}
                 onClick={() => {
                   if (activeTab === id) {
                     open(null);

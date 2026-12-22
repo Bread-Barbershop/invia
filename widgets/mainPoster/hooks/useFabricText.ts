@@ -61,8 +61,8 @@ const getFallbackValue = (key: string) => {
 };
 
 export const useFabricText = ({ syncActiveObjectInfo, saveHistory }: Props) => {
-  const createTextBox = (canvas: Canvas) => {
-    const newTextbox = new Textbox('텍스트를 입력해주세요', {
+  const createTextBox = (canvas: Canvas, initialText?: string) => {
+    const newTextbox = new Textbox(initialText ?? '텍스트를 입력해주세요', {
       left: canvas.width / 2,
       top: canvas.height / 2,
       originX: 'center',
@@ -80,9 +80,13 @@ export const useFabricText = ({ syncActiveObjectInfo, saveHistory }: Props) => {
     if (syncActiveObjectInfo) {
       syncActiveObjectInfo(canvas);
     }
-    newTextbox.enterEditing();
-    newTextbox.selectAll();
+    // 모바일 입력란에서 작성 중이면 Fabric의 숨겨진 입력란으로 포커스를 옮기지 않는다.
+    if (initialText === undefined) {
+      newTextbox.enterEditing();
+      newTextbox.selectAll();
+    }
     canvas.requestRenderAll();
+    return newTextbox;
   };
 
   const handleNumberInValidity = (styleObj: RichStyle) => {
