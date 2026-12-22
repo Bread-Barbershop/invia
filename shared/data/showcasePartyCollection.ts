@@ -32,7 +32,7 @@ export const partyCollection: ShowcaseInvitation[] = [
     bodyFont: 'Pretendard',
     bodyFontSize: '16px',
     sectionStyle: 'rounded',
-    bgmId: 'tea-for-two-gently',
+    bgmId: 'soap-bubbles',
     eyebrow: 'MY FIRST BIRTHDAY',
     heading: '요즘 집에선 박수 소리가 나요',
     date: '2027-05-15',
@@ -157,7 +157,7 @@ export const partyCollection: ShowcaseInvitation[] = [
     bodyFont: '고운 바탕',
     bodyFontSize: '16px',
     sectionStyle: 'plain',
-    bgmId: 'slow-afternoon-light',
+    bgmId: 'window-seat',
     eyebrow: 'CAKE FIRST!',
     heading: '올해는 순서를 좀 바꿨어',
     date: '2027-06-11',
@@ -167,8 +167,8 @@ export const partyCollection: ShowcaseInvitation[] = [
     venueLat: 37.5654675,
     venueLng: 126.9908707,
     message: [
-      '작년 내 생일 기억나?\n다들 배불러서 케이크는 한 입씩만 먹고\n남은 건 내가 사흘 동안 아침으로 먹었잖아.',
-      '이번엔 앉자마자 초부터 불자.\n제일 큰 조각은 생일인 내가 찜할게.',
+      '저녁 코스를 고르는데 사장님이\n디저트는 언제 내면 되냐고 물으시더라.\n나도 모르게 “제일 먼저요” 해 버렸어.',
+      '그러니까 앉자마자 포크부터 들어.\n오늘 저녁은 생크림으로 시작할래.',
       '소희가',
     ],
     sections: [
@@ -227,11 +227,11 @@ export const partyCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'dressCode',
-        title: '빨강은 아주 조금만',
+        title: '오래된 사진 속 빨강',
         colors: ['#8A1722', '#D43029', '#FFC8BC'],
         guidelines: [
-          '입술에 살짝, 양말에 한 줄, 가방에 달린 키링도 좋아.',
-          '마땅한 게 없으면 내가 가져갈 빨간 리본을 하나 달자.',
+          '어릴 때 생일 사진마다 빨간 스웨터를 입고 있더라. 올해도 비슷한 걸 찾았어.',
+          '너희도 옷장에 빨간 옷이 있으면 꺼내 입고 와. 같이 한 장 남기자.',
         ],
       },
       {
@@ -247,24 +247,24 @@ export const partyCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'eventGuide',
-        title: '선물 대신 노래 한 곡',
+        title: '서른 살의 우리에게',
         items: [
           {
-            title: '우리 같이 들었던 노래 골라 오기',
+            title: '접시 밑에 엽서가 있어',
             description:
-              '둘이 여행 갔을 때 줄곧 듣던 노래도, 노래방에서 부르던 듀엣곡도 좋아.',
+              '내년 이맘때쯤 우린 뭐 하고 있을까? 네 예상 하나만 적어 줘.',
           },
           {
-            title: '커피가 나오면 제목 공개',
+            title: '봉투는 내가 봉할게',
             description:
-              '어디서 들었는지 내가 맞혀 볼게. 다 모아서 집에 갈 때 들을 재생목록을 만들자.',
+              '내 서른 번째 생일에 다시 모여서 열어 보자. 제일 가깝게 맞힌 사람한테는 내가 저녁 살게.',
           },
         ],
       },
       { component: 'divider', height: 60, color: '#A3332E' },
       {
         component: 'closingComment',
-        message: '혹시 늦어도 뛰어오진 마.\n네 몫은 체리까지 잘 남겨 둘게.',
+        message: '참, 봉투 겉에 이름 쓰는 거 잊지 마.\n나 아직도 너희 둘 글씨가 헷갈려.',
       },
     ],
   },
@@ -336,7 +336,7 @@ export const partyCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'timeline',
-        title: '딱 서른 분이면 돼',
+        title: '유나 오기까지 딱 30분',
         items: [
           {
             time: '11:30',
@@ -571,7 +571,7 @@ export const partyCollection: ShowcaseInvitation[] = [
     bodyFont: 'Pretendard',
     bodyFontSize: '16px',
     sectionStyle: 'ticket',
-    bgmId: 'toward-tomorrow',
+    bgmId: 'tangerine-club',
     eyebrow: 'BIRTHDAY BOWL',
     heading: '내 생일에 한 판 어때?',
     date: '2027-07-24',
@@ -708,7 +708,7 @@ export const partyCollection: ShowcaseInvitation[] = [
     bodyFont: '고운 바탕',
     bodyFontSize: '16px',
     sectionStyle: 'paper',
-    bgmId: 'where-the-vows-bloom',
+    bgmId: 'half-a-step',
     eyebrow: 'BOUQUET BAR',
     heading: '이번엔 우리가 묶어 줄게',
     date: '2027-09-04',

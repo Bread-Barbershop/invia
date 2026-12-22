@@ -351,7 +351,7 @@ export const exhibitionCollection: ShowcaseInvitation[] = [
         items: [
           {
             label: '초대장 링크 저장',
-            note: '오프닝 날 입장 확인에 필요해요.',
+            note: '첫날에는 문 앞에서 이 화면을 보여 주세요.',
           },
           {
             label: '편한 신발',
@@ -368,16 +368,16 @@ export const exhibitionCollection: ShowcaseInvitation[] = [
         title: '자주 묻는 질문',
         items: [
           {
-            question: '예약하고 가야 하나요?',
+            question: '도자전을 보려면 예약이 필요한가요?',
             answer: '필요 없습니다. 다만 여섯 명 이상 단체는 미리 알려 주세요.',
           },
           {
-            question: '아이와 함께 가도 되나요?',
+            question: '아이와 그릇을 가까이에서 봐도 될까요?',
             answer:
-              '괜찮습니다. 다만 그릇이 놓인 탁자와는 조금 거리를 두어 주세요.',
+              '낮은 탁자 끝에도 도자기가 놓여 있어요. 아이 손을 잡고 한 걸음 떨어져서 봐 주세요.',
           },
           {
-            question: '작품을 살 수 있나요?',
+            question: '전시 중인 그릇을 구매하고 싶어요.',
             answer:
               '전시 기간에는 판매하지 않고, 끝난 뒤에 문의를 받습니다.',
           },

@@ -17,12 +17,30 @@ describe('표지·템플릿 검색', () => {
     ]);
   });
 
-  it('세로선으로 네 편의 청첩장을 찾는다', () => {
+  it('세로선으로 실제 구분선 블록을 쓴 초대장을 분류별로 찾는다', () => {
     const results = filterInvitationTemplates(INVITATION_TEMPLATES, '세로선');
-    expect(results.map(item => item.id)).toEqual([
+    expect(results.map(item => item.id)).toEqual(
+      expect.arrayContaining(['showcase-32', 'showcase-77', 'showcase-89'])
+    );
+    const weddings = filterInvitationTemplates(
+      INVITATION_TEMPLATES,
+      '청첩장 세로선'
+    );
+    expect(weddings.map(item => item.id).sort()).toEqual([
+      'showcase-81',
       'showcase-85',
       'showcase-86',
       'showcase-87',
+      'showcase-88',
+    ]);
+  });
+
+  it('필름앨범으로 스냅 사진을 담은 네 장을 찾는다', () => {
+    const results = filterInvitationTemplates(INVITATION_TEMPLATES, '필름앨범');
+    expect(results.map(item => item.id).sort()).toEqual([
+      'showcase-77',
+      'showcase-78',
+      'showcase-86',
       'showcase-88',
     ]);
   });

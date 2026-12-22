@@ -271,9 +271,9 @@ const AMBIENT_OVERRIDES: Record<string, AmbientEffect | 'none'> = {
   'showcase-49': 'bokeh',
   'showcase-80': 'bokeh',
   'showcase-25': 'none',
-  // 밤의 샴페인은 조명 빛망울, 봄 마당 두 편은 꽃잎.
-  'showcase-77': 'bokeh',
-  'showcase-78': 'petals',
+  // 샴페인과 비눗방울은 사진 속 빛을 살리고, 정원 예식에만 꽃잎을 얹는다.
+  'showcase-77': 'none',
+  'showcase-78': 'none',
   'showcase-79': 'petals',
   // 필름과 인쇄 질감이 있는 표지는 원화 위로 효과가 겹치지 않게 둔다.
   'showcase-81': 'none',

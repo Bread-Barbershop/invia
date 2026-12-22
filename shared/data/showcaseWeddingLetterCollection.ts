@@ -90,7 +90,7 @@ export const weddingLetterCollection: ShowcaseInvitation[] = [
         title: '정원에 오시기 전에',
         items: [
           {
-            question: '비가 오면 어디로 가나요?',
+            question: '비 오는 날에도 가빛섬으로 가면 되나요?',
             answer:
               '같은 건물 안에서 식을 올립니다. 가빛섬 입구로 오시면 저희 가족이 기다리고 있을 거예요.',
           },
@@ -156,13 +156,13 @@ export const weddingLetterCollection: ShowcaseInvitation[] = [
     name: '꽃 한 송이씩',
     description:
       '주황과 분홍, 두 송이 양귀비를 든 커플 사진에 파란 손글씨를 얹었어요.',
-    tags: ['세로선', '세로 구분선', '스튜디오', '손글씨', '화이트', '블루'],
+    tags: ['세로선', '세로 구분선', '스튜디오', '손글씨', '필름앨범', '화이트', '블루'],
     palette: ['#FFFFFF', '#486EA4', '#303A49'],
     font: '고운 바탕',
     bodyFont: 'SUIT',
     bodyFontSize: '16px',
     sectionStyle: 'plain',
-    bgmId: 'honey-in-blue',
+    bgmId: 'tangerine-club',
     eyebrow: "WE'RE GETTING MARRIED",
     heading: 'Jiho & Bom',
     date: '2027-04-24',
@@ -172,9 +172,9 @@ export const weddingLetterCollection: ShowcaseInvitation[] = [
     venueLat: 37.5394318,
     venueLng: 126.997519,
     message: [
-      '“두 분, 이번엔 살짝만 웃어 볼게요.”',
-      '사진을 백 장도 넘게 찍었는데\n살짝 웃은 건 딱 한 장 건졌습니다.',
-      '서로 얼굴만 보면 자꾸 웃음이 나서요.',
+      '촬영이 끝난 줄 알고\n둘이 창가에 앉아 쉬고 있었어요.',
+      '주황은 지호가, 분홍은 봄이가 고른 꽃.\n시들까 봐 물컵에 꽂아 두고요.',
+      '며칠 뒤 받은 사진 맨 끝에\n그때 우리 뒷모습이 있었습니다.',
     ],
     sections: [
       { component: 'greeting', subTitle: '', paragraphLayout: 'letter' },
@@ -231,7 +231,7 @@ export const weddingLetterCollection: ShowcaseInvitation[] = [
           SHOWCASE_PHOTOS.poppyPortrait,
           SHOWCASE_PHOTOS.poppyRings,
           SHOWCASE_PHOTOS.poppyKiss,
-          SHOWCASE_PHOTOS.poppyCheek,
+          SHOWCASE_PHOTOS.poppyGlass,
         ],
       },
       { component: 'place', title: '오시는 길' },
@@ -261,12 +261,13 @@ export const weddingLetterCollection: ShowcaseInvitation[] = [
       { component: 'divider', height: 40, color: '#8CA4C7' },
       {
         component: 'picture',
-        title: '그리고 그 한 장',
-        image: SHOWCASE_PHOTOS.poppyBooth,
+        title: '맨 마지막에 온 사진',
+        image: SHOWCASE_PHOTOS.poppyBreak,
+        imageRatio: '1/1',
       },
       {
         component: 'closingComment',
-        message: '그날 저희와도 꼭 한 장 찍어요.\n지호와 봄 올림',
+        message: '그날도 저희 옆에 잠깐 앉았다 가세요.\n지호와 봄 올림',
       },
     ],
   },
@@ -415,6 +416,7 @@ export const weddingLetterCollection: ShowcaseInvitation[] = [
     tags: [
       '세로선',
       '세로 구분선',
+      '필름앨범',
       '흑백',
       '블랙',
       '나이트 웨딩',
@@ -427,7 +429,7 @@ export const weddingLetterCollection: ShowcaseInvitation[] = [
     bodyFont: 'SUIT',
     bodyFontSize: '16px',
     sectionStyle: 'plain',
-    bgmId: 'slow-burn-tonight',
+    bgmId: 'half-a-step',
     eyebrow: 'OUR FIRST DANCE',
     heading: '재하와 여름',
     date: '2027-10-09',
@@ -479,14 +481,14 @@ export const weddingLetterCollection: ShowcaseInvitation[] = [
       { component: 'place', title: '오시는 길' },
       {
         component: 'gallery',
-        title: '플래시가 터질 때',
+        title: '발끝을 조심해',
         template: 'galleryType1',
         ratio: '4:3',
         images: [
+          SHOWCASE_PHOTOS.danceSteps,
           SHOWCASE_PHOTOS.danceClose,
           SHOWCASE_PHOTOS.danceCoupes,
           SHOWCASE_PHOTOS.danceHall,
-          SHOWCASE_PHOTOS.danceSmile,
         ],
       },
       { component: 'divider', height: 64, color: '#B8A683' },
@@ -500,10 +502,10 @@ export const weddingLetterCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'notice',
-        title: '신청곡을 받습니다',
-        heading: '함께 들었던 노래를 기억하시나요?',
+        title: '첫 곡이 끝나면',
+        heading: '다음 차례는 양가 부모님입니다',
         message:
-          '저희 중 한 사람과 함께 들었던 곡을\n{{eventDate-7}}까지 문자로 보내 주세요.\n그날 밤 차례로 틀어 드릴게요.',
+          '두 분씩 손을 잡고 나오시기로 했어요.\n아버지들이 고른 곡은 당일까지 비밀이라\n저희도 무슨 춤을 춰야 할지 모릅니다.',
         preset: 'party',
         image: SHOWCASE_PHOTOS.danceVinyl,
       },

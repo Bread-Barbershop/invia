@@ -102,4 +102,28 @@ export const BGM_LIST: BgmItem[] = [
     duration: '02:01',
     src: '/audio/Tea for Two, Gently.mp3',
   },
+  {
+    id: 'window-seat',
+    title: 'Window Seat',
+    duration: '01:36',
+    src: '/audio/Window Seat.mp3',
+  },
+  {
+    id: 'soap-bubbles',
+    title: 'Soap Bubbles',
+    duration: '01:15',
+    src: '/audio/Soap Bubbles.mp3',
+  },
+  {
+    id: 'half-a-step',
+    title: 'Half a Step',
+    duration: '01:30',
+    src: '/audio/Half a Step.mp3',
+  },
+  {
+    id: 'tangerine-club',
+    title: 'Tangerine Club',
+    duration: '01:20',
+    src: '/audio/Tangerine Club.mp3',
+  },
 ];

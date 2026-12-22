@@ -5,7 +5,7 @@ import type { ShowcaseInvitation } from './showcaseInvitations';
 export const birthdayCollection: ShowcaseInvitation[] = [
   {
     name: '생일 B면',
-    description: '코발트색 레코드 재킷에 담은 생일 청음회와 신청곡 목록.',
+    description: '코발트색 레코드 재킷을 열면 시작되는 민혁의 생일 청음회.',
     palette: ['#EDF1FC', '#253F91', '#1F2D51'],
     eyebrow: 'B-SIDE SESSION',
     heading: '내 생일의 B면을 틀어요',
@@ -30,7 +30,8 @@ export const birthdayCollection: ShowcaseInvitation[] = [
     bgmId: 'slow-burn-tonight',
     type: 'birthday',
     message: [
-      '올해 생일에는 각자 좋아하는 노래 한 곡씩 가져와요. 턴테이블 옆에 케이크를 놓고 다 같이 B면까지 들을게요.',
+      '얼마 전에 중고로 산 음반을 뒤집었는데,\nB면 첫 곡이 너무 좋아서\n그날 저녁에만 다섯 번을 들었어요.',
+      '생일 핑계로 그 소리 좋은 펍을 빌렸습니다.\n이번엔 여러분이랑 같이 들으려고요.',
     ],
     sections: [
       {
@@ -40,30 +41,31 @@ export const birthdayCollection: ShowcaseInvitation[] = [
       {
         component: 'picture',
         title: '오늘의 턴테이블',
-        caption: '첫 곡은 비워 두었어요. 제일 먼저 도착한 친구가 골라 줘요.',
+        caption: '낡은 재킷 귀퉁이에 전 주인이 연필로 별을 세 개나 그려 뒀어요.',
         image: '/images/showcase/vinyl.webp',
       },
+      { component: 'divider', height: 46, thickness: 2, color: '#253F91' },
       {
         component: 'timeline',
         title: '오늘의 트랙 리스트',
         items: [
           {
             time: '18:00',
-            title: 'A면 · 웰컴 트랙',
+            title: 'A면을 틀고 첫 잔',
           },
           {
             time: '18:30',
-            title: '신청곡과 생일 케이크',
+            title: '판을 뒤집고 생일 초 끄기',
           },
           {
             time: '19:00',
-            title: 'B면 · 자유 청음',
+            title: '다음 음반 고르기',
           },
         ],
       },
       {
         component: 'calendar',
-        title: '재생 버튼을 누르는 날',
+        title: '같이 듣는 날',
         template: 'calendarType3',
       },
       {
@@ -89,6 +91,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
           },
         ],
       },
+      { component: 'divider', height: 62, color: '#253F91' },
       {
         component: 'place',
         title: '청음실 입구',
@@ -103,31 +106,32 @@ export const birthdayCollection: ShowcaseInvitation[] = [
         subwayWalk: '종로3가역 15번 출구에서 종로를 따라 도보 6분입니다.',
         busRoutes: '종로3가 정류장에서 내리면 골목 입구가 바로 보여요.',
         parkingHours:
-          '골목 안은 주차가 어려워요. 종로3가 공영주차장을 이용하시고 5분 걸어오세요.',
+          '종로3가 공영주차장에 세우고 걸어서 5분쯤 오시면 돼요. 펍 앞에는 자리가 없어요.',
       },
       {
         component: 'dressCode',
-        title: '좋아하는 음악의 옷',
+        title: '단체 사진은 파란색으로',
         colors: ['#EDF1FC', '#253F91', '#1F2D51'],
         guidelines: [
-          'A면보다 B면이 좋은 옷이면 충분해요. 편한 차림으로 와서 마음껏 눕거나 앉아 계세요.',
+          '청바지에 흰 티면 딱 좋아요. 저도 그렇게 입고 갈게요.',
         ],
       },
       {
         component: 'notice',
         preset: 'time',
-        title: '한 곡만 골라 줘',
-        heading: '신청곡 적는 법',
-        message: '입구의 슬리브에 곡 제목과 이 곡을 고른 이유를 적어 주세요.',
+        title: '두 번째 음반',
+        heading: '재킷만 보고 골라요',
+        image: SHOWCASE_PHOTOS.danceVinyl,
+        message: '벽에 걸린 음반 세 장 중에서 제일 마음에 드는 표지 아래에 스티커를 붙여 주세요. 가장 많이 붙은 판을 틀게요.',
       },
       {
         component: 'faq',
         title: '청음회 안내',
         items: [
           {
-            question: '신청곡은 꼭 가져가야 하나요?',
+            question: '집에 있는 음반을 가져가도 될까요?',
             answer:
-              '빈손으로 오셔도 좋아요. 자리에 앉아 떠오르는 곡을 그때 적어 주셔도 됩니다.',
+              '네, 마지막 한 시간은 가져오신 음반을 걸 수 있게 비워 뒀어요.',
           },
           {
             question: '음악 소리가 클까요?',
@@ -138,7 +142,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'closingComment',
-        message: '마지막 바늘이 올라갈 때까지 같이 있어 줘. 민혁 드림',
+        message: '바늘이 올라가면 다 같이 사진 한 장 찍어요. 민혁 드림',
       },
     ],
   },
@@ -202,6 +206,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
         caption: '레몬 껍질을 곱게 갈아 올린 오늘의 생일 케이크예요.',
         image: SHOWCASE_PHOTOS.lemonTart,
       },
+      { component: 'divider', height: 50, color: '#506521' },
       {
         component: 'calendar',
         title: '점심 약속',
@@ -318,6 +323,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
         title: '상영 일시',
         template: 'calendarType8',
       },
+      { component: 'divider', height: 40, thickness: 2, color: '#792E39' },
       {
         component: 'picture',
         title: '당신의 좌석',
@@ -362,6 +368,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
           },
         ],
       },
+      { component: 'divider', height: 60, color: '#792E39' },
       {
         component: 'timeline',
         title: '오늘의 상영표',
@@ -449,6 +456,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
         component: 'greeting',
         paragraphLayout: 'letter',
       },
+      { component: 'divider', height: 56, color: '#7C4355' },
       {
         component: 'mealMenu',
         title: '꽃 옆의 브런치',
@@ -506,6 +514,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
           '오시는 길에 좋아하는 꽃 한 송이를 들고 오시면 테이블에 함께 꽂아 둘게요.',
         preset: 'party',
       },
+      { component: 'divider', height: 44, color: '#7C4355' },
       {
         component: 'place',
         title: '카페 자리',
@@ -535,14 +544,14 @@ export const birthdayCollection: ShowcaseInvitation[] = [
         title: '브런치 안내',
         items: [
           {
-            question: '알레르기가 있으면 미리 알려야 하나요?',
+            question: '우유가 들어가지 않는 메뉴도 있나요?',
             answer:
-              '견과와 유제품을 쓰는 메뉴가 있어요. 오기 전에 편하게 말씀해 주시면 따로 준비하겠습니다.',
+              '브리오슈에는 버터가 들어가요. 미리 연락 주시면 다른 빵을 준비할게요. 음료는 귤 주스로 고르실 수 있어요.',
           },
           {
-            question: '아이와 함께 가도 되나요?',
+            question: '아이도 꽃다발을 만들어 볼 수 있나요?',
             answer:
-              '물론이에요. 꽃을 만지작거리는 아이 자리를 따로 만들어 둘게요.',
+              '그럼요. 작은 손으로 묶기 좋게 줄기를 짧게 잘라서 아이 자리에 놓아둘게요.',
           },
         ],
       },
@@ -728,10 +737,10 @@ export const birthdayCollection: ShowcaseInvitation[] = [
     bgmId: 'december-music-box',
     type: 'birthday',
     message: [
-      '{{eventDate}} 저녁, 집에서 작은 저녁을 차립니다.',
-      '한 해 동안 각자의 자리에서 애쓴 것들, 잠깐 내려놓고 따뜻한 것 먹으면서 이야기 나누면 좋겠어요.',
-      '화려한 자리는 아니고요. 제가 좋아하는 것들로 천천히 준비해 두겠습니다.',
-      '와인은 제가 고른 걸로 몇 병, 나머지는 편하게 오세요. 사람이 많지 않으니 부담 갖지 마시고, 오실 수 있는 분은 {{eventDate-10}}까지 알려주세요.',
+      '겨울마다 군밤을 사 오면\n집에 올 때쯤 봉지가 거의 비어 있어요.',
+      '이번엔 두 봉지 사다가 한 봉지는 꼭 남겨 둘게요.\n여러분한테 밤 수프를 끓여 주기로 했으니까요.',
+      '{{eventDate}} 저녁, 올해 제 생일은\n우리 집에서 송년회랑 같이 해요.',
+      '오실 수 있는 분은 {{eventDate-10}}까지 알려 주세요.',
     ],
     sections: [
       { component: 'greeting', paragraphLayout: 'letter' },
@@ -739,7 +748,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
         component: 'countdown',
         title: '우리의 마지막 식탁',
         onDayMessage: '오늘, 식탁에 앉아 주셔서 고맙습니다.',
-        afterMessage: '함께해 주셔서 고맙습니다. 내년에도 또 봬요.',
+        afterMessage: '밤 수프 한 그릇씩 비워 주셔서 기뻤어요. 또 놀러 오세요.',
       },
       {
         component: 'calendar',
@@ -766,7 +775,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
           '홍대입구역 3번 출구에서 동교로를 따라 도보 10분입니다. 초록 문이 보이면 2층으로 올라와 주세요.',
         busRoutes: '동교동삼거리 정류장에서 내리면 골목 입구가 바로 보여요.',
         parkingHours:
-          '골목 안은 주차가 어려워요. 근처 공영주차장을 이용하시고 3분 걸어오세요.',
+          '집 앞은 주차가 어려워요. 가까운 공영주차장에서 걸어서 3분이에요.',
       },
       {
         component: 'timeline',

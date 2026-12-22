@@ -36,9 +36,10 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
         component: 'greeting',
         paragraphLayout: 'letter',
       },
+      { component: 'divider', height: 66, color: '#8A3932' },
       {
         component: 'myChild',
-        title: '오늘 한 살이 된 민준이',
+        title: '처음 한복을 입은 날',
         name: '민준',
         birthday: '2026.02.20',
         message:
@@ -91,6 +92,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
         ratio: '4:3',
         images: [SHOWCASE_PHOTOS.dolHanbokChild, SHOWCASE_PHOTOS.hanbokBojagi],
       },
+      { component: 'divider', height: 56, color: '#8A3932' },
       {
         component: 'place',
         title: '사랑채로 오시는 길',
@@ -353,7 +355,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'myChild',
-        title: '오늘 한 살이 된 민준이',
+        title: '한 살짜리 선장님',
         name: '민준',
         birthday: '2026.06.12',
         message: '작은 배를 밀어 주면 파도 소리를 흉내 내며 방긋 웃어요.',
@@ -477,7 +479,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     sections: [
       {
         component: 'myChild',
-        title: '오늘 한 살이 된 민준이',
+        title: '민준이가 잠드는 법',
         name: '민준',
         birthday: '2026.01.16',
         message: '별 무늬 이불 끝을 쥐면 금세 편안한 표정이 돼요.',
@@ -495,6 +497,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
         message:
           '저녁 식사 전, 카드에 짧은 자장가나 덕담을 적어 주세요. 부모가 모아 한 권의 그림책으로 엮을게요.',
       },
+      { component: 'divider', height: 72, color: '#635179' },
       {
         component: 'calendar',
         title: '별이 뜰 무렵',
@@ -767,7 +770,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'myChild',
-        title: '오늘 한 살이 된 민준이',
+        title: '민준 관장님의 최애 공룡',
         name: '민준',
         birthday: '2026.04.17',
         message: '목이 긴 초록 공룡을 가장 먼저 데려와 손님들에게 건넵니다.',
@@ -937,6 +940,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
         ratio: '4:3',
         images: [SHOWCASE_PHOTOS.dolAirmailChild, SHOWCASE_PHOTOS.letterPaper],
       },
+      { component: 'divider', height: 54, color: '#9B463C' },
       {
         component: 'calendar',
         title: '편지를 여는 날',
@@ -985,6 +989,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
         parkingHours:
           '지하 주차장을 이용하시고 접수대에서 차량 번호를 등록해 주세요.',
       },
+      { component: 'divider', height: 64, color: '#9B463C' },
       {
         component: 'account',
         title: '마음 전하실 곳',
@@ -1073,6 +1078,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
           'https://lh3.googleusercontent.com/d/1PkJtpMMhYLkO_w6h6svDFxi83j5noiLv',
         ],
       },
+      { component: 'divider', height: 54, color: '#FA7564' },
       {
         component: 'calendar',
         title: '오시는 날',
@@ -1191,9 +1197,9 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     bgmId: 'warm-hands-long-table',
     type: 'firstBirthday',
     message: [
-      '{{birthdayDate:month}}에 태어난 온이가 백 번째 날을 맞습니다. 마침 한 해의 끝자락이라, 올해의 마지막 식탁을 아이의 백일상으로 차리기로 했어요.',
-      '잔치라 부르기엔 작게, 가까운 가족만 모여 저녁 한 끼 나누려 합니다. 선물은 마음만 받겠습니다.',
-      '{{eventDate}} 저녁, 잠깐 들러 온이 얼굴 한 번 봐 주세요.',
+      '{{birthdayDate:month}}에 태어난 온이 덕에 엄마 아빠는\n매일 부엌 달력에 동그라미를 하나씩 쳐요.',
+      '백 번째 동그라미를 그릴 날이\n달력 마지막 장에 있더라고요.',
+      '{{eventDate}} 저녁에 온이 백일상을 차립니다.\n식구들끼리 모여 따뜻한 밥 한 그릇씩 해요.',
     ],
     sections: [
       { component: 'greeting', paragraphLayout: 'letter' },
@@ -1207,6 +1213,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
           '잘 먹고 잘 자라는 중입니다. 요즘은 손끝으로 담요 결을 만지는 걸 좋아하고, 할머니 품에 안기면 금방 잠이 들어요.',
         image: SHOWCASE_PHOTOS.baekilCrib,
       },
+      { component: 'divider', height: 68, color: '#7C6A55' },
       {
         component: 'calendar',
         title: '오시는 날',
@@ -1236,19 +1243,19 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'timeline',
-        title: '그날의 순서',
+        title: '온이의 백일상을 차리는 저녁',
         items: [
           {
             time: '17:30',
             title: '도착',
-            description: '마루에 앉아 따뜻한 차 한 잔.',
+            description: '조금 일찍 오시면 생강차부터 내어 드릴게요.',
           },
           {
             time: '18:00',
             title: '백일상 인사',
             description: '짧게 인사하고 아이 얼굴을 보여 드릴게요.',
           },
-          { time: '18:30', title: '저녁', description: '한 상 가득 차려 두겠습니다.' },
+          { time: '18:30', title: '저녁', description: '갈비찜이 식기 전에 식구들부터 드세요.' },
           {
             time: '20:00',
             title: '사진과 손도장',
@@ -1261,24 +1268,24 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
         title: '그날의 밥상',
         subtitle: 'ON THE TABLE',
         style: 'garden',
-        note: '아이 먹을 것은 따로 챙겨 두겠습니다.',
+        note: '남은 백설기는 댁으로 가져가실 수 있게 싸 드려요.',
         courses: [
           {
             name: '먼저',
             dishes: [
-              { name: '겨울 나물', description: '도라지와 시래기를 무쳐 놓았습니다.' },
+              { name: '겨울 나물', description: '들기름에 볶은 시래기와 도라지무침' },
             ],
           },
           {
             name: '함께',
             dishes: [
-              { name: '소갈비찜과 미역국', description: '갓 지은 밥과 같이 나갑니다.' },
+              { name: '소갈비찜과 미역국', description: '미역국은 온이 할머니가 끓이셨어요.' },
             ],
           },
           {
             name: '마지막',
             dishes: [
-              { name: '백설기와 수정과', description: '직접 쪄 낸 백설기에 약과를 곁들여.' },
+              { name: '백설기와 수정과', description: '아침에 방앗간에서 찾아온 떡이에요.' },
             ],
           },
         ],
@@ -1289,28 +1296,29 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
         subwayLine: '3호선',
         subwayStation: '경복궁역',
         subwayExit: '2번 출구',
-        subwayWalk: '걸어서 8분, 은행나무가 있는 골목으로 들어오세요.',
-        busRoutes: '종로 11번 마을버스 · 옥인동 정류장 하차',
+        subwayWalk: '출구에서 옥인길 쪽으로 8분 정도 걸으면 큰 은행나무가 보여요. 거기서 골목으로 들어오세요.',
+        busRoutes: '종로11번을 타고 옥인동에서 내리세요.',
         parkingHours:
-          '골목 안에는 차가 들어갈 수 없습니다. 옥인동 공영주차장을 이용해 주세요.',
-        alternativeParking: '옥인동 공영주차장 · 도보 3분',
+          '차는 옥인동 공영주차장에 세우고 골목 안쪽까지 걸어오셔야 해요.',
+        alternativeParking: '주차장에서 사랑채까지 걸어서 3분',
       },
       {
         component: 'dressCode',
         title: '옷차림',
         colors: ['#8C7A63', '#B8A48C', '#4A443C'],
         guidelines: [
-          '마루에 앉아 식사하니 편한 옷과 따뜻한 양말을 챙겨 주세요.',
+          '낮은 상에 둘러앉을 거예요. 오래 앉아도 편한 바지를 권해요.',
         ],
       },
+      { component: 'divider', height: 44, color: '#7C6A55' },
       {
         component: 'notice',
         title: '알려드릴 것',
-        heading: '조용한 골목, 느린 저녁',
+        heading: '사랑채에 들어오실 때',
         message: [
           {
             label: '소리',
-            body: '이웃이 사는 주택가라 목소리는 조금만 낮춰 주세요.',
+            body: '담 너머가 바로 이웃집이에요. 인사는 방 안에서 나눠요.',
           },
           {
             label: '아이',
@@ -1333,11 +1341,11 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
   {
     name: '이든이의 첫 봄',
     description:
-      '연희동 마당집에서 여는 이든이의 첫돌. 세이지와 크림, 엄마 품에 안긴 채 시작하는 작은 잔치.',
-    tags: ['돌잔치', '첫돌', '가족', '봄'],
-    palette: ['#F4F1E6', '#7C8B6F', '#3A3B31'],
+      '줄무늬 돗자리 한 장, 비눗방울과 빨간 공. 연희동 집 마당에서 보내는 이든이의 돌잔치.',
+    tags: ['돌잔치', '첫돌', '가족', '봄', '비눗방울', '필름앨범'],
+    palette: ['#FFFBF1', '#254C3E', '#343B32'],
     eyebrow: 'FIRST BIRTHDAY',
-    heading: '이든이의 첫 봄',
+    heading: '요즘 이든이는 하늘을 봐요',
     date: '2028-06-10',
     time: '11:30',
     venue: '연희동 마당집 · 마당과 거실',
@@ -1345,124 +1353,84 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
     venueLat: 37.5698,
     venueLng: 126.929,
     font: '고운 바탕',
-    bodyFont: '나눔 스퀘어 네오',
-    sectionStyle: 'paper',
+    bodyFont: '고운 바탕',
+    bodyFontSize: '16px',
+    sectionStyle: 'plain',
     id: 'showcase-78',
     poster: {
       filename: 'firstBirthday_12',
-      fontFamilies: [
-        '고운 바탕',
-        'Cormorant Garamond',
-      ],
+      fontFamilies: ['고운 바탕', 'Allura'],
     },
-    bgmId: 'little-star-parade',
+    bgmId: 'soap-bubbles',
     type: 'firstBirthday',
     message: [
-      '{{eventDate:weekday}} 오전 열한 시 반, 이든이의 첫돌을 맞아 연희동 집 마당에 작은 상을 차립니다.',
-      '마당에는 돗자리를 펴고, 거실에는 밥상을 놓습니다. 열두 시쯤 돌잡이를 하고 그 뒤로는 천천히 먹고 이야기하는 시간이에요.',
-      '이든이는 사람 많은 걸 좋아합니다. 오시면 한 번씩 안아 주세요. 낯을 가려도 잠깐이면 웃어요.',
-      '마당에 햇볕이 잘 듭니다. 모자 하나 챙기시면 좋습니다.',
+      '며칠 전 할머니가 마당에서\n비눗방울을 불어 주셨어요.',
+      '그 뒤로는 현관문만 열어도\n고개부터 쏙 들어 올립니다.\n오늘도 뭐가 떠다니나 봐요.',
+      '이든이가 한 살이 되는 날,\n다 같이 마당에 앉아 점심 드실래요?',
     ],
     sections: [
-      {
-        component: 'greeting',
-        paragraphLayout: 'letter',
-      },
+      { component: 'greeting', subTitle: '', paragraphLayout: 'letter' },
+      { component: 'divider', height: 58, color: '#B13425' },
       {
         component: 'myChild',
-        title: '오늘 한 살이 된 이든이',
+        title: '이런 얼굴로 기다려요',
         name: '이든',
         birthday: '2027.06.10',
-        message:
-          '밤에만 자던 아이가 이제 낮잠도 잡니다. 오늘은 그 작은 손으로 무엇을 집을지 봐 주세요.',
-        image: SHOWCASE_PHOTOS.ieunWindow,
+        message: '윗니 두 개가 났어요.\n웃을 때 잠깐 보여요.',
+        image: SHOWCASE_PHOTOS.yardLaugh,
       },
       {
         component: 'calendar',
-        title: '첫돌 잔칫날',
+        title: '마당에 모이는 날',
         template: 'calendarType1',
       },
       {
         component: 'timeline',
-        title: '마당의 잔치 순서',
+        title: '이든이 낮잠에 맞춘 시간표',
         items: [
-          {
-            time: '11:30',
-            title: '도착과 차 한 잔',
-            description: '마당에 앉아 두었다가, 상을 차리면 함께 들어옵니다.',
-          },
+          { time: '11:30', title: '돗자리 펴고 비눗방울 불기' },
           {
             time: '12:00',
-            title: '돌잡이',
+            title: '거실에서 돌잡이',
             description:
-              '붓, 실타래, 쌀, 마이크를 놓아 둡니다. 무엇을 먼저 잡는지 다 같이 지켜봐 주세요.',
+              '평소에 제일 좋아하는 빨간 공도 돌상 한쪽에 슬쩍 올려 둘 거예요.',
           },
+          { time: '12:20', title: '케이크 앞에서 가족사진' },
           {
             time: '12:40',
-            title: '점심',
-            description: '거실 밥상과 마당 상에 나눠 앉습니다.',
-          },
-          {
-            time: '14:00',
-            title: '사진과 산책',
+            title: '점심 식사',
             description:
-              '마당에서 한 장 찍고, 가까운 사람들끼리 연희동 골목을 걷습니다.',
+              '이든이는 아빠 품에서 한숨 잘 시간이에요. 어른들은 커피까지 천천히 드세요.',
           },
         ],
       },
       {
         component: 'gallery',
-        title: '이든이의 열두 달',
-        subTitle: 'FIRST YEAR',
-        template: 'galleryType3',
-        ratio: '4:3',
+        title: '마당에 나갔다가',
+        template: 'galleryType1',
+        ratio: '1:1',
         images: [
-          SHOWCASE_PHOTOS.ieunDoljabi,
-          SHOWCASE_PHOTOS.ieunGaze,
-          SHOWCASE_PHOTOS.ieunTable,
-          SHOWCASE_PHOTOS.ieunHands,
-          SHOWCASE_PHOTOS.ieunWindow,
-          SHOWCASE_PHOTOS.ieunSofa,
+          SHOWCASE_PHOTOS.yardSneakers,
+          SHOWCASE_PHOTOS.yardBall,
+          SHOWCASE_PHOTOS.yardNap,
         ],
       },
+      { component: 'divider', height: 76, color: '#7F947A' },
       {
         component: 'mealMenu',
-        title: '점심상',
-        subtitle: 'At Our Table',
+        title: '할머니 두 분이 차린 상',
+        subtitle: '이든이네 점심',
         style: 'minimal',
         courses: [
-          {
-            name: '상에 올라가는 것',
-            dishes: [
-              { name: '미역국', description: '이든이 몫은 따로, 싱겁게 끓입니다.' },
-              {
-                name: '잡채와 계란말이',
-                description: '아이가 손으로 집어도 되는 것들로 골랐습니다.',
-              },
-            ],
-          },
-          {
-            name: '마당에서',
-            dishes: [
-              { name: '숯불에 구운 버섯과 채소' },
-              { name: '수박과 복숭아' },
-            ],
-          },
-          {
-            name: '디저트',
-            dishes: [
-              {
-                name: '백설기와 케이크',
-                description: '백설기는 이든이네 할머니가 새벽에 찌셨습니다.',
-              },
-            ],
-          },
+          { name: '집밥', dishes: ['소고기 미역국', '잡채와 달걀말이'] },
+          { name: '마당에서', dishes: ['숯불에 구운 버섯과 채소'] },
+          { name: '후식', dishes: ['백설기와 생크림 케이크', '제철 과일'] },
         ],
-        note: '아이 먹거리는 따로 빼 두었습니다. 알레르기가 있으면 미리 알려 주세요.',
+        note: '따로 덜어 둘 반찬이 있으면 이든이 엄마에게 말씀해 주세요.',
       },
       {
         component: 'myFamily',
-        title: '이든이네 가족',
+        title: '이든이네 식구들',
         members: [
           { relation: '엄마', name: '서연' },
           { relation: '아빠', name: '도현' },
@@ -1470,82 +1438,71 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
           { relation: '외할머니', name: '미숙' },
         ],
         message:
-          '네 사람이 번갈아 안고, 하루 종일 웃었습니다. 오늘은 그 표정들을 사진으로 남기려 합니다.',
+          '정자 할머니는 미역국을, 미숙 할머니는 백설기를 맡으셨어요. 저희 둘은 설거지 담당입니다.',
       },
       {
         component: 'notice',
-        title: '알아두실 점',
-        heading: '아이와 마당, 그리고 사진',
-        preset: 'shooting',
+        title: '점심은 어디서 먹나요?',
+        preset: 'party',
+        heading: '마당과 거실에 자리를 마련해요',
+        image: SHOWCASE_PHOTOS.ieunTable,
         message: [
           {
-            label: '사진',
-            body: '마음껏 찍어 주세요. 사진은 나중에 한 번에 모아 보내 드립니다.',
+            label: '날이 좋으면',
+            body: '그늘진 쪽으로 상을 내놓을게요. 의자에 앉으실 분은 거실 창가가 편해요.',
           },
           {
-            label: '아이',
-            body: '돌잡이 뒤에는 이든이가 낮잠을 자러 들어갑니다. 그때부터는 어른들 시간이에요.',
-          },
-          {
-            label: '마당',
-            body: '잔디에 앉으실 분은 편한 바지를 권합니다. 돗자리는 저희가 준비합니다.',
+            label: '비가 오면',
+            body: '거실에 둥근 상을 하나 더 펴요. 시간은 그대로예요.',
           },
         ],
-        image: SHOWCASE_PHOTOS.ieunTable,
       },
       {
         component: 'place',
-        title: '오시는 곳',
-        detail: '· 대문 옆 작은 문으로 들어오시면 됩니다',
+        title: '연희동 우리 집',
+        detail:
+          '대문 옆 작은 문을 열고 들어오세요. 담장에 줄무늬 돗자리를 걸어 둘게요.',
       },
       {
         component: 'transportation',
-        title: '오시는 길',
+        title: '골목 입구에서',
         subwayLine: '3호선',
         subwayStation: '홍제역',
         subwayExit: '4번 출구',
-        subwayWalk:
-          '홍제역 4번 출구에서 연희로를 따라 12분. 아이와 함께라면 버스를 권합니다.',
         busRoutes: '연희동성당 정류장 · 7017, 7713',
-        parkingHours: '골목 안에는 세울 곳이 없습니다.',
-        alternativeParking: '연희동 공영주차장 (도보 6분, 유료)',
-      },
-      {
-        component: 'account',
-        title: '마음 전하실 곳',
-        message:
-          '선물은 사양합니다. 오셔서 한 잔 드시는 것으로 충분해요. 그래도 마음을 전하고 싶으시다면 계좌만 적어 둡니다.',
-        groups: [
-          {
-            name: '이든이 부모',
-            accounts: [
-              { name: '서연', bank: '국민은행', account: '012-24-0391-774' },
-            ],
-          },
-        ],
+        parkingHours: '대문 앞 골목에는 주차가 어려워요.',
+        alternativeParking: '연희동 공영주차장 (유료)',
       },
       {
         component: 'checklist',
         title: '오시기 전에',
-        description: '상과 자리를 세려고 미리 여쭙습니다.',
         items: [
           {
-            label: '참석 여부',
-            note: '{{eventDate-10}}까지 알려 주세요. 어른 수만 세면 됩니다.',
+            label: '함께 오시는 분',
+            note: '{{eventDate-10}}까지 어른과 아이가 각각 몇 명인지 알려 주세요.',
           },
           {
-            label: '아이 용품',
-            note: '아이와 함께 오시면 기저귀와 물병을 챙겨 주세요. 방 하나는 비워 둡니다.',
+            label: '햇볕 가릴 모자',
+            note: '돗자리는 저희가 넉넉히 준비할게요.',
           },
+        ],
+      },
+      {
+        component: 'account',
+        title: '이든이의 첫 통장',
+        message:
+          '멀리 계신 가족들이 물어보셔서 남겨요. 이든이가 자라면 축하해 주신 분들 이름을 하나씩 읽어 줄게요.',
+        groups: [
           {
-            label: '주차',
-            note: '골목에는 세울 곳이 없습니다. 아래 오시는 길을 봐 주세요.',
+            name: '이든이 부모',
+            accounts: [{ name: '서연', bank: '국민은행', account: '' }],
           },
         ],
       },
       {
         component: 'closingComment',
-        message: '이든이가 잠들기 전에 오세요. 열한 시 반이면 막 깨어 있을 거예요. — 서연 · 도현',
+        message:
+          '가실 때 백설기 한 봉지씩 꼭 챙겨 가세요.\n두 분이 새벽부터 나눠 담으신 떡이에요.\n\n이든이 엄마 아빠 드림',
       },
     ],
   },

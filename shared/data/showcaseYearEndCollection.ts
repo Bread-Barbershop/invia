@@ -114,7 +114,7 @@ export const yearEndCollection: ShowcaseInvitation[] = [
           },
           {
             name: '마지막 병 · 디저트 와인',
-            dishes: ['바스크 치즈케이크', '다크 초콜릿과 무화과'],
+            dishes: ['바스크 치즈케이크', '무화과와 쌉싸름한 초콜릿'],
           },
         ],
         note: '술을 마시지 않으시는 분께는 같은 순서로 무알코올 페어링을 준비합니다.',
@@ -135,8 +135,8 @@ export const yearEndCollection: ShowcaseInvitation[] = [
         description: '여덟 자리뿐이라 몇 가지만 미리 알려 주시면 좋겠습니다.',
         items: [
           {
-            label: '참석 여부 알려 주기',
-            note: '자리와 병 수를 맞추려고 합니다. {{eventDate-7}}까지 알려 주세요.',
+            label: '와인 주문 마감',
+            note: '{{eventDate-7}}에 와인을 주문합니다. 그전에 술 드실 분이 몇 분인지 알려 주세요.',
           },
           {
             label: '마시지 않는 술',
@@ -260,8 +260,8 @@ export const yearEndCollection: ShowcaseInvitation[] = [
     bgmId: 'december-music-box',
     type: 'yearEnd',
     message: [
-      '올해도 참 여러 일이 있었습니다. 좋은 일만 세고 싶지만 그럴 수는 없으니, 마지막 밤에는 다 같이 웃으면서 한 해를 보내려고 합니다.',
-      '성을 띄우는 곳을 빌렸어요. 먹을 것과 마실 것은 제가 준비합니다. 열두 시에 잔을 한 번 부딪히고, 다음 날 아침은 각자 조금 늦게 시작해요.',
+      '올해 찍은 사진 중에 다시 봐도 웃긴 게 있으면 한 장씩 보내 주세요. 제 몫은 여름휴가 때 찍힌 사진으로 벌써 골라 뒀어요.',
+      '성수동에 큰 화면이 있는 곳을 빌렸어요. 자정까지 사진을 넘겨 보다가 다 같이 한 살 더 먹어요. 먹을 것과 마실 건 제가 준비할게요.',
     ],
     sections: [
       {
@@ -388,8 +388,8 @@ export const yearEndCollection: ShowcaseInvitation[] = [
         description: '인원을 맞춰야 해서 두 가지만 미리 알려 주세요.',
         items: [
           {
-            label: '참석 여부 알려 주기',
-            note: '{{eventDate-5}}까지 알려 주시면 잔과 의자를 맞춰 둘게요.',
+            label: '자정까지 함께하실 분',
+            note: '일찍 가셔야 한다면 {{eventDate-5}}까지 도착 시간과 함께 알려 주세요.',
           },
           {
             label: '올해 사진 한 장',
@@ -503,7 +503,7 @@ export const yearEndCollection: ShowcaseInvitation[] = [
         component: 'countdown',
         title: '새해 첫 아침까지',
         onDayMessage: '오늘 아침, 마당에 식탁을 폈습니다.',
-        afterMessage: '함께해 주셔서 고맙습니다. 좋은 한 해 보내세요.',
+        afterMessage: '새해 첫 아침부터 와 주셔서 고맙습니다. 집까지 조심히 가세요.',
       },
       {
         component: 'gallery',
@@ -538,7 +538,7 @@ export const yearEndCollection: ShowcaseInvitation[] = [
           {
             time: '10:30',
             title: '도착과 커피',
-            description: '문을 열어 두고 기다릴게요. 앉는 자리는 편한 곳으로 하세요.',
+            description: '먼저 오신 분부터 햇볕 드는 쪽에 앉으세요.',
           },
           {
             time: '11:00',
@@ -609,8 +609,8 @@ export const yearEndCollection: ShowcaseInvitation[] = [
         description: '한옥이라 몇 가지 안내가 필요합니다.',
         items: [
           {
-            label: '참석 여부 알려 주기',
-            note: '열두 자리로 준비합니다. {{eventDate-4}}까지 알려 주시면 좋아요.',
+            label: '브런치 열두 자리',
+            note: '{{eventDate-4}}까지 인원수를 보내 주세요. 아이가 있다면 작은 의자도 준비할게요.',
           },
           {
             label: '차량 번호',
@@ -659,7 +659,7 @@ export const yearEndCollection: ShowcaseInvitation[] = [
         title: '자주 묻는 질문',
         items: [
           {
-            question: '아이를 데려가도 되나요?',
+            question: '아이도 같이 아침을 먹을 수 있을까요?',
             answer:
               '물론입니다. 마당에 작은 의자를 하나 두고, 아이가 먹을 수 있는 빵도 준비할게요.',
           },

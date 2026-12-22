@@ -33,6 +33,7 @@ export const printCollection: ShowcaseInvitation[] = [
     ],
     sections: [
       { component: 'greeting', paragraphLayout: 'letter' },
+      { component: 'divider', height: 64, color: '#83A7AE' },
       {
         component: 'myFamilyWedding',
         title: '두 집안이 함께 초대합니다',
@@ -100,6 +101,7 @@ export const printCollection: ShowcaseInvitation[] = [
           },
         ],
       },
+      { component: 'divider', height: 44, color: '#83A7AE' },
       {
         component: 'closingComment',
         message:
@@ -123,7 +125,7 @@ export const printCollection: ShowcaseInvitation[] = [
     sectionStyle: 'rounded',
     bgmId: 'lemonade-swing',
     eyebrow: 'MAKE A WISH!',
-    heading: '올해는 내가 케이크 살게',
+    heading: '초대장에 후추가 끼어든 사연',
     date: '2027-04-03',
     time: '15:00',
     venue: '연남동 작은 식탁',
@@ -131,17 +133,18 @@ export const printCollection: ShowcaseInvitation[] = [
     venueLat: 37.5609199,
     venueLng: 126.9240616,
     message: [
-      '작년에 내가 체리만 다 골라 먹은 거 기억나? 이번엔 조각마다 세 알씩 올려 달라고 했어.',
-      '세 시에 차 마시고, 네 시에 초 불자. 선물 대신 요즘 네가 제일 자주 듣는 노래 한 곡만 보내 줘. 오는 순서대로 틀어 놓을게.',
+      '초대장 그리려고 종이를 폈더니\n후추가 그 위에 떡하니 앉는 거야.',
+      '한참을 안 비켜 주길래 그냥 그렸어.\n내 생일인데 표지엔 고양이만 있네.',
     ],
     sections: [
       { component: 'greeting', paragraphLayout: 'letter' },
+      { component: 'divider', height: 42, thickness: 2, color: '#BA2D48' },
       {
         component: 'countdown',
         title: '유나의 생일 파티까지',
         onDayMessage: '오늘 세 시에 만나. 체리 많이 올려 달라고 했어!',
         afterMessage:
-          '그날 다 같이 들었던 노래들을 또 듣고 있어. 와 줘서 고마워!',
+          '너희가 그린 후추들, 냉장고에 다 붙여 놨어!',
       },
       {
         component: 'calendar',
@@ -150,11 +153,11 @@ export const printCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'dressCode',
-        title: '체리 하나만큼의 빨강',
-        colors: ['#B7192A', '#FF99AD', '#FFF4D7', '#282122'],
+        title: '후추처럼 까맣게',
+        colors: ['#282122', '#594648', '#F74A65'],
         guidelines: [
-          '빨간 양말, 머리핀, 가방 중에 하나만 있어도 좋아.',
-          '없으면 그냥 와. 내가 빨간 리본 한 타래 샀거든.',
+          '검은색이나 짙은 갈색 옷을 입고 와 줘.',
+          '후추랑 똑같은 나비넥타이는 내가 만들었어. 사진 찍을 때 빌려줄게.',
         ],
       },
       {
@@ -163,17 +166,18 @@ export const printCollection: ShowcaseInvitation[] = [
         subtitle: 'Birthday Tea',
         style: 'ribbon',
         courses: [
-          { name: '한 잔', dishes: ['체리 소다', '따뜻한 얼그레이'] },
+          { name: '한 잔', dishes: ['딸기 우유', '따뜻한 얼그레이'] },
           { name: '한 접시', dishes: ['오이 샌드위치', '버터 쿠키'] },
           { name: '주인공', dishes: ['생체리 쇼트케이크'] },
         ],
       },
+      { component: 'divider', height: 54, color: '#BA2D48' },
       {
         component: 'picture',
         title: '초대장 모델, 후추',
         image: SHOWCASE_PHOTOS.wishCat,
         caption:
-          '우리 집 고양이야. 낯을 많이 가려서 파티에는 사진으로만 참석해.',
+          '후추는 집에서 낮잠 잘 예정이야.\n네 시에 촛불 불고 이 사진을 보며\n각자 삼십 초 안에 후추를 그려 보자.',
       },
       {
         component: 'place',
@@ -191,7 +195,7 @@ export const printCollection: ShowcaseInvitation[] = [
       },
       {
         component: 'closingComment',
-        message: '네 몫의 체리는 손 안 댈게. 약속! 유나가',
+        message: '수염이 몇 가닥인지는 나도 몰라.\n연필은 내가 챙길게. 세 시에 봐!\n유나가',
       },
     ],
   },
@@ -224,6 +228,7 @@ export const printCollection: ShowcaseInvitation[] = [
     ],
     sections: [
       { component: 'greeting', paragraphLayout: 'letter' },
+      { component: 'divider', height: 54, color: '#193780' },
       {
         component: 'mealMenu',
         title: '오늘의 메뉴',
@@ -290,6 +295,7 @@ export const printCollection: ShowcaseInvitation[] = [
         detail:
           '골목 초입에서 연락 주세요. 반죽은 잠깐 덮어 두고 마중 나갈게요.',
       },
+      { component: 'divider', height: 40, color: '#C73326' },
       {
         component: 'afterParty',
         title: '설거지 내기',
@@ -334,6 +340,7 @@ export const printCollection: ShowcaseInvitation[] = [
     ],
     sections: [
       { component: 'greeting', paragraphLayout: 'letter' },
+      { component: 'divider', height: 76, thickness: 2, color: '#144EAF' },
       {
         component: 'gallery',
         title: '고사리, 들풀, 수국',
@@ -405,6 +412,7 @@ export const printCollection: ShowcaseInvitation[] = [
         subwayWalk: '북촌로를 따라 올라오다가 북촌로5길로 접어드세요.',
         parkingHours: '갤러리에 주차 공간이 없습니다.',
       },
+      { component: 'divider', height: 42, color: '#144EAF' },
       {
         component: 'closingComment',
         message:

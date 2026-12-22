@@ -104,6 +104,8 @@ afterAll(() => {
 
 describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
   it.each([
+    ['showcase-77', '2028. 12. 28   THU   19:30'],
+    ['showcase-78', '2028년 12월 28일 목요일 오전 11시 30분'],
     ['showcase-81', '2028. 12. 28   THU   16:30'],
     ['showcase-82', '2028. 12. 28   THU   15:00'],
     ['showcase-83', '2028. 12. 28   THU   18:00'],
@@ -225,8 +227,8 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     expect(studio.blocks.find(block => block.component === 'coupleIntroduction')?.props)
       .toMatchObject({
         showProfileImage: true,
-        groomImage: { image: ['/images/showcase/poppy-groom.webp'] },
-        brideImage: { image: ['/images/showcase/poppy-bride.webp'] },
+        groomImage: { image: ['/images/showcase/poppy-lapel.webp'] },
+        brideImage: { image: ['/images/showcase/poppy-ear.webp'] },
       });
   });
 

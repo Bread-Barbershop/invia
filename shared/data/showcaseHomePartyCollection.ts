@@ -122,13 +122,13 @@ export const homePartyCollection: ShowcaseInvitation[] = [
           { label: '슬리퍼', note: '준비해 두었어요. 신발은 문 앞에 두시면 됩니다.' },
           {
             label: '주차',
-            note: '골목 안은 주차가 어려워요. 연희공원 공영주차장에 세우시면 5분 거리예요.',
+            note: '차는 연희공원 공영주차장에 세워 주세요. 거기서 집까지 5분쯤 걸려요.',
           },
           { label: '계단 세 층', note: '엘리베이터가 없는 집이에요. 무거운 짐은 내려가서 받을게요.' },
           { label: '반려동물', note: '아쉽지만 아이가 동물을 무서워해요. 이해 부탁드릴게요.' },
           {
-            label: '참석 여부 알려 주기',
-            note: '빵과 자리 준비 때문에 {{eventDate-6}}까지 알려 주시면 좋겠습니다.',
+            label: '빵 주문 전에 연락 주세요',
+            note: '{{eventDate-6}}까지 몇 분이 오실지 알려 주세요. 인원에 맞춰 동네 빵집에 주문을 넣을게요.',
           },
         ],
       },
@@ -189,9 +189,9 @@ export const homePartyCollection: ShowcaseInvitation[] = [
         title: '자주 묻는 질문',
         items: [
           {
-            question: '아이와 함께 가도 될까요?',
+            question: '아이 몫도 미리 알려 드릴까요?',
             answer:
-              '물론이에요. 거실에 낮은 테이블을 하나 더 두고, 아이가 먹을 수 있는 과일도 준비할게요.',
+              '네, 아이들이 몇 명인지 알려 주시면 거실에 낮은 상을 더 펴고 과일을 넉넉히 깎아 둘게요.',
           },
           {
             question: '무엇을 가져가면 좋을까요?',
@@ -199,9 +199,9 @@ export const homePartyCollection: ShowcaseInvitation[] = [
               '정말 아무것도 안 가져오셔도 됩니다. 굳이 챙기고 싶다면 집에서 읽던 책 한 권이면 충분해요.',
           },
           {
-            question: '늦게 도착하면 어떻게 하나요?',
+            question: '점심시간을 조금 넘겨도 될까요?',
             answer:
-              '점심은 세 시까지 이어져요. 늦으셔도 자리는 그대로 두고, 따뜻한 것만 새로 만들어 드릴게요.',
+              '세 시까지는 상을 펴 둘 거예요. 동네에 도착할 때쯤 연락 주시면 그때 한 접시 내올게요.',
           },
         ],
       },
@@ -340,8 +340,8 @@ export const homePartyCollection: ShowcaseInvitation[] = [
             note: '옥상에 한 번 올라갈 예정이라 밤바람을 맞아요.',
           },
           {
-            label: '참석 여부 알려 주기',
-            note: '안주와 잔을 맞추려고 합니다. {{eventDate-5}}까지 알려 주시면 좋겠어요.',
+            label: '와인 잔은 몇 개 꺼낼까요?',
+            note: '{{eventDate-5}}까지 같이 오실 분도 알려 주세요. 안주 넉넉히 사 둘게요.',
           },
         ],
       },
@@ -422,7 +422,7 @@ export const homePartyCollection: ShowcaseInvitation[] = [
       {
         component: 'closingComment',
         message:
-          '좋은 음악은 혼자 들을 때보다 같이 들을 때 조금 더 오래 남더라고요. {{eventDate}}에 봐요. 소연 올림',
+          '{{eventDate}}, 현관까지 베이스 소리가 들리면 잘 찾아오신 거예요. 소연 올림',
       },
     ],
   },
@@ -488,7 +488,7 @@ export const homePartyCollection: ShowcaseInvitation[] = [
         component: 'countdown',
         title: '집들이까지',
         onDayMessage: '오늘, 첫 저녁을 차렸습니다.',
-        afterMessage: '와 주셔서 고맙습니다. 이제 이 집이 익숙해졌어요.',
+        afterMessage: '오늘 처음으로 여섯 의자가 다 찼어요. 자주 놀러 오세요.',
       },
       {
         component: 'timeline',
@@ -558,8 +558,8 @@ export const homePartyCollection: ShowcaseInvitation[] = [
             note: '집은 이미 다 꾸몄어요. 오시는 마음만으로 충분합니다.',
           },
           {
-            label: '참석 여부 알려 주기',
-            note: '여섯 자리로 준비하려고 합니다. {{eventDate-7}}까지 알려 주시면 자리를 맞춰 둘게요.',
+            label: '식탁에 앉을 여섯 분',
+            note: '식탁이 작아서 의자가 여섯 개까지 들어가요. {{eventDate-7}}까지 오실 수 있는지 답장 부탁드려요.',
           },
         ],
       },
@@ -619,9 +619,9 @@ export const homePartyCollection: ShowcaseInvitation[] = [
         title: '자주 묻는 질문',
         items: [
           {
-            question: '아이와 함께 가도 되나요?',
+            question: '아이랑 갈 때 챙길 게 있나요?',
             answer:
-              '반갑습니다. 다만 집에 아이 물건은 아직 없어서, 편한 자리나 방석을 하나 챙겨 오시면 좋아요.',
+              '아직 아이용 의자가 없어요. 아이가 앉을 방석 하나만 챙겨 오시면 좋겠어요.',
           },
           {
             question: '집들이 선물은 무엇이 좋을까요?',
@@ -638,7 +638,7 @@ export const homePartyCollection: ShowcaseInvitation[] = [
       {
         component: 'closingComment',
         message:
-          '집은 사람이 오가면서 비로소 집이 되는 것 같습니다. 첫 저녁을 함께해 주셔서 고맙습니다. 서준 · 다인 올림',
+          '아직 못 푼 상자가 조금 있어요. 현관에서 그걸 먼저 보셔도 모른 척해 주세요. 서준 · 다인 올림',
       },
     ],
   },

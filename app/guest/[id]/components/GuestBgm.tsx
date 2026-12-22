@@ -13,7 +13,7 @@ import type { ReactNode } from 'react';
 
 interface GuestBgmProps {
   bgm: GuestBgmData;
-  mode?: 'guest' | 'dashboard-preview';
+  mode?: 'guest' | 'dashboard-preview' | 'showcase';
   previewFolderId?: string;
   localAudioSrc?: string | null;
   readingToggle?: ReactNode;
@@ -88,6 +88,7 @@ function GuestBgm({
     return bgm.selectedBgmId;
   }, [bgm.selectedBgmId, bgm.userBgmFileId, isUserBgm, mode, localAudioSrc]);
 
+  const track = BGM_LIST.find(item => item.id === bgm.selectedBgmId);
   const selectedAudioSrc = useMemo(() => {
     if (!bgm.selectedBgmId) return null;
 
@@ -105,8 +106,9 @@ function GuestBgm({
         : driveAudioUrl(bgm.userBgmFileId);
     }
 
-    return BGM_LIST.find(item => item.id === bgm.selectedBgmId)?.src ?? null;
+    return track?.src ?? null;
   }, [
+    track,
     bgm.selectedBgmId,
     bgm.userBgmFileId,
     isUserBgm,
@@ -203,6 +205,8 @@ function GuestBgm({
   }, []);
 
   useEffect(() => {
+    // 쇼케이스에서는 사용자가 넘겨 보는 표지 위에 재생 안내를 띄우지 않는다.
+    if (mode === 'showcase') return;
     const handlePosterReady = () => setIsHintReady(true);
 
     window.addEventListener('guest-main-poster-ready', handlePosterReady, {
@@ -218,7 +222,7 @@ function GuestBgm({
       window.removeEventListener('guest-main-poster-ready', handlePosterReady);
       window.clearTimeout(fallbackTimer);
     };
-  }, []);
+  }, [mode]);
 
   const handleToggle = () => {
     if (!selectedAudioKey) return;
@@ -230,7 +234,8 @@ function GuestBgm({
   const isDashboardPreview = mode === 'dashboard-preview';
   const bgmToggle = selectedAudioSrc && (
     <BgmToggleButton
-      inline={Boolean(readingToggle)}
+      inline={Boolean(readingToggle) || mode === 'showcase'}
+      trackTitle={mode === 'showcase' ? track?.title : undefined}
       className={
         isDashboardPreview && !readingToggle
           ? `${PREVIEW_CONTROL_TOP} !right-[var(--phone-frame-bgm-right,2rem)]`
