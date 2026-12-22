@@ -7,6 +7,7 @@ import {
 } from '@testing-library/react';
 import { track } from '@vercel/analytics';
 
+import { CompactEditorContext } from '@/features/editor/CompactEditorContext';
 import { createInvitationTemplate } from '@/shared/data/invitationTemplates';
 
 import EditorCreate from './EditorCreate';
@@ -301,6 +302,77 @@ describe('선택한 템플릿으로 로그인 후 바로 제작', () => {
     completeOAuth();
     await screen.findByTestId('editor');
     await expectChosenData('showcase-22');
+  });
+
+  it('작은 화면에서 인사말 제목을 미리 확인한 후 인증하면 같은 제목으로 이어간다', async () => {
+    render(
+      <CompactEditorContext.Provider
+        value={{ split: false, tool: null, open: jest.fn() }}
+      >
+        <TemplateEditorEntry
+          templateId="showcase-0"
+          initialIsLoggedIn={false}
+        />
+      </CompactEditorContext.Provider>
+    );
+    const tryTitle = await screen.findByRole('button', {
+      name: '인사말 제목 바꿔보기',
+    });
+    expect(
+      screen.queryByRole('button', { name: '개인정보 안내 확인' })
+    ).toBeNull();
+    fireEvent.click(tryTitle);
+    const field = screen.getByRole('textbox', { name: '인사말 제목' });
+    fireEvent.change(field, { target: { value: '함께 걷는 첫날' } });
+    expect(await screen.findByText('함께 걷는 첫날')).toBeVisible();
+    expect(screen.queryByTestId('editor')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'PC에서 열기' }));
+    expect(screen.getByText(/문구와 초안은 전송되지 않아요/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: '돌아가기' }));
+    expect(screen.getByRole('textbox', { name: '인사말 제목' })).toHaveValue(
+      '함께 걷는 첫날'
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: '로그인하고 시작하기' })
+    );
+    await beginGoogle();
+    completeOAuth();
+    const editor = await screen.findByTestId('editor');
+    const blocks = JSON.parse(editor.dataset.blocks!) as SavedData['blocks'];
+    expect(
+      blocks.find(item => item.component === 'greeting')?.props
+    ).toMatchObject({ title: '함께 걷는 첫날' });
+    expect(screen.getByTestId('poster').dataset.json).not.toContain(
+      '함께 걷는 첫날'
+    );
+  });
+
+  it('태블릿에서 제목 변경을 취소하면 예시 인사말을 보여주고 기존 디자인으로 편집을 시작한다', async () => {
+    render(
+      <CompactEditorContext.Provider
+        value={{ split: true, tool: null, open: jest.fn() }}
+      >
+        <TemplateEditorEntry
+          templateId="showcase-0"
+          initialIsLoggedIn={false}
+        />
+      </CompactEditorContext.Provider>
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: '인사말 제목 바꿔보기' })
+    );
+    const field = screen.getByRole('textbox', { name: '인사말 제목' });
+    fireEvent.change(field, { target: { value: '첫 번째 문구' } });
+    fireEvent.click(screen.getByRole('button', { name: '원래대로' }));
+    expect(field).toHaveValue('');
+    expect(await screen.findByText('민성과 아현, 결혼합니다')).toBeVisible();
+    fireEvent.click(
+      screen.getByRole('button', { name: '로그인하고 시작하기' })
+    );
+    await beginGoogle();
+    completeOAuth();
+    await screen.findByTestId('editor');
+    await expectChosenData('showcase-0');
   });
 
   it('로그인을 취소하면 선택한 디자인을 보여주며 다시 시도할 수 있다', async () => {

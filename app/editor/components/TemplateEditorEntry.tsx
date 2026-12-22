@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
 import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { ScreenTransitionLoader } from '@/components/molecules/screen-transition-loader';
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import {
   loadEditorDraft,
   type EditorDraftKey,
@@ -21,11 +22,11 @@ import { DEFAULT_BACKGROUND_TEXTURE } from '@/shared/data/backgroundTextures';
 import { DEFAULT_INVITATION_SETTINGS } from '@/shared/data/defaultInvitationSettings';
 import { createInvitationTemplate } from '@/shared/data/invitationTemplates';
 import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog';
-import type { PersistedEditorBlock } from '@/shared/types/block';
+import type { EditorBlock, PersistedEditorBlock } from '@/shared/types/block';
 import { createDefaultShareUrlState } from '@/shared/utils/shareUrlDefaults';
-import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
 
 import { toEditorDraftSavedData } from './draftSavedData';
+import TemplateWelcome from './TemplateWelcome';
 
 import type { SavedData } from '../[id]/types/savedata';
 
@@ -74,6 +75,8 @@ export default function TemplateEditorEntry({
   const template = INVITATION_TEMPLATES.find(item => item.id === templateId);
   const draftKey: EditorDraftKey = `template:${templateId}`;
   const router = useRouter();
+  const compact = useCompactEditor();
+  const [line, setLine] = useState('');
   const auth = useAuthGate({ initialIsLoggedIn, stayOnSessionExpiry: true });
   const [readyTemplateId, setReadyTemplateId] = useState<string | null>(null);
   const [isInitialAuthPending, setIsInitialAuthPending] =
@@ -81,6 +84,7 @@ export default function TemplateEditorEntry({
   const [preparedData, setPreparedData] = useState<{
     templateId: string;
     data: SavedData;
+    resumed?: boolean;
   } | null>(null);
   const [templateLoadError, setTemplateLoadError] = useState<{
     templateId: string;
@@ -91,8 +95,27 @@ export default function TemplateEditorEntry({
     null
   );
   const startedTemplateIdRef = useRef<string | null>(null);
-  const savedData =
+  const source =
     preparedData?.templateId === templateId ? preparedData.data : null;
+  const greeting = preparedData?.resumed
+    ? undefined
+    : source?.blocks.find(
+        (block): block is EditorBlock<'greeting'> =>
+          block.component === 'greeting'
+      );
+  // 로그인 전 입력은 메모리에만 둔다. 기존 초안과 표지, 다른 블록은 변경하지 않는다.
+  const savedData = useMemo(() => {
+    const title = line.trim();
+    if (!source || !greeting || !title) return source;
+    return {
+      ...source,
+      blocks: source.blocks.map(block =>
+        block === greeting
+          ? { ...greeting, props: { ...greeting.props, title } }
+          : block
+      ),
+    };
+  }, [greeting, line, source]);
   const beginEditing = useCallback(() => {
     setReadyTemplateId(templateId);
     // Refresh server session props (including the header) while retaining this draft.
@@ -145,6 +168,7 @@ export default function TemplateEditorEntry({
     setPreparedData({
       templateId,
       data: toEditorDraftSavedData(pendingDraft),
+      resumed: true,
     });
     setPendingDraft(null);
   }, [pendingDraft, templateId]);
@@ -157,7 +181,7 @@ export default function TemplateEditorEntry({
     if (
       !initialIsLoggedIn &&
       !auth.isLoggedIn &&
-      window.matchMedia?.('(max-width: 767px)').matches
+      (compact || window.matchMedia?.('(max-width: 767px)').matches)
     ) {
       return;
     }
@@ -165,7 +189,15 @@ export default function TemplateEditorEntry({
     if (authRun) {
       void authRun.finally(() => setIsInitialAuthPending(false));
     }
-  }, [auth, beginEditing, savedData, template, templateId, initialIsLoggedIn]);
+  }, [
+    auth,
+    beginEditing,
+    compact,
+    savedData,
+    template,
+    templateId,
+    initialIsLoggedIn,
+  ]);
 
   if (!template)
     return (
@@ -237,39 +269,16 @@ export default function TemplateEditorEntry({
       {showTransitionLoader ? (
         <ScreenTransitionLoader label="초대장을 준비하는 중" />
       ) : (
-        <section
-          className="m-auto flex w-full max-w-[880px] flex-col items-center gap-6 rounded-3xl bg-white px-6 py-8 text-center shadow-edit md:flex-row md:gap-16 md:px-14 md:py-12 md:text-left"
-          aria-label="선택한 템플릿으로 제작하기"
-        >
-          <div className="aspect-[200/433] w-[min(42vw,16dvh)] md:w-[200px] shrink-0 overflow-hidden rounded-lg shadow-lg">
-            <InvitationTemplatePoster template={template} sizes="200px" />
-          </div>
-          <div className="min-w-0 flex-1 break-keep">
-            <p className="text-xs text-text-secondary">선택한 템플릿</p>
-            <h1 className="mt-3 text-2xl md:text-3xl font-semibold text-text-plain">
-              {template.name}
-            </h1>
-            <p className="mt-4 text-sm leading-6 text-text-secondary">
-              로그인하면 이 디자인으로 바로 시작해요.
-              <br />
-              사진과 문구를 바꾸면 같은 디자인으로 완성할 수 있어요.
-            </p>
-            <button
-              type="button"
-              disabled={auth.isBusy || auth.isLoginPending}
-              onClick={() => auth.runAfterAuth(beginEditing)}
-              className="max-md:mx-auto mt-7 flex h-12 w-full max-w-[320px] items-center justify-center rounded-full bg-bg-plain px-6 font-semibold text-white hover:bg-[#202020] disabled:opacity-50"
-            >
-              로그인하고 시작하기
-            </button>
-            <Link
-              href="/gallery"
-              className="mt-4 block text-xs text-text-secondary underline underline-offset-4"
-            >
-              다른 디자인 살펴보기
-            </Link>
-          </div>
-        </section>
+        <TemplateWelcome
+          template={template}
+          greeting={greeting}
+          bulkData={savedData.bulkData}
+          line={line}
+          onLine={setLine}
+          resumed={!!preparedData?.resumed}
+          login={() => auth.runAfterAuth(beginEditing)}
+          disabled={auth.isBusy || auth.isLoginPending}
+        />
       )}
       <LoginModal
         open={auth.isLoginOpen}
