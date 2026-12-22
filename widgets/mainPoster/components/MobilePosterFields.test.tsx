@@ -8,6 +8,8 @@ import {
   type Textbox,
 } from 'fabric';
 
+import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+
 import { useFabricContext } from '../context/FabricContext';
 
 import {
@@ -87,6 +89,40 @@ describe('모바일 표지 편집', () => {
     expect(createTextBox).not.toHaveBeenCalled();
     fireEvent.change(field, { target: { value: '첫 글' } });
     expect(createTextBox).toHaveBeenCalledWith(canvas, '첫 글');
+  });
+
+  it('문구를 비워도 텍스트 도구를 유지하고 직접 바꾼 탭은 존중한다', () => {
+    const previous = useEditorStore.getState().activeTab;
+    const { setActiveTab } = useEditorStore.getState();
+    try {
+      const layer = textLayer('오늘');
+      const canvas = setup([layer]);
+      canvas.setActiveObject(layer);
+      jest.mocked(useFabricContext).mockReturnValue({
+        syncActiveObjectInfo: jest.fn(),
+      } as unknown as ReturnType<typeof useFabricContext>);
+      jest.mocked(canvas.remove).mockImplementation(() => {
+        canvas.discardActiveObject();
+        setActiveTab('background');
+        return [layer];
+      });
+      setActiveTab('text');
+      render(<MobilePosterText canvas={canvas} />);
+      const field = screen.getByRole('textbox', { name: '표지 문구' });
+      fireEvent.change(field, { target: { value: '' } });
+      fireEvent.blur(field);
+      expect(canvas.remove).toHaveBeenCalledWith(layer);
+      expect(useEditorStore.getState().activeTab).toBe('text');
+
+      canvas.setActiveObject(layer);
+      fireEvent.change(field, { target: { value: ' ' } });
+      setActiveTab('background');
+      fireEvent.blur(field);
+      expect(canvas.remove).toHaveBeenCalledTimes(2);
+      expect(useEditorStore.getState().activeTab).toBe('background');
+    } finally {
+      setActiveTab(previous);
+    }
   });
 
   it('선택한 프레임을 유지하고 추가한 사진도 잠금 상태가 아닐 때 교체할 수 있다', async () => {

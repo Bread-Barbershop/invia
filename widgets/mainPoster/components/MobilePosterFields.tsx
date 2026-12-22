@@ -72,7 +72,13 @@ export function MobilePosterText({ canvas }: { canvas: Canvas }) {
     if (!target || target.canvas !== canvas || canvas.disposed) return;
     if (target.text.trim()) canvas.fire('object:modified', { target });
     else {
+      // 마지막 글자를 지우면 Fabric이 선택을 해제한다. 입력을 끝내도 다른 도구로 튀지 않게 한다.
+      const keepTextTab =
+        input.current?.isConnected &&
+        canvas.getActiveObject() === target &&
+        useEditorStore.getState().activeTab === 'text';
       canvas.remove(target);
+      if (keepTextTab) useEditorStore.getState().setActiveTab('text');
       canvas.requestRenderAll();
     }
   }, [canvas]);
