@@ -6,10 +6,14 @@ import { useShallow } from 'zustand/shallow';
 import { Image } from '@/components/atoms/image';
 import {
   calendarCardNames,
+  galleryAlbumNames,
   isCalendarCardType,
+  isGalleryAlbumType,
 } from '@/shared/data/template/componentTemplate';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { cn } from '@/shared/utils/cn';
+
+import GalleryAlbumThumbnail from './GalleryAlbumThumbnail';
 
 interface Props {
   typeArray: string[];
@@ -52,7 +56,9 @@ function TypePanel({ typeArray, selectedId }: Props) {
         const isSelected = selectedTemplate === item;
         const name = isCalendarCardType(item)
           ? calendarCardNames[item]
-          : undefined;
+          : isGalleryAlbumType(item)
+            ? galleryAlbumNames[item]
+            : undefined;
 
         return (
           <button
@@ -67,17 +73,21 @@ function TypePanel({ typeArray, selectedId }: Props) {
             )}
             onClick={() => handleSelectType(item)}
           >
-            <Image
-              src={`/images/${item}.png`}
-              alt={name ? '' : `${item} 이미지`}
-              fill
-              wrapperClassName={
-                name
-                  ? 'absolute inset-x-1 top-1 bottom-7 h-auto w-auto'
-                  : undefined
-              }
-              className="object-contain"
-            />
+            {isGalleryAlbumType(item) ? (
+              <GalleryAlbumThumbnail type={item} />
+            ) : (
+              <Image
+                src={`/images/${item}.png`}
+                alt={name ? '' : `${item} 이미지`}
+                fill
+                wrapperClassName={
+                  name
+                    ? 'absolute inset-x-1 top-1 bottom-7 h-auto w-auto'
+                    : undefined
+                }
+                className="object-contain"
+              />
+            )}
             {name && (
               <span className="absolute inset-x-1 bottom-1.5 text-xs font-medium text-text-primary">
                 {name}

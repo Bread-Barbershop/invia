@@ -33,6 +33,17 @@ describe('TypePanel', () => {
     );
   });
 
+  it.each([
+    ['galleryType8', '기본 3×3'],
+    ['galleryType9', '빛의 잔상'],
+    ['galleryType10', '비단 커튼'],
+    ['galleryType11', '겹친 인화지'],
+  ])('%s 디자인을 이름으로 선택한다', (template, name) => {
+    render(<TypePanel typeArray={[template]} selectedId="selected-block" />);
+    fireEvent.click(screen.getByRole('button', { name }));
+    expect(updateBlock).toHaveBeenCalledWith('selected-block', { template });
+  });
+
   it('선택된 타입 버튼에 강조 보더를 표시한다', () => {
     render(
       <TypePanel

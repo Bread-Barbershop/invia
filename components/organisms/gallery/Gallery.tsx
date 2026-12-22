@@ -8,6 +8,7 @@ import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationB
 import { Picture } from '@/components/molecules/picture/Picture';
 import { TextField } from '@/components/molecules/text-field';
 import { LeftEditorWrapper } from '@/components/organisms/wrapper/LeftEditorWrapper';
+import { isGalleryAlbumType } from '@/shared/data/template/componentTemplate';
 import { useToast } from '@/shared/hooks/useToast';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { EditorBlock } from '@/shared/types/block';
@@ -29,8 +30,9 @@ function Gallery({ blockInfo, id }: Props) {
     ratio,
     template,
   } = blockInfo.props;
+  const isSquareGrid = template === 'galleryType8';
   const supportsFilmEffect =
-    template !== 'galleryType6' && template !== 'galleryType7';
+    !isSquareGrid && template !== 'galleryType6' && template !== 'galleryType7';
   const { block, images, updateBlock, updateImage } = useEditorStore(
     useShallow(state => ({
       block: state.block,
@@ -130,7 +132,12 @@ function Gallery({ blockInfo, id }: Props) {
           onDelete={updatePictures}
           loadingCount={loadingCount}
         />
-        {blockInfo.props.images && blockInfo.props.images?.length > 0 && (
+        {isSquareGrid && (
+          <p className="text-[13px] text-text-secondary">
+            정사각형 사진 9장을 먼저 보여 주고, 10장부터 더 보기로 펼쳐요.
+          </p>
+        )}
+        {!isSquareGrid && blockInfo.props.images && blockInfo.props.images.length > 0 && (
           <ButtonSelector
             className="gap-2 text-center"
             label="비율"
@@ -164,7 +171,9 @@ function Gallery({ blockInfo, id }: Props) {
                 checked={Boolean(isAutoPlay)}
               >
                 <span className="text-[13px]">
-                  필름 효과 (사진 2장부터 천천히 반복 재생)
+                  {isGalleryAlbumType(template)
+                    ? '자동 재생 (사진 2장부터 5초마다 전환)'
+                    : '필름 효과 (사진 2장부터 천천히 반복 재생)'}
                 </span>
               </Checkbox>
             )}
