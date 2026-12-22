@@ -1,6 +1,30 @@
-// 홈 쇼케이스 본문 사진 — 저장소 용량을 늘리지 않도록 Google Drive에서 바로 불러온다.
-// 파일은 Drive의 invia-showcase-images 폴더(링크 공개)에 있고, 앱의 Image 컴포넌트가 그대로 렌더링한다.
+// 홈 쇼케이스 본문 사진은 로컬 WebP 또는 공개 Drive 링크로 제공한다.
 export const SHOWCASE_PHOTOS = {
+  // 파티 에디션 (showcase-89~94)
+  clapHello: '/images/showcase/clap-hello.webp',
+  clapFeet: '/images/showcase/clap-feet.webp',
+  clapBalloon: '/images/showcase/clap-balloon.webp',
+  clapBear: '/images/showcase/clap-bear.webp',
+  supperSlice: '/images/showcase/supper-slice.webp',
+  supperSoda: '/images/showcase/supper-soda.webp',
+  supperPasta: '/images/showcase/supper-pasta.webp',
+  supperCherries: '/images/showcase/supper-cherries.webp',
+  blueBow: '/images/showcase/blue-bow.webp',
+  blueLetter: '/images/showcase/blue-letter.webp',
+  blueLemon: '/images/showcase/blue-lemon.webp',
+  blueWindow: '/images/showcase/blue-window.webp',
+  tigerChild: '/images/showcase/tiger-child.webp',
+  tigerShoes: '/images/showcase/tiger-shoes.webp',
+  tigerThread: '/images/showcase/tiger-thread.webp',
+  tigerPorch: '/images/showcase/tiger-porch.webp',
+  bowlShoes: '/images/showcase/bowl-shoes.webp',
+  bowlBalls: '/images/showcase/bowl-balls.webp',
+  bowlLane: '/images/showcase/bowl-lane.webp',
+  bowlPizza: '/images/showcase/bowl-pizza.webp',
+  bouquetPetals: '/images/showcase/bouquet-petals.webp',
+  bouquetCard: '/images/showcase/bouquet-card.webp',
+  bouquetRibbon: '/images/showcase/bouquet-ribbon.webp',
+  bouquetTrio: '/images/showcase/bouquet-trio.webp',
   // 세로선 청첩장 (showcase-85~88)
   danceClose: '/images/showcase/dance-close.webp',
   danceVinyl: '/images/showcase/dance-vinyl.webp',

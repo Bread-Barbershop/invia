@@ -2,6 +2,21 @@ import { INVITATION_TEMPLATES, getInvitationTemplates } from './catalog';
 import { filterInvitationTemplates } from './search';
 
 describe('표지·템플릿 검색', () => {
+  it('파티 에디션에서 돌잔치, 생일, 브라이덜샤워를 두 편씩 찾는다', () => {
+    const results = filterInvitationTemplates(
+      INVITATION_TEMPLATES,
+      '파티 에디션'
+    );
+    expect(results.map(item => item.id)).toEqual([
+      'showcase-89',
+      'showcase-90',
+      'showcase-91',
+      'showcase-92',
+      'showcase-93',
+      'showcase-94',
+    ]);
+  });
+
   it('세로선으로 네 편의 청첩장을 찾는다', () => {
     const results = filterInvitationTemplates(INVITATION_TEMPLATES, '세로선');
     expect(results.map(item => item.id)).toEqual([

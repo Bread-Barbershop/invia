@@ -284,6 +284,12 @@ const AMBIENT_OVERRIDES: Record<string, AmbientEffect | 'none'> = {
   'showcase-86': 'none',
   'showcase-87': 'none',
   'showcase-88': 'none',
+  'showcase-89': 'none',
+  'showcase-90': 'none',
+  'showcase-91': 'none',
+  'showcase-92': 'none',
+  'showcase-93': 'none',
+  'showcase-94': 'none',
 };
 
 // 카드 스타일이 종이·테두리인 템플릿은 사진과 인터뷰를 양옆에서 모으는

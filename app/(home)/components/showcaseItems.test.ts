@@ -33,7 +33,7 @@ describe('홈 쇼케이스 카드 이름표 (NEW-09)', () => {
   });
 
   it('모든 홈 카드가 동적으로 행사 일정이 적용된 포스터를 불러온다', () => {
-    expect(showcaseItems).toHaveLength(83);
+    expect(showcaseItems).toHaveLength(89);
     expect(
       showcaseItems.every(item => item.image === `/showcase/${item.id}/poster`)
     ).toBe(true);

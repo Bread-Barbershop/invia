@@ -112,6 +112,12 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     ['showcase-86', '2028. 12. 28   THU   13:00'],
     ['showcase-87', '2028년 12월 28일 목요일 오후 1시'],
     ['showcase-88', '2028. 12. 28   THU   18:30'],
+    ['showcase-89', '2028. 12. 28   THU   12:00'],
+    ['showcase-90', '2028. 12. 28   THU   19:30'],
+    ['showcase-91', '2028. 12. 28   THU   11:30'],
+    ['showcase-92', '2028년 12월 28일 목요일 오후 1시'],
+    ['showcase-93', '2028. 12. 28   THU   17:00'],
+    ['showcase-94', '2028. 12. 28   THU   15:00'],
   ])(
     '%s의 표지 그림을 교체할 수 있고 새 일정으로 본문과 함께 열린다',
     async (id, dateText) => {
@@ -137,6 +143,28 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
       ).toMatchObject({ date: '2028-12-28' });
     }
   );
+
+  it.each(['showcase-89', 'showcase-92'])(
+    '%s의 돌잔치를 윤일에 열면 전년 2월 말일이 아기 생일로 표시된다',
+    async id => {
+      const { blocks } = await createInvitationTemplate(id, '2028-02-29');
+      expect(blocks.find(block => block.component === 'myChild')?.props)
+        .toMatchObject({ birthday: '2027.02.28' });
+    }
+  );
+
+  it('볼링 생일 공지에 레인 사진과 모임 나흘 전 회신 기한을 담는다', async () => {
+    const { blocks } = await createInvitationTemplate('showcase-93', '2028-03-02');
+    const notice = blocks.find(block => block.component === 'notice');
+    expect(notice?.props).toMatchObject({
+      noticeList: [
+        {
+          image: ['/images/showcase/bowl-lane.webp'],
+          content: { messageHtml: expect.stringContaining('2월 27일까지') },
+        },
+      ],
+    });
+  });
 
   it.each(['showcase-85', 'showcase-86'])(
     '%s의 편지와 가로 사진 사이에서 세로선을 따로 편집할 수 있다',
@@ -237,12 +265,12 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     expect(INVITATION_TEMPLATES.map(item => item.id)).toEqual(
       SHOWCASE_INVITATIONS.map(item => item.id)
     );
-    expect(getInvitationTemplates('all')).toHaveLength(83);
+    expect(getInvitationTemplates('all')).toHaveLength(89);
     expect(getInvitationTemplates('wedding')).toHaveLength(22);
     expect(getInvitationTemplates('seminar')).toHaveLength(15);
-    expect(getInvitationTemplates('birthday')).toHaveLength(14);
-    expect(getInvitationTemplates('firstBirthday')).toHaveLength(12);
-    expect(getInvitationTemplates('bridalShower')).toHaveLength(6);
+    expect(getInvitationTemplates('birthday')).toHaveLength(16);
+    expect(getInvitationTemplates('firstBirthday')).toHaveLength(14);
+    expect(getInvitationTemplates('bridalShower')).toHaveLength(8);
     expect(getInvitationTemplates('homeParty')).toHaveLength(5);
     expect(getInvitationTemplates('exhibition')).toHaveLength(6);
     expect(getInvitationTemplates('yearEnd')).toHaveLength(3);
@@ -268,6 +296,8 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     expect(getInvitationTemplates('bridalShower').map(item => item.id)).toEqual(
       [
         'showcase-70',
+        'showcase-91',
+        'showcase-94',
         'showcase-45',
         'showcase-46',
         'showcase-47',
