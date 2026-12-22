@@ -23,6 +23,8 @@ import HomeButton from '@/features/session/components/HomeButton';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { getBlockDisplayName } from '@/shared/utils/blockManagement';
 import { REVEAL_DURATION_SECONDS } from '@/shared/utils/motionSettings';
+import { MobilePosterDock } from '@/widgets/mainPoster/components/MobilePosterDock';
+import { useOptionalFabricViewContext } from '@/widgets/mainPoster/context/FabricContext';
 
 import BulkEdit from '../leftPanel/components/BulkEdit';
 import Edit from '../leftPanel/components/Edit';
@@ -38,6 +40,7 @@ import RightPanel from '../rightPanel/RightPanel';
 import MobileBlockList from './MobileBlockList';
 import styles from './mobileEditor.module.css';
 import { SheetColorPreview } from './SheetColorPreview';
+import { useMobileDraft } from './useMobileDraft';
 import { useSheetDrag } from './useSheetDrag';
 
 import type { useInvitationUpload } from '../preview/hooks/useInvitationUpload';
@@ -57,11 +60,14 @@ type Props = {
 };
 
 export default function MobileEditorTools({
-  controls: { tool, open, split },
+  controls: { tool, open, split, batch, setBatch },
   toolbarRef,
   upload,
   audienceName,
 }: Props) {
+  const draft = useMobileDraft(upload);
+  const fabric = useOptionalFabricViewContext();
+  const dirty = useEditorStore(state => state.isDirty);
   const applying = useEditorStore(state => state.isApplyingPosterTemplate);
   const block = useEditorStore(state => state.block);
   const selectedId = useEditorStore(state => state.selectedId);
@@ -82,7 +88,7 @@ export default function MobileEditorTools({
   const sheetTool = tool === 'poster' ? null : tool;
   const isSheet = Boolean(sheetTool);
   const { sheetRef, backdropRef, expanded, setExpanded, gripProps } =
-    useSheetDrag(sheetTool, split, () => open(null));
+    useSheetDrag(sheetTool, split, dismiss);
   const title = useRef<HTMLHeadingElement>(null);
   const reduceMotion = usePrefersReducedMotion();
   const back =
@@ -102,6 +108,12 @@ export default function MobileEditorTools({
           ? 'PC에서 이어서 편집'
           : tabs.find(tab => tab.id === tool)?.label;
 
+  function dismiss() {
+    if (share) {
+      useEditorStore.getState().selectedBlock(null);
+      open('more');
+    } else open(null);
+  }
   const edit = (id: string) => {
     const state = useEditorStore.getState();
     state.selectedBlock(id);
@@ -110,21 +122,51 @@ export default function MobileEditorTools({
   };
 
   useEffect(() => {
+    function onBack(event: Event) {
+      const native = document.querySelector<HTMLDialogElement>('dialog[open]');
+      const popup = document.querySelector('[data-editor-popup-surface]');
+      const dialog = document.querySelector(
+        '[role="dialog"][aria-modal="true"],[role="alertdialog"]'
+      );
+      if (!tool && !native && !dialog && !popup && !applying) return;
+      event.preventDefault();
+      if (applying) return;
+      if (native) {
+        native.dispatchEvent(new Event('cancel', { cancelable: true }));
+      } else if (popup || dialog) {
+        document.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Escape',
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+      } else if (share) {
+        useEditorStore.getState().selectedBlock(null);
+        open('more');
+      } else open(tool === 'poster' || tool === 'design' ? 'edit' : back);
+    }
+    window.addEventListener('invia:editor-back', onBack);
+    return () => window.removeEventListener('invia:editor-back', onBack);
+  }, [tool, applying, open, back, share]);
+
+  useEffect(() => {
     if (!tool || applying) return;
     const onKey = (event: KeyboardEvent) => {
       if (
         event.key !== 'Escape' ||
         event.defaultPrevented ||
         document.querySelector(
-          'dialog[open], [role="dialog"][aria-modal="true"], [role="alertdialog"]'
+          'dialog[open], [data-editor-popup-surface], [role="dialog"][aria-modal="true"], [role="alertdialog"]'
         )
       )
         return;
-      open(back);
+      if (share) useEditorStore.getState().selectedBlock(null);
+      open(share ? 'more' : back);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [tool, back, open, applying]);
+  }, [tool, back, open, applying, share]);
 
   useEffect(() => {
     if (!isSheet) return;
@@ -147,12 +189,43 @@ export default function MobileEditorTools({
     <>
       <header className={styles.topbar} inert={applying}>
         <HomeButton className="px-0" />
+        <span role="status" className={styles.saveState}>
+          {upload.isLoading
+            ? '저장 중'
+            : dirty
+              ? draft.status === 'saved'
+                ? '기기 보관'
+                : draft.status === 'failed'
+                  ? '보관 실패'
+                  : '저장 전'
+              : upload.pendingInvitation
+                ? '저장됨'
+                : ''}
+        </span>
         <div className={styles.actions}>
           <InvitationPreviewButton />
           <UploadButton upload={upload} compact />
         </div>
       </header>
 
+      {Boolean(batch?.length) && batch && (
+        <div className={styles.batch} role="status">
+          {batch.length}개 추가됨
+          <button
+            type="button"
+            onClick={() => {
+              const state = useEditorStore.getState();
+              if (state.selectedId && batch.includes(state.selectedId))
+                state.selectedBlock('mainPoster');
+              for (const id of batch) state.deleteBlock(id);
+              setBatch?.([]);
+              open('pages');
+            }}
+          >
+            실행 취소
+          </button>
+        </div>
+      )}
       {share && (
         <div hidden>
           <ShareUrlButton />
@@ -181,7 +254,7 @@ export default function MobileEditorTools({
                 tabIndex={-1}
                 ref={backdropRef}
                 className={styles.backdrop}
-                onClick={() => open(null)}
+                onClick={dismiss}
               />
             )}{' '}
             <SheetColorPreview enabled={!split}>
@@ -240,7 +313,7 @@ export default function MobileEditorTools({
                   <button
                     type="button"
                     aria-label="패널 닫기"
-                    onClick={() => open(null)}
+                    onClick={dismiss}
                   >
                     <X size={21} />
                   </button>
@@ -293,6 +366,35 @@ export default function MobileEditorTools({
                     )}
                     {tool === 'more' && (
                       <div className={styles.more}>
+                        {draft.available && (
+                          <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-blue-50 px-4 py-3">
+                            <input
+                              type="checkbox"
+                              className="size-5 shrink-0 accent-blue-600"
+                              aria-label="이 기기에 초안 자동 보관"
+                              checked={draft.enabled}
+                              onChange={event =>
+                                draft.setEnabled(event.target.checked)
+                              }
+                            />
+                            <span className="text-sm font-semibold">
+                              이 기기에 초안 자동 보관
+                              <span className="mt-1 block text-xs font-normal leading-5 text-slate-600">
+                                이번 편집 중 사진과 입력 내용을 이 브라우저에
+                                보관해요. 7일 안에 이어 쓰거나 삭제할 수 있어요.
+                                공유 기기에서는 꺼 두세요.
+                              </span>
+                              {draft.status === 'failed' && (
+                                <span
+                                  role="alert"
+                                  className="block text-xs text-red-700"
+                                >
+                                  보관하지 못했어요. 상단 저장을 눌러 주세요.
+                                </span>
+                              )}
+                            </span>
+                          </label>
+                        )}
                         <InvitationReplayButton onReplay={() => open(null)} />
                         <button type="button" onClick={() => edit('shareUrl')}>
                           공유 썸네일
@@ -320,7 +422,9 @@ export default function MobileEditorTools({
         )}
       </AnimatePresence>
       <div className={styles.dock} ref={toolbarRef} inert={applying}>
-        {tool === 'poster' || (share && !tool) ? (
+        {tool === 'poster' && fabric ? (
+          <MobilePosterDock edit={() => edit('mainPoster')} finish={dismiss} />
+        ) : tool === 'poster' || (share && !tool) ? (
           <div className={styles.done}>
             <button
               type="button"
@@ -351,7 +455,7 @@ export default function MobileEditorTools({
                 data-canvas={id === 'edit' && poster ? 'true' : undefined}
                 onClick={() => {
                   if (activeTab === id) {
-                    open(null);
+                    dismiss();
                     return;
                   }
                   if (id === 'edit') {

@@ -70,9 +70,7 @@ export function PhotoCropDialog({
   const image = useRef<HTMLImageElement>(null);
   const preview = useRef<HTMLCanvasElement>(null);
   const submitting = useRef(false);
-  const [aspect, setAspect] = useState(
-    initialCrop ? undefined : posterAspect
-  );
+  const [aspect, setAspect] = useState(initialCrop ? undefined : posterAspect);
   const [crop, setCrop] = useState<PercentCrop>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -283,7 +281,7 @@ export function PhotoCropDialog({
           {error}
         </p>
       )}
-      <div className="mt-4 flex flex-wrap justify-end gap-2">
+      <div className="sticky bottom-0 z-10 mt-4 flex flex-wrap justify-end gap-2 bg-white py-2 shadow-[0_-8px_12px_#fff]">
         <button
           type="button"
           className={button}

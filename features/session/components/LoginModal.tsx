@@ -46,10 +46,13 @@ function LoginModal({
     const reducedMotion = window.matchMedia?.(
       '(prefers-reduced-motion: reduce)'
     ).matches;
-    window.setTimeout(() => {
-      onClose();
-      setIsClosing(false);
-    }, reducedMotion ? 0 : REVEAL_DURATION_MS);
+    window.setTimeout(
+      () => {
+        onClose();
+        setIsClosing(false);
+      },
+      reducedMotion ? 0 : REVEAL_DURATION_MS
+    );
   }, [isClosing, onClose]);
 
   const backdropDismiss = useBackdropDismiss<HTMLDivElement>(closeWithFade);
@@ -115,6 +118,14 @@ function LoginModal({
         }`}
         onClick={e => e.stopPropagation()}
       >
+        <button
+          type="button"
+          className="absolute right-1 top-1 grid size-11 place-items-center rounded-full text-2xl text-text-secondary focus-visible:outline-2"
+          aria-label="로그인 닫기"
+          onClick={closeWithFade}
+        >
+          ×
+        </button>
         <h2 id={titleId} className="sr-only">
           Invia 로그인
         </h2>

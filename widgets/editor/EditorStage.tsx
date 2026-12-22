@@ -35,6 +35,37 @@ export default function EditorStage({
     const element = workspace.current;
     if (!element) return;
     const viewport = window.visualViewport;
+    let frame = 0;
+    function revealField() {
+      if (!mobile || !element) return;
+      const active = document.activeElement;
+      const panel = active?.closest<HTMLElement>('[data-tool]');
+      const editing =
+        active instanceof HTMLElement &&
+        panel &&
+        element.contains(panel) &&
+        active.matches(
+          'textarea,input:not([type="range"],[type="checkbox"],[type="radio"],[type="file"]),[contenteditable="true"]'
+        );
+      const height = viewport?.height ?? window.innerHeight;
+      element.toggleAttribute(
+        'data-typing',
+        Boolean(editing && (height < 510 || window.innerHeight - height > 120))
+      );
+      if (!editing || !(active instanceof HTMLElement)) return;
+      const bounds = panel.getBoundingClientRect();
+      const field = active.getBoundingClientRect();
+      if (field.top < bounds.top + 6 || field.bottom > bounds.bottom - 6)
+        active.scrollIntoView({
+          block: 'center',
+          inline: 'nearest',
+          behavior: 'instant',
+        });
+    }
+    function schedule() {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(revealField);
+    }
     function resize() {
       if (!element || (viewport && viewport.scale !== 1)) return;
       // 375px 캔버스 좌표계를 유지하면서 두 장 사이의 간격까지 같이 맞춘다.
@@ -54,6 +85,7 @@ export default function EditorStage({
         element.style.setProperty('--editor-height', viewport.height + 'px');
         element.style.setProperty('--editor-top', viewport.offsetTop + 'px');
       }
+      if (mobile) schedule();
       if (mobile && preview.current) {
         // 본문과 조작 버튼이 지나치게 작아지지 않도록 축소에 하한을 둔다.
         const fit = Math.min(
@@ -64,10 +96,16 @@ export default function EditorStage({
       }
     }
     resize();
+    element.addEventListener('focusin', schedule);
+    element.addEventListener('focusout', schedule);
     window.addEventListener('resize', resize);
     viewport?.addEventListener('resize', resize);
     viewport?.addEventListener('scroll', resize);
     return () => {
+      window.cancelAnimationFrame(frame);
+      element.removeAttribute('data-typing');
+      element.removeEventListener('focusin', schedule);
+      element.removeEventListener('focusout', schedule);
       window.removeEventListener('resize', resize);
       viewport?.removeEventListener('resize', resize);
       viewport?.removeEventListener('scroll', resize);

@@ -80,7 +80,13 @@ export function RsvpBlock({
                         .join(' ') || undefined
                     : undefined
                 }
-                onChange={event => setField(field.key, event.currentTarget.value)}
+                inputMode={isFormUrl ? 'url' : undefined}
+                autoCapitalize={isFormUrl ? 'none' : undefined}
+                autoCorrect={isFormUrl ? 'off' : undefined}
+                spellCheck={isFormUrl ? false : undefined}
+                onChange={event =>
+                  setField(field.key, event.currentTarget.value)
+                }
                 placeholder={
                   isFormUrl ? 'https://forms.gle/...' : '내용을 입력해주세요'
                 }
@@ -100,16 +106,11 @@ export function RsvpBlock({
             className="rounded-md bg-amber-50 p-3 text-xs leading-relaxed text-amber-800"
           >
             아직 응답 링크가 없어 저장해도 하객 화면에는 참석 여부 블록이
-            표시되지 않습니다. Google 설문 응답 링크를 입력하면
-            표시됩니다.
+            표시되지 않습니다. Google 설문 응답 링크를 입력하면 표시됩니다.
           </p>
         )}
         {formUrlError && (
-          <p
-            id={formUrlErrorId}
-            role="alert"
-            className="text-xs text-red-600"
-          >
+          <p id={formUrlErrorId} role="alert" className="text-xs text-red-600">
             응답자용 Google Forms HTTPS 링크를 입력해 주세요.
           </p>
         )}

@@ -16,6 +16,8 @@ export type EditorTool =
 
 export const CompactEditorContext = createContext<{
   split: boolean;
+  batch?: string[];
+  setBatch?: (ids: string[]) => void;
   tool: EditorTool | null;
   open: (tool: EditorTool | null) => void;
 } | null>(null);

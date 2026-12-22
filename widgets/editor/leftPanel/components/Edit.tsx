@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/shallow';
 import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
 import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { BlockEditorAppearanceContext } from '@/components/organisms/wrapper/LeftEditorWrapper';
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
 import {
   blockEditComponents,
@@ -37,6 +38,7 @@ const ShareUrl = createEditorDynamic(
 );
 
 function Edit() {
+  const compact = useCompactEditor();
   const { block, selectedId, isEmpty } = useEditorStore(
     useShallow(state => ({
       block: state.block.find(b => b.id === state.selectedId),
@@ -90,7 +92,24 @@ function Edit() {
     <BlockEditorAppearanceContext.Provider
       value={
         supportsSectionStyle(block.component) ? (
-          <SectionStyleControls block={block} />
+          compact ? (
+            <details className="w-full group rounded-xl bg-neutral-50 px-2 mb-1">
+              <summary className="flex h-10 cursor-pointer list-none items-center justify-between px-1 text-[13px] font-semibold text-text-secondary [&::-webkit-details-marker]:hidden">
+                블록 스타일 · 효과 · 색상
+                <span
+                  aria-hidden="true"
+                  className="text-lg motion-safe:transition-transform duration-300 group-open:rotate-45"
+                >
+                  ＋
+                </span>
+              </summary>
+              <div className="motion-safe:animate-fade-in">
+                <SectionStyleControls block={block} />
+              </div>
+            </details>
+          ) : (
+            <SectionStyleControls block={block} />
+          )
         ) : null
       }
     >

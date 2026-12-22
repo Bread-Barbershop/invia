@@ -100,6 +100,29 @@ describe('모바일 편집 메뉴', () => {
       screen.getByRole('navigation', { name: '초대장 편집' })
     ).toBeVisible();
   });
+  it('모바일 뒤로 가기는 편집 도구부터 닫고 마지막에는 이탈 경고로 넘긴다', async () => {
+    render(<MobileEditor />);
+    press('편집');
+    const back = () =>
+      window.dispatchEvent(
+        new Event('invia:editor-back', { cancelable: true })
+      );
+    fireEvent(window, new Event('invia:editor-back', { cancelable: true }));
+    await waitFor(() =>
+      expect(screen.queryByRole('region')).not.toBeInTheDocument()
+    );
+    expect(back()).toBe(true);
+  });
+  it('썸네일 편집을 닫으면 더보기로 바로 돌아온다', async () => {
+    render(<MobileEditor />);
+    press('더보기');
+    press('공유 썸네일');
+    press('패널 닫기');
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: '공유 썸네일' })).toBeVisible()
+    );
+    expect(useEditorStore.getState().selectedId).toBeNull();
+  });
   it('두 칸에서는 초대장을 가리는 배경과 펼치기 버튼을 제외한다', () => {
     render(<MobileEditor split />);
     press('편집');
