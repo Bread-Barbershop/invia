@@ -167,7 +167,9 @@ function GuestInvitationView({
             <GuestSurfaceProvider>
               <GuestRenderer
                 blocks={payload.blocks}
-                markPreviewSections={mode === 'dashboard-preview'}
+                {...(mode === 'dashboard-preview' && {
+                  markPreviewSections: true,
+                })}
                 bulkData={bulkData}
                 readingBodyRef={bodyRef}
                 renderHints={payload.renderHints}
