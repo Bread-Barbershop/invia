@@ -7,7 +7,8 @@
   z-index: 50000;
   position: fixed;
   inset-inline: var(--inset);
-  top: calc(env(safe-area-inset-top, 0px) + 64px);
+  --offset: 64px;
+  top: calc(var(--toast-origin, env(safe-area-inset-top, 0px)) + var(--offset));
   width: max-content;
   max-width: min(375px, 100% - 2 * var(--inset));
   margin-inline: auto;
@@ -69,7 +70,7 @@
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .region {
-    top: calc(env(safe-area-inset-top, 0px) + 54px);
+    --offset: 54px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

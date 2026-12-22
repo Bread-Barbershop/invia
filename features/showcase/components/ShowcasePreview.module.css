@@ -16,6 +16,12 @@
       opacity var(--duration-default) ease;
   }
 
+  /* 공유 알림이 오프닝 도구 뒤로 숨지 않게 초대장 위쪽 여백을 기준으로 배치한다. */
+  .dialog > section > header {
+    --toast-origin: var(--showcase-top, 104px);
+    z-index: 11;
+  }
+
   .dialog[data-showcase-reading] > section > header,
   .dialog[data-showcase-reading] .effects {
     transform: translateY(calc(0px - var(--showcase-top)));
