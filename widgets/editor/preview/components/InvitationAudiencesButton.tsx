@@ -2,10 +2,20 @@
 
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
 
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
 import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import type { AudienceGroup } from '@/features/invitation/audiences/model';
 
-import InvitationAudiencesDialog from './InvitationAudiencesDialog';
+const InvitationAudiencesDialog = createEditorDynamic(
+  () => import('./InvitationAudiencesDialog'),
+  {
+    label: '하객별 구분',
+    title: '하객별 구분을 불러오지 못했어요.',
+    presentation: 'modal',
+    className: 'w-[335px] max-w-[calc(100vw-32px)]',
+    loading: null,
+  }
+);
 
 function openAudienceEditor(group: AudienceGroup) {
   const params = new URLSearchParams({ uuid: group.invitationUuid });
@@ -46,10 +56,7 @@ export default function InvitationAudiencesButton({
       >
         하객별 구분
       </button>
-      <EditorHelpCallout
-        calloutId="audiences-button"
-        targetRef={triggerRef}
-      />
+      <EditorHelpCallout calloutId="audiences-button" targetRef={triggerRef} />
       {audienceName && (
         <p
           title={`${audienceName} 편집 중`}
@@ -63,6 +70,8 @@ export default function InvitationAudiencesButton({
           upload={upload}
           onClose={() => setIsOpen(false)}
           onOpenEditor={openAudienceEditor}
+          onErrorDismiss={() => setIsOpen(false)}
+          errorDismissLabel="닫기"
         />
       )}
     </div>

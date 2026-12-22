@@ -8,6 +8,8 @@ import {
   parseGuestPayload,
   type NormalizedGuestPayload,
 } from '@/app/guest/[id]/validation/parseGuestPayload';
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
+import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { ScreenTransitionLoader } from '@/components/molecules/screen-transition-loader';
 import {
   BLANK_EDITOR_DRAFT_KEY,
@@ -15,20 +17,35 @@ import {
   type EditorDraftKey,
   type EditorDraftSnapshot,
 } from '@/features/editor/draft/editorDraft';
-import EditorDraftRecoveryDialog from '@/features/editor/draft/EditorDraftRecoveryDialog';
 import { DEFAULT_INVITATION_SETTINGS } from '@/shared/data/defaultInvitationSettings';
 import { useToastStore } from '@/shared/store/useToastStore';
 import type { BgmData } from '@/shared/types/invitationSave';
 import { normalizeOpeningEventType } from '@/shared/utils/invitationOpenings';
 import { hydrateShareUrlState } from '@/shared/utils/shareUrlDefaults';
-import { FabricProvider } from '@/widgets/mainPoster/context/FabricContext';
 
 import { toEditorDraftSavedData } from './draftSavedData';
-import EditorEntryAnalytics from './EditorEntryAnalytics';
-import MainContentsArea from './MainContentsArea';
-import TemplateEditorEntry from './TemplateEditorEntry';
 
 import type { SavedData } from '../[id]/types/savedata';
+
+const EditorDraftRecoveryDialog = createEditorDynamic(
+  () => import('@/features/editor/draft/EditorDraftRecoveryDialog'),
+  { label: '초안 복원', loading: null }
+);
+
+const TemplateEditorEntry = createEditorDynamic(
+  () => import('./TemplateEditorEntry'),
+  {
+    label: '초대장 준비',
+    title: '초대장을 불러오지 못했어요.',
+    loading: <ScreenTransitionLoader label="초대장을 준비하는 중" />,
+  }
+);
+
+const EditorWorkspace = createEditorDynamic(() => import('./EditorWorkspace'), {
+  label: '편집기',
+  title: '편집기를 불러오지 못했어요.',
+  loading: <ScreenTransitionLoader label="에디터를 준비하는 중" />,
+});
 
 type SampleManifestItem = {
   id: string;
@@ -311,13 +328,21 @@ function SampleEditorCreate({
   }
 
   return (
-    <FabricProvider initialData={savedData?.mainPoster}>
-      <div className="w-full h-full bg-[#E7E9EB] flex flex-col gap-13 justify-center overflow-x-auto overflow-y-hidden">
-        {/* 초안 복원을 기다리거나 불러오기에 실패한 화면은 편집기가 열린 것이 아니다. */}
-        <EditorEntryAnalytics hasTemplate={false} />
-        <MainContentsArea savedData={savedData} draftKey={draftKey} />
-      </div>
-    </FabricProvider>
+    <div className="w-full h-full bg-[#E7E9EB] flex flex-col gap-13 justify-center overflow-x-auto overflow-y-hidden">
+      {/* 초안 복원을 기다리거나 불러오기에 실패한 화면, 편집기 청크 로딩 전에는 editor_entry를 기록하지 않는다. */}
+      <EditorErrorBoundary
+        label="편집기"
+        title="편집기를 불러오지 못했어요."
+        resetKey={draftKey}
+        className="min-h-[240px] w-full"
+      >
+        <EditorWorkspace
+          savedData={savedData}
+          draftKey={draftKey}
+          hasTemplate={false}
+        />
+      </EditorErrorBoundary>
+    </div>
   );
 }
 

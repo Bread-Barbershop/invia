@@ -103,7 +103,7 @@ describe('미리보기 블록 클릭 선택', () => {
     expect(choosePoster).toHaveFocus();
     await user.keyboard('{Enter}');
 
-    expect(screen.getByText('포스터 편집 패널')).toBeVisible();
+    expect(await screen.findByText('포스터 편집 패널')).toBeVisible();
     expect(choosePoster).not.toBeInTheDocument();
     expect(useEditorStore.getState()).toMatchObject({
       selectedId: 'mainPoster',
@@ -261,9 +261,9 @@ describe('미리보기 블록 클릭 선택', () => {
 
       await user.click(preview);
       await user.click(
-        screen.getByRole('combobox', { name: '블록 카드 스타일' })
+        await screen.findByRole('combobox', { name: '블록 카드 스타일' })
       );
-      await user.click(screen.getByRole('option', { name: '테두리 카드' }));
+      await user.click(await screen.findByRole('option', { name: '테두리 카드' }));
 
       expect(preview.querySelector('[data-section-style]')).toHaveAttribute(
         'data-section-style',

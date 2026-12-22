@@ -44,6 +44,11 @@ export const createUISlice: StateCreator<
   isLoadingPoster: false,
   isApplyingPosterTemplate: false,
   isDirty: false,
+  editRevision: 0,
   setIsDirty: (isDirty: boolean) =>
-    set({ isDirty, hasUnreplayedChanges: isDirty }),
+    set(state => ({
+      isDirty,
+      hasUnreplayedChanges: isDirty,
+      ...(isDirty ? { editRevision: state.editRevision + 1 } : null),
+    })),
 });

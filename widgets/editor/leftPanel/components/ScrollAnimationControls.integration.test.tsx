@@ -364,13 +364,15 @@ describe('일괄 스크롤 애니메이션 편집', () => {
       animationEasing: 'natural',
     });
   });
-  it('두 갤러리 중 선택한 카드만 양옆에서 모이기를 적용하고 전체 설정으로 되돌린다', () => {
+  it('두 갤러리 중 선택한 카드만 양옆에서 모이기를 적용하고 전체 설정으로 되돌린다', async () => {
     const { addBlock, selectedBlock } = useEditorStore.getState();
     addBlock('birthday', 'gallery', 'photos');
     addBlock('birthday', 'gallery', 'party');
     selectedBlock('photos');
     render(<Edit />);
-    const effect = screen.getByRole('combobox', { name: '블록 등장 효과' });
+    const effect = await screen.findByRole('combobox', {
+      name: '블록 등장 효과',
+    });
     expect(effect).toHaveTextContent('전체 설정 따르기 (없음)');
     fireEvent.click(effect);
     fireEvent.click(screen.getByRole('option', { name: '양옆에서 모이기' }));

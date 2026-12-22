@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
+import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { ScreenTransitionLoader } from '@/components/molecules/screen-transition-loader';
 import {
   loadEditorDraft,
@@ -22,13 +24,16 @@ import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog'
 import type { PersistedEditorBlock } from '@/shared/types/block';
 import { createDefaultShareUrlState } from '@/shared/utils/shareUrlDefaults';
 import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
-import { FabricProvider } from '@/widgets/mainPoster/context/FabricContext';
 
 import { toEditorDraftSavedData } from './draftSavedData';
-import EditorEntryAnalytics from './EditorEntryAnalytics';
-import MainContentsArea from './MainContentsArea';
 
 import type { SavedData } from '../[id]/types/savedata';
+
+const EditorWorkspace = createEditorDynamic(() => import('./EditorWorkspace'), {
+  label: '편집기',
+  title: '편집기를 불러오지 못했어요.',
+  loading: <ScreenTransitionLoader label="에디터를 준비하는 중" />,
+});
 
 export async function prepareTemplateEditorData(
   templateId: string
@@ -200,12 +205,16 @@ export default function TemplateEditorEntry({
 
   if (readyTemplateId === templateId && savedData)
     return (
-      <FabricProvider initialData={savedData.mainPoster}>
-        <div className="flex h-full w-full flex-col justify-center overflow-x-auto overflow-y-hidden bg-[#E7E9EB]">
-          <EditorEntryAnalytics hasTemplate />
-          <MainContentsArea savedData={savedData} draftKey={draftKey} />
-        </div>
-      </FabricProvider>
+      <div className="flex h-full w-full flex-col justify-center overflow-x-auto overflow-y-hidden bg-[#E7E9EB]">
+        <EditorErrorBoundary
+          label="편집기"
+          title="편집기를 불러오지 못했어요."
+          resetKey={templateId}
+          className="min-h-[240px] w-full"
+        >
+          <EditorWorkspace savedData={savedData} draftKey={draftKey} hasTemplate />
+        </EditorErrorBoundary>
+      </div>
     );
 
   const showTransitionLoader =

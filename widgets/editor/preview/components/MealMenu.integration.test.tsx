@@ -51,7 +51,7 @@ describe('식사 메뉴 블록', () => {
     window.IntersectionObserver = originalObserver;
   });
 
-  it('기타의 식사 메뉴를 누르면 디자인 여덟 가지를 보고 원하는 디자인의 블록을 추가할 수 있다', () => {
+  it('기타의 식사 메뉴를 누르면 디자인 여덟 가지를 보고 원하는 디자인의 블록을 추가할 수 있다', async () => {
     render(
       <>
         <AddPageButton />
@@ -60,7 +60,7 @@ describe('식사 메뉴 블록', () => {
     );
     const addPage = screen.getByRole('button', { name: '+페이지 추가' });
     fireEvent.click(addPage);
-    fireEvent.change(screen.getByPlaceholderText('블록 검색'), {
+    fireEvent.change(await screen.findByPlaceholderText('블록 검색'), {
       target: { value: '셰프' },
     });
 
@@ -93,12 +93,12 @@ describe('식사 메뉴 블록', () => {
     });
     expect(addPage).toHaveAttribute('aria-expanded', 'false');
     const right = within(
-      screen.getByRole('region', { name: '식사 메뉴 디자인' })
+      await screen.findByRole('region', { name: '식사 메뉴 디자인' })
     );
-    expect(right.getAllByRole('button')).toHaveLength(8);
     expect(
-      right.getByRole('button', { name: '아르데코 선택' })
+      await right.findByRole('button', { name: '아르데코 선택' })
     ).toHaveAttribute('aria-pressed', 'true');
+    expect(right.getAllByRole('button')).toHaveLength(8);
   });
 
   it('요리와 코스를 옮긴 뒤 디자인을 바꿔도 서빙 순서가 저장되어 공유 화면에 표시된다', async () => {
@@ -131,7 +131,9 @@ describe('식사 메뉴 블록', () => {
     const right = within(
       screen.getByRole('region', { name: '식사 메뉴 디자인' })
     );
-    const design = right.getByRole('button', { name: '잉크 가든 선택' });
+    const design = await right.findByRole('button', {
+      name: '잉크 가든 선택',
+    });
     design.focus();
     await user.keyboard('{Enter}');
     expect(design).toHaveAttribute('aria-pressed', 'true');
