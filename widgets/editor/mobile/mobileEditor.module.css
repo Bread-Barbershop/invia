@@ -236,10 +236,11 @@
 .colorChip {
   position: absolute;
   top: 12px;
-  justify-self: center;
-  display: flex;
+  left: max(14px, 50% - 148px);
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  gap: 9px;
+  column-gap: 9px;
   padding: 6px 14px 6px 7px;
   background: white;
   color: #242833;
@@ -260,6 +261,9 @@
 .colorChip[data-visible='true'] {
   opacity: 1;
   transform: none;
+}
+.colorChip:has(small) span {
+  grid-row: 1 / span 2;
 }
 .colorChip span {
   width: 24px;
