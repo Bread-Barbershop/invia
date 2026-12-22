@@ -28,9 +28,7 @@ describe('이 초대장에 어울리는 표지', () => {
   });
 
   it('아직 블록이 없으면 추천을 보여 주지 않는다', () => {
-    render(
-      <PosterRecommendationStrip onSelectTemplate={mockSelectTemplate} />
-    );
+    render(<PosterRecommendationStrip onSelectTemplate={mockSelectTemplate} />);
 
     expect(
       screen.queryByRole('heading', { name: '이 초대장에 어울리는 표지' })
@@ -47,16 +45,14 @@ describe('이 초대장에 어울리는 표지', () => {
       block('place', 'wedding'),
     ]);
 
-    render(
-      <PosterRecommendationStrip onSelectTemplate={mockSelectTemplate} />
-    );
+    render(<PosterRecommendationStrip onSelectTemplate={mockSelectTemplate} />);
 
     expect(
       screen.getByRole('heading', { name: '이 초대장에 어울리는 표지' })
     ).toBeInTheDocument();
 
     const buttons = screen.getAllByRole('button', {
-      name: /표지 바로 적용$/,
+      name: /추천 표지 미리보기$/,
     });
     expect(buttons.length).toBeGreaterThanOrEqual(3);
     expect(buttons.length).toBeLessThanOrEqual(5);
@@ -69,11 +65,11 @@ describe('이 초대장에 어울리는 표지', () => {
       })!
     );
     expect(buttons.map(button => button.getAttribute('aria-label'))).toEqual(
-      expected.map(item => `${item.template.name} 표지 바로 적용`)
+      expected.map(item => `${item.template.name} 추천 표지 미리보기`)
     );
   });
 
-  it('추천 표지를 누르면 표지만 교체한다', () => {
+  it('추천 표지를 누르면 해당 디자인을 미리 보도록 선택한다', () => {
     setBlocks([
       block('greeting', 'seminar', {
         title: 'ANNUAL BUSINESS CONFERENCE 2026',
@@ -82,18 +78,16 @@ describe('이 초대장에 어울리는 표지', () => {
       block('timeline', 'seminar'),
     ]);
 
-    render(
-      <PosterRecommendationStrip onSelectTemplate={mockSelectTemplate} />
-    );
+    render(<PosterRecommendationStrip onSelectTemplate={mockSelectTemplate} />);
 
     const buttons = screen.getAllByRole('button', {
-      name: /표지 바로 적용$/,
+      name: /추천 표지 미리보기$/,
     });
     fireEvent.click(buttons[0]);
 
     const appliedName = buttons[0]
       .getAttribute('aria-label')!
-      .replace(' 표지 바로 적용', '');
+      .replace(' 추천 표지 미리보기', '');
     const appliedTemplate = INVITATION_TEMPLATES.find(
       template => template.name === appliedName
     );
@@ -120,13 +114,13 @@ describe('이 초대장에 어울리는 표지', () => {
     );
 
     const buttons = screen.getAllByRole('button', {
-      name: /표지 바로 적용$/,
+      name: /추천 표지 미리보기$/,
     });
     expect(buttons.length).toBeGreaterThanOrEqual(3);
     buttons.forEach(button => {
       const name = button
         .getAttribute('aria-label')!
-        .replace(' 표지 바로 적용', '');
+        .replace(' 추천 표지 미리보기', '');
       expect(
         INVITATION_TEMPLATES.find(template => template.name === name)?.type
       ).toBe('birthday');
@@ -167,7 +161,7 @@ describe('이 초대장에 어울리는 표지', () => {
 
         const list = screen.getByRole('list', { name: '추천 표지 목록' });
         const firstButton = screen.getAllByRole('button', {
-          name: /표지 바로 적용$/,
+          name: /추천 표지 미리보기$/,
         })[0];
 
         expect(list).toHaveClass(
@@ -193,7 +187,7 @@ describe('이 초대장에 어울리는 표지', () => {
 
         const list = screen.getByRole('list', { name: '추천 표지 목록' });
         const firstButton = screen.getAllByRole('button', {
-          name: /표지 바로 적용$/,
+          name: /추천 표지 미리보기$/,
         })[0];
 
         expect(list).not.toHaveClass('cursor-grab');
@@ -222,14 +216,18 @@ describe('이 초대장에 어울리는 표지', () => {
 
         const list = screen.getByRole('list', { name: '추천 표지 목록' });
         const firstButton = screen.getAllByRole('button', {
-          name: /표지 바로 적용$/,
+          name: /추천 표지 미리보기$/,
         })[0];
         firstButton.setPointerCapture = jest.fn();
 
         expect(list).toHaveClass('cursor-grab');
 
         await user.pointer([
-          { target: firstButton, keys: '[MouseLeft>]', coords: { clientX: 150 } },
+          {
+            target: firstButton,
+            keys: '[MouseLeft>]',
+            coords: { clientX: 150 },
+          },
           { target: firstButton, coords: { clientX: 60 } },
           { target: firstButton, keys: '[/MouseLeft]' },
         ]);
@@ -253,12 +251,16 @@ describe('이 초대장에 어울리는 표지', () => {
 
         const list = screen.getByRole('list', { name: '추천 표지 목록' });
         const firstButton = screen.getAllByRole('button', {
-          name: /표지 바로 적용$/,
+          name: /추천 표지 미리보기$/,
         })[0];
         firstButton.setPointerCapture = jest.fn();
 
         await user.pointer([
-          { target: firstButton, keys: '[MouseLeft>]', coords: { clientX: 160 } },
+          {
+            target: firstButton,
+            keys: '[MouseLeft>]',
+            coords: { clientX: 160 },
+          },
           { target: firstButton, coords: { clientX: 70 } },
           { target: firstButton, keys: '[/MouseLeft]' },
         ]);
