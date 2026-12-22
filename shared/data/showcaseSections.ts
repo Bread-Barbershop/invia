@@ -1,3 +1,4 @@
+import type { normalizeDividerSettings } from '@/components/organisms/divider/dividerSettings';
 import type { FaqItem } from '@/components/organisms/faq/Faq.schema';
 import type {
   GalleryVariant,
@@ -13,6 +14,7 @@ export const DEFAULT_SHOWCASE_COUPLE = {
 } as const;
 
 export type ShowcaseSection =
+  | ({ component: 'divider' } & ReturnType<typeof normalizeDividerSettings>)
   | {
       component: 'greeting';
       title?: string;
@@ -68,7 +70,13 @@ export type ShowcaseSection =
       groom?: string;
       bride?: string;
     }
-  | { component: 'picture'; title: string; image: string; caption?: string }
+  | {
+      component: 'picture';
+      title: string;
+      image: string;
+      imageRatio?: '1/1' | '4/3' | '16/9';
+      caption?: string;
+    }
   | {
       component: 'gallery';
       title: string;

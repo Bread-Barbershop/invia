@@ -35,7 +35,7 @@ export function buildShowcaseInvitation(
       },
       bodyData: {
         font: design.bodyFont ?? 'SUIT',
-        fontSize: '14px',
+        fontSize: design.bodyFontSize ?? '14px',
         fontWeight: '400',
         color: text,
         isDefault: false,

@@ -19,7 +19,10 @@ function richText(...paragraphs: string[]) {
     type: 'doc',
     content: paragraphs.map(text => ({
       type: 'paragraph',
-      content: [{ type: 'text', text }],
+      content: text.split('\n').flatMap<JSONContent>((line, index) => [
+        ...(index ? [{ type: 'hardBreak' }] : []),
+        ...(line ? [{ type: 'text', text: line }] : []),
+      ]),
     })),
   };
   return { messageJson, messageHtml: tiptapJsonToHtmlUniversal(messageJson) };
@@ -69,6 +72,7 @@ export function buildShowcaseSection(
     case 'greeting':
       return block('greeting', {
         title: section.title ?? design.heading,
+        checkedSubTitle: section.subTitle !== '',
         subTitle: section.subTitle ?? design.eyebrow,
         ...(section.paragraphLayout === 'letter' && {
           paragraphLayout: section.paragraphLayout,
@@ -175,6 +179,7 @@ export function buildShowcaseSection(
         title: section.title,
         isTitle: true,
         image: [section.image],
+        ...(section.imageRatio && { imageRatio: section.imageRatio }),
         isContents: !!caption,
         contentsJson: caption ? caption.messageJson : null,
         contentsHtml: caption ? caption.messageHtml : null,
@@ -268,6 +273,7 @@ export function buildShowcaseSection(
         ],
       });
     }
+    case 'divider':
     case 'transportation':
     case 'afterParty': {
       const { component, ...props } = section;

@@ -2,6 +2,11 @@ import { INVITATION_TEMPLATES, getInvitationTemplates } from './catalog';
 import { filterInvitationTemplates } from './search';
 
 describe('표지·템플릿 검색', () => {
+  it('세로선으로 두 편의 청첩장을 찾는다', () => {
+    const results = filterInvitationTemplates(INVITATION_TEMPLATES, '세로선');
+    expect(results.map(item => item.id)).toEqual(['showcase-85', 'showcase-86']);
+  });
+
   it('프린트 컬렉션의 네 가지 초대장을 한 번에 찾는다', () => {
     const results = filterInvitationTemplates(
       INVITATION_TEMPLATES,

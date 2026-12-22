@@ -1,6 +1,16 @@
 // 홈 쇼케이스 본문 사진 — 저장소 용량을 늘리지 않도록 Google Drive에서 바로 불러온다.
 // 파일은 Drive의 invia-showcase-images 폴더(링크 공개)에 있고, 앱의 Image 컴포넌트가 그대로 렌더링한다.
 export const SHOWCASE_PHOTOS = {
+  // 노을까지 한 정거장 · 꽃 한 송이씩 (showcase-85, 86)
+  veilEmbrace: '/images/showcase/veil-embrace.webp',
+  veilPath: '/images/showcase/veil-path.webp',
+  veilCalla: '/images/showcase/veil-calla.webp',
+  veilRiver: '/images/showcase/veil-river.webp',
+  poppyWink: '/images/showcase/poppy-wink.webp',
+  poppyRings: '/images/showcase/poppy-rings.webp',
+  poppyKiss: '/images/showcase/poppy-kiss.webp',
+  poppyPortrait: '/images/showcase/poppy-portrait.webp',
+  poppyCamera: '/images/showcase/poppy-camera.webp',
   // 공방 원데이 클래스 · 초록을 엮는 저녁 (showcase-74)
   wreathCover: '/images/showcase/wreath-cover.webp',
   wreathHands: '/images/showcase/wreath-hands.webp',

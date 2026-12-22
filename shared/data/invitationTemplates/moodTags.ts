@@ -75,6 +75,8 @@ export const TEMPLATE_MOOD_TAGS: Record<string, readonly string[]> = {
   // 서울숲 정원의 야외 예식
   'showcase-79': ['내추럴', '로맨틱', '빈티지', '차분'],
   'showcase-81': ['여름', '내추럴', '빈티지', '로맨틱'],
+  'showcase-85': ['가을', '내추럴', '로맨틱', '따뜻한'],
+  'showcase-86': ['봄', '미니멀', '화사', '경쾌'],
 
   // 세미나 — 큰 질문과 선명한 인사이트
   'showcase-12': ['모던', '화려', '시크'],

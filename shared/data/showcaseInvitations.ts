@@ -14,6 +14,7 @@ import { petBirthdayCollection } from './showcasePetBirthdayCollection';
 import { printCollection } from './showcasePrintCollection';
 import { seminarCollection } from './showcaseSeminarCollection';
 import { studioCollection } from './showcaseStudioCollection';
+import { weddingLetterCollection } from './showcaseWeddingLetterCollection';
 import { wreathClassCollection } from './showcaseWreathClassCollection';
 import { yearEndCollection } from './showcaseYearEndCollection';
 
@@ -29,6 +30,7 @@ export type ShowcaseInvitation = {
   palette: [background: string, accent: string, text: string];
   font: string;
   bodyFont?: string;
+  bodyFontSize?: `${number}px`;
   eyebrow: string;
   heading: string;
   message: string[];
@@ -3528,6 +3530,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   ...seminarCollection,
   ...newTemplateCollection,
   ...printCollection,
+  ...weddingLetterCollection,
   ...familyCelebrationCollection,
   ...bridalShowerCollection,
   ...studioCollection,

@@ -31,7 +31,9 @@ export const INVITATION_TEMPLATES: InvitationTemplate[] =
       posterImage: original.thumbnailUrl,
       posterJsonUrl: original.jsonUrl,
       fontFamilies: original.fontFamilies,
-      blockTypes: design.sections.map(section => section.component),
+      blockTypes: design.sections
+        .map(section => section.component)
+        .filter(component => component !== 'divider'),
     };
   });
 
