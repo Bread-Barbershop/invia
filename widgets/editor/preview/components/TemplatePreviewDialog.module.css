@@ -61,6 +61,14 @@
   height: 100%;
   padding: 8px 0;
 }
+.poster[data-swipe] {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+}
+.poster[data-dragging] {
+  cursor: grabbing;
+}
 .poster p {
   position: absolute;
   inset: 0;
@@ -123,11 +131,31 @@
   .stage {
     animation: fade 0.4s ease-out;
   }
+  .stage[data-direction='1'],
+  .stage[data-direction='-1'] {
+    animation: turn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .stage[data-direction='-1'] {
+    --enter: -15%;
+  }
+  .poster[data-swipe] {
+    transform: translate3d(var(--drag, 0), 0, 0);
+    transition: transform 0.3s ease-out;
+  }
+  .poster[data-dragging] {
+    transition: none;
+  }
   .dialog button {
     transition: transform 0.3s ease-out;
   }
   .dialog button:active {
     transform: scale(0.96);
+  }
+}
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: translateX(var(--enter, 15%));
   }
 }
 @keyframes lift {

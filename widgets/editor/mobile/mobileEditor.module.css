@@ -649,7 +649,8 @@
 }
 
 @media (max-height: 520px) {
-  .body[data-tool='design'] > div {
+  /* 표지 목록은 패널 안에서 직접 스크롤하므로 바깥 스크롤을 겹치지 않는다. */
+  .body[data-tool='design'] > div:not(:has([data-poster-panel])) {
     min-height: 340px;
   }
   .segments {

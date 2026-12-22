@@ -21,12 +21,70 @@ type Props = {
   onChoose: () => void;
 };
 
-function PosterPreview({ template }: { template: InvitationTemplate }) {
+function PosterPreview({
+  template,
+  onMove,
+}: {
+  template: InvitationTemplate;
+  onMove?: (offset: number) => void;
+}) {
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+  const reset = (node: HTMLDivElement) => {
+    drag.current = null;
+    node.style.removeProperty('--drag');
+    delete node.dataset.dragging;
+  };
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
     'loading'
   );
   return (
-    <div className={styles.poster}>
+    <div
+      className={styles.poster}
+      data-swipe={onMove ? '' : undefined}
+      onPointerDown={event => {
+        if (!onMove || event.button !== 0) return;
+        if (!event.isPrimary) {
+          reset(event.currentTarget);
+          return;
+        }
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+        drag.current = {
+          id: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+        };
+      }}
+      onPointerMove={event => {
+        const start = drag.current;
+        if (!start || start.id !== event.pointerId) return;
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        if (
+          Math.max(Math.abs(dx), Math.abs(dy)) < 6 &&
+          !event.currentTarget.hasAttribute('data-dragging')
+        )
+          return;
+        if (Math.abs(dy) > Math.abs(dx)) {
+          reset(event.currentTarget);
+          return;
+        }
+        event.currentTarget.dataset.dragging = '';
+        event.currentTarget.style.setProperty('--drag', `${dx * 0.6}px`);
+      }}
+      onPointerUp={event => {
+        const start = drag.current;
+        if (!start || start.id !== event.pointerId) return;
+        reset(event.currentTarget);
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        const threshold = Math.max(40, event.currentTarget.clientWidth * 0.15);
+        if (Math.abs(dx) >= threshold && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          onMove?.(dx < 0 ? 1 : -1);
+        }
+      }}
+      onPointerCancel={event => reset(event.currentTarget)}
+      onLostPointerCapture={event => reset(event.currentTarget)}
+    >
       {status !== 'ready' && (
         <p role="status">
           {status === 'error'
@@ -61,7 +119,10 @@ export default function TemplatePreviewDialog({
   const index = templates.findIndex(item => item.id === selectedId);
   const template = templates[index];
   const kind = posterOnly ? '표지' : '템플릿';
+  const [direction, setDirection] = useState(0);
   const move = (offset: number) => {
+    if (templates.length < 2) return;
+    if (posterOnly) setDirection(offset);
     const next = (index + offset + templates.length) % templates.length;
     onSelect(templates[next].id);
   };
@@ -91,8 +152,10 @@ export default function TemplatePreviewDialog({
       }}
       onKeyDown={event => {
         event.stopPropagation();
-        if (event.key === 'ArrowLeft') move(-1);
-        if (event.key === 'ArrowRight') move(1);
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          move(event.key === 'ArrowLeft' ? -1 : 1);
+        }
       }}
       {...backdrop}
     >
@@ -107,9 +170,12 @@ export default function TemplatePreviewDialog({
           <X size={20} />
         </button>
       </header>
-      <div className={styles.stage} key={selectedId}>
+      <div className={styles.stage} key={selectedId} data-direction={direction}>
         {posterOnly ? (
-          <PosterPreview template={template} />
+          <PosterPreview
+            template={template}
+            onMove={templates.length > 1 ? move : undefined}
+          />
         ) : (
           <PreviewFrame
             id={template.id}
