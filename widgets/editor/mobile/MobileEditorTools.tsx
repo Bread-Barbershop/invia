@@ -37,6 +37,7 @@ import RightPanel from '../rightPanel/RightPanel';
 
 import MobileBlockList from './MobileBlockList';
 import styles from './mobileEditor.module.css';
+import { SheetColorPreview } from './SheetColorPreview';
 import { useSheetDrag } from './useSheetDrag';
 
 import type { useInvitationUpload } from '../preview/hooks/useInvitationUpload';
@@ -80,11 +81,8 @@ export default function MobileEditorTools({
           : tool;
   const sheetTool = tool === 'poster' ? null : tool;
   const isSheet = Boolean(sheetTool);
-  const { sheetRef, expanded, setExpanded, gripProps } = useSheetDrag(
-    sheetTool,
-    split,
-    () => open(null)
-  );
+  const { sheetRef, backdropRef, expanded, setExpanded, gripProps } =
+    useSheetDrag(sheetTool, split, () => open(null));
   const title = useRef<HTMLHeadingElement>(null);
   const reduceMotion = usePrefersReducedMotion();
   const back =
@@ -181,137 +179,142 @@ export default function MobileEditorTools({
                 type="button"
                 aria-label="초대장으로 돌아가기"
                 tabIndex={-1}
+                ref={backdropRef}
                 className={styles.backdrop}
                 onClick={() => open(null)}
               />
             )}{' '}
-            <motion.section
-              ref={sheetRef}
-              aria-labelledby="mobile-tool-title"
-              className={styles.sheet}
-              data-expanded={expanded}
-              data-short={
-                tool === 'more' ||
-                tool === 'transfer' ||
-                (tool === 'pages' && block.length < 3)
-              }
-              initial={{ y: reduceMotion ? 0 : split ? 12 : '100%' }}
-              animate={{ y: 0 }}
-              exit={{
-                y: reduceMotion ? 0 : split ? 12 : '100%',
-                transition: { duration: reduceMotion ? 0 : 0.3 },
-              }}
-              transition={transition}
-            >
-              {!split && (
-                <div
-                  className={styles.grip}
-                  aria-hidden="true"
-                  {...gripProps}
-                />
-              )}{' '}
-              <div className={styles.heading}>
-                {back && (
-                  <button
-                    type="button"
-                    aria-label="이전 메뉴"
-                    onClick={() => open(back)}
-                  >
-                    <ChevronLeft size={21} />
-                  </button>
-                )}
-                <h2 id="mobile-tool-title" ref={title} tabIndex={-1}>
-                  {label}
-                </h2>
+            <SheetColorPreview enabled={!split}>
+              <motion.section
+                ref={sheetRef}
+                aria-labelledby="mobile-tool-title"
+                className={styles.sheet}
+                data-expanded={expanded}
+                data-short={
+                  tool === 'more' ||
+                  tool === 'transfer' ||
+                  (tool === 'pages' && block.length < 3)
+                }
+                initial={{ y: reduceMotion ? 0 : split ? 12 : '100%' }}
+                animate={{ y: 0 }}
+                exit={{
+                  y: reduceMotion ? 0 : split ? 12 : '100%',
+                  transition: { duration: reduceMotion ? 0 : 0.3 },
+                }}
+                transition={transition}
+              >
                 {!split && (
+                  <div
+                    className={styles.grip}
+                    aria-hidden="true"
+                    {...gripProps}
+                  />
+                )}{' '}
+                <div className={styles.heading}>
+                  {back && (
+                    <button
+                      type="button"
+                      aria-label="이전 메뉴"
+                      onClick={() => open(back)}
+                    >
+                      <ChevronLeft size={21} />
+                    </button>
+                  )}
+                  <h2 id="mobile-tool-title" ref={title} tabIndex={-1}>
+                    {label}
+                  </h2>
+                  {!split && (
+                    <button
+                      type="button"
+                      aria-label={expanded ? '패널 줄이기' : '패널 펼치기'}
+                      onClick={() => setExpanded(value => !value)}
+                    >
+                      {expanded ? (
+                        <ChevronsDown size={19} />
+                      ) : (
+                        <ChevronsUp size={19} />
+                      )}
+                    </button>
+                  )}
                   <button
                     type="button"
-                    aria-label={expanded ? '패널 줄이기' : '패널 펼치기'}
-                    onClick={() => setExpanded(value => !value)}
+                    aria-label="패널 닫기"
+                    onClick={() => open(null)}
                   >
-                    {expanded ? (
-                      <ChevronsDown size={19} />
-                    ) : (
-                      <ChevronsUp size={19} />
-                    )}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  aria-label="패널 닫기"
-                  onClick={() => open(null)}
-                >
-                  <X size={21} />
-                </button>
-              </div>
-              {activeTab === 'edit' && hasDesign && (
-                <div className={styles.segments}>
-                  <button
-                    type="button"
-                    aria-pressed={tool === 'edit'}
-                    onClick={() => open('edit')}
-                  >
-                    내용
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={tool === 'design'}
-                    onClick={() => open('design')}
-                  >
-                    디자인
+                    <X size={21} />
                   </button>
                 </div>
-              )}
-              <div key={tool} className={styles.body} data-tool={tool}>
-                <EditorErrorBoundary
-                  label="편집 도구"
-                  title="편집 도구를 불러오지 못했어요."
-                  compact
-                >
-                  {tool === 'pages' && <MobileBlockList onEdit={edit} />}
-                  {tool === 'edit' && (
-                    <>
-                      {poster && (
-                        <button
-                          type="button"
-                          className={styles.arrange}
-                          onClick={() => open('poster')}
-                        >
-                          <Move size={16} />
-                          표지에서 직접 배치
+                {activeTab === 'edit' && hasDesign && (
+                  <div className={styles.segments}>
+                    <button
+                      type="button"
+                      aria-pressed={tool === 'edit'}
+                      onClick={() => open('edit')}
+                    >
+                      내용
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={tool === 'design'}
+                      onClick={() => open('design')}
+                    >
+                      디자인
+                    </button>
+                  </div>
+                )}
+                <div key={tool} className={styles.body} data-tool={tool}>
+                  <EditorErrorBoundary
+                    label="편집 도구"
+                    title="편집 도구를 불러오지 못했어요."
+                    compact
+                  >
+                    {tool === 'pages' && <MobileBlockList onEdit={edit} />}
+                    {tool === 'edit' && (
+                      <>
+                        {poster && (
+                          <button
+                            type="button"
+                            className={styles.arrange}
+                            onClick={() => open('poster')}
+                          >
+                            <Move size={16} />
+                            표지에서 직접 배치
+                          </button>
+                        )}
+                        <Edit />
+                      </>
+                    )}
+                    {tool === 'style' && (
+                      <BulkEdit onSelect={() => open('details')} />
+                    )}
+                    {(tool === 'details' || tool === 'design') && (
+                      <RightPanel />
+                    )}
+                    {tool === 'more' && (
+                      <div className={styles.more}>
+                        <InvitationReplayButton onReplay={() => open(null)} />
+                        <button type="button" onClick={() => edit('shareUrl')}>
+                          공유 썸네일
                         </button>
-                      )}
-                      <Edit />
-                    </>
-                  )}
-                  {tool === 'style' && (
-                    <BulkEdit onSelect={() => open('details')} />
-                  )}
-                  {(tool === 'details' || tool === 'design') && <RightPanel />}
-                  {tool === 'more' && (
-                    <div className={styles.more}>
-                      <InvitationReplayButton onReplay={() => open(null)} />
-                      <button type="button" onClick={() => edit('shareUrl')}>
-                        공유 썸네일
-                      </button>
-                      <InvitationSettingsButton />
-                      <InvitationAudiencesButton
-                        upload={upload}
-                        audienceName={audienceName}
-                      />
-                      <button type="button" onClick={() => open('transfer')}>
-                        PC에서 이어서 편집
-                      </button>
-                    </div>
-                  )}
-                  {tool === 'transfer' && (
-                    <div className={styles.more}>
-                      <MobileEditorShareButton />
-                    </div>
-                  )}
-                </EditorErrorBoundary>
-              </div>
-            </motion.section>
+                        <InvitationSettingsButton />
+                        <InvitationAudiencesButton
+                          upload={upload}
+                          audienceName={audienceName}
+                        />
+                        <button type="button" onClick={() => open('transfer')}>
+                          PC에서 이어서 편집
+                        </button>
+                      </div>
+                    )}
+                    {tool === 'transfer' && (
+                      <div className={styles.more}>
+                        <MobileEditorShareButton />
+                      </div>
+                    )}
+                  </EditorErrorBoundary>
+                </div>
+              </motion.section>
+            </SheetColorPreview>
           </motion.div>
         )}
       </AnimatePresence>

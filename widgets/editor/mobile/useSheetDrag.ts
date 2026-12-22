@@ -51,15 +51,15 @@ export function useSheetDrag(
   const [expanded, setExpanded] = useState(false);
   if (!tool && expanded) setExpanded(false);
   const sheetRef = useRef<HTMLElement>(null);
+  const backdropRef = useRef<HTMLButtonElement>(null);
   const drag = useRef<Drag | null>(null);
 
   function resetDrag() {
     drag.current = null;
-    const overlay = sheetRef.current?.parentElement;
-    if (!overlay) return;
-    overlay.removeAttribute('data-dragging');
-    overlay.style.removeProperty('--sheet-height');
-    overlay.style.removeProperty('--sheet-shade');
+    const sheet = sheetRef.current;
+    sheet?.parentElement?.removeAttribute('data-dragging');
+    sheet?.style.removeProperty('translate');
+    backdropRef.current?.style.removeProperty('opacity');
   }
 
   useLayoutEffect(() => {
@@ -95,12 +95,17 @@ export function useSheetDrag(
 
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
     const current = drag.current;
-    const overlay = sheetRef.current?.parentElement;
-    if (!current || current.pointerId !== event.pointerId || !overlay) return;
+    const sheet = sheetRef.current;
+    const overlay = sheet?.parentElement;
+    if (!current || current.pointerId !== event.pointerId || !sheet || !overlay)
+      return;
     const delta = event.clientY - current.startY;
     if (!overlay.hasAttribute('data-dragging')) {
       if (Math.abs(delta) < 4) return;
-      overlay.setAttribute('data-dragging', '');
+      overlay.setAttribute('data-dragging', 'down');
+    }
+    if (delta < 0 && overlay.dataset.dragging !== 'up') {
+      overlay.setAttribute('data-dragging', 'up');
     }
     const elapsed = event.timeStamp - current.lastTime;
     if (elapsed > 0) {
@@ -115,9 +120,13 @@ export function useSheetDrag(
       0,
       Math.min(current.maxHeight, current.startHeight - delta)
     );
-    overlay.style.setProperty('--sheet-height', height + 'px');
-    overlay.style.setProperty(
-      '--sheet-shade',
+    // 위치와 배경만 갱신한다. 매번 본문 높이와 스크롤 범위를 바꾸지 않는다.
+    sheet.style.setProperty(
+      'translate',
+      '0 ' + (current.maxHeight - height) + 'px'
+    );
+    backdropRef.current?.style.setProperty(
+      'opacity',
       String(Math.min(1, height / current.startHeight))
     );
   }
@@ -141,6 +150,7 @@ export function useSheetDrag(
 
   return {
     sheetRef,
+    backdropRef,
     expanded,
     setExpanded,
     gripProps: {
