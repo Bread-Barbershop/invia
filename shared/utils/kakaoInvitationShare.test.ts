@@ -90,4 +90,40 @@ describe('shareInvitationWithKakao', () => {
 
     expect(sendDefault).toHaveBeenCalledTimes(1);
   });
+
+  it('위치보기 버튼은 카카오맵 링크를 map-redirect 주소로 감싼다', async () => {
+    const sendDefault = jest.fn();
+    const shareData: KakaoShareData = {
+      ...sampleShareData,
+      showLocationButton: true,
+      locationInfo: { placeName: '서울숲', lat: 37.54, lng: 127.04 },
+    };
+
+    const sharePromise = shareInvitationWithKakao(shareData);
+
+    const script = document.querySelector<HTMLScriptElement>(
+      `script[src="${KAKAO_SDK_SRC}"]`
+    );
+    (window as unknown as { Kakao?: unknown }).Kakao = {
+      isInitialized: () => true,
+      Share: { sendDefault },
+    };
+    script?.dispatchEvent(new Event('load'));
+
+    await sharePromise;
+
+    const [{ buttons }] = sendDefault.mock.calls[0] as [
+      { buttons: { title: string; link: { webUrl: string } }[] },
+    ];
+    const locationButton = buttons.find(button => button.title === '위치보기');
+    const expectedTarget = `https://map.kakao.com/link/map/${encodeURIComponent(
+      '서울숲'
+    )},37.54,127.04`;
+
+    expect(locationButton?.link.webUrl).toBe(
+      `${window.location.origin}/api/map-redirect?url=${encodeURIComponent(
+        expectedTarget
+      )}`
+    );
+  });
 });
