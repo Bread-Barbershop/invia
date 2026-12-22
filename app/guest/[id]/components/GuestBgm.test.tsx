@@ -31,6 +31,7 @@ it('하객이 저장된 전역 배경음악을 켜면 선택된 곡과 반복 �
   fireEvent(audio, new Event('canplay'));
 
   expect(audio).toHaveAttribute('src', track.src);
+  expect(audio.preload).toBe('auto');
   expect(audio.play).toHaveBeenCalledTimes(1);
   expect(audio.loop).toBe(libraryBgm.isLoop);
   expect(audio.volume).toBe(libraryBgm.volume);

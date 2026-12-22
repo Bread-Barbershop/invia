@@ -14,6 +14,7 @@ export function useBgmPlayer(currentSrc: string | null) {
   // Audio 객체 초기화 및 이벤트 등록 (마운트 1회)
   useEffect(() => {
     const audio = new Audio();
+    audio.preload = 'none';
     audio.volume = volume;
     audioRef.current = audio;
 

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import GuestRenderer from '@/app/guest/[id]/components/GuestRenderer';
 import { SHOWCASE_AMBIENT_ATTRIBUTE } from '@/features/showcase/components/showcaseAmbientPreview';
 import { buildShowcaseInvitation } from '@/shared/data/buildShowcaseInvitation';
+import { getShowcaseBgmItem } from '@/shared/data/showcaseBgm';
 import { SHOWCASE_INVITATIONS } from '@/shared/data/showcaseInvitations';
 
 import { SHOWCASE_ACTION_CLASS_NAME } from '@/features/showcase/components/showcaseActionStyles';
@@ -57,7 +58,8 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
       expect(play).toHaveAccessibleDescription(title);
       fireEvent.click(play);
       fireEvent(audio, new Event('canplay'));
-      expect(audio).toHaveAttribute('src', `/audio/${title}.mp3`);
+      expect(audio).toHaveAttribute('src', getShowcaseBgmItem(id)!.src);
+      expect(audio.preload).toBe('auto');
       expect(audio.loop).toBe(true);
       expect(audio.play).toHaveBeenCalledTimes(1);
       jest.mocked(audio.pause).mockClear();

@@ -164,7 +164,7 @@ function isAllowedGoogleImage(source: string) {
       !url.password &&
       !url.search &&
       !url.hash &&
-      /^\/d\/[\w-]+$/.test(url.pathname)
+      /^\/d\/[\w-]+(?:=s0)?$/.test(url.pathname)
     );
   } catch {
     return false;

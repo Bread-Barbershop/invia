@@ -1,20 +1,31 @@
-# 첫 화면 초대장 본문 사진
+# 공개 초대장 템플릿의 사진과 배경음악
 
-홈 쇼케이스와 템플릿 본문에 쓰는 사진은 저장소 용량을 늘리지 않도록 **Google Drive에 두고 링크로 불러옵니다.**
+홈 쇼케이스와 템플릿에 새로 쓰는 모든 미디어는 `teambred.official@gmail.com` 계정으로 **Google Drive에 올리고 링크로 불러옵니다.** 원본과 변환본 모두 Git에서 제외합니다.
 
-## 호스팅
+## 업로드와 공개 범위
 
-- Drive 폴더: `invia-showcase-images` (링크가 있는 모든 사용자 보기 가능)
-  - https://drive.google.com/drive/folders/1sDysC5qitHrpbARhPuoiGHoZqiQfhsij
-- 이미지 주소 형식: `https://lh3.googleusercontent.com/d/<FILE_ID>`
-- 코드에서는 `shared/data/showcaseImages.ts`의 `SHOWCASE_PHOTOS` 상수로만 참조합니다.
+- [팀 공개 폴더](https://drive.google.com/drive/folders/1sDysC5qitHrpbARhPuoiGHoZqiQfhsij) 안에 컬렉션별 폴더를 만듭니다. [이번 컬렉션 이미지](https://drive.google.com/drive/folders/1-Diz9IgEgenHgizbT7JlyRUfB70EF87I)와 [내장 배경음악](https://drive.google.com/drive/folders/1T7Nya9WcgfhE1WcAsIW9U0Kez_Y0AcUt)은 별도 폴더에서 관리합니다.
+- 링크가 있는 모든 사용자가 볼 수 있으므로 공개용 파일만 올립니다. 고객 개인 사진과 직접 등록한 음원은 각 초대장의 기존 저장 위치와 접근 권한을 유지합니다.
+- 로그아웃 상태에서 원본 파일을 내려받아 업로드 전과 SHA-256이 같은지 확인합니다. 링크를 교체할 때는 기존 초대장이 참조할 수 있는 파일을 삭제하지 않습니다.
+
+## 사진
+
+- 본문 사진은 `shared/data/showcaseImages.ts`의 `SHOWCASE_PHOTOS`에 `https://lh3.googleusercontent.com/d/<FILE_ID>` 형식으로 등록합니다.
   ```ts
   image: SHOWCASE_PHOTOS.classicNewspaper
   ```
+- 표지는 `public/templates/json/*.v1.json`의 사진 슬롯 `src`에 같은 형식의 주소를 넣습니다. 기본 주소에서 해상도가 낮아지는 표지는 주소 끝에 `=s0`을 붙여 원래 크기를 유지합니다. 편집기와 쇼케이스에서 사진과 자르기 영역을 확인합니다.
 - 앱의 `components/atoms/image/Image.tsx`가 `googleusercontent.com` 주소를 직접 요청(unoptimized)하므로
   Next 이미지 최적화 서버를 거치지 않습니다.
 
-`shared/data/buildShowcaseInvitation.test.ts`는 본문 사진이 **로컬 파일이거나 위 Drive 주소 형식**인지 확인합니다.
+`shared/data/buildShowcaseInvitation.test.ts`는 기존 로컬 파일과 공개 Drive 주소 형식을 검사합니다. 배포 전에는 실제 링크로 본문과 표지 렌더링도 확인합니다.
+
+## 내장 배경음악
+
+- `components/organisms/bgm/data/bgmList.ts`의 `libraryTracks`에 Drive 파일 ID를 `fileId`로 등록합니다. 곡을 교체할 때는 새 Drive 파일 ID를 사용하고 저장된 초대장이 선택하는 곡의 `id`는 유지합니다.
+- 브라우저에서 Drive 음원 링크를 직접 재생하면 403이 발생할 수 있어 `BGM_LIST`는 `/api/drive/guestBgm?fileId=<FILE_ID>`를 사용합니다. 서버가 Drive 원본에서 요청한 구간을 받아 전송합니다. 공개 캐시는 등록된 내장곡에만 적용합니다.
+- 재생 버튼을 누를 때 음원을 요청합니다. 캐시에 없는 데이터는 Vercel을 통해 전송됩니다.
+- 로그아웃 상태에서 응답 유형이 `audio/mpeg`인지, `Range: bytes=64000-64511` 요청에 `206 Partial Content`와 해당 바이트가 오는지 확인합니다. 편집기와 초대장에서 재생, 일시 정지, 반복 설정을 확인합니다.
 
 ## 제작 기준
 

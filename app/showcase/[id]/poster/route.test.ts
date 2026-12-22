@@ -32,6 +32,25 @@ describe('/showcase/[id]/poster', () => {
     expect(image.height).toBe(1624);
   });
 
+  it('세로로 긴 표지는 원본 크기를 지정한 Drive 주소로 요청한다', async () => {
+    const photo = await sharp({
+      create: { width: 2, height: 2, channels: 3, background: '#eee' },
+    }).webp().toBuffer();
+    const fetchPhoto = jest.spyOn(global, 'fetch').mockImplementation(async () =>
+      new Response(new Uint8Array(photo), {
+        headers: { 'content-type': 'image/webp' },
+      })
+    );
+
+    const response = await callRoute('showcase-81');
+
+    expect(response.status).toBe(200);
+    expect(fetchPhoto).toHaveBeenCalledWith(
+      expect.stringMatching(/^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+=s0$/),
+      expect.objectContaining({ redirect: 'error' })
+    );
+  });
+
   it('Google 사진을 불러오지 못해도 WebP 표지를 반환한다', async () => {
     global.fetch = jest.fn(async () => {
       throw new Error('Google image server unavailable');

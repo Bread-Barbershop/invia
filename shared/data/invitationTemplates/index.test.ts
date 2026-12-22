@@ -7,6 +7,7 @@ import { showcaseItems } from '@/app/(home)/components/showcaseItems';
 import { usesDarkInvitationCards } from '@/shared/utils/invitationBackgroundColor';
 import { buildShowcaseInvitation } from '../buildShowcaseInvitation';
 import { buildShowcaseBgmData } from '../showcaseBgm';
+import { SHOWCASE_PHOTOS } from '../showcaseImages';
 import {
   getShowcaseInvitation,
   SHOWCASE_INVITATIONS,
@@ -161,7 +162,7 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     expect(notice?.props).toMatchObject({
       noticeList: [
         {
-          image: ['/images/showcase/bowl-lane.webp'],
+          image: [SHOWCASE_PHOTOS.bowlLane],
           content: { messageHtml: expect.stringContaining('2월 27일까지') },
         },
       ],
@@ -220,8 +221,8 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     expect(sunset.blocks.find(block => block.component === 'interview')?.props)
       .toMatchObject({
         questions: [
-          { image: ['/images/showcase/veil-bus.webp'] },
-          { image: ['/images/showcase/veil-coffee.webp'] },
+          { image: [SHOWCASE_PHOTOS.veilBus] },
+          { image: [SHOWCASE_PHOTOS.veilCoffee] },
         ],
       });
     expect(studio.blocks.find(block => block.component === 'coupleIntroduction')?.props)
@@ -229,11 +230,11 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
         showProfileImage: true,
         groomImage: {
           id: expect.stringMatching(/\S/),
-          image: ['/images/showcase/poppy-lapel.webp'],
+          image: [SHOWCASE_PHOTOS.poppyGroom],
         },
         brideImage: {
           id: expect.stringMatching(/\S/),
-          image: ['/images/showcase/poppy-ear.webp'],
+          image: [SHOWCASE_PHOTOS.poppyBride],
         },
       });
   });
