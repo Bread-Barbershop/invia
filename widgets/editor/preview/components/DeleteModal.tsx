@@ -11,6 +11,7 @@ import {
   getHiddenRoot,
   removeHiddenRoot,
 } from '@/shared/utils/focusTrap';
+import { REVEAL_DURATION_SECONDS } from '@/shared/utils/motionSettings';
 
 interface DeleteModalProps {
   setIsDeleteModal: (isDeleteModal: boolean) => void;
@@ -69,7 +70,7 @@ const DeleteModal = forwardRef<HTMLDivElement, DeleteModalProps>(
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.18, ease: 'easeOut' }}
+        transition={{ duration: REVEAL_DURATION_SECONDS, ease: 'easeOut' }}
         className="fixed inset-0 z-9999 flex items-center justify-center bg-black/30"
         {...backdropDismiss}
       >
@@ -82,7 +83,7 @@ const DeleteModal = forwardRef<HTMLDivElement, DeleteModalProps>(
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
+          transition={{ duration: REVEAL_DURATION_SECONDS, ease: 'easeOut' }}
           onClick={e => e.stopPropagation()}
           className="flex flex-col gap-5 px-5 w-57 box-border border border-black/5 bg-white rounded-xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.12),0_8px_24px_-8px_rgba(0,0,0,0.18)]"
         >

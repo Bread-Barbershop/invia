@@ -1,3 +1,5 @@
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
+
 /**
  * 표지를 고르지 않은 초대장(본문 블록만 있는 상태)에서, 편집기 캔버스 상단의
  * 빈 흰 표지 자리에 표시하는 안내. 클릭 한 번으로 표지 디자인 패널을 연다.
@@ -7,6 +9,7 @@ export default function EmptyPosterGuide({
 }: {
   onChoosePoster: () => void;
 }) {
+  const compact = useCompactEditor();
   return (
     <div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-white px-8 text-center font-pretendard">
       <p className="text-[11px] font-bold tracking-[0.2em] text-[#9CA3AF]">
@@ -27,7 +30,10 @@ export default function EmptyPosterGuide({
         type="button"
         aria-describedby="editor-empty-poster-title"
         className="pointer-events-auto mt-1 min-h-11 w-full max-w-[220px] cursor-pointer rounded-lg bg-bg-plain px-5 text-sm font-semibold text-white transition-colors hover:bg-[#202020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        onClick={onChoosePoster}
+        onClick={() => {
+          onChoosePoster();
+          compact?.open('design');
+        }}
       >
         표지 고르기
       </button>

@@ -1,7 +1,9 @@
 'use client';
 
 import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import type { EditorDraftKey } from '@/features/editor/draft/editorDraft';
+import MobileEditorTools from '@/widgets/editor/mobile/MobileEditorTools';
 
 import InvitationSettingsButton from '../preview/components/AdditionalFeaturesButton';
 import AddPageButton from '../preview/components/AddPageButton';
@@ -24,6 +26,18 @@ function MenuPanel({
   toolbarRef: RefObject<HTMLDivElement | null>;
 }) {
   const upload = useInvitationUpload(audienceName, draftKey);
+  const compact = useCompactEditor();
+
+  if (compact) {
+    return (
+      <MobileEditorTools
+        controls={compact}
+        toolbarRef={toolbarRef}
+        upload={upload}
+        audienceName={audienceName}
+      />
+    );
+  }
 
   return (
     <div ref={toolbarRef} className="w-28 flex flex-col gap-4">
@@ -65,7 +79,10 @@ function MenuPanel({
         compact
         className="w-full"
       >
-        <InvitationAudiencesButton upload={upload} audienceName={audienceName} />
+        <InvitationAudiencesButton
+          upload={upload}
+          audienceName={audienceName}
+        />
       </EditorErrorBoundary>
       <EditorErrorBoundary
         label="미리보기"

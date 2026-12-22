@@ -16,6 +16,7 @@ import { useToast } from '@/shared/hooks/useToast';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { EditorBlock } from '@/shared/types/block';
 import { compressImages } from '@/shared/utils/imageCompression';
+import { PANEL_PHASE_SECONDS } from '@/shared/utils/motionSettings';
 import { resolveInvitationShareTitles } from '@/shared/utils/shareUrlDefaults';
 
 import { SHARE_NOTICES } from './constants/share';
@@ -153,7 +154,7 @@ function ShareUrl() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            transition={{ duration: PANEL_PHASE_SECONDS, ease: 'easeOut' }}
             className="w-full flex flex-col gap-1"
           >
             <TextField

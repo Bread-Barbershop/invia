@@ -58,7 +58,7 @@ export type ScrollAnimationSettings = {
 export const DEFAULT_SCROLL_ANIMATION: ScrollAnimationSettings = {
   animationType: 'none',
   triggerMode: 'down-only',
-  animationDurationMs: 700,
+  animationDurationMs: 1200,
   animationEasing: 'natural',
 };
 
@@ -84,7 +84,7 @@ export function resolveScrollAnimation(
       props.animationDurationMs,
       200,
       2000,
-      700
+      DEFAULT_SCROLL_ANIMATION.animationDurationMs
     ),
     animationEasing: resolveMotionEasing(props.animationEasing),
   };

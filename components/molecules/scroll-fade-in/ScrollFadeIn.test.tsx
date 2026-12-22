@@ -143,7 +143,7 @@ describe('ScrollFadeIn 컴포넌트', () => {
       fireEvent.scroll(panel, { target: { scrollTop: 1100 } });
       act(() => triggerIntersect());
       expect(block).toHaveClass('opacity-100');
-      expect(block).toHaveStyle({ transitionDuration: '700ms' });
+      expect(block).toHaveStyle({ transitionDuration: '1200ms' });
       expect(unobserveMock).toHaveBeenCalledTimes(
         triggerMode === 'down-only' ? 1 : 0
       );
@@ -152,7 +152,7 @@ describe('ScrollFadeIn 컴포넌트', () => {
 
   it.each([
     ['down-repeat', '0ms'],
-    ['both', '700ms'],
+    ['both', '1200ms'],
   ] as const)(
     '%s 모드는 설정된 방향으로 재진입할 때마다 재생한다',
     (triggerMode, upwardDuration) => {
@@ -181,7 +181,7 @@ describe('ScrollFadeIn 컴포넌트', () => {
       fireEvent.scroll(window, { target: { scrollY: 1100 } });
       act(() => triggerIntersect());
       expect(block).toHaveClass('opacity-100');
-      expect(block).toHaveStyle({ transitionDuration: '700ms' });
+      expect(block).toHaveStyle({ transitionDuration: '1200ms' });
       expect(unobserveMock).not.toHaveBeenCalled();
     }
   );

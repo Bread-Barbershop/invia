@@ -68,12 +68,12 @@ function GalleryType1({
         el.style.transition = 'none';
         return;
       }
-      // 포커스 진입 시에는 '뿅' 하고 경쾌하게 확대, 포커스 빠질 때는 여유롭고 부드럽게 축소
+      // 진입과 복귀 시간은 맞추고 확대에만 탄성 곡선을 적용한다.
       el.style.transform = isSelected ? 'scale(1)' : 'scale(0.68)';
       el.style.opacity = isSelected ? '1' : '0.75';
       el.style.transition = isSelected
-        ? 'transform 0.4s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.35s ease-out'
-        : 'transform 0.65s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.65s cubic-bezier(0.25, 1, 0.5, 1)';
+        ? 'transform var(--duration-photo) cubic-bezier(0.34, 1.3, 0.64, 1), opacity var(--duration-photo) ease-out'
+        : 'transform var(--duration-photo) cubic-bezier(0.25, 1, 0.5, 1), opacity var(--duration-photo) cubic-bezier(0.25, 1, 0.5, 1)';
     });
   }, [emblaApi, prefersReducedMotion]);
 

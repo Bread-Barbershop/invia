@@ -3,7 +3,6 @@
 import {
   Suspense,
   lazy,
-  useMemo,
   useState,
   type ComponentType,
   type ReactNode,
@@ -66,57 +65,44 @@ export function createEditorDynamic<P extends object>(
 ): ComponentType<P & EditorDynamicErrorProps> {
   let cachedComponent: ComponentType<P> | null = null;
 
+  // 오류 경계 안에서 로더를 보관한다. 정상적인 열기·닫기는 같은 컴포넌트에
+  // 전달하고, 오류 경계가 복구될 때만 새 lazy 인스턴스를 만든다.
+  function DynamicBody(props: P) {
+    const [Component] = useState<ComponentType<P>>(() => {
+      if (cachedComponent) return cachedComponent;
+
+      return lazy(async () => {
+        const component = resolveComponent(await loader());
+        cachedComponent = component;
+        return { default: component };
+      });
+    });
+
+    return (
+      <Suspense fallback={options.loading ?? null}>
+        <Component {...props} />
+      </Suspense>
+    );
+  }
+
   function EditorDynamicComponent(props: P & EditorDynamicErrorProps) {
-    const { onErrorDismiss, errorDismissLabel, errorResetKey = null, ...rest } =
-      props;
-    const [attempt, setAttempt] = useState(0);
-    // 마운트 시점에 이미 받아 둔 컴포넌트가 있으면 로딩 없이 바로 그린다.
-    const [syncComponent] = useState<ComponentType<P> | null>(
-      () => cachedComponent
-    );
-    const [lastResetKey, setLastResetKey] = useState(errorResetKey);
-
-    if (errorResetKey !== lastResetKey) {
-      setLastResetKey(errorResetKey);
-      setAttempt(current => current + 1);
-    }
-
-    const LazyComponent = useMemo(
-      () =>
-        lazy(() =>
-          loader().then(loaded => {
-            const component = resolveComponent(loaded);
-            cachedComponent = component;
-            return { default: component };
-          })
-        ),
-      // attempt가 바뀌면 새 lazy를 만들어 실패한 로더를 다시 호출한다.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [attempt, errorResetKey]
-    );
+    const {
+      onErrorDismiss,
+      errorDismissLabel,
+      errorResetKey = null,
+      ...rest
+    } = props;
 
     const retry = () => {
       cachedComponent = null;
-      setAttempt(current => current + 1);
     };
-
-    const SyncComponent = syncComponent;
-    const renderBody =
-      SyncComponent && attempt === 0 ? (
-        <SyncComponent {...(rest as P)} />
-      ) : (
-        <Suspense fallback={options.loading ?? null}>
-          <LazyComponent {...(rest as P)} />
-        </Suspense>
-      );
 
     return (
       <EditorErrorBoundary
         label={options.label}
         title={options.title ?? `${options.label}을 불러오지 못했어요.`}
         description={
-          options.description ??
-          '인터넷 연결을 확인한 뒤 다시 시도해 주세요.'
+          options.description ?? '인터넷 연결을 확인한 뒤 다시 시도해 주세요.'
         }
         presentation={options.presentation}
         compact={options.compact}
@@ -127,7 +113,7 @@ export function createEditorDynamic<P extends object>(
         onDismiss={onErrorDismiss}
         dismissLabel={errorDismissLabel}
       >
-        {renderBody}
+        <DynamicBody {...(rest as P)} />
       </EditorErrorBoundary>
     );
   }

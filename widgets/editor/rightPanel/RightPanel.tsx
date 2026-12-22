@@ -12,6 +12,7 @@ import { resolveMealMenuStyle } from '@/components/organisms/mealMenu/mealMenuCo
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { GlobalStyleCategory } from '@/shared/types/block';
 import { cn } from '@/shared/utils/cn';
+import { PANEL_PHASE_SECONDS } from '@/shared/utils/motionSettings';
 
 import { useComponentType } from './hooks/useComponentType';
 
@@ -145,7 +146,7 @@ function RightPanel() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.2, ease: 'easeOut' }}
+                transition={{ duration: PANEL_PHASE_SECONDS, ease: 'easeOut' }}
                 className="w-full h-full min-h-0 flex flex-col pt-5"
               >
                 {mealMenu ? (
@@ -184,7 +185,7 @@ function RightPanel() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.2, ease: 'easeOut' }}
+                transition={{ duration: PANEL_PHASE_SECONDS, ease: 'easeOut' }}
                 className="w-full h-full min-h-0 flex flex-col pt-2"
               >
                 <PosterPanel />

@@ -19,6 +19,7 @@ import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { EditorBlock, ShareUrlState } from '@/shared/types/block';
 import { cn } from '@/shared/utils/cn';
 import { eventShareFallback } from '@/shared/utils/invitationTitle';
+import { PANEL_PHASE_SECONDS } from '@/shared/utils/motionSettings';
 import {
   resolveInvitationShareTitles,
   resolveShareDescription,
@@ -138,7 +139,7 @@ const UrlShareUrlView = ({ shareUrl }: { shareUrl: ShareUrlState }) => {
   const imageUrl = useImageObjectUrl(urlImage[0]);
 
   return (
-    <motion.div key="url" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: 'easeOut' }} className="absolute top-0 left-0 z-50 size-full overflow-hidden bg-[#FEFFFF]">
+    <motion.div key="url" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: PANEL_PHASE_SECONDS, ease: 'easeOut' }} className="absolute top-0 left-0 z-50 size-full overflow-hidden bg-[#FEFFFF]">
       {/* Status bar */}
       <div className="flex h-10 items-center justify-between px-[29px] pl-[49px]">
         <span className="text-[17px] font-semibold">9:41</span>
@@ -270,7 +271,7 @@ const KakaoShareUrlView = ({ shareUrl }: { shareUrl: ShareUrlState }) => {
   const imageUrl = useImageObjectUrl(images[0]);
 
   return (
-    <motion.div key="kakao" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: 'easeOut' }} className="absolute top-0 left-0 w-full h-[812px] bg-[#ABC1D1] flex flex-col justify-between overflow-hidden z-50">
+    <motion.div key="kakao" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: PANEL_PHASE_SECONDS, ease: 'easeOut' }} className="absolute top-0 left-0 w-full h-[812px] bg-[#ABC1D1] flex flex-col justify-between overflow-hidden z-50">
       {/* 상단바 */}
       <header>
         <div className="flex justify-between h-10 px-[29px] pl-[49px]">

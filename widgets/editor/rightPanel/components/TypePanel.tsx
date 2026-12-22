@@ -6,10 +6,14 @@ import { useShallow } from 'zustand/shallow';
 import { Image } from '@/components/atoms/image';
 import {
   calendarCardNames,
+  galleryAlbumNames,
   isCalendarCardType,
+  isGalleryAlbumType,
 } from '@/shared/data/template/componentTemplate';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { cn } from '@/shared/utils/cn';
+
+import GalleryAlbumThumbnail from './GalleryAlbumThumbnail';
 
 interface Props {
   typeArray: string[];
@@ -52,7 +56,9 @@ function TypePanel({ typeArray, selectedId }: Props) {
         const isSelected = selectedTemplate === item;
         const name = isCalendarCardType(item)
           ? calendarCardNames[item]
-          : undefined;
+          : isGalleryAlbumType(item)
+            ? galleryAlbumNames[item]
+            : undefined;
 
         return (
           <button
@@ -60,24 +66,28 @@ function TypePanel({ typeArray, selectedId }: Props) {
             key={item}
             aria-pressed={isSelected}
             className={cn(
-              'aspect-square relative w-40 h-40 rounded-lg border bg-[#FAFAFB] transition-[border-color,box-shadow,background-color] duration-150',
+              'aspect-square relative w-40 h-40 rounded-lg border bg-[#FAFAFB] transition-[border-color,box-shadow,background-color] duration-300',
               isSelected
                 ? 'border-primary bg-white shadow-[0_0_14px_rgb(66_133_244_/_16%)]'
                 : 'border-text-primary/5 hover:border-primary/30'
             )}
             onClick={() => handleSelectType(item)}
           >
-            <Image
-              src={`/images/${item}.png`}
-              alt={name ? '' : `${item} 이미지`}
-              fill
-              wrapperClassName={
-                name
-                  ? 'absolute inset-x-1 top-1 bottom-7 h-auto w-auto'
-                  : undefined
-              }
-              className="object-contain"
-            />
+            {isGalleryAlbumType(item) ? (
+              <GalleryAlbumThumbnail type={item} />
+            ) : (
+              <Image
+                src={`/images/${item}.png`}
+                alt={name ? '' : `${item} 이미지`}
+                fill
+                wrapperClassName={
+                  name
+                    ? 'absolute inset-x-1 top-1 bottom-7 h-auto w-auto'
+                    : undefined
+                }
+                className="object-contain"
+              />
+            )}
             {name && (
               <span className="absolute inset-x-1 bottom-1.5 text-xs font-medium text-text-primary">
                 {name}

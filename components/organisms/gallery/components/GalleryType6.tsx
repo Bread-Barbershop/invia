@@ -69,7 +69,7 @@ function GalleryType6({ imageClick, preview, ratio }: GalleryTemplateProps) {
           maxHeight: isFullyExpanded ? '300px' : collapsedHeight,
         }}
         className={cn(
-          'relative w-full grid grid-cols-3 gap-4.5 overflow-y-auto duration-500 ease-in-out scrollbar-hide transition-[max-height]'
+          'relative w-full grid grid-cols-3 gap-4.5 overflow-y-auto duration-(--duration-accordion) motion-reduce:transition-none ease-in-out scrollbar-hide transition-[max-height]'
         )}
       >
         {preview.map((file, index) => (
@@ -92,7 +92,7 @@ function GalleryType6({ imageClick, preview, ratio }: GalleryTemplateProps) {
         <>
           <div
             className={cn(
-              'flex justify-center items-end absolute bottom-0 left-0 right-0 h-13 pointer-events-none transition-opacity duration-300 ease-in-out',
+              'flex justify-center items-end absolute bottom-0 left-0 right-0 h-13 pointer-events-none transition-opacity duration-(--duration-accordion) motion-reduce:transition-none ease-in-out',
               (!isFullyExpanded || !isBottom) &&
                 'bg-linear-to-t from-white from-0% via-white/24 via-53% to-white/6 to-100%'
             )}
@@ -112,7 +112,7 @@ function GalleryType6({ imageClick, preview, ratio }: GalleryTemplateProps) {
           >
             <Arrow
               className={cn(
-                'w-3 h-[15px] text-black transition-transform duration-300',
+                'w-3 h-[15px] text-black transition-transform duration-(--duration-accordion) motion-reduce:transition-none',
                 isFullyExpanded && 'rotate-180'
               )}
             />

@@ -11,6 +11,7 @@ import { Button } from '@/components/atoms/button';
 import { usePrefersReducedMotion } from '@/components/organisms/gallery/hooks/usePrefersReducedMotion';
 import { useConfirm } from '@/shared/hooks/useConfirm';
 import { cn } from '@/shared/utils/cn';
+import { REVEAL_DURATION_SECONDS } from '@/shared/utils/motionSettings';
 
 import {
   NAVIGATION_APPS,
@@ -126,7 +127,10 @@ export function Navigation({ lat, lng, name, apps = NAVIGATION_APPS }: Props) {
               initial={reduceMotion ? false : { opacity: 0, scale: 0.9, y: 6 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={reduceMotion ? undefined : { opacity: 0, scale: 0.9, y: 4 }}
-              transition={{ duration: reduceMotion ? 0 : 0.2, ease: 'easeOut' }}
+              transition={{
+                duration: reduceMotion ? 0 : REVEAL_DURATION_SECONDS,
+                ease: 'easeOut',
+              }}
               className={cn(
                 'flex min-w-0',
                 threeApps && index === 2 && 'col-span-2 @min-[17em]:col-span-1'

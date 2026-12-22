@@ -28,6 +28,7 @@ import InvitationChapter, {
 } from '@/components/organisms/invitation-chapter/InvitationChapter';
 import { AmbientParticles } from '@/components/organisms/visualEffects/ParticleLayer';
 import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import {
   InvitationReadingBody,
   ReadingModeToggle,
@@ -68,6 +69,7 @@ function Preview({
 }: {
   toolbarRef?: RefObject<HTMLDivElement | null>;
 }) {
+  const compact = useCompactEditor();
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const previewScrollContainerRef = useRef<HTMLDivElement>(null);
   const helpButtonRef = useRef<HTMLButtonElement>(null);
@@ -163,7 +165,9 @@ function Preview({
     if (!el) return;
 
     el.scrollIntoView({
-      behavior: 'smooth',
+      behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        ? 'instant'
+        : 'smooth',
       block: 'center',
     });
   }, [selectedId, block]);
@@ -238,9 +242,11 @@ function Preview({
         >
           {visibleBlocks.length === 0 && !selectedId && (
             <EmptyCanvasGuide
+              compact={Boolean(compact)}
               onChoosePoster={() => {
                 selectedBlock('mainPoster');
                 setIsEdit(false);
+                compact?.open('design');
               }}
             />
           )}
@@ -256,6 +262,18 @@ function Preview({
               }}
             >
               <MainPosterPreview />
+              {compact && compact.tool !== 'poster' && (
+                <button
+                  type="button"
+                  aria-label="표지 편집"
+                  className="absolute inset-0 z-20 touch-pan-y cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                  onClick={() => {
+                    selectedBlock('mainPoster');
+                    setIsEdit(false);
+                    compact.open('edit');
+                  }}
+                />
+              )}
               <AmbientParticles
                 key={invitationEffectsReplay}
                 effects={effects}
@@ -327,6 +345,7 @@ function Preview({
                         onSelect={() => {
                           selectedBlock(comp.id);
                           setIsEdit(false);
+                          compact?.open('edit');
                         }}
                       >
                         <ScrollFadeIn
@@ -355,7 +374,9 @@ function Preview({
                                 variant: comp.type,
                               })}
                               // 편집기에서는 전화번호가 걸리지 않고 블록 선택만 되게 한다.
-                              enablePhoneLink={false}
+                              {...(comp.component === 'place'
+                                ? { enablePhoneLink: false }
+                                : {})}
                             />
                           </InvitationChapter>
                         </ScrollFadeIn>
@@ -384,7 +405,7 @@ function Preview({
         aria-label="도움말 보기"
         aria-expanded={isTourActive}
         title="편집기 도움말 (?)"
-        className="absolute left-[-24px] top-[95%] z-[20000] flex h-8 w-8 -translate-x-full -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black/5 bg-white text-[#111827] shadow-[0_8px_24px_0_rgb(0_0_0_/_6%),0_2px_10px_0_rgb(0_0_0_/_8%)] transition-colors enabled:hover:bg-[#FAFAFB] enabled:active:bg-[#F5F8FF]"
+        className="max-[1340px]:hidden absolute left-[-24px] top-[95%] z-[20000] flex h-8 w-8 -translate-x-full -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black/5 bg-white text-[#111827] shadow-[0_8px_24px_0_rgb(0_0_0_/_6%),0_2px_10px_0_rgb(0_0_0_/_8%)] transition-colors enabled:hover:bg-[#FAFAFB] enabled:active:bg-[#F5F8FF]"
         onClick={event => {
           event.stopPropagation();
           toggleTour();
