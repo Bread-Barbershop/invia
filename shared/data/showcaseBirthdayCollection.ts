@@ -1,3 +1,5 @@
+import { templateImageUrl } from '../utils/media/templateMedia';
+
 import { SHOWCASE_PHOTOS } from './showcaseImages';
 
 import type { ShowcaseInvitation } from './showcaseInvitations';
@@ -42,7 +44,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
         component: 'picture',
         title: '오늘의 턴테이블',
         caption: '낡은 재킷 귀퉁이에 전 주인이 연필로 별을 세 개나 그려 뒀어요.',
-        image: '/images/showcase/vinyl.webp',
+        image: templateImageUrl('0c686fedd8a49902c47fe9f1.webp'),
       },
       { component: 'divider', height: 46, thickness: 2, color: '#253F91' },
       {
@@ -73,7 +75,7 @@ export const birthdayCollection: ShowcaseInvitation[] = [
         title: '바늘을 내려놓는 자리',
         template: 'galleryType2',
         ratio: '4:3',
-        images: ['/images/showcase/vinyl.webp', SHOWCASE_PHOTOS.clubTurntable],
+        images: [templateImageUrl('0c686fedd8a49902c47fe9f1.webp'), SHOWCASE_PHOTOS.clubTurntable],
       },
       {
         component: 'mealMenu',
@@ -833,8 +835,8 @@ export const birthdayCollection: ShowcaseInvitation[] = [
         template: 'galleryType1',
         ratio: '3:4',
         images: [
-          'https://lh3.googleusercontent.com/d/1Sl9Kq7q0tTBzQmWPJzBD4-FY2QHPe0M0',
-          'https://lh3.googleusercontent.com/d/1T6pa0rvUk-mCXGPyce2wcOemCQ_HLKDP',
+          templateImageUrl('9de6678722c88832903e089c.jpg'),
+          templateImageUrl('b9b2ac9461e67094849e62f7.jpg'),
         ],
       },
       {

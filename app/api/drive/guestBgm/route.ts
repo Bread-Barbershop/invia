@@ -1,11 +1,6 @@
 // app/api/drive/guestBgm/route.ts
 import { type NextRequest, NextResponse } from 'next/server';
 
-import {
-  driveAudioUrl,
-  isLibraryBgmFile,
-} from '@/components/organisms/bgm/data/bgmList';
-
 export async function GET(req: NextRequest) {
   const fileId = req.nextUrl.searchParams.get('fileId');
 
@@ -13,11 +8,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'fileId is required' }, { status: 400 });
   }
 
-  // 공개 내장곡은 브라우저의 직접 요청이 거절되므로 서버에서 Drive 원본을 가져온다.
-  const isLibrary = isLibraryBgmFile(fileId);
-  const driveUrl = isLibrary
-    ? driveAudioUrl(fileId)
-    : `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
+  const driveUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
 
   const forwardHeaders = new Headers();
   const range = req.headers.get('range');
@@ -56,10 +47,7 @@ export async function GET(req: NextRequest) {
 
   const headers = new Headers();
   headers.set('Content-Type', contentType);
-  headers.set(
-    'Cache-Control',
-    `${isLibrary ? 'public' : 'private'}, max-age=31536000, immutable`
-  );
+  headers.set('Cache-Control', 'private, max-age=31536000, immutable');
 
   const contentLength = driveRes.headers.get('content-length');
   if (contentLength) headers.set('Content-Length', contentLength);

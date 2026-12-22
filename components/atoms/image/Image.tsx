@@ -4,6 +4,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import LoadingSpinner from '@/shared/assets/icons/loadingSpinner.svg';
 import { useDriveImageResolveMode } from '@/shared/hooks/useDriveImageResolveMode';
 import { cn } from '@/shared/utils/cn';
+import { isTemplateImageUrl } from '@/shared/utils/media/templateMedia';
 
 import { imageVariants, imageWrapperVariants } from './Image.style';
 
@@ -54,7 +55,11 @@ export const Image = ({
   const isPreviewAsset =
     typeof src === 'string' && src.startsWith('/api/drive/previewAsset');
   const shouldUseUnoptimized =
-    rest.unoptimized || isBlob || isGoogleDrive || isPreviewAsset;
+    rest.unoptimized ||
+    isBlob ||
+    isGoogleDrive ||
+    isPreviewAsset ||
+    (typeof src === 'string' && isTemplateImageUrl(src));
 
   // fill 속성 사용 시 기본 sizes 설정 (브라우저가 적절한 크기의 이미지를 요청하도록 유도)
   const defaultSizes = rest.fill

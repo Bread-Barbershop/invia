@@ -1,3 +1,5 @@
+import { templateImageUrl } from '../utils/media/templateMedia';
+
 import { SHOWCASE_PHOTOS } from './showcaseImages';
 
 import type { ShowcaseInvitation } from './showcaseInvitations';
@@ -228,7 +230,7 @@ export const seminarCollection: ShowcaseInvitation[] = [
         component: 'picture',
         title: '답사 노트의 첫 장',
         caption: '계단의 폭과 난간의 그림자를 바탕으로 사람의 동선을 읽습니다.',
-        image: '/images/showcase/city.webp',
+        image: templateImageUrl('8f1c20a62f364f167a0af5ad.webp'),
       },
       {
         component: 'greeting',
@@ -340,7 +342,7 @@ export const seminarCollection: ShowcaseInvitation[] = [
         component: 'picture',
         title: '세 잔을 놓는 테이블',
         caption: '각 자리에는 커핑 스푼과 기록 카드, 입을 헹굴 물이 놓입니다.',
-        image: '/images/showcase/coffee.webp',
+        image: templateImageUrl('7e48327fca1a077c344fa0f8.webp'),
       },
       {
         component: 'notice',

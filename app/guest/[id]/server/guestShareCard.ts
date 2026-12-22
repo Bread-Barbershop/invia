@@ -8,6 +8,7 @@ import {
   isDriveFileId,
   publicDriveFileUrl,
 } from '@/shared/utils/media/driveImageUtils';
+import { isTemplateImageUrl } from '@/shared/utils/media/templateMedia';
 
 import type { GuestInvitationResult } from './loadGuestInvitation';
 import type { NormalizedGuestPayload } from '../validation/parseGuestPayload';
@@ -28,19 +29,21 @@ const CACHE_CONTROL = 'private, no-store';
 
 const SOURCE_FETCH_TIMEOUT_MS = 8_000;
 
-/** 공유 카드로 다시 그릴 수 있는 이미지 — Drive 파일 ID 또는 서비스 내부 경로만 허용한다. */
+/** 공유 카드로 다시 그릴 수 있는 이미지 — Drive 파일 ID, 템플릿 CDN과 내부 경로만 허용한다. */
 export type GuestShareImageSource =
   | { kind: 'drive'; fileId: string }
+  | { kind: 'template'; url: string }
   | { kind: 'path'; path: string };
 
 /**
  * 사용자가 지정한 공유 이미지·표지 썸네일·블록 사진에서 카드로 쓸 수 있는 값만 고른다.
- * Drive 파일 ID 모양이 아니고 서비스 내부 경로도 아니면(임의 외부 URL 등) 쓰지 않는다.
+ * 임의의 외부 URL은 요청하지 않는다.
  */
 function asShareImageSource(value: unknown): GuestShareImageSource | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   if (!trimmed) return null;
+  if (isTemplateImageUrl(trimmed)) return { kind: 'template', url: trimmed };
   if (isDriveFileId(trimmed)) return { kind: 'drive', fileId: trimmed };
   if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
     return { kind: 'path', path: trimmed };
@@ -141,6 +144,7 @@ export function guestShareImageUrl(
   source: GuestShareImageSource,
   requestUrl: string
 ): string {
+  if (source.kind === 'template') return source.url;
   return source.kind === 'drive'
     ? publicDriveFileUrl(source.fileId)
     : new URL(source.path, requestUrl).toString();
@@ -199,6 +203,7 @@ export async function renderGuestShareCard(
     const sourceUrl = guestShareImageUrl(source, requestUrl);
     const response = await fetch(sourceUrl, {
       cache: 'no-store',
+      ...(source.kind === 'template' && { redirect: 'error' as const }),
       signal: AbortSignal.timeout(SOURCE_FETCH_TIMEOUT_MS),
     });
     if (!response.ok) {

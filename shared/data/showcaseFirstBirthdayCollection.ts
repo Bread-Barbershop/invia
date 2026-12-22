@@ -1,3 +1,5 @@
+import { templateImageUrl } from '../utils/media/templateMedia';
+
 import { SHOWCASE_PHOTOS } from './showcaseImages';
 
 import type { ShowcaseInvitation } from './showcaseInvitations';
@@ -1064,7 +1066,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
         birthday: '2026.02.20',
         message:
           '잘 먹고 잘 웃고, 요즘은 어른 손가락을 하나씩 잡고 걷는 연습 중입니다. 좋아하는 건 미역국과 할머니 집 마루.',
-        image: 'https://lh3.googleusercontent.com/d/1-JaCYcVKF-5LEHsaTtt6ncDC2PgBVN8y',
+        image: templateImageUrl('3afe614913757d3e75b19b69.jpg'),
       },
       {
         component: 'gallery',
@@ -1073,9 +1075,9 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
         template: 'galleryType1',
         ratio: '3:4',
         images: [
-          'https://lh3.googleusercontent.com/d/16NqswjJjwvmZASr9XWfjlF2CkmBwS1NF',
-          'https://lh3.googleusercontent.com/d/1iK16ymcwWYr_DYfj1bMCBEIWOC5vEPJa',
-          'https://lh3.googleusercontent.com/d/1PkJtpMMhYLkO_w6h6svDFxi83j5noiLv',
+          templateImageUrl('18f4440b11c756325e9c4cc9.jpg'),
+          templateImageUrl('ecdde344d5fa1c198b9bef2d.jpg'),
+          templateImageUrl('75847935f3b0007b42eb725e.jpg'),
         ],
       },
       { component: 'divider', height: 54, color: '#FA7564' },
@@ -1162,7 +1164,7 @@ export const firstBirthdayCollection: ShowcaseInvitation[] = [
         message:
           '이웃이 사는 주택가라 목소리는 조금만 낮춰 주세요. 아이들이 뛰어도 괜찮습니다. 마루에 방석을 넉넉히 두겠습니다.',
         preset: 'party',
-        image: 'https://lh3.googleusercontent.com/d/1e73wpZdQTKOzNdY2KmwOq3r08aMoaO0k',
+        image: templateImageUrl('8a8027d7ff8a0d282ca3f859.jpg'),
       },
       {
         component: 'closingComment',

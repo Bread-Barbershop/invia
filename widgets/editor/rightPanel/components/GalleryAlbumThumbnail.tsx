@@ -1,17 +1,19 @@
 import { Image } from '@/components/atoms/image';
+import { SHOWCASE_PHOTOS } from '@/shared/data/showcaseImages';
 import type { GalleryAlbumType } from '@/shared/data/template/componentTemplate';
 import { cn } from '@/shared/utils/cn';
+import { templateImageUrl } from '@/shared/utils/media/templateMedia';
 
 const photos = [
-  'garden-walk',
-  'garden-rings',
-  'garden-aisle',
-  'garden-table',
-  'garden-bouquet',
-  'garden-sunlight',
-  'garden-wall',
-  'garden-cover',
-  'bridal-brunch',
+  SHOWCASE_PHOTOS.gardenWalk,
+  SHOWCASE_PHOTOS.gardenRings,
+  SHOWCASE_PHOTOS.gardenAisle,
+  templateImageUrl('19a599e05cf8d34ade5f4bb5.webp'),
+  SHOWCASE_PHOTOS.gardenBouquet,
+  SHOWCASE_PHOTOS.gardenSunlight,
+  SHOWCASE_PHOTOS.gardenWall,
+  SHOWCASE_PHOTOS.gardenCover,
+  templateImageUrl('4734670ae4a5609e68fdeafd.webp'),
 ];
 
 export default function GalleryAlbumThumbnail({
@@ -24,7 +26,13 @@ export default function GalleryAlbumThumbnail({
   const curtain = type === 'galleryType10';
   const images = grid
     ? photos
-    : [print ? 'garden-bouquet' : curtain ? 'garden-aisle' : 'garden-walk'];
+    : [
+        print
+          ? SHOWCASE_PHOTOS.gardenBouquet
+          : curtain
+            ? SHOWCASE_PHOTOS.gardenAisle
+            : SHOWCASE_PHOTOS.gardenWalk,
+      ];
   return (
     <div
       aria-hidden
@@ -39,7 +47,7 @@ export default function GalleryAlbumThumbnail({
       {images.map((photo, index) => (
         <div className="relative size-full overflow-hidden" key={index}>
           <Image
-            src={`/images/showcase/${photo}.webp`}
+            src={photo}
             fill
             alt=""
             sizes={grid ? '40px' : '120px'}

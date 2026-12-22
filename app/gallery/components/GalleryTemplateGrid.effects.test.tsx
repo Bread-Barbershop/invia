@@ -15,6 +15,7 @@ import {
   INVITATION_OPENINGS,
   type InvitationOpening,
 } from '@/shared/utils/invitationOpenings';
+import { SHOWCASE_PHOTOS } from '@/shared/data/showcaseImages';
 import { showcaseEventDate } from '@/shared/data/showcaseSchedule';
 import { formatExampleDateForIso } from '@/shared/data/invitationTemplates/posterDate';
 
@@ -324,7 +325,7 @@ describe('갤러리 초대장 효과 체험', () => {
           showcaseEventDate()
         ),
         posterNames: [],
-        photoUrl: '/images/showcase/dog-cover.webp',
+        photoUrl: SHOWCASE_PHOTOS.petCover,
       })
     );
 

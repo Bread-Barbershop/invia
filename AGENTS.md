@@ -29,6 +29,6 @@
 
 ## 템플릿 미디어 관리
 
-- 공개 템플릿에 추가하거나 교체하는 표지, 본문 사진, 일러스트, 배경음악 등 모든 미디어는 `teambred.official@gmail.com` 계정으로 [팀 Google Drive](https://drive.google.com/drive/folders/1sDysC5qitHrpbARhPuoiGHoZqiQfhsij)에 업로드합니다. 원본과 변환본은 Git에 커밋하지 않고 코드와 템플릿 JSON에는 Drive 링크나 파일 ID만 남깁니다.
-- 공개용으로 제작한 파일만 링크 보기 권한으로 공유합니다. 고객이 올린 개인 파일은 기존 초대장별 권한과 저장 경로를 유지합니다.
-- [미디어 등록 방법](./docs/showcase-photos.md)에 따라 로그인 없이 원본과 링크를 확인하고 표지 렌더링, 본문 표시, 음원 재생과 구간 요청을 검증합니다. 이미 저장된 초대장과 호환되도록 기존 곡 ID는 유지합니다.
+- 공개 템플릿의 표지 사진, 본문 사진, 일러스트와 내장 배경음악은 `teambred.official@gmail.com`의 Cloudflare R2 버킷 `invia-template-media`에 올립니다. 원본과 변환본 모두 Git과 Google Drive에 새로 보관하지 않습니다. 코드와 템플릿 JSON에는 `https://cdn.invia.co.kr`의 미디어 경로만 사용합니다. Base64로 삽입하지 않습니다.
+- [미디어 등록 방법](./docs/showcase-photos.md)에 따라 파일 내용으로 키를 만들고, 브라우저가 CDN에 직접 요청하도록 합니다. 내장곡의 기존 ID는 유지합니다. 고객이 직접 올린 사진·음악은 공개 버킷으로 옮기지 않고 기존 저장 경로와 권한을 유지합니다.
+- 배포 전에 로그인 없이 원본 일치 여부, 표지 렌더링, 본문 표시, 음악 재생과 구간 요청을 확인합니다. 기존 초대장에서 쓰는 경로를 바꿀 때는 호환 경로와 이전 배포의 의존성을 먼저 확인합니다.

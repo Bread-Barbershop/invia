@@ -1,3 +1,5 @@
+import { templateImageUrl } from '../utils/media/templateMedia';
+
 import { SHOWCASE_PHOTOS } from './showcaseImages';
 
 import type { ShowcaseInvitation } from './showcaseInvitations';
@@ -514,9 +516,9 @@ export const bridalShowerCollection: ShowcaseInvitation[] = [
         template: 'galleryType1',
         ratio: '3:4',
         images: [
-          'https://lh3.googleusercontent.com/d/1uSp4716ghS0jvR8ukLYUMmP_rmkCKpgx',
-          'https://lh3.googleusercontent.com/d/1K7fxnrR6jsKCChXhMWu6m3Giz5mpDSWT',
-          'https://lh3.googleusercontent.com/d/1hai-RloYAIAjMcmEnUNFr5bozXsWPt1P',
+          templateImageUrl('73f2327a21b202bdf095552f.jpg'),
+          templateImageUrl('cf3565f8adb601959a1f526a.jpg'),
+          templateImageUrl('31f50b4f9c01efcf8d2d27f7.jpg'),
         ],
       },
       { component: 'divider', height: 50, color: '#FA7564' },

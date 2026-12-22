@@ -65,6 +65,20 @@ const landscapePng = async () => {
 };
 
 describe('resolveGuestShareImageSource', () => {
+  it('본문의 공개 템플릿 사진만 CDN에서 가져온다', () => {
+    const url = 'https://cdn.invia.co.kr/images/66522777f3298964572d8483.webp';
+    const resolve = (image: string) =>
+      resolveGuestShareImageSource(
+        basePayload({ blocks: [{ props: { images: [image] } }] })
+      );
+
+    expect(resolve(url)).toEqual({ kind: 'template', url });
+    expect(guestShareImageUrl(resolve(url)!, 'https://invia.co.kr')).toBe(url);
+    expect(resolve(url + '?v=2')).toBeNull();
+    expect(resolve(url.replace('.kr/', '.kr.example.com/'))).toBeNull();
+    expect(resolve(url.replace('/images/', '/audio/'))).toBeNull();
+  });
+
   it('사용자가 지정한 공유 썸네일을 가장 먼저 쓴다', () => {
     const payload = basePayload({
       shareUrl: { urlImage: [DRIVE_ID], images: ['OTHER-ID-1234567890'] },

@@ -3,6 +3,8 @@ import path from 'node:path';
 
 import type { NextConfig } from 'next';
 
+import legacyImages from './infra/template-media/legacy-images.json';
+import { TEMPLATE_MEDIA_ORIGIN, templateImageUrl } from './shared/utils/media/templateMedia';
 import { getShowcaseFontAssetUrl } from './shared/data/showcaseFontAssets';
 import { SHOWCASE_ORIGINAL_TEMPLATES } from './shared/data/showcaseOriginalTemplates';
 
@@ -27,15 +29,7 @@ const showcaseJsonFiles = new Set(
   Object.values(SHOWCASE_ORIGINAL_TEMPLATES).map(template => `./public${template.jsonUrl}`)
 );
 const unusedFontFiles = listFiles('public/font').filter(file => !showcaseFontFiles.has(file));
-const unusedImageFiles = listFiles('public/images').filter(
-  file => !file.startsWith('./public/images/showcase/')
-);
-const showcasePosterAssets = [
-  ...showcaseJsonFiles,
-  './public/templates/artwork/**',
-  './public/images/showcase/**',
-  ...showcaseFontFiles,
-];
+const showcasePosterAssets = [...showcaseJsonFiles, ...showcaseFontFiles];
 const showcasePosterExcludes = [
   './public/audio/**',
   './public/samples/**',
@@ -43,7 +37,8 @@ const showcasePosterExcludes = [
   './public/templates/thumbnails/**',
   './public/templates/manifest.json',
   ...unusedFontFiles,
-  ...unusedImageFiles,
+  './public/images/**',
+  './public/templates/artwork/**',
 ];
 
 const nextConfig: NextConfig = {
@@ -58,6 +53,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // 기존 초대장에 저장된 로컬 사진 경로를 보존한다.
+      ...Object.entries(legacyImages).map(([source, filename]) => ({
+        source: encodeURI(source),
+        destination: templateImageUrl(filename),
+        permanent: true,
+      })),
       { source: '/privacy', destination: '/policy', permanent: true },
       { source: '/create', destination: '/editor', permanent: true },
       {
@@ -88,6 +89,12 @@ const nextConfig: NextConfig = {
 
   images: {
     remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: new URL(TEMPLATE_MEDIA_ORIGIN).hostname,
+        pathname: '/images/**',
+        search: '',
+      },
       {
         protocol: 'https',
         hostname: 'drive.google.com',

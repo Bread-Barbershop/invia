@@ -5,11 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { BgmPlaybackHint } from '@/components/organisms/bgm/components/BgmPlaybackHint';
 import BgmToggleButton from '@/components/organisms/bgm/components/BgmToggleButton';
-import {
-  BGM_LIST,
-  driveAudioUrl,
-  proxyAudioUrl,
-} from '@/components/organisms/bgm/data/bgmList';
+import { BGM_LIST } from '@/components/organisms/bgm/data/bgmList';
 import { ReadingModeToolbar } from '@/features/invitation/reading/InvitationReadingMode';
 
 import type { GuestBgm as GuestBgmData } from '../types/guestTypes';
@@ -26,6 +22,14 @@ interface GuestBgmProps {
 const USER_BGM_ID = 'user-bgm';
 const PREVIEW_CONTROL_TOP = '!top-[var(--phone-frame-bgm-top,2rem)]';
 const HINT_FALLBACK_DELAY_MS = 1_200;
+
+function driveAudioUrl(fileId: string) {
+  return `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download`;
+}
+
+function proxyAudioUrl(fileId: string) {
+  return `/api/drive/guestBgm?fileId=${encodeURIComponent(fileId)}`;
+}
 
 function previewAudioUrl(fileId: string, folderId?: string) {
   // 미리보기에서는 비공개 사용자 BGM도 재생해야 하므로 초대장 범위가 검증되는 프록시를 사용한다.

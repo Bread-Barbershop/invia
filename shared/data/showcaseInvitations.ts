@@ -1,5 +1,7 @@
 import type { InvitationType } from '@/shared/types/block';
 
+import { templateImageUrl } from '../utils/media/templateMedia';
+
 import { birthdayCollection } from './showcaseBirthdayCollection';
 import { bookLaunchCollection } from './showcaseBookLaunchCollection';
 import { bridalShowerCollection } from './showcaseBridalShowerCollection';
@@ -1614,8 +1616,8 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         component: 'sponsorshipInfomation',
         title: '행사를 함께 준비한 파트너',
         images: [
-          '/samples/seminar_01/images/01_chatgpt_image_2026년_8월_12일_오후_07_36_16_1_1.png',
-          '/samples/seminar_01/images/04_chatgpt_image_2026년_8월_12일_오후_07_36_17_4_1.png',
+          templateImageUrl('07a04e245871bc0ceb2ddaab.png'),
+          templateImageUrl('7c0a2e147feb024e10bf696d.png'),
         ],
       },
       {
@@ -1702,7 +1704,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         organizer: 'NextGrowth',
         message:
           '서로 다른 업계의 실무자가 한 테이블에 앉는 자리를 기획합니다.',
-        image: '/samples/seminar_01/images/09_주최사.png',
+        image: templateImageUrl('aece02dcf22f2385259f6d2d.png'),
       },
     ],
   },
@@ -1877,7 +1879,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         organizer: 'NextGrowth',
         message:
           '객석 마이크와 발언 순서를 맡습니다. 말로 묻기 어려운 분은 입장 때 질문 카드를 받아 주세요.',
-        image: '/samples/seminar_01/images/09_주최사.png',
+        image: templateImageUrl('aece02dcf22f2385259f6d2d.png'),
       },
     ],
   },

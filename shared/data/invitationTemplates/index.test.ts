@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { normalizeGuestBlock } from '@/app/guest/[id]/validation/normalizeGuestBlock';
 import { parseGuestPayload } from '@/app/guest/[id]/validation/parseGuestPayload';
 import { showcaseItems } from '@/app/(home)/components/showcaseItems';
+import { isTemplateImageUrl } from '@/shared/utils/media/templateMedia';
 import { usesDarkInvitationCards } from '@/shared/utils/invitationBackgroundColor';
 import { buildShowcaseInvitation } from '../buildShowcaseInvitation';
 import { buildShowcaseBgmData } from '../showcaseBgm';
@@ -386,16 +387,11 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     const objects = posterJson.objects as Record<string, unknown>[];
     const slotImage = objects.find(object => object.type === 'Image');
     expect(slotImage).toMatchObject({
-      src: '/templates/artwork/wedding_10-photo.webp',
+      src: 'https://cdn.invia.co.kr/images/27b5e460198c5fc2a5e2bd2c.webp',
       slot: { replaceable: true, filled: true },
       slotFrameWidth: 334.8242,
       slotFrameHeight: 562.4384,
     });
-    expect(
-      existsSync(
-        join(process.cwd(), 'public/templates/artwork/wedding_10-photo.webp')
-      )
-    ).toBe(true);
   });
 
   it('원본 JSON 로드에 실패하면 문서 적용에 쓸 데이터를 만들지 않는다', async () => {
@@ -438,6 +434,10 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
       const eventDate = '2031-09-23';
       const original = SHOWCASE_ORIGINAL_TEMPLATES[design.id];
       const sourcePoster = readOriginal(original.jsonUrl);
+      JSON.stringify(sourcePoster, (key, value) => {
+        if (key === 'src') expect(isTemplateImageUrl(value)).toBe(true);
+        return value;
+      });
       const preview = buildShowcaseInvitation(design, eventDate);
       const editor = await createInvitationTemplate(design.id, eventDate);
       const template = INVITATION_TEMPLATES.find(

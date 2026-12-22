@@ -1,3 +1,6 @@
+import legacyTemplatePhotos from './legacyTemplatePhotos.json';
+import { templateImageUrl } from './templateMedia';
+
 const DRIVE_FILE_ID_REGEX = /^[A-Za-z0-9_-]{10,}$/;
 
 export type DriveImageResolveMode = 'public' | 'dashboard-preview';
@@ -65,6 +68,16 @@ export function resolveDriveImageSource(
   optionsOrVersion?: ResolveDriveImageSourceOptions | string
 ) {
   if (!source) return source;
+  // 이전 버전에서 저장한 공개 템플릿 사진만 새 주소로 해석한다.
+  const legacyId =
+    /^https:\/\/lh3\.googleusercontent\.com\/d\/([\w-]+)(?:=s0)?$/.exec(
+      source
+    )?.[1];
+  if (legacyId && Object.hasOwn(legacyTemplatePhotos, legacyId)) {
+    return templateImageUrl(
+      legacyTemplatePhotos[legacyId as keyof typeof legacyTemplatePhotos]
+    );
+  }
   if (isHttpUrl(source)) return source;
 
   const options =

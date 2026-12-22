@@ -17,6 +17,7 @@ import { getShowcaseInvitation } from '@/shared/data/showcaseInvitations';
 import { getShowcaseOriginalTemplate } from '@/shared/data/showcaseOriginalTemplates';
 import { showcaseEventDate } from '@/shared/data/showcaseSchedule';
 import { DAY_MS, startOfSeoulDay } from '@/shared/utils/dateValidation';
+import { isTemplateImageUrl } from '@/shared/utils/media/templateMedia';
 
 const IMAGE_TIMEOUT_MS = 5_000;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
@@ -142,35 +143,6 @@ function publicAssetPath(assetUrl: string, allowedPrefixes: string[]) {
   return filePath;
 }
 
-function mimeType(filePath: string) {
-  return ({
-    '.jpg': 'image/jpeg',
-    '.jpeg': 'image/jpeg',
-    '.png': 'image/png',
-    '.webp': 'image/webp',
-    '.gif': 'image/gif',
-    '.svg': 'image/svg+xml',
-  } as Record<string, string>)[path.extname(filePath).toLowerCase()];
-}
-
-function isAllowedGoogleImage(source: string) {
-  try {
-    const url = new URL(source);
-    return (
-      url.protocol === 'https:' &&
-      url.hostname === 'lh3.googleusercontent.com' &&
-      !url.port &&
-      !url.username &&
-      !url.password &&
-      !url.search &&
-      !url.hash &&
-      /^\/d\/[\w-]+(?:=s0)?$/.test(url.pathname)
-    );
-  } catch {
-    return false;
-  }
-}
-
 function asDataUri(bytes: Buffer, type: string) {
   return `data:${type};base64,${bytes.toString('base64')}`;
 }
@@ -181,8 +153,8 @@ const placeholder = (): ImageAsset => ({
   degraded: true,
 });
 
-async function readGoogleImage(source: string): Promise<ImageAsset> {
-  if (!isAllowedGoogleImage(source)) return placeholder();
+async function readImage(source: string): Promise<ImageAsset> {
+  if (!isTemplateImageUrl(source)) return placeholder();
   try {
     const response = await fetch(source, {
       redirect: 'error',
@@ -193,7 +165,7 @@ async function readGoogleImage(source: string): Promise<ImageAsset> {
       !response.ok ||
       !response.body ||
       !type ||
-      !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(type) ||
+      !['image/jpeg', 'image/png', 'image/webp'].includes(type) ||
       Number(response.headers.get('content-length') ?? 0) > MAX_IMAGE_BYTES
     ) {
       await response.body?.cancel();
@@ -222,35 +194,6 @@ async function readGoogleImage(source: string): Promise<ImageAsset> {
   } catch {
     return placeholder();
   }
-}
-
-async function readImage(source: string): Promise<ImageAsset> {
-  if (source.startsWith('data:')) {
-    if (
-      !/^data:image\/(?:png|jpeg|webp|gif|svg\+xml);[^,]*,/i.test(source) ||
-      Buffer.byteLength(source) > MAX_IMAGE_BYTES
-    ) return placeholder();
-    return { src: source, byteLength: Math.floor(source.length * 0.75), degraded: false };
-  }
-
-  if (source.startsWith('/')) {
-    try {
-      const filePath = publicAssetPath(source, [
-        '/templates/artwork/',
-        '/images/showcase/',
-      ]);
-      const type = mimeType(filePath);
-      if (!type) return placeholder();
-      const bytes = await readFile(filePath);
-      return bytes.length <= MAX_IMAGE_BYTES
-        ? { src: asDataUri(bytes, type), byteLength: bytes.length, degraded: false }
-        : placeholder();
-    } catch {
-      return placeholder();
-    }
-  }
-
-  return readGoogleImage(source);
 }
 
 async function preparePosterImages(poster: PosterJson, sources: Set<string>) {

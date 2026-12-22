@@ -61,11 +61,11 @@ describe('쇼케이스 템플릿 기본 배경음악', () => {
     }
   });
 
-  it('내장곡마다 고유한 Drive 재생 주소가 있고 길이 표기가 맞다', () => {
+  it('내장곡마다 고유한 R2 재생 주소가 있고 길이 표기가 맞다', () => {
     expect(new Set(BGM_LIST.map(item => item.src)).size).toBe(BGM_LIST.length);
     for (const bgm of BGM_LIST) {
       expect(bgm.src).toMatch(
-        /^\/api\/drive\/guestBgm\?fileId=[\w-]{10,}$/
+        /^https:\/\/cdn\.invia\.co\.kr\/audio\/[0-9a-f]{24}\.mp3$/
       );
       expect(bgm.duration).toMatch(/^\d{2}:[0-5]\d$/);
     }
