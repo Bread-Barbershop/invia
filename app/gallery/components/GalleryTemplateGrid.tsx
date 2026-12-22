@@ -14,12 +14,23 @@ import type { InvitationTemplate } from '@/shared/data/invitationTemplates/types
 import { trackTemplatePreviewOpen } from '@/shared/utils/analytics';
 import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
 
+import { MyPicksLink, PickButton, PicksHeading } from './GalleryPicks';
+import styles from './GalleryPicks.module.css';
 import {
   galleryNoSearchResultMessage,
   galleryResultCountLabel,
   type GalleryFilterSummary,
 } from './galleryResultLabel';
-import { GALLERY_QUERY_PARAM, readGalleryFilters } from './gallerySearchParams';
+import {
+  GALLERY_QUERY_PARAM,
+  PICKS_PARAM,
+  readGalleryFilters,
+} from './gallerySearchParams';
+import {
+  pickedTemplates,
+  useGalleryPicks,
+  type GalleryPicks,
+} from './useGalleryPicks';
 
 const ACTION_CLASS =
   'flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-center text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 xl:grid xl:grid-cols-[28px_1fr_28px] xl:gap-0';
@@ -46,24 +57,67 @@ export default function GalleryTemplateGrid() {
   const filters = { category, query };
   const countLabel = galleryResultCountLabel(filters, templates.length);
 
+  const picks = useGalleryPicks();
+  const collection = searchParams.get(PICKS_PARAM);
+  const mine = collection === 'mine';
+  const visible =
+    collection === null
+      ? templates
+      : mine
+        ? picks.saved
+        : pickedTemplates(collection);
+  const browse = new URLSearchParams(searchParams);
+  browse.delete(PICKS_PARAM);
+  const back = browse.size ? `${pathname}?${browse}` : pathname;
+  browse.set(PICKS_PARAM, 'mine');
+
   return (
-    <div className="mt-2 flex flex-col gap-3 xl:mt-10 xl:gap-5">
-      <p
-        role="status"
-        aria-live="polite"
-        className="text-sm font-[550] tabular-nums text-[#494949] xl:text-lg"
-      >
-        {countLabel}
-      </p>
-      <ShowcasePreviewProvider
-        key={`${category}|${query}`}
-        invitationIds={templates.map(({ id }) => id)}
-      >
-        <GalleryTemplateCards
-          templates={templates}
-          filters={filters}
-          resetHref={resetHref}
+    <div
+      className={`mt-2 flex flex-col gap-3 xl:gap-5 ${collection !== null ? styles.collection : 'xl:mt-10'}`}
+    >
+      {collection !== null ? (
+        <PicksHeading
+          mine={mine}
+          ids={visible.map(item => item.id)}
+          back={back}
+          ready={!mine || picks.ready}
         />
+      ) : (
+        <div className="flex items-center justify-between gap-2">
+          <p
+            role="status"
+            aria-live="polite"
+            className="min-w-0 break-words text-sm font-[550] tabular-nums text-[#494949] xl:text-lg"
+          >
+            {countLabel}
+          </p>
+          <MyPicksLink
+            count={picks.saved.length}
+            href={`${pathname}?${browse}`}
+          />
+        </div>
+      )}
+      {picks.temporary && (
+        <p className="text-sm text-[#854751]">
+          기기 저장이 꺼져 있어 이 탭을 닫거나 새로고침하면 모음이 사라져요.
+        </p>
+      )}
+      <ShowcasePreviewProvider
+        key={JSON.stringify([category, query, collection])}
+        invitationIds={visible.map(({ id }) => id)}
+        renderPreviewAction={design => (
+          <PickButton design={design} picks={picks} />
+        )}
+      >
+        {(visible.length > 0 || collection === null) && (
+          <GalleryTemplateCards
+            templates={visible}
+            collection={collection !== null}
+            picks={picks}
+            filters={filters}
+            resetHref={resetHref}
+          />
+        )}
       </ShowcasePreviewProvider>
     </div>
   );
@@ -90,10 +144,14 @@ function GalleryPoster({ template }: { template: InvitationTemplate }) {
 
 function GalleryTemplateCards({
   templates,
+  collection,
+  picks,
   filters,
   resetHref,
 }: {
   templates: InvitationTemplate[];
+  collection: boolean;
+  picks: GalleryPicks;
   filters: GalleryFilterSummary;
   resetHref: string;
 }) {
@@ -145,6 +203,9 @@ function GalleryTemplateCards({
               }}
             >
               <GalleryPoster template={template} />
+              {collection && (
+                <span className={styles.name}>{template.name}</span>
+              )}
             </button>
 
             {isSelected ? (
@@ -180,6 +241,9 @@ function GalleryTemplateCards({
               </div>
             ) : (
               <div className="pointer-events-none absolute inset-0 transition-colors duration-200 xl:group-hover:bg-black/6" />
+            )}
+            {(isSelected || picks.ids.has(template.id)) && (
+              <PickButton design={template} picks={picks} onPoster />
             )}
           </article>
         );

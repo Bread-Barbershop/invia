@@ -37,15 +37,19 @@ export function useShowcasePreview() {
 export default function ShowcasePreviewProvider({
   children,
   invitationIds,
+  renderPreviewAction,
 }: {
   children: ReactNode;
   invitationIds?: readonly string[];
+  renderPreviewAction?: (design: ShowcaseInvitation) => ReactNode;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const close = useCallback(() => setSelectedId(null), []);
   const invitations = invitationIds
-    ? SHOWCASE_INVITATIONS.filter(invitation =>
-        invitationIds.includes(invitation.id)
+    ? SHOWCASE_INVITATIONS.filter(
+        invitation =>
+          // 찜 목록에서 현재 디자인을 빼도 사용자가 보고 있는 초대장은 유지한다.
+          invitation.id === selectedId || invitationIds.includes(invitation.id)
       )
     : SHOWCASE_INVITATIONS;
   const index = invitations.findIndex(
@@ -60,6 +64,7 @@ export default function ShowcasePreviewProvider({
       {index >= 0 && (
         <ShowcasePreviewModal
           invitations={invitations}
+          previewAction={renderPreviewAction?.(invitations[index])}
           index={index}
           onSelect={setSelectedId}
           onClose={close}
@@ -71,11 +76,13 @@ export default function ShowcasePreviewProvider({
 
 function ShowcasePreviewModal({
   invitations,
+  previewAction,
   index,
   onSelect,
   onClose,
 }: {
   invitations: readonly ShowcaseInvitation[];
+  previewAction?: ReactNode;
   index: number;
   onSelect: (id: string) => void;
   onClose: () => void;
@@ -174,6 +181,7 @@ function ShowcasePreviewModal({
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-1">
+            {previewAction}
             <ShowcaseShareButton
               key={design.id}
               id={design.id}

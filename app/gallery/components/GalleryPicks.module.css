@@ -1,0 +1,214 @@
+.heart,
+.link,
+.heading a,
+.copy button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.heart {
+  width: 44px;
+  color: #352f2b;
+}
+.heart[data-poster] {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+}
+.heart span {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  place-items: center;
+}
+.heart[data-poster] span {
+  background: rgb(255 253 251 / 95%);
+  box-shadow: 0 2px 9px #27101124;
+}
+.heart[aria-pressed='true'],
+.link strong,
+.heading h1 span {
+  color: #b03a52;
+}
+.heart[aria-pressed='true'] span {
+  background: #ffeff1;
+}
+.link {
+  flex-shrink: 0;
+  padding-inline: 10px;
+  background: #fff9f8;
+  color: #854751;
+  border: 1px solid #f0dbdc;
+  font-size: 12px;
+}
+.link strong {
+  font-variant-numeric: tabular-nums;
+}
+.heading {
+  padding-block: 10px 16px;
+  max-width: 960px;
+}
+.heading a {
+  color: #534f50;
+}
+.heading h1 {
+  margin: 14px 0 8px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  font-size: clamp(24px, 5vw, 40px);
+}
+.heading h1 span {
+  font-size: 0.7em;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+.heading p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: #665f5f;
+  word-break: keep-all;
+}
+.copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 16px;
+}
+.copy button {
+  color: white;
+  background: #262322;
+  padding: 0 18px;
+}
+.copy input {
+  padding: 10px;
+  width: 100%;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .heart span,
+  .link {
+    transition:
+      background-color var(--duration-default),
+      color var(--duration-default);
+  }
+  .heart svg {
+    transition: fill var(--duration-default);
+  }
+  .heart:active span {
+    transform: scale(0.9);
+  }
+  .heart[aria-pressed='true'] svg,
+  .link strong {
+    animation: bloom var(--duration-fade) cubic-bezier(0.21, 0.78, 0.35, 1) both;
+  }
+  .heading {
+    animation: arrive var(--duration-fade) ease-out both;
+  }
+}
+@keyframes bloom {
+  0% {
+    transform: scale(0.72);
+  }
+  42% {
+    transform: scale(1.18) rotate(-6deg);
+  }
+  72% {
+    transform: scale(0.97) rotate(2deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.collection {
+  width: min(100%, 1180px);
+  margin-inline: auto;
+}
+.collection section[aria-label] {
+  justify-content: center;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(0, min(240px, (100% - 12px) / 2))
+  );
+}
+.collection section[aria-label] > article:only-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(240px, 100%);
+}
+.name {
+  display: block;
+  padding: 12px 8px;
+  background: white;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  word-break: keep-all;
+}
+@media (min-width: 560px) {
+  .heading {
+    width: 100%;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .copy {
+    justify-content: center;
+  }
+  .collection {
+    margin-top: 20px;
+  }
+  .collection section[aria-label] {
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(0, min(240px, (100% - 24px) / 3))
+    );
+  }
+  .name {
+    padding-block: 15px;
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .collection article {
+    animation: settle var(--duration-fade) cubic-bezier(0.2, 0.8, 0.35, 1)
+      backwards;
+  }
+  .collection article:nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .collection article:nth-child(3) {
+    animation-delay: 120ms;
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
