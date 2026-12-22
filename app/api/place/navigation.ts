@@ -75,3 +75,20 @@ export function openTMap(lat: number, lng: number, name: string) {
 
   openApp(type, url, webUrl);
 }
+
+/** 좌표 기반 구글맵 길찾기 링크. 모바일에서는 universal link로 Google Maps 앱이 열린다. */
+export function buildGoogleMapRouteUrl(lat: number, lng: number) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+    `${lat},${lng}`
+  )}`;
+}
+
+export function openGoogleMap(lat: number, lng: number) {
+  const url = buildGoogleMapRouteUrl(lat, lng);
+  if (!isValidProtocol(url)) {
+    console.error('Invalid URL protocol detected');
+    return;
+  }
+
+  window.location.href = url;
+}
