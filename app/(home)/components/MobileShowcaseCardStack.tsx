@@ -3,539 +3,210 @@
 import {
   animate,
   motion,
-  type MotionValue,
-  type Transition,
   useMotionValue,
+  useReducedMotion,
+  useTransform,
+  type MotionValue,
 } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import Image from 'next/image';
-import {
-  type CSSProperties,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog';
+import { getShowcaseCardLabel } from '@/shared/data/showcaseCardLabel';
 import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
 
-type CardData = {
-  id: string;
-  image: string;
-  alt: string;
-};
+import styles from './MobileHome.module.css';
 
-type StackOffset = {
-  x: number;
-  y: number;
-  rotate: number;
-};
+const slots = [-2, -1, 0, 1, 2];
+const positions = [-2, -1, -0.5, 0, 0.5, 1, 2];
+const length = INVITATION_TEMPLATES.length;
 
-type CardMotionTarget = {
-  x: number;
-  y: number;
-  rotate: number;
-  scale: number;
-  opacity: number;
-};
-
-type DeckEntry = {
-  cardIndex: number;
-  instanceId: number;
-};
-
-type OutgoingEntry = DeckEntry;
-
-type DeckState = {
-  activeOrder: DeckEntry[];
-  outgoing: OutgoingEntry[];
-  swipeCycle: number;
-};
-
-type StackCardProps = {
-  card: CardData;
-  instanceId: number;
-  stackPosition: number;
-  zIndex: number;
-  swipeCycle: number;
-  isTop: boolean;
-  isOutgoing: boolean;
-  offset: StackOffset;
-  nextOffset: StackOffset | null;
-  topDragX: MotionValue<number>;
-  onSwipeStart: (instanceId: number) => void;
-  onSwipeComplete: (instanceId: number) => void;
-  onPreview: (id: string) => void;
-};
-
-const STACK_OFFSETS: StackOffset[] = [
-  { x: 0, y: 0, rotate: 0 },
-  { x: 0, y: 0, rotate: 2.5 },
-  { x: 0, y: 0, rotate: -2.5 },
-];
-
-const SWIPE_THRESHOLD = 90;
-const MIN_FLY_OUT_X = 520;
-const DRAG_ROTATION_FACTOR = 0.06;
-const FLY_OUT_MS = 320;
-const FLY_OUT_TRANSITION: Transition = {
-  duration: FLY_OUT_MS / 1000,
-  ease: [0.22, 1, 0.36, 1],
-};
-const CARD_STACK_STYLE = {
-  // 히어로 카드·CTA 아래 둘러보기 링크(60px)만큼 카드 높이를 덜어, 짧은 화면에서도 잘리지 않게 한다.
-  '--mobile-card-height':
-    'clamp(220px, calc(var(--mobile-home-viewport-height, 100vh) - 353px), 397px)',
-} as CSSProperties;
-const CARD_IMAGE_SIZES = '196px';
-const SPRING_BACK_TRANSITION: Transition = {
-  type: 'spring',
-  stiffness: 360,
-  damping: 30,
-};
-
-function getFlyOutX() {
-  const viewportWidth = window.visualViewport?.width ?? window.innerWidth;
-
-  return Math.max(MIN_FLY_OUT_X, viewportWidth / 2 + 260);
-}
-
-function StackCard({
-  card,
-  instanceId,
-  stackPosition,
-  zIndex,
-  swipeCycle,
-  isTop,
-  isOutgoing,
-  offset,
-  nextOffset,
-  topDragX,
-  onSwipeStart,
-  onSwipeComplete,
-  onPreview,
-}: StackCardProps) {
-  const collectionTemplate = INVITATION_TEMPLATES.find(
-    template => template.id === card.id
-  );
-  const x = useMotionValue(offset.x);
-  const y = useMotionValue(offset.y);
-  const baseRotate = useMotionValue(offset.rotate);
-  const preparedRotate = useMotionValue(offset.rotate);
-  const scale = useMotionValue(1);
-  const opacity = useMotionValue(1);
-  const activeAnimationsRef = useRef<Array<{ stop: () => void }>>([]);
-  const flyOutTimeoutRef = useRef<number | null>(null);
-  const isFlyingOutRef = useRef(false);
-  const hasCompletedFlyOut = useRef(false);
-  const previousStackPositionRef = useRef(stackPosition);
-  const previousSwipeCycleRef = useRef(swipeCycle);
-  const previousIsOutgoingRef = useRef(isOutgoing);
-  const hasDraggedRef = useRef(false);
-
-  const rotate = isTop || isOutgoing ? baseRotate : preparedRotate;
-
-  const updatePreparedRotate = useCallback(
-    (dragX: number) => {
-      if (isTop || isOutgoing || !nextOffset) return;
-
-      const progress = Math.min(Math.abs(dragX) / SWIPE_THRESHOLD, 1);
-      const current = baseRotate.get();
-
-      preparedRotate.set(current + (nextOffset.rotate - current) * progress);
-    },
-    [baseRotate, isOutgoing, isTop, nextOffset, preparedRotate]
-  );
-
-  useEffect(() => {
-    return topDragX.on('change', updatePreparedRotate);
-  }, [topDragX, updatePreparedRotate]);
-
-  const stopActiveAnimations = useCallback(() => {
-    activeAnimationsRef.current.forEach(animation => animation.stop());
-    activeAnimationsRef.current = [];
-  }, []);
-
-  const animateTo = useCallback(
-    (target: CardMotionTarget, transition: Transition) => {
-      stopActiveAnimations();
-      activeAnimationsRef.current = [
-        animate(x, target.x, transition),
-        animate(y, target.y, transition),
-        animate(baseRotate, target.rotate, transition),
-        animate(scale, target.scale, transition),
-        animate(opacity, target.opacity, transition),
-      ];
-    },
-    [opacity, baseRotate, scale, stopActiveAnimations, x, y]
-  );
-
-  useLayoutEffect(() => {
-    const positionChanged = previousStackPositionRef.current !== stackPosition;
-    const cycleChanged = previousSwipeCycleRef.current !== swipeCycle;
-    const wasOutgoing = previousIsOutgoingRef.current;
-
-    previousStackPositionRef.current = stackPosition;
-    previousSwipeCycleRef.current = swipeCycle;
-    previousIsOutgoingRef.current = isOutgoing;
-
-    if (isOutgoing) return;
-    if (!wasOutgoing && !positionChanged && !cycleChanged) return;
-
-    stopActiveAnimations();
-
-    if (flyOutTimeoutRef.current !== null) {
-      window.clearTimeout(flyOutTimeoutRef.current);
-      flyOutTimeoutRef.current = null;
-    }
-
-    isFlyingOutRef.current = false;
-    hasCompletedFlyOut.current = false;
-    x.set(offset.x);
-    y.set(offset.y);
-    baseRotate.set(offset.rotate);
-    preparedRotate.set(offset.rotate);
-    scale.set(1);
-    opacity.set(1);
-  }, [
-    baseRotate,
-    offset.rotate,
-    offset.x,
-    offset.y,
-    opacity,
-    preparedRotate,
-    scale,
-    stackPosition,
-    stopActiveAnimations,
-    swipeCycle,
-    isOutgoing,
-    x,
-    y,
+function Cover({
+  index,
+  slot,
+  progress,
+  onOpen,
+}: {
+  index: number;
+  slot: number;
+  progress: MotionValue<number>;
+  onOpen: (keyboard: boolean) => void;
+}) {
+  const template = INVITATION_TEMPLATES[index];
+  const position = useTransform(progress, value => slot - value);
+  // 두 장이 나란히 벌어진 순간 앞뒤 순서를 바꿔 겹치는 모서리가 튀지 않게 한다.
+  const x = useTransform(position, positions, [
+    '-12%',
+    '-27%',
+    '-52%',
+    '0%',
+    '52%',
+    '27%',
+    '12%',
   ]);
-
-  useEffect(() => {
-    return () => {
-      stopActiveAnimations();
-
-      if (flyOutTimeoutRef.current !== null) {
-        window.clearTimeout(flyOutTimeoutRef.current);
-        flyOutTimeoutRef.current = null;
-      }
-    };
-  }, [stopActiveAnimations]);
-
-  const triggerFlyOut = (direction: 1 | -1) => {
-    if (!isTop || isOutgoing || isFlyingOutRef.current) {
-      return;
-    }
-
-    isFlyingOutRef.current = true;
-    hasCompletedFlyOut.current = false;
-
-    // Push topDragX to threshold so back cards fully transition to their next pose
-    topDragX.set(direction * SWIPE_THRESHOLD);
-
-    animateTo(
-      {
-        x: direction * getFlyOutX(),
-        y: offset.y,
-        rotate: direction * 35,
-        scale: 0.92,
-        opacity: 0,
-      },
-      FLY_OUT_TRANSITION
-    );
-
-    onSwipeStart(instanceId);
-
-    flyOutTimeoutRef.current = window.setTimeout(() => {
-      flyOutTimeoutRef.current = null;
-      if (hasCompletedFlyOut.current) return;
-
-      hasCompletedFlyOut.current = true;
-      onSwipeComplete(instanceId);
-    }, FLY_OUT_MS);
-  };
-
-  const handleDragStart = () => {
-    if (!isTop || isOutgoing || isFlyingOutRef.current) return;
-
-    hasDraggedRef.current = true;
-    stopActiveAnimations();
-    topDragX.set(0);
-  };
-
-  const handleDrag = (
-    _: MouseEvent | TouchEvent | PointerEvent,
-    info: { offset: { x: number } }
-  ) => {
-    if (!isTop || isOutgoing || isFlyingOutRef.current) return;
-
-    baseRotate.set(offset.rotate + info.offset.x * DRAG_ROTATION_FACTOR);
-    topDragX.set(info.offset.x);
-  };
-
-  const handleDragEnd = (
-    _: MouseEvent | TouchEvent | PointerEvent,
-    info: { offset: { x: number } }
-  ) => {
-    if (!isTop || isOutgoing || isFlyingOutRef.current) return;
-
-    if (Math.abs(info.offset.x) >= SWIPE_THRESHOLD) {
-      triggerFlyOut(info.offset.x > 0 ? 1 : -1);
-      return;
-    }
-
-    // Spring back: reset drag tracking so back cards revert smoothly
-    animateTo(
-      {
-        x: offset.x,
-        y: offset.y,
-        rotate: offset.rotate,
-        scale: 1,
-        opacity: 1,
-      },
-      SPRING_BACK_TRANSITION
-    );
-    activeAnimationsRef.current.push(
-      animate(topDragX, 0, SPRING_BACK_TRANSITION)
-    );
-  };
+  const rotate = useTransform(position, positions, [-4, -8, -4, 0, 4, 8, 4]);
+  const scale = useTransform(
+    position,
+    positions,
+    [0.8, 0.88, 0.93, 1, 0.93, 0.88, 0.8]
+  );
+  const opacity = useTransform(position, [-2, -1, 0, 1, 2], [0, 1, 1, 1, 0]);
+  const zIndex = useTransform(position, value =>
+    Math.round(100 - Math.abs(value) * 40)
+  );
+  const active = slot === 0;
 
   return (
-    <motion.div
-      role="button"
-      tabIndex={isTop && !isOutgoing ? 0 : -1}
-      aria-label={`${card.alt} 미리보기`}
+    <motion.button
+      type="button"
+      className={styles.cover}
+      data-card-id={template.id}
+      data-stack-position={slot}
+      aria-label={`${getShowcaseCardLabel(template.id)} 미리보기`}
       aria-haspopup="dialog"
-      onPointerDownCapture={() => {
-        hasDraggedRef.current = false;
-      }}
-      onClick={() => {
-        if (isTop && !isOutgoing && !hasDraggedRef.current) onPreview(card.id);
-      }}
-      onKeyDown={event => {
-        if (
-          isTop &&
-          !isOutgoing &&
-          (event.key === 'Enter' || event.key === ' ')
-        ) {
-          event.preventDefault();
-          onPreview(card.id);
-        }
-      }}
-      data-card-id={card.id}
-      data-card-instance-id={instanceId}
-      data-stack-position={isOutgoing ? undefined : stackPosition}
-      data-card-state={isOutgoing ? 'outgoing' : 'active'}
-      className={`absolute left-0 top-0 h-full w-full select-none overflow-hidden rounded-[16px] bg-white shadow-[inset_0_1px_2px_0_rgb(0_0_0_/_4%),0_1px_4px_0_rgb(0_0_0_/_8%),0_8px_24px_0_rgb(0_0_0_/_10%)] ${
-        isTop && !isOutgoing ? 'cursor-grab active:cursor-grabbing' : ''
-      }`}
+      aria-hidden={!active}
+      tabIndex={active ? 0 : -1}
+      onClick={event => onOpen(event.detail === 0)}
       style={{
         x,
-        y,
         rotate,
         scale,
         opacity,
         zIndex,
-        pointerEvents: isOutgoing || !isTop ? 'none' : 'auto',
-        touchAction: isTop ? 'none' : 'auto',
-        willChange: 'transform, opacity',
+        pointerEvents: Math.abs(slot) <= 1 ? 'auto' : 'none',
       }}
-      drag={isTop && !isOutgoing ? 'x' : false}
-      dragMomentum={false}
-      onDragStart={handleDragStart}
-      onDrag={handleDrag}
-      onDragEnd={handleDragEnd}
-      aria-hidden={!isTop}
     >
-      {collectionTemplate ? (
-        <InvitationTemplatePoster template={collectionTemplate} />
-      ) : (
-        <Image
-          src={card.image}
-          alt={card.alt}
-          fill
-          sizes={CARD_IMAGE_SIZES}
-          className="pointer-events-none object-cover"
-          draggable={false}
-          priority={stackPosition === 0}
-        />
-      )}
-      {isTop && !isOutgoing && (
-        <span className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-          <span className="rounded-full border border-black/5 bg-white/95 px-4 py-2 text-[11px] font-semibold text-[#252522] shadow-lg backdrop-blur-sm">
-            미리보기 <span aria-hidden="true">↗</span>
-          </span>
-        </span>
-      )}
-    </motion.div>
+      <InvitationTemplatePoster
+        template={template}
+        sizes="(max-width: 560px) 55vw, 300px"
+      />
+    </motion.button>
   );
-}
-
-function createInitialDeck(length: number): DeckEntry[] {
-  return Array.from({ length }, (_, index) => ({
-    cardIndex: index,
-    instanceId: index,
-  }));
 }
 
 export function MobileShowcaseCardStack({
-  cards,
+  onChange,
   onPreview,
 }: {
-  cards: CardData[];
+  onChange: (index: number) => void;
   onPreview: (id: string) => void;
 }) {
-  const [deckState, setDeckState] = useState<DeckState>(() => ({
-    activeOrder: createInitialDeck(cards.length),
-    outgoing: [],
-    swipeCycle: 0,
-  }));
-  const nextInstanceIdRef = useRef(cards.length);
-  const topDragX = useMotionValue(0);
-
-  const visibleOrder = useMemo(
-    () =>
-      deckState.activeOrder.slice(
-        0,
-        Math.min(deckState.activeOrder.length, STACK_OFFSETS.length)
-      ),
-    [deckState.activeOrder]
-  );
-  const renderEntries = useMemo(
-    () => [
-      ...deckState.outgoing.map((entry, outgoingIndex) => ({
-        entry,
-        isOutgoing: true,
-        stackPosition: -1,
-        zIndex: visibleOrder.length + outgoingIndex + 1,
-      })),
-      ...visibleOrder.map((entry, stackPosition) => ({
-        entry,
-        isOutgoing: false,
-        stackPosition,
-        zIndex: visibleOrder.length - stackPosition,
-      })),
-    ],
-    [deckState.outgoing, visibleOrder]
-  );
+  const [index, setIndex] = useState(0);
+  const progress = useMotionValue(0);
+  const reduce = useReducedMotion();
+  const track = useRef<HTMLDivElement>(null);
+  const dragged = useRef(false);
+  const moving = useRef(false);
+  const width = useRef(1);
+  const followFocus = useRef(false);
 
   useLayoutEffect(() => {
-    topDragX.set(0);
-  }, [deckState.swipeCycle, topDragX]);
+    progress.set(0);
+    moving.current = false;
+    if (followFocus.current) {
+      track.current
+        ?.querySelector<HTMLButtonElement>('[data-stack-position="0"]')
+        ?.focus({ preventScroll: true });
+      followFocus.current = false;
+    }
+  }, [index, progress]);
 
-  if (cards.length === 0) return null;
+  useEffect(() => () => progress.stop(), [progress]);
 
-  const handleSwipeStart = (instanceId: number) => {
-    const recycledInstanceId = nextInstanceIdRef.current++;
-
-    setDeckState(current => {
-      const [topEntry, ...remainingEntries] = current.activeOrder;
-      if (!topEntry || topEntry.instanceId !== instanceId) return current;
-
-      const recycledEntry: DeckEntry = {
-        cardIndex: topEntry.cardIndex,
-        instanceId: recycledInstanceId,
-      };
-
-      return {
-        activeOrder: [...remainingEntries, recycledEntry],
-        outgoing: [...current.outgoing, { ...topEntry }],
-        swipeCycle: current.swipeCycle + 1,
-      };
+  function settle(step: -1 | 0 | 1) {
+    if (moving.current) return;
+    moving.current = true;
+    // 손을 뗀 순간부터 제작 링크는 다음 표지를 가리키고, 애니메이션이 끝나면 카드 순서를 맞춘다.
+    const target = (index + step + length) % length;
+    if (step) onChange(target);
+    const finish = () => {
+      if (step) {
+        followFocus.current = Boolean(
+          track.current?.contains(document.activeElement)
+        );
+        setIndex(target);
+      } else moving.current = false;
+    };
+    if (reduce) {
+      progress.set(0);
+      finish();
+      return;
+    }
+    animate(progress, step, {
+      duration: step ? 0.5 : 0.3,
+      ease: [0.22, 0.72, 0.25, 1],
+      onComplete: finish,
     });
-  };
-
-  const handleSwipeComplete = (instanceId: number) => {
-    setDeckState(current => {
-      const outgoing = current.outgoing.filter(
-        entry => entry.instanceId !== instanceId
-      );
-
-      return outgoing.length === current.outgoing.length
-        ? current
-        : { ...current, outgoing };
-    });
-  };
-
-  const moveCard = (direction: -1 | 1) => {
-    setDeckState(current => {
-      if (current.outgoing.length || current.activeOrder.length < 2)
-        return current;
-      const order = [...current.activeOrder];
-      if (direction === 1) order.push(order.shift()!);
-      else order.unshift(order.pop()!);
-      return {
-        ...current,
-        activeOrder: order,
-        swipeCycle: current.swipeCycle + 1,
-      };
-    });
-  };
+  }
 
   return (
     <div
-      className="relative mt-[23px] h-[var(--mobile-card-height)] min-h-44 w-screen touch-none overflow-visible [@media(max-height:740px)]:mt-3"
-      style={CARD_STACK_STYLE}
+      className={styles.stage}
       role="group"
       aria-label="대표 초대장 디자인"
+      onKeyDown={event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        settle(event.key === 'ArrowLeft' ? -1 : 1);
+      }}
     >
-      <div className="absolute left-1/2 top-0 h-full max-w-[196px] -translate-x-1/2 aspect-[196/397]">
-        {renderEntries.map(({ entry, isOutgoing, stackPosition, zIndex }) => {
-          const card = cards[entry.cardIndex];
-          if (!card) return null;
-
-          const isTop = !isOutgoing && stackPosition === 0;
-
-          // The offset this card will move to when the top card is swiped away
-          const nextOffset =
-            !isOutgoing && stackPosition > 0
-              ? (STACK_OFFSETS[stackPosition - 1] ?? null)
-              : null;
-
+      <motion.div
+        ref={track}
+        className={styles.stack}
+        onPointerDownCapture={() => {
+          dragged.current = false;
+          width.current = track.current?.clientWidth || 1;
+        }}
+        onPanStart={() => {
+          dragged.current = true;
+        }}
+        onPan={(_, info) => {
+          if (!moving.current && !reduce)
+            progress.set(
+              Math.max(-1, Math.min(1, -info.offset.x / width.current))
+            );
+        }}
+        onPanEnd={(event, info) => {
+          if (event.type === 'pointercancel') return settle(0);
+          const { x, y } = info.offset;
+          const farEnough =
+            Math.abs(x) >= width.current * 0.28 ||
+            (Math.abs(x) > 14 && Math.abs(info.velocity.x) > 420);
+          settle(farEnough && Math.abs(x) > Math.abs(y) ? (x < 0 ? 1 : -1) : 0);
+        }}
+      >
+        {slots.map(slot => {
+          const id = (index + slot + length) % length;
           return (
-            <StackCard
-              key={entry.instanceId}
-              card={card}
-              instanceId={entry.instanceId}
-              stackPosition={stackPosition}
-              zIndex={zIndex}
-              swipeCycle={deckState.swipeCycle}
-              isTop={isTop}
-              isOutgoing={isOutgoing}
-              offset={
-                isOutgoing
-                  ? STACK_OFFSETS[0]
-                  : (STACK_OFFSETS[stackPosition] ?? STACK_OFFSETS.at(-1)!)
-              }
-              nextOffset={nextOffset}
-              topDragX={topDragX}
-              onSwipeStart={handleSwipeStart}
-              onSwipeComplete={handleSwipeComplete}
-              onPreview={onPreview}
+            <Cover
+              key={INVITATION_TEMPLATES[id].id}
+              slot={slot}
+              index={id}
+              progress={progress}
+              onOpen={keyboard => {
+                if (moving.current || (!keyboard && dragged.current)) return;
+                if (slot === 0) onPreview(INVITATION_TEMPLATES[index].id);
+                else settle(slot < 0 ? -1 : 1);
+              }}
             />
           );
         })}
-      </div>
+      </motion.div>
       <button
         type="button"
         aria-label="이전 쇼케이스 카드"
-        onClick={() => moveCard(-1)}
-        className="absolute left-[calc(50%-153px)] top-1/2 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black/5 bg-white/65 text-black/55 backdrop-blur-sm hover:bg-white"
+        className={styles.previous}
+        onClick={() => settle(-1)}
       >
-        <ChevronLeft size={18} />
+        <ChevronLeft size={19} aria-hidden="true" />
       </button>
       <button
         type="button"
         aria-label="다음 쇼케이스 카드"
-        onClick={() => moveCard(1)}
-        className="absolute right-[calc(50%-153px)] top-1/2 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black/5 bg-white/65 text-black/55 backdrop-blur-sm hover:bg-white"
+        className={styles.next}
+        onClick={() => settle(1)}
       >
-        <ChevronRight size={18} />
+        <ChevronRight size={19} aria-hidden="true" />
       </button>
     </div>
   );
