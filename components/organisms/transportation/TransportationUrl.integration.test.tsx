@@ -109,4 +109,48 @@ describe('교통 안내 내비게이션 URL 편집 통합', () => {
       screen.getByRole('link', { name: '내비게이션 바로가기' })
     ).toHaveAttribute('href', normalizedUrl);
   });
+
+  it('구글맵 단축 링크를 붙여 넣으면 경고 없이 미리보기 바로가기를 보여 준다', async () => {
+    const user = userEvent.setup();
+    render(<TransportationEditorHarness />);
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    const input = screen.getByLabelText(/내비게이션 링크/);
+    await user.click(input);
+    await user.paste('https://maps.app.goo.gl/AbCdEf123');
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: '내비게이션 바로가기' })
+    ).toHaveAttribute('href', 'https://maps.app.goo.gl/AbCdEf123');
+  });
+
+  it('지원하지 않는 내비 링크는 경고를 보여 주고, 고치거나 비우면 경고를 지운다', async () => {
+    const user = userEvent.setup();
+    render(<TransportationEditorHarness />);
+
+    const input = screen.getByLabelText(/내비게이션 링크/);
+    await user.click(input);
+    await user.paste('https://www.google.com/search?q=seoul');
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '지원되는 지도 서비스(네이버·카카오·티맵·구글 지도)의 HTTPS 링크를 등록해 주세요.'
+    );
+    expect(
+      screen.queryByRole('link', { name: '내비게이션 바로가기' })
+    ).not.toBeInTheDocument();
+
+    await user.clear(input);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await user.paste('https://www.google.com/maps/place/Seoul');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: '내비게이션 바로가기' })
+    ).toHaveAttribute(
+      'href',
+      new URL('https://www.google.com/maps/place/Seoul').toString()
+    );
+  });
 });

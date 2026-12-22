@@ -1,13 +1,48 @@
-const ALLOWED_HOSTS = [
-  'map.naver.com',
-  'naver.me',
-  'map.kakao.com',
-  'kko.to',
-  'tmap.co.kr',
-  'www.tmap.co.kr',
-  'maps.google.com',
-  'www.google.com',
+/**
+ * 내비게이션 링크로 열어도 되는 지도 서비스 규칙.
+ * 호스트는 소문자 정확 일치로만 비교하고(endsWith·부분 일치 금지), 경로는
+ * 경계를 고정해 지도 외 페이지가 섞여 들어오지 않게 합니다.
+ */
+interface NavigationHostRule {
+  host: string;
+  /** 지정하면 이 경로 규칙을 만족할 때만 허용합니다. */
+  allowPath?: (pathname: string) => boolean;
+}
+
+// google 호스트는 /maps 경계(/maps 또는 /maps/...)일 때만 허용한다.
+const isMapsPath = (pathname: string) =>
+  pathname === '/maps' || pathname.startsWith('/maps/');
+
+// 단축 도메인은 지정한 경로 경계(/maps, /kgs) 안에서만 허용한다.
+const isPathWithin = (base: string) => (pathname: string) =>
+  pathname === base || pathname.startsWith(`${base}/`);
+
+// maps.app.goo.gl 단축 링크는 경로에 공유 토큰이 하나 이상 있어야 한다.
+const hasShareToken = (pathname: string) => /^\/[^/]/.test(pathname);
+
+const NAVIGATION_HOST_RULES: NavigationHostRule[] = [
+  { host: 'map.naver.com' },
+  { host: 'naver.me' },
+  { host: 'map.kakao.com' },
+  { host: 'kko.to' },
+  { host: 'tmap.co.kr' },
+  { host: 'www.tmap.co.kr' },
+  { host: 'maps.google.com' },
+  { host: 'google.com', allowPath: isMapsPath },
+  { host: 'www.google.com', allowPath: isMapsPath },
+  { host: 'www.google.co.kr', allowPath: isMapsPath },
+  { host: 'maps.google.co.kr', allowPath: isMapsPath },
+  { host: 'maps.app.goo.gl', allowPath: hasShareToken },
+  { host: 'goo.gl', allowPath: isPathWithin('/maps') },
+  { host: 'g.co', allowPath: isPathWithin('/kgs') },
 ];
+
+function isAllowedNavigationUrl(hostname: string, pathname: string) {
+  return NAVIGATION_HOST_RULES.some(
+    rule =>
+      rule.host === hostname && (!rule.allowPath || rule.allowPath(pathname))
+  );
+}
 
 /**
  * 지하철역·정류장 이름처럼 지도에서 바로 검색할 수 있는 키워드만 뽑아냅니다.
@@ -28,7 +63,7 @@ export function safeNavigationUrl(input: unknown): string | null {
     const url = new URL(input);
     if (
       url.protocol !== 'https:' ||
-      !ALLOWED_HOSTS.includes(url.hostname.toLowerCase()) ||
+      !isAllowedNavigationUrl(url.hostname.toLowerCase(), url.pathname) ||
       url.username ||
       url.password
     ) {
