@@ -67,6 +67,88 @@ it('모바일 갤러리에서 버튼 이동 후 삭제를 취소하면 그 자�
   expect(update).toHaveBeenLastCalledWith([second, first]);
 });
 
+describe('모바일 갤러리 사진 정리', () => {
+  const files = ['/a.jpg', '/b.jpg', '/c.jpg', '/d.jpg'];
+  function renderPhotos(initial: string[], loadingCount = 0) {
+    const update = jest.fn();
+    function Editor() {
+      const [value, setValue] = useState<Array<string | File>>(initial);
+      function change(next: Array<string | File> = []) {
+        update(next);
+        setValue(next);
+      }
+      return (
+        <CompactEditorContext.Provider
+          value={{ tool: 'edit', open: jest.fn(), split: false }}
+        >
+          <Picture
+            label="사진"
+            multiple
+            maxFiles={4}
+            value={value}
+            onChange={change}
+            onUpdateFiles={change}
+            onDelete={change}
+            loadingCount={loadingCount}
+          />
+        </CompactEditorContext.Provider>
+      );
+    }
+    render(<Editor />);
+    return update;
+  }
+  const button = (name: string) => screen.getByRole('button', { name });
+
+  it('맨 앞에 둔 사진을 계속 선택하고 다른 사진의 상대 순서를 유지한다', () => {
+    const update = renderPhotos(files);
+    fireEvent.click(button('4번 사진 선택'));
+    expect(button('뒤로')).toBeDisabled();
+    fireEvent.click(button('맨 앞'));
+    expect(update).toHaveBeenCalledWith([
+      '/d.jpg',
+      '/a.jpg',
+      '/b.jpg',
+      '/c.jpg',
+    ]);
+    expect(button('1번 사진 선택')).toHaveAttribute('aria-pressed', 'true');
+    expect(button('앞으로')).toBeDisabled();
+    expect(button('맨 앞')).toBeDisabled();
+    fireEvent.click(button('1번 사진 선택'));
+    expect(
+      screen.queryByRole('group', { name: '1번 사진 편집' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('사진이 가득 차면 추가를 막고 삭제를 취소한 뒤에도 제한을 지킨다', () => {
+    renderPhotos(files);
+    const input = screen.getByLabelText('사진 추가');
+    expect(input).toBeDisabled();
+    fireEvent.click(button('2번 사진 선택'));
+    fireEvent.click(button('삭제'));
+    expect(input).toBeEnabled();
+    fireEvent.click(button('실행 취소'));
+    expect(input).toBeDisabled();
+  });
+
+  it('빈 갤러리에서 한 번에 여러 장을 받고 같은 사진을 다시 고를 수 있게 한다', () => {
+    const update = renderPhotos([]);
+    const input = screen.getByLabelText('사진 추가');
+    expect(input).toHaveAttribute('multiple');
+    const picked = [new File(['a'], 'a.jpg'), new File(['b'], 'b.jpg')];
+    fireEvent.change(input, { target: { files: picked } });
+    expect(update).toHaveBeenCalledWith(picked);
+    expect(input).toHaveValue('');
+    expect(button('2번 사진 선택')).toBeEnabled();
+  });
+
+  it('파일 처리 중에는 선택과 순서 변경을 막는다', () => {
+    renderPhotos(['/a.jpg', '/b.jpg'], 1);
+    expect(button('1번 사진 선택')).toBeDisabled();
+    expect(button('추가')).toBeDisabled();
+    expect(screen.getByLabelText('이미지 처리 중')).toBeInTheDocument();
+  });
+});
+
 describe('사진 바꾸기', () => {
   let candidate: HTMLImageElement;
   let candidates: HTMLImageElement[];

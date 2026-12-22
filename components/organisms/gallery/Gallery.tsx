@@ -18,6 +18,8 @@ import { sanitizeEnglishTitleInput } from '@/shared/utils/stringUtils';
 
 import { ASPECT_RATIO_OPTIONS } from './constants/AspectRatio';
 
+const PHOTO_LIMIT = 30;
+
 interface Props {
   blockInfo: EditorBlock<'gallery'>;
   id: string;
@@ -34,10 +36,9 @@ function Gallery({ blockInfo, id }: Props) {
   const isSquareGrid = template === 'galleryType8';
   const supportsFilmEffect =
     !isSquareGrid && template !== 'galleryType6' && template !== 'galleryType7';
-  const { block, images, updateBlock, updateImage } = useEditorStore(
+  const { block, updateBlock, updateImage } = useEditorStore(
     useShallow(state => ({
       block: state.block,
-      images: state.images,
       updateBlock: state.updateBlock,
       updateImage: state.updateImage,
     }))
@@ -54,10 +55,9 @@ function Gallery({ blockInfo, id }: Props) {
   };
 
   const handlePictureChange = async (file: (File | string)[]) => {
-    const currentEntry = images.find(img => img.id === id);
-    const currentCount = currentEntry?.file.length ?? 0;
-    if (currentCount + file.length > 30) {
-      warning('갤러리 이미지는 최대 30개까지 추가할 수 있습니다.');
+    const currentCount = blockInfo.props.images?.length ?? 0;
+    if (currentCount + file.length > PHOTO_LIMIT) {
+      warning(`갤러리 이미지는 최대 ${PHOTO_LIMIT}개까지 추가할 수 있습니다.`);
       return;
     }
 
@@ -126,6 +126,7 @@ function Gallery({ blockInfo, id }: Props) {
           label="사진"
           className="py-1 text-center"
           multiple={true}
+          maxFiles={PHOTO_LIMIT}
           value={blockInfo.props.images}
           onChange={handlePictureChange}
           onUpdateFiles={updatePictures}
@@ -148,13 +149,13 @@ function Gallery({ blockInfo, id }: Props) {
               selectedValue={ratio}
             />
           )}
-        <ul className="list-disc pl-5 marker:text-text-secondary py-3.5">
-          <li className="text-text-secondary font-semibold text-[13px]">
-            {compact
-              ? '사진을 끌어 옮기거나 눌러서 편집하세요.'
-              : '사진을 드래그하여 순서 변경 가능'}
-          </li>
-        </ul>
+        {!compact && (
+          <ul className="list-disc pl-5 marker:text-text-secondary py-3.5">
+            <li className="text-text-secondary font-semibold text-[13px]">
+              사진을 드래그하여 순서 변경 가능
+            </li>
+          </ul>
+        )}
         <div className="flex items-center gap-2 pb-2">
           <Label className="font-semibold shrink-0 text-center">추가기능</Label>
           <div>
@@ -169,7 +170,9 @@ function Gallery({ blockInfo, id }: Props) {
             {template === 'galleryType7' && (
               <Checkbox
                 checked={Boolean(blockInfo.props.showAllPhotos)}
-                onChange={e => updateBlock(id, { showAllPhotos: e.target.checked })}
+                onChange={e =>
+                  updateBlock(id, { showAllPhotos: e.target.checked })
+                }
               >
                 <span className="text-[13px]">사진 전체 펼쳐 보기</span>
               </Checkbox>

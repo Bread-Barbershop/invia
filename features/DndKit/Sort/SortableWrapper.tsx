@@ -1,6 +1,8 @@
 import {
   DndContext,
+  MouseSensor,
   pointerWithin,
+  TouchSensor,
   PointerSensor,
   useSensor,
   useSensors,
@@ -24,6 +26,7 @@ type SortableWrapperProps<T extends { id: string }> = {
     moveBy: (offset: number) => void
   ) => React.ReactNode;
   vertical?: boolean;
+  holdToDrag?: boolean;
   suffix?: React.ReactNode;
 };
 
@@ -34,13 +37,21 @@ function SortableWrapper<T extends { id: string }>({
   className,
   suffix,
   vertical,
+  holdToDrag = false,
 }: SortableWrapperProps<T>) {
+  const pointer = useSensor(PointerSensor, {
+    activationConstraint: { distance: 8 },
+  });
+  const mouse = useSensor(MouseSensor, {
+    activationConstraint: { distance: 8 },
+  });
+  // 사진 위에서 바로 쓸면 스크롤하고, 길게 누른 경우에만 끌어 옮긴다.
+  const touch = useSensor(TouchSensor, {
+    activationConstraint: { delay: 240, tolerance: 8 },
+  });
   const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 8,
-      },
-    })
+    holdToDrag ? mouse : pointer,
+    holdToDrag ? touch : null
   );
   function moveItem(from: number, to: number, event?: Event) {
     if (from < 0 || to < 0 || to >= items.length || from === to) return;
@@ -69,7 +80,9 @@ function SortableWrapper<T extends { id: string }>({
         moveItem(oldIndex, newIndex, activatorEvent);
       }}
     >
-      <ul className={cn('flex gap-3.5', vertical && 'w-full min-w-0', className)}>
+      <ul
+        className={cn('flex gap-3.5', vertical && 'w-full min-w-0', className)}
+      >
         <SortableContext
           items={items}
           strategy={vertical ? verticalListSortingStrategy : undefined}
