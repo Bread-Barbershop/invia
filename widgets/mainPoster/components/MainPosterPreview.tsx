@@ -13,7 +13,7 @@ import {
   IText,
 } from 'fabric';
 // import { useSearchParams } from 'next/navigation';
-import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, useEffect, useLayoutEffect, useRef } from 'react';
 import { useShallow } from 'zustand/shallow';
 
 import { useCompactEditor } from '@/features/editor/CompactEditorContext';
@@ -57,12 +57,15 @@ import { restoreLegacyPosterBackground } from '../utils/legacyPosterBackground';
 import { canvasHasPosterContent } from '../utils/posterContent';
 
 import { ContextMenu } from './context-menu/ContextMenu';
-import EmptyPosterGuide from './EmptyPosterGuide';
 import { ImageUploadStatus } from './image/ImageUploadStatus';
 import { PosterPhotoCropDialog } from './image/PosterPhotoCropDialog';
 import Toolbar from './Toolbar';
 
-export const MainPosterPreview = () => {
+export const MainPosterPreview = ({
+  onEmptyChange,
+}: {
+  onEmptyChange?: (empty: boolean) => void;
+}) => {
   // const searchParams = useSearchParams();
   // const isAdmin = searchParams.get('type') === 'admin';
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -83,7 +86,6 @@ export const MainPosterPreview = () => {
   const compact = useCompactEditor();
   const {
     activeTab,
-    block,
     isApplyingPosterTemplate,
     isCanvasLoading,
     selectedId,
@@ -93,7 +95,6 @@ export const MainPosterPreview = () => {
   } = useEditorStore(
     useShallow(state => ({
       activeTab: state.activeTab,
-      block: state.block,
       isApplyingPosterTemplate: state.isApplyingPosterTemplate,
       isCanvasLoading: state.isLoadingPoster,
       selectedId: state.selectedId,
@@ -115,11 +116,6 @@ export const MainPosterPreview = () => {
     replaceSlotImageBySlot,
   } = useFabricContext();
   const currentCanvasRef = useRef(canvas);
-  // 저장된 포스터가 있으면 처음부터 채워진 상태로 본다(불러오는 동안 안내가 번쩍이지 않도록).
-  const [hasPosterContent, setHasPosterContent] = useState(() =>
-    Boolean(initialData)
-  );
-
   useEffect(() => {
     currentCanvasRef.current = canvas;
   }, [canvas]);
@@ -313,31 +309,47 @@ export const MainPosterPreview = () => {
     };
   }, [canvas, initialData]);
 
-  useEffect(() => {
-    if (!canvas) return;
+  useLayoutEffect(() => {
+    if (!onEmptyChange) return;
+    // 불러오거나 표지를 교체하면서 잠시 비는 캔버스는 안내로 덮지 않는다.
+    if (
+      !canvas ||
+      isCanvasLoading ||
+      isApplyingPosterTemplate ||
+      isPreparingPhoto ||
+      (initialData && !isInitialLoadDoneRef.current)
+    ) {
+      onEmptyChange(false);
+      return;
+    }
 
     const syncPosterContent = () => {
-      // 저장된 포스터를 아직 불러오는 중이면 빈 캔버스를 근거로 판단하지 않는다.
-      if (initialData && !isInitialLoadDoneRef.current) return;
-
-      setHasPosterContent(
-        canvasHasPosterContent({
+      onEmptyChange(
+        !canvasHasPosterContent({
           objectCount: canvas.getObjects().length,
           hasBackgroundImage: Boolean(canvas.backgroundImage),
           backgroundColor: canvas.backgroundColor,
         })
       );
     };
-
+    // 배경색만 바꾸면 Fabric 객체가 추가되지 않으므로 도구를 닫을 때도 확인한다.
     syncPosterContent();
     canvas.on('object:added', syncPosterContent);
     canvas.on('object:removed', syncPosterContent);
-
     return () => {
       canvas.off('object:added', syncPosterContent);
       canvas.off('object:removed', syncPosterContent);
     };
-  }, [canvas, initialData, selectedId]);
+  }, [
+    canvas,
+    compact?.tool,
+    initialData,
+    isApplyingPosterTemplate,
+    isCanvasLoading,
+    isPreparingPhoto,
+    onEmptyChange,
+    selectedId,
+  ]);
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -432,7 +444,8 @@ export const MainPosterPreview = () => {
     if (activeTab !== 'graphic') {
       if (canvas.isDrawingMode) {
         toggleDrawingMode(canvas, { enable: false });
-        if (activeTab !== 'sticker') setActiveTab('background');
+        if (activeTab !== 'sticker' && activeTab !== 'text')
+          setActiveTab('background');
       }
     }
   }, [canvas, activeTab, toggleDrawingMode, setActiveTab]);
@@ -701,19 +714,6 @@ export const MainPosterPreview = () => {
             )}
           />
         )}
-
-        {canvas &&
-          !isCanvasLoading &&
-          !hasPosterContent &&
-          block.length > 0 &&
-          selectedId !== 'mainPoster' && (
-            <EmptyPosterGuide
-              onChoosePoster={() => {
-                setIsEdit(false);
-                selectedBlock('mainPoster');
-              }}
-            />
-          )}
 
         {canvas && !isCanvasLoading && <ContextMenu />}
         <div

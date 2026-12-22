@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { CompactEditorContext } from '@/features/editor/CompactEditorContext';
 import {
   ImagePreparationError,
   prepareImageForCanvas,
@@ -69,7 +70,6 @@ jest.mock('@/widgets/mainPoster/utils/imageSlot', () => ({
 }));
 
 jest.mock('./context-menu/ContextMenu', () => ({ ContextMenu: () => null }));
-jest.mock('./EmptyPosterGuide', () => () => null);
 jest.mock('./Toolbar', () => () => null);
 jest.mock('./image/PosterPhotoCropDialog', () => ({
   PosterPhotoCropDialog: () => null,
@@ -167,6 +167,27 @@ beforeEach(() => {
   jest.mocked(prepareImageForCanvas).mockResolvedValue(preparedImage);
 });
 
+it('객체가 없어도 배경색을 정하고 편집 도구를 닫으면 빈 표지로 안내하지 않는다', () => {
+  mockFabricContext();
+  const report = jest.fn();
+  const preview = (tool: 'edit' | null) => (
+    <CompactEditorContext.Provider
+      value={{ split: false, tool, open: jest.fn() }}
+    >
+      <MainPosterPreview onEmptyChange={report} />
+    </CompactEditorContext.Provider>
+  );
+  const { rerender } = render(preview('edit'));
+  expect(report).toHaveBeenLastCalledWith(true);
+  try {
+    canvas.backgroundColor = '#f8e0d0';
+    rerender(preview(null));
+    expect(report).toHaveBeenLastCalledWith(false);
+  } finally {
+    canvas.backgroundColor = '#ffffff';
+  }
+});
+
 it('빈 사진 슬롯에 고른 사진을 준비 파이프라인으로 다듬어 슬롯에 넣는다', async () => {
   const user = userEvent.setup();
   const { container } = renderPreview();
@@ -198,7 +219,10 @@ it('사진을 준비하는 동안 캔버스를 aria-busy로 표시하고 다시 
   await openEmptySlotPicker();
   const input = getFileInput(container);
 
-  await user.upload(input, new File(['photo'], 'photo.png', { type: 'image/png' }));
+  await user.upload(
+    input,
+    new File(['photo'], 'photo.png', { type: 'image/png' })
+  );
 
   expect(screen.getByRole('status')).toHaveTextContent('사진을 준비하는 중');
   expect(input).toBeDisabled();

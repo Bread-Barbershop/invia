@@ -45,6 +45,7 @@ import { effectiveStylePreset } from '@/shared/utils/effectiveStylePreset';
 import { usesDarkInvitationCards } from '@/shared/utils/invitationBackgroundColor';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
 import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
+import EmptyPosterGuide from '@/widgets/mainPoster/components/EmptyPosterGuide';
 import { MainPosterPreview } from '@/widgets/mainPoster/components/MainPosterPreview';
 
 import { EditorCanvasOpeningPreview } from './components/EditorCanvasOpeningPreview';
@@ -158,6 +159,21 @@ function Preview({
       : null;
   const { isTourActive, toggleTour } = useEditorHelpTour();
   const visibleBlocks = block.filter(item => isBlockEnabled(item.component));
+  const [posterEmpty, setPosterEmpty] = useState(false);
+  const editingPoster =
+    selectedId === 'mainPoster' &&
+    (compact?.tool === 'poster' || compact?.tool === 'edit');
+  const promptForCover = !!compact && posterEmpty && !editingPoster;
+  const welcome =
+    !visibleBlocks.length && (compact ? promptForCover : !selectedId);
+  const inlineCover = promptForCover && visibleBlocks.length > 0;
+  const openCover = (tool: 'design' | 'edit') => {
+    selectedBlock('mainPoster');
+    setIsEdit(false);
+    if (promptForCover && tool === 'edit')
+      useEditorStore.getState().setActiveTab('text');
+    compact?.open(tool);
+  };
 
   useEffect(() => {
     if (!selectedId || draggingRef.current) return;
@@ -193,19 +209,23 @@ function Preview({
     });
   };
 
+  const readingControls = (
+    <EditorBgmOverlay
+      readingToggle={
+        allowLargeText &&
+        !(compact && welcome) && (
+          <ReadingModeToggle large={largeText} onToggle={toggleReadingMode} />
+        )
+      }
+    />
+  );
   return (
     <div
       id="preview-container"
       ref={previewContainerRef}
       className={`w-93.75 h-[812px] flex flex-col relative shrink-0`}
     >
-      <EditorBgmOverlay
-        readingToggle={
-          allowLargeText && (
-            <ReadingModeToggle large={largeText} onToggle={toggleReadingMode} />
-          )
-        }
-      />
+      {!inlineCover && readingControls}
       {!playingAdvancedOpening && (
         <AmbientParticles
           key={`ambient-${invitationEffectsReplay}`}
@@ -240,14 +260,10 @@ function Preview({
           ref={previewScrollContainerRef}
           className="overflow-y-auto h-full w-full box-border scrollbar-hide"
         >
-          {visibleBlocks.length === 0 && !selectedId && (
+          {welcome && (
             <EmptyCanvasGuide
-              compact={Boolean(compact)}
-              onChoosePoster={() => {
-                selectedBlock('mainPoster');
-                setIsEdit(false);
-                compact?.open('design');
-              }}
+              onChoosePoster={() => openCover('design')}
+              onCreatePoster={compact ? () => openCover('edit') : undefined}
             />
           )}
           <div className="relative isolate flex min-h-full flex-col font-lineseed">
@@ -261,17 +277,39 @@ function Preview({
                 blockRefs.current.mainPoster = el;
               }}
             >
-              <MainPosterPreview />
-              {compact && compact.tool !== 'poster' && (
+              {/* 짧은 가로 화면에서 본문으로 자동 이동해도 안내 글을 가리지 않게 함께 스크롤한다. */}
+              {inlineCover && readingControls}
+              {inlineCover && (
+                <EmptyCanvasGuide
+                  invitationType={visibleBlocks[0].type}
+                  onChoosePoster={() => openCover('design')}
+                  onCreatePoster={() => openCover('edit')}
+                />
+              )}
+              <div
+                className={
+                  inlineCover
+                    ? 'absolute inset-0 invisible overflow-hidden'
+                    : 'contents'
+                }
+                inert={promptForCover}
+              >
+                <MainPosterPreview onEmptyChange={setPosterEmpty} />
+              </div>
+              {!compact &&
+                posterEmpty &&
+                block.length > 0 &&
+                selectedId !== 'mainPoster' && (
+                  <EmptyPosterGuide
+                    onChoosePoster={() => openCover('design')}
+                  />
+                )}
+              {compact && !promptForCover && compact.tool !== 'poster' && (
                 <button
                   type="button"
                   aria-label="표지 편집"
                   className="absolute inset-0 z-20 touch-pan-y cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-                  onClick={() => {
-                    selectedBlock('mainPoster');
-                    setIsEdit(false);
-                    compact.open('edit');
-                  }}
+                  onClick={() => openCover('edit')}
                 />
               )}
               <AmbientParticles
