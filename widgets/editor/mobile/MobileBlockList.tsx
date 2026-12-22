@@ -87,8 +87,8 @@ function SortablePage({
       <button
         type="button"
         onClick={() => onEdit(id)}
-        onMouseDown={listeners?.onMouseDown}
-        onTouchStart={listeners?.onTouchStart}
+        onMouseDown={event => listeners?.onMouseDown?.(event)}
+        onTouchStart={event => listeners?.onTouchStart?.(event)}
       >
         <span>{String(number).padStart(2, '0')}</span>
         {label}
@@ -100,8 +100,8 @@ function SortablePage({
           className={styles.dragHandle}
           {...attributes}
           aria-label={label + ' 페이지 순서 변경'}
-          onPointerDown={listeners?.onPointerDown}
-          onKeyDown={listeners?.onKeyDown}
+          onPointerDown={event => listeners?.onPointerDown?.(event)}
+          onKeyDown={event => listeners?.onKeyDown?.(event)}
         >
           <GripVertical size={19} aria-hidden="true" />
         </button>
