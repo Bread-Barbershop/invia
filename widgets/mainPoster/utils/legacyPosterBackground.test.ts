@@ -145,6 +145,7 @@ describe('저장된 포스터 배경 호환 처리', () => {
 
   it.each([
     { src: '/custom-image.png' },
+    { src: 'https://cdn.invia.co.kr/images/e542c0966d96c4ed25133a0c.webp' },
     { opacity: 0.5 },
     { left: 195 },
     { imageBaseScale: 1, scaleX: 1.2, scaleY: 1.2 },
