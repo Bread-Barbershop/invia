@@ -1,3 +1,10 @@
+// CSS의 --duration-fade와 같은 길이로 재생한 뒤 닫힌 요소를 제거한다.
+export const REVEAL_DURATION_MS = 500;
+export const REVEAL_DURATION_SECONDS = REVEAL_DURATION_MS / 1000;
+
+// AnimatePresence의 wait 모드는 퇴장과 진입을 순서대로 실행한다.
+export const PANEL_PHASE_SECONDS = REVEAL_DURATION_SECONDS / 2;
+
 export const MOTION_EASINGS = {
   linear: 'linear',
   natural: 'cubic-bezier(0.4, 0, 0.2, 1)',

@@ -7,6 +7,7 @@ import { useBodyFontInfo } from '@/shared/hooks/useBodyFontInfo';
 import { useToast } from '@/shared/hooks/useToast';
 import { cn } from '@/shared/utils/cn';
 import { copyClipboardText } from '@/shared/utils/copyClipboardText';
+import { REVEAL_DURATION_SECONDS } from '@/shared/utils/motionSettings';
 
 import styles from './accountPreview.module.css';
 
@@ -69,7 +70,7 @@ export const AccountsPerGroupPreview = ({
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: 'auto', opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.25, ease: 'easeInOut' }}
+          transition={{ duration: REVEAL_DURATION_SECONDS, ease: 'easeInOut' }}
           className="overflow-hidden"
           id={panelId}
           role="region"

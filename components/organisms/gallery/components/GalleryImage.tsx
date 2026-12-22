@@ -56,7 +56,10 @@ export function GalleryImage({
       loading={loading}
       decoding="async"
       fetchPriority={fetchPriority}
-      className={cn('object-cover select-none pointer-events-none', className)}
+      className={cn(
+        'object-cover select-none pointer-events-none motion-safe:duration-(--duration-photo) motion-reduce:transition-none',
+        className
+      )}
       draggable={false}
       onError={() => setFailedSrc(src)}
     />

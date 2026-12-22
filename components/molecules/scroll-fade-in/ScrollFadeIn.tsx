@@ -66,7 +66,7 @@ export function ScrollFadeIn({
   delayMs = 0,
   animationType = DEFAULT_SCROLL_ANIMATION.animationType,
   triggerMode = 'down-only',
-  animationDurationMs = 700,
+  animationDurationMs = DEFAULT_SCROLL_ANIMATION.animationDurationMs,
   animationEasing = 'natural',
   style,
   ...rest
@@ -162,7 +162,12 @@ export function ScrollFadeIn({
   const isVisible = shouldBypassAnimation || !isArmed || phase !== 'hidden';
   const isEntering = !shouldBypassAnimation && phase === 'entering';
   const duration = isEntering
-    ? `${boundedMotionNumber(animationDurationMs, 200, 2000, 700)}ms`
+    ? `${boundedMotionNumber(
+        animationDurationMs,
+        200,
+        2000,
+        DEFAULT_SCROLL_ANIMATION.animationDurationMs
+      )}ms`
     : '0ms';
   const easing = MOTION_EASINGS[resolveMotionEasing(animationEasing)];
   const horizontal =
@@ -197,7 +202,7 @@ export function ScrollFadeIn({
           }
         }}
         className={cn(
-          'scroll-fade-in-item w-full transition-all duration-700 ease-out',
+          'scroll-fade-in-item w-full transition-all ease-out',
           phase !== 'visible' &&
             !shouldBypassAnimation &&
             'will-change-[opacity,transform]',

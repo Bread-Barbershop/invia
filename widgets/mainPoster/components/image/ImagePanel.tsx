@@ -87,7 +87,7 @@ const DefaultImagePanel = () => {
       <ImageUploadStatus preparing={preparing} error={error} />
       {activeUserImage && (
         <Button
-          className="w-fit shrink-0 whitespace-nowrap px-3 motion-safe:animate-[fade-in_180ms_ease-out]"
+          className="w-fit shrink-0 whitespace-nowrap px-3 motion-safe:animate-fade-in"
           disabled={Boolean(activeUserImage.get('isLocked'))}
           onClick={() => startCrop(activeUserImage)}
         >

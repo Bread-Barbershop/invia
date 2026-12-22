@@ -13,6 +13,7 @@ import {
   getHiddenRoot,
   removeHiddenRoot,
 } from '@/shared/utils/focusTrap';
+import { REVEAL_DURATION_MS } from '@/shared/utils/motionSettings';
 
 type DrivePermissionRequiredModalProps = {
   open: boolean;
@@ -20,8 +21,6 @@ type DrivePermissionRequiredModalProps = {
   onClose: () => void;
   onRetry: () => void;
 };
-
-const FADE_OUT_MS = 180;
 
 function DrivePermissionRequiredModal({
   open,
@@ -37,10 +36,13 @@ function DrivePermissionRequiredModal({
     if (isClosing || isLoading) return;
 
     setIsClosing(true);
+    const reducedMotion = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
     window.setTimeout(() => {
       onClose();
       setIsClosing(false);
-    }, FADE_OUT_MS);
+    }, reducedMotion ? 0 : REVEAL_DURATION_MS);
   }, [isClosing, isLoading, onClose]);
 
   const backdropDismiss = useBackdropDismiss<HTMLDivElement>(closeWithFade);
@@ -79,8 +81,8 @@ function DrivePermissionRequiredModal({
   return createPortal(
     <div
       ref={modalRef}
-      className={`fixed inset-0 z-[45000] flex items-center justify-center transition-opacity duration-200 ${
-        isClosing ? 'opacity-0' : 'animate-[fade-in_180ms_ease-out] opacity-100'
+      className={`fixed inset-0 z-[45000] flex items-center justify-center transition-opacity duration-(--duration-fade) motion-reduce:transition-none ${
+        isClosing ? 'opacity-0' : 'motion-safe:animate-fade-in opacity-100'
       }`}
       {...backdropDismiss}
       role="dialog"
@@ -91,10 +93,10 @@ function DrivePermissionRequiredModal({
       <div className="pointer-events-none absolute inset-0 bg-[rgb(0_0_0_/_8%)]" />
 
       <div
-        className={`relative flex w-[min(392px,calc(100vw-40px))] flex-col items-center gap-5 rounded-xl border border-white/22 bg-white/72 p-5 text-center shadow-[0_24px_60px_-20px_rgb(0_0_0_/_12%),0_8px_24px_-8px_rgb(0_0_0_/_18%),0_1px_8px_-2px_rgb(255_255_255_/_35%)] backdrop-blur-xl transition-all duration-200 ${
+        className={`relative flex w-[min(392px,calc(100vw-40px))] flex-col items-center gap-5 rounded-xl border border-white/22 bg-white/72 p-5 text-center shadow-[0_24px_60px_-20px_rgb(0_0_0_/_12%),0_8px_24px_-8px_rgb(0_0_0_/_18%),0_1px_8px_-2px_rgb(255_255_255_/_35%)] backdrop-blur-xl transition-all duration-(--duration-fade) motion-reduce:transition-none ${
           isClosing
             ? 'scale-[0.98] opacity-0'
-            : 'animate-[fade-in_180ms_ease-out] scale-100 opacity-100'
+            : 'motion-safe:animate-fade-in scale-100 opacity-100'
         }`}
         onClick={e => e.stopPropagation()}
       >

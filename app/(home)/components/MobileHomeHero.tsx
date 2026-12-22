@@ -13,6 +13,7 @@ import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import { getShowcaseCardLabel } from '@/shared/data/showcaseCardLabel';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 import { trackHomeGalleryClick } from '@/shared/utils/analytics';
+import { REVEAL_DURATION_SECONDS } from '@/shared/utils/motionSettings';
 
 import MobileHomeQuickLinks from './MobileHomeQuickLinks';
 import { MobileShowcaseCardStack } from './MobileShowcaseCardStack';
@@ -228,7 +229,7 @@ function MobileHomeHero() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            transition={{ duration: REVEAL_DURATION_SECONDS, ease: 'easeOut' }}
           >
             <motion.div
               role="dialog"
@@ -240,7 +241,7 @@ function MobileHomeHero() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
+              transition={{ duration: REVEAL_DURATION_SECONDS, ease: 'easeOut' }}
             >
               <div className="min-h-0 w-full flex-1 overflow-y-auto overscroll-contain">
                 <h2

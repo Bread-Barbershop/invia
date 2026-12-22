@@ -878,7 +878,7 @@ export const TextEditor = forwardRef<TextEditorRef, TextEditorProps>(
         <div
           data-state={editorFocused ? 'focused' : 'default'}
           className={cn(
-            'relative rounded-lg border px-1 py-3 transition-colors duration-150',
+            'relative rounded-lg border px-1 py-3 transition-colors duration-300',
             editorFocused
               ? 'border-primary bg-bg-base'
               : 'border-transparent bg-border-neutral',

@@ -168,7 +168,7 @@ function Toolbar() {
             shadow="custom"
             aria-label={item.araiaLabel}
           >
-            <span className="absolute inset-0 flex items-center justify-center transition-all duration-150 ease-out group-hover/item:-translate-x-2 group-hover/item:opacity-0 group-focus-within/item:-translate-x-2 group-focus-within/item:opacity-0">
+            <span className="absolute inset-0 flex items-center justify-center transition-all duration-300 ease-out group-hover/item:-translate-x-2 group-hover/item:opacity-0 group-focus-within/item:-translate-x-2 group-focus-within/item:opacity-0">
               {item.icon}
             </span>
             <span className="absolute inset-y-0 left-0 flex translate-x-2 items-center pl-11 pr-4 text-left opacity-0 transition-all duration-200 ease-out group-hover/item:-translate-x-6 group-hover/item:opacity-100 group-focus-within/item:-translate-x-6 group-focus-within/item:opacity-100">

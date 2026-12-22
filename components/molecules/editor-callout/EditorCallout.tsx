@@ -14,6 +14,7 @@ import { createPortal } from 'react-dom';
 
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import { cn } from '@/shared/utils/cn';
+import { REVEAL_DURATION_SECONDS } from '@/shared/utils/motionSettings';
 
 export type EditorCalloutArrowSide = 'top' | 'right' | 'bottom' | 'left';
 export type EditorCalloutAlign = 'start' | 'center' | 'end';
@@ -289,7 +290,7 @@ function EditorCallout({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.24, ease: 'easeOut' }}
+          transition={{ duration: REVEAL_DURATION_SECONDS, ease: 'easeOut' }}
         >
           <span aria-hidden="true" className="absolute" style={arrowStyle} />
           {children ?? text}

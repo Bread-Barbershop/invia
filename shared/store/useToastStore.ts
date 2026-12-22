@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 
+import { REVEAL_DURATION_MS } from '@/shared/utils/motionSettings';
+
 export type ToastVariant = 'success' | 'error' | 'warning' | 'info';
 export type ToastAnimation = 'slide' | 'fade';
 
@@ -46,7 +48,10 @@ export function createToastStore() {
       // 3초 후 자동으로 숨김
       toastTimer = setTimeout(() => {
         set({ isVisible: false });
-        toastTimer = setTimeout(() => set({ message: null }), 300);
+        toastTimer = setTimeout(
+          () => set({ message: null }),
+          REVEAL_DURATION_MS
+        );
       }, 3000);
     },
     hideToast: id => {

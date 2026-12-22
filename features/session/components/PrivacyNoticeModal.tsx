@@ -20,6 +20,7 @@ import {
   removeHiddenRoot,
   trapFocus,
 } from '@/shared/utils/focusTrap';
+import { REVEAL_DURATION_SECONDS } from '@/shared/utils/motionSettings';
 
 type PrivacyNoticeModalProps = {
   open: boolean;
@@ -96,7 +97,7 @@ function PrivacyNoticeModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
+          transition={{ duration: REVEAL_DURATION_SECONDS, ease: 'easeOut' }}
           {...backdropDismiss}
         >
           <motion.div
@@ -110,7 +111,7 @@ function PrivacyNoticeModal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
+            transition={{ duration: REVEAL_DURATION_SECONDS, ease: 'easeOut' }}
             onClick={event => event.stopPropagation()}
           >
             <div

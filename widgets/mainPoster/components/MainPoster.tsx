@@ -9,6 +9,7 @@ import { UtilityButton } from '@/components/atoms/button';
 import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationBar';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { cn } from '@/shared/utils/cn';
+import { PANEL_PHASE_SECONDS } from '@/shared/utils/motionSettings';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 
 import { BackgroundColorPanel } from './background/BackgroundColorPanel';
@@ -176,7 +177,7 @@ export const MainPoster = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            transition={{ duration: PANEL_PHASE_SECONDS, ease: 'easeOut' }}
             className="w-full"
           >
             {activeTab === 'text' && <RichTextPanel />}
