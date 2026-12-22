@@ -276,7 +276,8 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
                   onOpenMealMenuPicker={setMealMenuPickerType}
                   onAdded={
                     compact
-                      ? () => {
+                      ? ids => {
+                          if (ids?.length) compact.setBatch?.(ids);
                           handleClose();
                           compact.open('edit');
                         }

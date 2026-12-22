@@ -16,6 +16,7 @@ import {
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/shallow';
 
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import LoadingSpinner from '@/shared/assets/icons/loadingSpinner.svg';
 import {
   POSTER_CANVAS_HEIGHT,
@@ -79,6 +80,7 @@ export const MainPosterPreview = () => {
     prepare: preparePhoto,
   } = useImageUploadPreparation({ maxDimension: 1600 });
 
+  const compact = useCompactEditor();
   const {
     activeTab,
     block,
@@ -653,7 +655,14 @@ export const MainPosterPreview = () => {
 
       if (
         target.classList.contains('upper-canvas') ||
-        target.closest('[data-canvas="true"], [data-crop-controls="true"]')
+        e
+          .composedPath()
+          .some(
+            node =>
+              node instanceof HTMLElement &&
+              (node.dataset.canvas === 'true' ||
+                node.dataset.cropControls === 'true')
+          )
       ) {
         return;
       }
@@ -714,7 +723,11 @@ export const MainPosterPreview = () => {
               'pointer-events-none cursor-progress'
           )}
         >
-          <canvas ref={canvasRef} data-opening-poster className="w-full h-full" />
+          <canvas
+            ref={canvasRef}
+            data-opening-poster
+            className="w-full h-full"
+          />
         </div>
         {(isPreparingPhoto || photoPreparationError) && (
           <div className="pointer-events-none absolute inset-x-2 top-2 z-20 flex justify-center">
@@ -740,7 +753,7 @@ export const MainPosterPreview = () => {
           </div>
         )}
       </div>
-      {selectedId === 'mainPoster' && <Toolbar />}
+      {!compact && selectedId === 'mainPoster' && <Toolbar />}
       {canvas && cropTarget && (
         <PosterPhotoCropDialog canvas={canvas} target={cropTarget} />
       )}

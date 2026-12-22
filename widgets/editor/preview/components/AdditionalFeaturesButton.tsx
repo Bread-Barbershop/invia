@@ -229,7 +229,7 @@ function InvitationSettingsModal({ onClose }: { onClose: () => void }) {
             </p>
           )}
         </div>
-        <div className="flex justify-end gap-2">
+        <div className="sticky bottom-0 z-10 flex justify-end gap-2 bg-white py-2 shadow-[0_-8px_12px_#fff]">
           <button
             type="button"
             className="h-10 rounded-lg border border-black/10 px-4 text-sm font-semibold transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2"

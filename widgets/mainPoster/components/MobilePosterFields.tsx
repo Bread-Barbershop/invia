@@ -71,6 +71,30 @@ export function MobilePosterText({ canvas }: { canvas: Canvas }) {
   }, [canvas]);
   useEffect(() => commit, [commit]);
 
+  const wraps = Boolean(
+    current && !current.text.includes('\n') && current.textLines?.length > 1
+  );
+  function fitLine() {
+    if (!current || !wraps) return;
+    const original = current.fontSize;
+    // 명시적으로 입력한 줄바꿈은 유지하고, 자동으로 접힌 한 줄만 맞춘다.
+    let low = 8,
+      high = Math.floor(original);
+    while (low < high) {
+      const mid = Math.ceil((low + high) / 2);
+      current.set('fontSize', mid);
+      current.initDimensions();
+      if (current.textLines.length === 1) low = mid;
+      else high = mid - 1;
+    }
+    current.set('fontSize', Math.min(original, low));
+    current.initDimensions();
+    current.setCoords();
+    canvas.fire('object:modified', { target: current });
+    canvas.requestRenderAll();
+    syncActiveObjectInfo(canvas);
+  }
+
   function write(value: string) {
     if (!current) {
       if (!value) return;
@@ -125,6 +149,21 @@ export function MobilePosterText({ canvas }: { canvas: Canvas }) {
           >
             <Plus size={16} />
             문구 추가
+          </button>
+        </div>
+      )}
+      {wraps && (
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-amber-50 px-3 text-xs text-amber-950 motion-safe:animate-fade-in">
+          <span role="status">문구가 줄바꿈돼요. 겹침을 확인해 주세요.</span>
+          <button
+            type="button"
+            className="min-h-11 shrink-0 font-semibold"
+            onClick={event => {
+              event.stopPropagation();
+              fitLine();
+            }}
+          >
+            한 줄에 맞추기
           </button>
         </div>
       )}

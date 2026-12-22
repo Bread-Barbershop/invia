@@ -15,12 +15,21 @@ import type { ReactNode } from 'react';
 function EditorViewportGuard({ children }: { children: ReactNode }) {
   const layout = useEditorViewport();
   const compact = layout === 'phone' || layout === 'split';
+  const [batch, setBatch] = useState<string[]>([]);
+  useEffect(() => {
+    if (!batch.length) return;
+    const timeout = window.setTimeout(() => setBatch([]), 8000);
+    return () => window.clearTimeout(timeout);
+  }, [batch]);
   const [tool, open] = useState<EditorTool | null>(null);
   if (layout === 'desktop' && tool !== null) open(null);
   const hideAllCallouts = useEditorCalloutStore(state => state.hideAllCallouts);
   const controls = useMemo(
-    () => (compact ? { tool, open, split: layout === 'split' } : null),
-    [compact, layout, tool]
+    () =>
+      compact
+        ? { tool, open, batch, setBatch, split: layout === 'split' }
+        : null,
+    [compact, layout, tool, batch]
   );
 
   useEffect(() => {

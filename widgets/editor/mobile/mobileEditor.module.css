@@ -878,3 +878,65 @@
     border-radius: 0;
   }
 }
+
+.saveState {
+  font-size: 11px;
+  color: #546577;
+  white-space: nowrap;
+}
+.batch {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 58px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  background: #202226;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 18px;
+  border-radius: 28px;
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px #10182724;
+}
+.batch button {
+  height: 44px;
+  color: #b9dbff;
+  font-weight: 700;
+}
+.dock > [data-canvas] button {
+  height: 44px;
+  flex-direction: row;
+  gap: 3px;
+  font-weight: 600;
+}
+.dock > [data-canvas] button:disabled {
+  opacity: 0.35;
+}
+@media (max-width: 365px) {
+  .topbar {
+    padding-inline: 10px;
+  }
+  .actions > button,
+  .actions > div > button {
+    padding-inline: 10px;
+  }
+  .dock > [data-canvas] button {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .batch {
+    animation: changeTool 0.3s ease-out;
+  }
+}
+.workspace[data-typing] .dock,
+.workspace[data-typing] .segments,
+.workspace[data-typing] .arrange {
+  display: none;
+}
+.workspace[data-typing] .sheet {
+  --sheet-offset: 0px;
+}

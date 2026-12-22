@@ -158,6 +158,7 @@ export const Popup = ({
         'w-full flex flex-col max-w-93.75 rounded-lg bg-white px-2 shadow-edit',
         wrapperClassName
       )}
+      data-editor-popup-surface=""
       ref={popupRef}
       style={variant === 'floating' ? popupStyle : undefined}
     >

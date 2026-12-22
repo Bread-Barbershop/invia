@@ -6,7 +6,8 @@ import { PicturePopViewer } from './PicturePopViewer';
 const eventHandlers: Record<string, (() => void)[]> = {};
 let mockCurrentIndex = 0;
 let mockLoop = true;
-const emitSelect = () => eventHandlers['select']?.forEach(callback => callback());
+const emitSelect = () =>
+  eventHandlers['select']?.forEach(callback => callback());
 const mockScrollPrev = jest.fn(() => {
   if (mockLoop) {
     mockCurrentIndex = (mockCurrentIndex - 1 + 3) % 3;
@@ -27,8 +28,12 @@ const mockScrollTo = jest.fn((index: number) => {
   mockCurrentIndex = Math.max(0, index);
   emitSelect();
 });
-const mockCanScrollPrev = jest.fn(() => (mockLoop ? true : mockCurrentIndex > 0));
-const mockCanScrollNext = jest.fn(() => (mockLoop ? true : mockCurrentIndex < 2));
+const mockCanScrollPrev = jest.fn(() =>
+  mockLoop ? true : mockCurrentIndex > 0
+);
+const mockCanScrollNext = jest.fn(() =>
+  mockLoop ? true : mockCurrentIndex < 2
+);
 const mockSelectedScrollSnap = jest.fn(() => mockCurrentIndex);
 
 const mockEmblaApi = {
@@ -84,8 +89,12 @@ describe('PicturePopViewer (오버레이 이미지 뷰어 캐러셀 및 스와�
   beforeEach(() => {
     jest.clearAllMocks();
     mockCurrentIndex = 0;
-    mockCanScrollPrev.mockImplementation(() => (mockLoop ? true : mockCurrentIndex > 0));
-    mockCanScrollNext.mockImplementation(() => (mockLoop ? true : mockCurrentIndex < 2));
+    mockCanScrollPrev.mockImplementation(() =>
+      mockLoop ? true : mockCurrentIndex > 0
+    );
+    mockCanScrollNext.mockImplementation(() =>
+      mockLoop ? true : mockCurrentIndex < 2
+    );
     Object.keys(eventHandlers).forEach(eventName => {
       delete eventHandlers[eventName];
     });
@@ -140,7 +149,9 @@ describe('PicturePopViewer (오버레이 이미지 뷰어 캐러셀 및 스와�
     expect(status).toHaveTextContent('총 3장 중 1번째 사진');
 
     fireEvent.click(screen.getByRole('button', { name: '다음 사진' }));
-    expect(screen.getByRole('status')).toHaveTextContent('총 3장 중 2번째 사진');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '총 3장 중 2번째 사진'
+    );
   });
 
   it('이미지가 2장 이상일 때 이전/다음 (< >) 버튼과 페이지 번호가 노출된다', () => {
@@ -154,8 +165,12 @@ describe('PicturePopViewer (오버레이 이미지 뷰어 캐러셀 및 스와�
       />
     );
 
-    expect(screen.getByRole('button', { name: '이전 사진' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '다음 사진' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: '이전 사진' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: '다음 사진' })
+    ).toBeInTheDocument();
     expect(screen.getByText('1 / 3')).toBeInTheDocument();
   });
 
@@ -183,7 +198,7 @@ describe('PicturePopViewer (오버레이 이미지 뷰어 캐러셀 및 스와�
     expect(mockScrollNext).toHaveBeenCalledTimes(1);
   });
 
-  it('닫기 텍스트는 기본적으로 숨기고 키보드용 버튼 클릭 시 onClose를 호출한다', () => {
+  it('사진 위에 닫기 아이콘을 표시하고 누르면 onClose를 호출한다', () => {
     render(
       <PicturePopViewer
         isOpen={true}
@@ -196,9 +211,9 @@ describe('PicturePopViewer (오버레이 이미지 뷰어 캐러셀 및 스와�
 
     const closeButton = screen.getByRole('button', { name: '닫기' });
     expect(screen.getByRole('dialog')).toHaveFocus();
-    expect(closeButton).toHaveClass('sr-only', 'focus-visible:not-sr-only');
-    expect(closeButton).toHaveTextContent('닫기');
-    expect(closeButton.querySelector('svg')).not.toBeInTheDocument();
+    expect(closeButton).toBeVisible();
+    expect(closeButton).not.toHaveClass('sr-only');
+    expect(closeButton.querySelector('svg')).toBeInTheDocument();
     fireEvent.click(closeButton);
     expect(mockOnClose).toHaveBeenCalledTimes(1);
   });
@@ -440,8 +455,12 @@ describe('PicturePopViewer (오버레이 이미지 뷰어 캐러셀 및 스와�
       />
     );
 
-    expect(screen.queryByRole('button', { name: '이전 사진' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '다음 사진' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '이전 사진' })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '다음 사진' })
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: '닫기' })).toBeInTheDocument();
   });
 

@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react';
 import { useState } from 'react';
 
+import { CompactEditorContext } from '@/features/editor/CompactEditorContext';
 import { hasPendingPhotoReplacement } from '@/shared/utils/pendingPhotoReplacement';
 
 import { applySquareCrop, mockCropBrowser } from './test-utils/cropControls';
@@ -28,6 +29,42 @@ beforeEach(() => {
 afterAll(() => {
   URL.createObjectURL = originalCreateObjectURL;
   URL.revokeObjectURL = originalRevokeObjectURL;
+});
+
+it('모바일 갤러리에서 버튼 이동 후 삭제를 취소하면 그 자리에 돌아온다', () => {
+  const first = new File(['a'], 'a.webp', { type: 'image/webp' });
+  const second = new File(['b'], 'b.webp', { type: 'image/webp' });
+  const update = jest.fn();
+  function Gallery() {
+    const [files, setFiles] = useState<(string | File)[]>([first, second]);
+    function change(value: (string | File)[] = []) {
+      update(value);
+      setFiles(value);
+    }
+    return (
+      <CompactEditorContext.Provider
+        value={{ tool: 'edit', open: jest.fn(), split: false }}
+      >
+        <Picture
+          multiple
+          label="사진"
+          value={files}
+          onUpdateFiles={change}
+          onDelete={change}
+        />
+      </CompactEditorContext.Provider>
+    );
+  }
+  render(<Gallery />);
+  const click = (name: string) =>
+    fireEvent.click(screen.getByRole('button', { name }));
+  click('1번 사진 선택');
+  click('뒤로');
+  expect(update).toHaveBeenLastCalledWith([second, first]);
+  click('삭제');
+  expect(update).toHaveBeenLastCalledWith([second]);
+  click('실행 취소');
+  expect(update).toHaveBeenLastCalledWith([second, first]);
 });
 
 describe('사진 바꾸기', () => {
@@ -121,7 +158,9 @@ describe('사진 바꾸기', () => {
     );
     const replaceInputs = screen.getAllByLabelText('사진 바꾸기');
     fireEvent.change(replaceInputs[0], {
-      target: { files: [new File(['first'], 'first.jpg', { type: 'image/jpeg' })] },
+      target: {
+        files: [new File(['first'], 'first.jpg', { type: 'image/jpeg' })],
+      },
     });
     fireEvent.change(replaceInputs[1], {
       target: {
@@ -302,7 +341,9 @@ describe('사진 바꾸기', () => {
       );
     }
     render(<DuplicatePictures />);
-    const replacement = new File(['new'], 'pending.jpg', { type: 'image/jpeg' });
+    const replacement = new File(['new'], 'pending.jpg', {
+      type: 'image/jpeg',
+    });
     fireEvent.change(screen.getAllByLabelText('사진 바꾸기')[0], {
       target: { files: [replacement] },
     });
@@ -314,9 +355,9 @@ describe('사진 바꾸기', () => {
 
     expect(onUpdateFiles).not.toHaveBeenCalled();
     expect(screen.getAllByAltText('이미지 미리보기')).toHaveLength(1);
-    expect(screen.getByAltText('이미지 미리보기').getAttribute('src')).toContain(
-      'same.jpg'
-    );
+    expect(
+      screen.getByAltText('이미지 미리보기').getAttribute('src')
+    ).toContain('same.jpg');
   });
 
   it('사진을 처리하는 동안에는 교체할 수 없다', () => {
@@ -441,5 +482,4 @@ describe('일반 사진 자르기', () => {
       expect(onChange).toHaveBeenCalledWith([expect.any(File)])
     );
   });
-
 });

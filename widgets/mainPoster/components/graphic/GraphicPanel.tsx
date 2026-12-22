@@ -8,7 +8,11 @@ import { LeftEditorWrapper } from '@/components/organisms/wrapper/LeftEditorWrap
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 
-export function GraphicPanel() {
+export function GraphicPanel({
+  settingsOnly = false,
+}: {
+  settingsOnly?: boolean;
+}) {
   const { canvas, toggleDrawingMode, drawingType } = useFabricContext();
   const { drawingConfig, setDrawingConfig } = useEditorStore(
     useShallow(state => ({
@@ -19,7 +23,7 @@ export function GraphicPanel() {
 
   // 설정 변경 시 브러시 업데이트
   useEffect(() => {
-    if (!canvas) return;
+    if (!canvas || settingsOnly) return;
 
     if (canvas.isDrawingMode) {
       toggleDrawingMode(canvas, {
@@ -31,11 +35,11 @@ export function GraphicPanel() {
         },
       });
     }
-  }, [canvas, drawingConfig, drawingType, toggleDrawingMode]);
+  }, [canvas, drawingConfig, drawingType, toggleDrawingMode, settingsOnly]);
 
   // 패널 진입 시 그리기 모드 강제 활성화 (사용자 편의)
   useEffect(() => {
-    if (!canvas) return;
+    if (!canvas || settingsOnly) return;
     toggleDrawingMode(canvas, {
       enable: true,
       type: drawingType,
@@ -50,7 +54,7 @@ export function GraphicPanel() {
       toggleDrawingMode(canvas, { enable: false });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canvas, toggleDrawingMode, drawingConfig]);
+  }, [canvas, toggleDrawingMode, drawingConfig, settingsOnly]);
 
   if (!canvas) return null;
 

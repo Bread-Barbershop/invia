@@ -208,7 +208,9 @@ export const MainPoster = () => {
               </>
             )}
             {activeTab === 'slot' && <SlotPanel />}
-            {activeTab === 'graphic' && <GraphicPanel />}
+            {activeTab === 'graphic' && (
+              <GraphicPanel settingsOnly={Boolean(compact)} />
+            )}
             {activeTab === 'shape' && <ShapePanel />}
             {activeTab === 'sticker' && <StickerPanel />}
             {(activeTab === 'background' || !activeTab) && (

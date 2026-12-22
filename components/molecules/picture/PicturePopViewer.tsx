@@ -1,9 +1,15 @@
 import useEmblaCarousel from 'embla-carousel-react';
+import { X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from 'react';
 import { createPortal } from 'react-dom';
 
-import { AccessibleCloseButton } from '@/components/atoms/accessible-close-button/AccessibleCloseButton';
 import { GalleryImage } from '@/components/organisms/gallery/components/GalleryImage';
 import GalleryNavButtons from '@/components/organisms/gallery/components/GalleryNavButtons';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
@@ -130,7 +136,8 @@ export const PicturePopViewer = ({
         const last = buttons[buttons.length - 1];
         if (
           e.shiftKey &&
-          (document.activeElement === first || document.activeElement === dialog)
+          (document.activeElement === first ||
+            document.activeElement === dialog)
         ) {
           e.preventDefault();
           last.focus();
@@ -170,14 +177,17 @@ export const PicturePopViewer = ({
       )}
       {...backdropDismiss}
     >
-      <AccessibleCloseButton
+      <button
+        type="button"
         aria-label="닫기"
         onClick={e => {
           e.stopPropagation();
           onClose();
         }}
-        className="focus-visible:fixed focus-visible:top-4 focus-visible:right-4 focus-visible:z-50 focus-visible:bg-black/80 focus-visible:text-white focus-visible:shadow-lg focus-visible:outline-white"
-      />
+        className="absolute top-[max(12px,env(safe-area-inset-top))] right-[max(12px,env(safe-area-inset-right))] z-50 grid size-11 place-items-center rounded-full bg-black/60 text-white shadow-lg focus-visible:outline-white motion-safe:transition-transform active:scale-95"
+      >
+        <X aria-hidden="true" size={21} />
+      </button>
 
       {/* 이미지 뷰어 컨테이너 */}
       <div

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 
 import { Label } from '@/components/atoms/label';
@@ -8,6 +9,7 @@ import { PictureLoadingSkeleton } from '@/components/atoms/picture/PictureLoadin
 import { PicturePreview } from '@/components/atoms/picture/PicturePreview';
 import SortableItem from '@/features/DndKit/Sort/SortableItem';
 import SortableWrapper from '@/features/DndKit/Sort/SortableWrapper';
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import { useDriveImageResolveContext } from '@/shared/hooks/useDriveImageResolveMode';
 import { cn } from '@/shared/utils/cn';
 import { prepareReplacementImage } from '@/shared/utils/imageCompression';
@@ -47,10 +49,22 @@ export const Picture = ({
   inputClassName,
   loadingCount = 0,
 }: PictureProps) => {
+  const compact = useCompactEditor();
+  const mobileGallery = Boolean(
+    compact && multiple && onUpdateFiles && onDelete
+  );
+  const [selected, setSelected] = useState<string | null>(null);
+  const [removed, setRemoved] = useState<{
+    file: File | string;
+    index: number;
+  } | null>(null);
   const [preview, setPreview] = useState<
     { id: string; src: string; file: File | string }[]
   >([]);
 
+  const index = preview.findIndex(item => item.id === selected);
+  const active = preview[index];
+  const replacementInput = useRef<HTMLInputElement>(null);
   const previewRef = useRef(preview);
   const nextId = useRef(0);
   const pendingReplacement = useRef<{
@@ -184,11 +198,25 @@ export const Picture = ({
       pending.release();
       setReplacing(false);
     }
+    const item = preview.find(entry => entry.id === id);
+    if (mobileGallery && item) {
+      setRemoved({ file: item.file, index: preview.indexOf(item) });
+      setSelected(null);
+    }
     const updatedFiles = preview
       .filter(item => item.id !== id)
       .map(item => item.file);
     onDelete(updatedFiles);
   };
+  function movePhoto(direction: number) {
+    if (!active || index + direction < 0 || index + direction >= preview.length)
+      return;
+    const items = [...preview];
+    items.splice(index, 1);
+    items.splice(index + direction, 0, active);
+    handleMove(items);
+  }
+  const busy = replacing || loadingCount > 0;
   return (
     <div className={cn('flex flex-col gap-1', className)}>
       <div className={pictureVariants()}>
@@ -224,27 +252,134 @@ export const Picture = ({
             </>
           }
         >
-          {item => (
-            <SortableItem id={item.id} key={item.id}>
-              <PicturePreview
-                src={item.src}
-                className={previewClassName}
-                onDelete={() => handleRemove(item.id)}
-                onReplace={
-                  loadingCount === 0 && !replacing && updateFiles
-                    ? (file: File) => void handleReplace(item.id, file)
-                    : undefined
-                }
-                onCrop={
-                  loadingCount === 0 && !replacing && updateFiles
-                    ? () => setCropId(item.id)
-                    : undefined
-                }
-              />
-            </SortableItem>
-          )}
+          {(item, position) =>
+            mobileGallery ? (
+              <SortableItem
+                key={item.id}
+                id={item.id}
+                className="touch-none rounded-xl"
+              >
+                <button
+                  type="button"
+                  aria-label={`${position + 1}번 사진 선택`}
+                  aria-pressed={item.id === selected}
+                  onClick={() =>
+                    setSelected(item.id === selected ? null : item.id)
+                  }
+                  className="relative size-[60px] touch-none overflow-hidden rounded-xl outline-offset-2 aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:ring-offset-1 motion-safe:transition-shadow duration-300"
+                >
+                  <Image
+                    src={item.src}
+                    alt=""
+                    fill
+                    unoptimized
+                    draggable={false}
+                    className="pointer-events-none object-cover"
+                  />
+                  <span className="absolute bottom-0 left-0 rounded-tr-lg bg-black/60 px-1.5 py-0.5 text-xs text-white">
+                    {position + 1}
+                  </span>
+                </button>
+              </SortableItem>
+            ) : (
+              <SortableItem id={item.id} key={item.id}>
+                <PicturePreview
+                  src={item.src}
+                  className={previewClassName}
+                  onDelete={() => handleRemove(item.id)}
+                  onReplace={
+                    loadingCount === 0 && !replacing && updateFiles
+                      ? (file: File) => void handleReplace(item.id, file)
+                      : undefined
+                  }
+                  onCrop={
+                    loadingCount === 0 && !replacing && updateFiles
+                      ? () => setCropId(item.id)
+                      : undefined
+                  }
+                />
+              </SortableItem>
+            )
+          }
         </SortableWrapper>
       </div>
+      {mobileGallery && active && (
+        <div
+          role="group"
+          aria-label={`${index + 1}번 사진 편집`}
+          className="flex w-full items-center gap-1 rounded-xl bg-neutral-50 px-1 text-[13px] text-text-primary motion-safe:animate-fade-in [&>button]:min-h-11 [&>button]:flex-1 [&>button:disabled]:opacity-35"
+        >
+          <button
+            type="button"
+            disabled={busy || index === 0}
+            onClick={() => movePhoto(-1)}
+          >
+            앞으로
+          </button>
+          <button
+            type="button"
+            disabled={busy || index === preview.length - 1}
+            onClick={() => movePhoto(1)}
+          >
+            뒤로
+          </button>
+          <input
+            ref={replacementInput}
+            type="file"
+            accept="image/*"
+            hidden
+            aria-label="사진 바꾸기"
+            onChange={event => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              if (file) void handleReplace(active.id, file);
+            }}
+          />
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => replacementInput.current?.click()}
+          >
+            교체
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setCropId(active.id)}
+          >
+            자르기
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            className="text-red-600"
+            onClick={() => handleRemove(active.id)}
+          >
+            삭제
+          </button>
+        </div>
+      )}
+      {mobileGallery && removed && (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-1 px-2 text-[13px] motion-safe:animate-fade-in"
+        >
+          사진을 삭제했어요
+          <button
+            type="button"
+            className="min-h-11 font-semibold text-primary"
+            disabled={busy || preview.length >= 30}
+            onClick={() => {
+              const files = preview.map(item => item.file);
+              files.splice(removed.index, 0, removed.file);
+              onUpdateFiles?.(files);
+              setRemoved(null);
+            }}
+          >
+            실행 취소
+          </button>
+        </div>
+      )}
       {replacing && (
         <p role="status" className="text-xs text-text-secondary">
           새 사진을 처리하고 있어요.

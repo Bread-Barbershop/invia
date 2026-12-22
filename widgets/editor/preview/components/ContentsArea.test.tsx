@@ -27,6 +27,45 @@ describe('ContentsArea 컴포넌트', () => {
     });
   });
 
+  it('모바일 일괄 추가는 첫 블록을 열고 연속 탭에도 한 묶음만 만든다', () => {
+    const onAdded = jest.fn();
+    render(
+      <ContentsArea
+        activeCategory="wedding"
+        onAdded={onAdded}
+        scrollContainerRef={scrollContainerRef}
+        onOpenTemplatePicker={mockOpenTemplatePicker}
+        onOpenMealMenuPicker={mockOpenMealMenuPicker}
+      />
+    );
+    const all = screen.getByRole('button', { name: '모두 추가하기' });
+    fireEvent.click(all);
+    fireEvent.click(all);
+    const ids = onAdded.mock.calls[0][0];
+    expect(onAdded).toHaveBeenCalledTimes(1);
+    expect(ids.length).toBeGreaterThan(1);
+    expect(mockAddBlock).toHaveBeenCalledTimes(ids.length);
+    expect(mockSelectedBlock).toHaveBeenCalledWith(ids[0]);
+  });
+
+  it('모바일 검색은 현재 행사부터 보여주고 다른 행사는 펼쳐서 고른다', () => {
+    render(
+      <ContentsArea
+        onAdded={jest.fn()}
+        currentType="firstBirthday"
+        searchQuery="갤러리"
+        scrollContainerRef={scrollContainerRef}
+        onOpenTemplatePicker={mockOpenTemplatePicker}
+        onOpenMealMenuPicker={mockOpenMealMenuPicker}
+      />
+    );
+    expect(screen.getByText('돌잔치')).toBeVisible();
+    expect(screen.queryByText('결혼식')).not.toBeInTheDocument();
+    expect(screen.queryByText('모두 추가하기')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('다른 행사 결과 보기'));
+    expect(screen.getByText('결혼식')).toBeVisible();
+  });
+
   it('검색어가 없을 때 기본 카테고리와 컴포넌트들이 렌더링된다', () => {
     render(
       <ContentsArea

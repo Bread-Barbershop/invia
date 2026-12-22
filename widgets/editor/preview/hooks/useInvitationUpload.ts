@@ -54,23 +54,74 @@ type SavedEditorInvitation = DashboardPendingInvitation & {
 
 type UploadOptions = { preserveVisibility?: boolean };
 
+function draftContent(
+  editorData: ReturnType<typeof selectUploadData>,
+  bgm: ReturnType<typeof useBgmStore.getState>,
+  mainPoster: EditorDraftInput['mainPoster']
+) {
+  const {
+    selectedBgmId,
+    isLoop,
+    volume,
+    userFile,
+    userFileName,
+    userDuration,
+  } = bgm;
+  // Bundled sample URLs and existing URL references stay in block props.
+  // Only actual files belong in the upload queue, including mixed galleries.
+  const allTasks = editorData.images.flatMap(item =>
+    item.file
+      .filter((file): file is File => file instanceof File)
+      .map(file => ({ id: item.id, file }))
+  );
+  const bgmData = {
+    selectedBgmId: selectedBgmId ?? null,
+    isLoop,
+    volume,
+    userBgmTitle: userFileName ?? null,
+    userBgmDuration: userDuration ?? null,
+    userBgmFileId: null,
+  };
+
+  const bulkData = {
+    backgroundColor: editorData.backgroundColor,
+    backgroundTexture: editorData.backgroundTexture,
+    sectionStyle: editorData.sectionStyle,
+    stylePresetId: editorData.stylePresetId,
+    titleData: editorData.titleData,
+    bodyData: editorData.bodyData,
+    isZoom: editorData.isZoom,
+    allowLargeText: editorData.allowLargeText,
+    // 빈 종료일은 저장된 일정에서 자동으로 계산한다.
+    invitationPrivacy: editorData.invitationPrivacy,
+    scrollAnimation: editorData.scrollAnimation,
+    invitationEffects: normalizeInvitationEffects(editorData.invitationEffects),
+  };
+
+  return {
+    bulkData,
+    blocks: editorData.block,
+    images: allTasks,
+    shareUrl: editorData.shareUrl,
+    bgm: bgmData,
+    audioFile: userFile,
+    mainPoster,
+  };
+}
+
 export const useInvitationUpload = (
   audienceName?: string,
   draftKey?: EditorDraftKey
 ) => {
-  const {
-    setHashFiles,
-    setCleanUpFiles,
-    clearHashFiles,
-    clearCleanUpFiles,
-  } = useEditorStore(
-    useShallow(state => ({
-      setHashFiles: state.setHashFiles,
-      setCleanUpFiles: state.setCleanUpFiles,
-      clearHashFiles: state.clearHashFiles,
-      clearCleanUpFiles: state.clearCleanUpFiles,
-    }))
-  );
+  const { setHashFiles, setCleanUpFiles, clearHashFiles, clearCleanUpFiles } =
+    useEditorStore(
+      useShallow(state => ({
+        setHashFiles: state.setHashFiles,
+        setCleanUpFiles: state.setCleanUpFiles,
+        clearHashFiles: state.clearHashFiles,
+        clearCleanUpFiles: state.clearCleanUpFiles,
+      }))
+    );
 
   const { exportIntersectedJSON, exportCanvasPreview } = useFabricContext();
 
@@ -218,6 +269,29 @@ export const useInvitationUpload = (
     }
   };
 
+  const localWrite = useRef<Promise<boolean> | null>(null);
+  async function keepDraft() {
+    const current = useEditorStore.getState();
+    if (
+      !draftKey ||
+      current.invitationUuid ||
+      isSaveLoadingRef.current ||
+      hasPendingPhotoReplacement() ||
+      current.isApplyingPosterTemplate
+    )
+      return false;
+    const mainPoster = exportIntersectedJSON();
+    if (!mainPoster) return false;
+    const snapshot = draftContent(
+      selectUploadData(current),
+      useBgmStore.getState(),
+      mainPoster
+    );
+    const write = saveEditorDraft(draftKey, snapshot).catch(() => false);
+    localWrite.current = write;
+    return write;
+  }
+
   const handleUpload = async ({ preserveVisibility }: UploadOptions = {}) => {
     if (hasPendingPhotoReplacement()) {
       info(PENDING_PHOTO_REPLACEMENT_MESSAGE);
@@ -231,8 +305,14 @@ export const useInvitationUpload = (
     const editorState = useEditorStore.getState();
     const editorData = selectUploadData(editorState);
     const bgmState = useBgmStore.getState();
-    const { selectedBgmId, isLoop, volume, userFile, userFileName, userDuration } =
-      bgmState;
+    const {
+      selectedBgmId,
+      isLoop,
+      volume,
+      userFile,
+      userFileName,
+      userDuration,
+    } = bgmState;
     const hashFilesAtStart = editorState.hashFiles;
 
     // 이 저장에 담긴 내용의 변경 버전. 저장이 끝날 때까지 이 값이 그대로여야 저장됨으로 표시한다.
@@ -253,13 +333,13 @@ export const useInvitationUpload = (
       setHasUnsavedChanges(false);
       setPendingInvitation(null);
 
-      // Bundled sample URLs and existing URL references stay in block props.
-      // Only actual files belong in the upload queue, including mixed galleries.
-      const allTasks = editorData.images.flatMap(item =>
-        item.file
-          .filter((file): file is File => file instanceof File)
-          .map(file => ({ id: item.id, file }))
-      );
+      const mainPoster = exportIntersectedJSON() ?? {
+        version: '7.1.0',
+        objects: [],
+      };
+      draftInput = draftContent(editorData, bgmState, mainPoster);
+      const { images: allTasks, bulkData, bgm: bgmData } = draftInput;
+      if (localWrite.current) await localWrite.current;
       // 이전 hashFiles의 fileId들을 캡처
       const oldHashFileIds = new Set(
         hashFilesAtStart.map(h => h.split('::')[1]).filter(Boolean)
@@ -291,36 +371,6 @@ export const useInvitationUpload = (
           newTasks.push(task);
         }
       }
-      const bgmData = {
-        selectedBgmId: selectedBgmId ?? null,
-        isLoop,
-        volume,
-        userBgmTitle: userFileName ?? null,
-        userBgmDuration: userDuration ?? null,
-        userBgmFileId: null,
-      };
-
-      const bulkData = {
-        backgroundColor: editorData.backgroundColor,
-        backgroundTexture: editorData.backgroundTexture,
-        sectionStyle: editorData.sectionStyle,
-        stylePresetId: editorData.stylePresetId,
-        titleData: editorData.titleData,
-        bodyData: editorData.bodyData,
-        isZoom: editorData.isZoom,
-        allowLargeText: editorData.allowLargeText,
-        // 빈 종료일은 저장된 일정에서 자동으로 계산한다.
-        invitationPrivacy: editorData.invitationPrivacy,
-        scrollAnimation: editorData.scrollAnimation,
-        invitationEffects: normalizeInvitationEffects(
-          editorData.invitationEffects
-        ),
-      };
-
-      const mainPoster = exportIntersectedJSON() ?? {
-        version: '7.1.0',
-        objects: [],
-      };
       const invitationThumbnail = exportCanvasPreview() ?? {
         name: 'invitation-thumbnail.webp',
         mimeType: 'image/webp',
@@ -331,16 +381,6 @@ export const useInvitationUpload = (
       };
 
       const invitationUuid = editorData.invitationUuid || undefined;
-      // 로그인이 필요해 저장이 막히면 이 시점의 작업을 그대로 되살릴 수 있도록 모아 둔다.
-      draftInput = {
-        bulkData,
-        blocks: editorData.block,
-        images: allTasks,
-        shareUrl: editorData.shareUrl,
-        bgm: bgmData,
-        audioFile: userFile,
-        mainPoster,
-      };
       const saveResult = await saveInvitationFlow({
         bulkData,
         images: allTasks,
@@ -376,7 +416,8 @@ export const useInvitationUpload = (
         currentEditor.setIsDirty(false);
         // 모든 변경이 저장된 경우에만 이 기기의 초안을 지운다. 저장 중 추가 편집이
         // 있었다면 초안을 남겨 다음에 이어서 복구할 수 있게 한다.
-        if (newInvitationDraftKey) await clearEditorDraft(newInvitationDraftKey);
+        if (newInvitationDraftKey)
+          await clearEditorDraft(newInvitationDraftKey);
       }
       setHasUnsavedChanges(hasChangesAfterSaveStarted);
 
@@ -397,7 +438,10 @@ export const useInvitationUpload = (
         if (preserveVisibility) await cleanup;
       }
 
-      return { ...savedInvitation, hasUnsavedChanges: hasChangesAfterSaveStarted };
+      return {
+        ...savedInvitation,
+        hasUnsavedChanges: hasChangesAfterSaveStarted,
+      };
     } catch (error) {
       console.error('[uploadFlow] 저장 중 오류 발생:', error);
 
@@ -424,6 +468,7 @@ export const useInvitationUpload = (
 
   return {
     handleUpload,
+    keepDraft: draftKey ? keepDraft : undefined,
     isLoading,
     isFail,
     failureKind,

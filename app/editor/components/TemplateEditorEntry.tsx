@@ -153,11 +153,19 @@ export default function TemplateEditorEntry({
     if (!template || !savedData || startedTemplateIdRef.current === templateId)
       return;
     startedTemplateIdRef.current = templateId;
+    // 좁은 화면에서는 선택한 디자인을 먼저 확인하고 로그인 버튼으로 인증을 시작한다.
+    if (
+      !initialIsLoggedIn &&
+      !auth.isLoggedIn &&
+      window.matchMedia?.('(max-width: 767px)').matches
+    ) {
+      return;
+    }
     const authRun = auth.runAfterAuth(beginEditing);
     if (authRun) {
       void authRun.finally(() => setIsInitialAuthPending(false));
     }
-  }, [auth, beginEditing, savedData, template, templateId]);
+  }, [auth, beginEditing, savedData, template, templateId, initialIsLoggedIn]);
 
   if (!template)
     return (
@@ -255,7 +263,7 @@ export default function TemplateEditorEntry({
               로그인하고 시작하기
             </button>
             <Link
-              href="/"
+              href="/gallery"
               className="mt-4 block text-xs text-text-secondary underline underline-offset-4"
             >
               다른 디자인 살펴보기

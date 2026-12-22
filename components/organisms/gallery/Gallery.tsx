@@ -8,6 +8,7 @@ import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationB
 import { Picture } from '@/components/molecules/picture/Picture';
 import { TextField } from '@/components/molecules/text-field';
 import { LeftEditorWrapper } from '@/components/organisms/wrapper/LeftEditorWrapper';
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import { isGalleryAlbumType } from '@/shared/data/template/componentTemplate';
 import { useToast } from '@/shared/hooks/useToast';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
@@ -80,6 +81,7 @@ function Gallery({ blockInfo, id }: Props) {
     }
   };
 
+  const compact = useCompactEditor();
   const updatePictures = (files: (File | string)[] = []) => {
     updateBlock(id, { images: files });
     updateImage(id, files);
@@ -105,8 +107,7 @@ function Gallery({ blockInfo, id }: Props) {
           inputProps={{
             placeholder: '갤러리',
             onChange: e => handleOnChangeTitle(e),
-            value:
-              blockInfo.props.title ?? '',
+            value: blockInfo.props.title ?? '',
           }}
         />
         {blockInfo.props.isSubTitle && (
@@ -116,8 +117,7 @@ function Gallery({ blockInfo, id }: Props) {
             inputProps={{
               placeholder: 'GALLERY',
               onChange: e => handleOnChangeSubTitle(e),
-              value:
-                blockInfo.props.subTitle ?? '',
+              value: blockInfo.props.subTitle ?? '',
             }}
           />
         )}
@@ -137,27 +137,28 @@ function Gallery({ blockInfo, id }: Props) {
             정사각형 사진 9장을 먼저 보여 주고, 10장부터 더 보기로 펼쳐요.
           </p>
         )}
-        {!isSquareGrid && blockInfo.props.images && blockInfo.props.images.length > 0 && (
-          <ButtonSelector
-            className="gap-2 text-center"
-            label="비율"
-            selectorOption={ASPECT_RATIO_OPTIONS}
-            onChange={ratio => updateBlock(id, { ratio })}
-            selectedValue={ratio}
-          />
-        )}
+        {!isSquareGrid &&
+          blockInfo.props.images &&
+          blockInfo.props.images.length > 0 && (
+            <ButtonSelector
+              className="gap-2 text-center"
+              label="비율"
+              selectorOption={ASPECT_RATIO_OPTIONS}
+              onChange={ratio => updateBlock(id, { ratio })}
+              selectedValue={ratio}
+            />
+          )}
         <ul className="list-disc pl-5 marker:text-text-secondary py-3.5">
           <li className="text-text-secondary font-semibold text-[13px]">
-            사진을 드래그하여 순서 변경 가능
+            {compact
+              ? '사진을 끌어 옮기거나 눌러서 편집하세요.'
+              : '사진을 드래그하여 순서 변경 가능'}
           </li>
         </ul>
         <div className="flex items-center gap-2 pb-2">
           <Label className="font-semibold shrink-0 text-center">추가기능</Label>
           <div>
-            <Checkbox
-              onChange={handleSubTitleChange}
-              checked={isSubTitle}
-            >
+            <Checkbox onChange={handleSubTitleChange} checked={isSubTitle}>
               <span className="text-[13px]">영문 제목 추가</span>
             </Checkbox>
             <Checkbox onChange={handlePopViewChange} checked={isPopupViewer}>
