@@ -241,7 +241,7 @@ export default function DeleteInvitationDialog({
         onClick={event => {
           if (event.target === event.currentTarget) onClose();
         }}
-        className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(480px,calc(100vw-32px))] overflow-y-auto rounded-2xl border border-[#deddd6] bg-white p-0 text-text-primary shadow-edit backdrop:bg-black/50"
+        className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(480px,calc(100vw-32px))] overflow-y-auto rounded-2xl border border-[#deddd6] bg-white p-0 text-text-primary shadow-edit backdrop:bg-black/40 backdrop:backdrop-blur-sm"
       >
         <section className="grid gap-4 p-5 sm:p-6">
           <header className="grid gap-1">

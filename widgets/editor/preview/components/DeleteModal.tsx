@@ -71,7 +71,7 @@ const DeleteModal = forwardRef<HTMLDivElement, DeleteModalProps>(
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: REVEAL_DURATION_SECONDS, ease: 'easeOut' }}
-        className="fixed inset-0 z-9999 flex items-center justify-center bg-black/30"
+        className="fixed inset-0 z-9999 flex items-center justify-center bg-black/40 backdrop-blur-sm"
         {...backdropDismiss}
       >
         <motion.div
