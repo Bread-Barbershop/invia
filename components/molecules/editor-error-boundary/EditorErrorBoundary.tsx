@@ -199,7 +199,7 @@ export class EditorErrorBoundary extends Component<
       return (
         <div
           data-editor-error-boundary={label}
-          className="fixed inset-0 z-[100] grid place-items-center bg-[rgb(0_0_0_/_8%)] p-4"
+          className="fixed inset-0 z-[100] grid place-items-center bg-black/40 p-4 backdrop-blur-sm"
         >
           <div
             className={cn(

@@ -56,7 +56,7 @@ export function SaveReviewDialog({
         onCancel();
       }}
       {...backdrop}
-      className="fixed inset-0 m-auto w-[min(520px,calc(100vw-32px))] max-w-none overflow-hidden rounded-2xl border border-border-neutral bg-bg-base p-0 font-pretendard text-text-primary shadow-edit backdrop:bg-black/50"
+      className="fixed inset-0 m-auto w-[min(520px,calc(100vw-32px))] max-w-none overflow-hidden rounded-2xl border border-border-neutral bg-bg-base p-0 font-pretendard text-text-primary shadow-edit backdrop:bg-black/40 backdrop:backdrop-blur-sm"
     >
       <div className="flex max-h-[min(720px,calc(100dvh-36px))] flex-col">
         <header className="flex shrink-0 items-start justify-between gap-2 px-5 pt-5 pb-4 sm:px-6">
