@@ -22,6 +22,42 @@ function prepare() {
 }
 
 describe('자주 묻는 질문', () => {
+  it('첫 답변에서 빈 초대장과 갤러리 디자인의 로그인 시점을 구분한다', () => {
+    const { button, query } = prepare();
+    expect(button(/로그인 없이 어디까지/)).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    expect(screen.getByText(/빈 초대장/)).toHaveTextContent(
+      /갤러리에서 고른 디자인으로 편집을 시작하거나.*Google 로그인/
+    );
+    query('비회원');
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+    expect(screen.getByText(/하객도/)).toHaveTextContent(/공개 링크/);
+  });
+
+  it('주요 질문만 보일 때도 전체 질문을 검색하고 나머지 질문을 펼칠 수 있다', async () => {
+    const { user, button, query } = prepare();
+    expect(screen.getAllByRole('article')).toHaveLength(5);
+    query('저장소 공간');
+    expect(button(/저장소 공간이 부족/)).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    await user.click(button('검색어 지우기'));
+    await user.click(button(/개 더 보기/));
+    expect(screen.getAllByRole('article')).toHaveLength(FAQ_ITEMS.length);
+  });
+
+  it('기기 보관과 계정에 저장하는 방법을 구분해 안내한다', () => {
+    const { button, query } = prepare();
+    query('기기 보관 드라이브');
+    expect(button(/기기 보관.*저장/)).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(/이 브라우저에만/)).toHaveTextContent(
+      /나의 저장소/
+    );
+  });
+
   it('기기 별칭으로 찾은 답변은 바로 보이고, 접었다가 다시 열 수 있다', async () => {
     const { user, button, query } = prepare();
     expect(
@@ -54,7 +90,18 @@ describe('자주 묻는 질문', () => {
     expect(input).toHaveValue('pc 이어서');
     expect(button('전체')).toHaveAttribute('aria-pressed', 'true');
     expect(button(/PC에서 이어서/)).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText(/아직 저장하지 않은 변경사항/)).toBeInTheDocument();
+    const steps = screen.getAllByRole('listitem');
+    expect(steps).toHaveLength(3);
+    expect(steps[0]).toHaveTextContent(/저장.*완료/);
+    expect(steps[1]).toHaveTextContent(
+      /더보기.*PC에서 이어서 편집.*내게 PC 링크 보내기/
+    );
+    expect(steps[2]).toHaveTextContent(/저장할 때 쓴 Google 계정/);
+    expect(screen.getByText(/기기 보관/)).toHaveTextContent(
+      /PC로 옮겨지지 않아요/
+    );
+    query('내게 PC 링크 보내기');
+    expect(button(/PC에서 이어서/)).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('일치 항목이 없으면 분류를 유지하고 입력란에서 다시 시작한다', async () => {

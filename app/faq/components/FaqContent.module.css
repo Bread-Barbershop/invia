@@ -87,6 +87,20 @@
   }
 }
 
+@media (width < 40rem) {
+  .topics {
+    gap: 5px;
+  }
+
+  .topics button {
+    flex: 1 0 auto;
+    justify-content: center;
+    min-width: 44px;
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+}
+
 @media (width >= 80rem) {
   .topics {
     flex-direction: column;

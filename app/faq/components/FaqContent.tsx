@@ -1,13 +1,18 @@
 'use client';
 
-import { ArrowRight, Plus, Search, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Plus, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 import { CollapsiblePanel } from '@/components/atoms/collapsible-panel/CollapsiblePanel';
 import ContactEmailActions from '@/features/contact/components/ContactEmailActions';
 
-import { FAQ_CATEGORIES, FAQ_ITEMS, type FaqCategoryId } from '../data';
+import {
+  FAQ_CATEGORIES,
+  FAQ_ITEMS,
+  FEATURED_FAQ,
+  type FaqCategoryId,
+} from '../data';
 import { filterFaqItems, normalizeFaqSearchText } from '../search';
 
 import styles from './FaqContent.module.css';
@@ -24,6 +29,8 @@ function FaqContent() {
   );
   const input = useRef<HTMLInputElement>(null);
   const topics = useRef<HTMLDivElement>(null);
+  const firstExtraQuestion = useRef<HTMLButtonElement>(null);
+  const [showAll, setShowAll] = useState(false);
 
   // 한글을 조합하는 동안에는 직전 검색 결과를 유지한다.
   const query = beforeComposition ?? searchQuery;
@@ -33,8 +40,10 @@ function FaqContent() {
       ? matches
       : matches.filter(item => item.category === selectedCategory);
   // 처음과 분류별 목록은 첫 답변부터, 검색 중에는 하나만 남았을 때 펼친다.
-  const expandFirst =
-    !normalizeFaqSearchText(query) || filteredItems.length === 1;
+  const searching = Boolean(normalizeFaqSearchText(query));
+  const isOverview = selectedCategory === 'all' && !searching;
+  const visibleItems = isOverview && !showAll ? FEATURED_FAQ : filteredItems;
+  const expandFirst = !searching || filteredItems.length === 1;
   const activeId =
     openedItemId === undefined && expandFirst
       ? filteredItems[0]?.id
@@ -51,6 +60,10 @@ function FaqContent() {
     if (category !== selectedCategory) setOpenedItemId(undefined);
     setSelectedCategory(category);
   };
+
+  useEffect(() => {
+    if (showAll) firstExtraQuestion.current?.focus({ preventScroll: true });
+  }, [showAll]);
 
   // 회전이나 분할 화면으로 목록 폭이 바뀌어도 현재 분류가 화면 밖에 남지 않도록 한다.
   useEffect(() => {
@@ -160,10 +173,12 @@ function FaqContent() {
                 <button
                   key={category.id}
                   type="button"
+                  aria-label={category.label}
                   aria-pressed={selectedCategory === category.id}
                   onClick={() => chooseCategory(category.id)}
                 >
-                  {category.label}
+                  <span className="hidden sm:inline">{category.label}</span>
+                  <span className="sm:hidden">{category.shortLabel}</span>
                 </button>
               ))}
             </div>
@@ -182,12 +197,17 @@ function FaqContent() {
                 key={selectedCategory}
                 className="motion-safe:animate-fade-in"
               >
-                {filteredItems.map((item, index) => {
+                {visibleItems.map((item, index) => {
                   const isOpened = activeId === item.id;
                   const answerId = `${item.id}-answer`;
                   return (
                     <article key={item.id} className="border-b border-black/15">
                       <button
+                        ref={
+                          isOverview && index === FEATURED_FAQ.length
+                            ? firstExtraQuestion
+                            : undefined
+                        }
                         type="button"
                         aria-expanded={isOpened}
                         aria-controls={answerId}
@@ -215,14 +235,19 @@ function FaqContent() {
                         </span>
                       </button>
                       <CollapsiblePanel id={answerId} open={isOpened}>
-                        <div className="pb-5 pl-7 pr-1 sm:pb-7 sm:pl-12 sm:pr-16">
-                          <p className="whitespace-pre-line break-keep text-[15px] leading-[1.8] text-black/70 sm:text-base">
-                            {item.answer}
-                          </p>
+                        <div className="break-keep pb-5 pl-7 pr-1 text-[15px] leading-[1.8] text-black/70 sm:pb-7 sm:pl-12 sm:pr-16 sm:text-base">
+                          {item.steps && (
+                            <ol className="mb-3 list-decimal space-y-2 pl-5 marker:font-semibold marker:text-black">
+                              {item.steps.map(step => (
+                                <li key={step}>{step}</li>
+                              ))}
+                            </ol>
+                          )}
+                          <p className="whitespace-pre-line">{item.answer}</p>
                           {item.next && (
                             <Link
                               href={item.next.href}
-                              className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-black/5 px-4 text-sm font-semibold transition-colors hover:bg-black/10"
+                              className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-black/5 px-4 text-sm font-semibold text-[#171717] transition-colors hover:bg-black/10"
                             >
                               {item.next.label}
                               <ArrowRight size={15} aria-hidden="true" />
@@ -233,6 +258,31 @@ function FaqContent() {
                     </article>
                   );
                 })}
+                {isOverview && FAQ_ITEMS.length > FEATURED_FAQ.length && (
+                  <button
+                    type="button"
+                    className="mt-2 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 text-sm font-semibold"
+                    aria-expanded={showAll}
+                    onClick={() => {
+                      if (
+                        showAll &&
+                        !FEATURED_FAQ.some(item => item.id === activeId)
+                      ) {
+                        setOpenedItemId(null);
+                      }
+                      setShowAll(!showAll);
+                    }}
+                  >
+                    {showAll
+                      ? '접기'
+                      : `질문 ${FAQ_ITEMS.length - FEATURED_FAQ.length}개 더 보기`}
+                    <ChevronDown
+                      size={16}
+                      aria-hidden="true"
+                      className={showAll ? 'rotate-180' : ''}
+                    />
+                  </button>
+                )}
               </div>
             ) : (
               <div className="flex min-h-52 flex-col items-center justify-center gap-4 border-b border-black/15 px-2 text-center motion-safe:animate-fade-in">
