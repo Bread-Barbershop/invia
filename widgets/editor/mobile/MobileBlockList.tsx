@@ -26,24 +26,24 @@ import {
   Ellipsis,
   Trash2,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import { useConfirm } from '@/shared/hooks/useConfirm';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import {
-  getBlockDisplayName,
   getReorderIndexes,
   getVisibleBlocks,
   type BlockMoveDirection,
 } from '@/shared/utils/blockManagement';
 
-import AddPageButton from '../preview/components/AddPageButton';
-
 import styles from './mobileEditor.module.css';
+import MobilePageFinder, { pageInfo } from './MobilePageFinder';
 
 function SortablePage({
   id,
   label,
+  caption,
+  found,
   number,
   current,
   movable,
@@ -52,6 +52,8 @@ function SortablePage({
 }: {
   id: string;
   label: string;
+  caption: string;
+  found: boolean;
   number: number;
   current: boolean;
   movable: boolean;
@@ -76,6 +78,7 @@ function SortablePage({
     <li
       ref={setNodeRef}
       aria-current={current}
+      data-found={found || undefined}
       data-dragging={isDragging || undefined}
       style={{
         transform: transform
@@ -91,7 +94,10 @@ function SortablePage({
         onTouchStart={event => listeners?.onTouchStart?.(event)}
       >
         <span>{String(number).padStart(2, '0')}</span>
-        {label}
+        <strong>
+          {label}
+          {caption && <small data-clarity-mask="true">{caption}</small>}
+        </strong>
       </button>
       {movable && (
         <button
@@ -111,6 +117,33 @@ function SortablePage({
   );
 }
 
+// 목록을 필터링하지 않고 해당 행으로 이동해야 드래그 위치가 일치한다.
+function revealRow(
+  ol: HTMLOListElement | null,
+  selector: string,
+  initial = false
+) {
+  const row = ol?.querySelector(selector)?.closest('li');
+  if (!ol || !row) return;
+  const bounds = ol.getBoundingClientRect();
+  if (!bounds.height || !ol.clientHeight) return;
+  const r = row.getBoundingClientRect();
+  const y = r.top - bounds.top;
+  if (y >= 0 && y + r.height <= bounds.height) return;
+  // CSS zoom이 적용된 화면 거리만 스크롤 좌표로 환산한다.
+  const offset =
+    (y - Math.max(0, (bounds.height - r.height) / 2)) *
+    (ol.clientHeight / bounds.height);
+  if (
+    !initial &&
+    !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  ) {
+    ol.scrollBy({ top: offset, behavior: 'smooth' });
+  } else {
+    ol.scrollTop += offset;
+  }
+}
+
 export default function MobileBlockList({
   onEdit,
 }: {
@@ -121,6 +154,26 @@ export default function MobileBlockList({
   const [expanded, setExpanded] = useState<string | null>(null);
   const { confirm } = useConfirm();
   const visible = getVisibleBlocks(blocks);
+  const pages = [
+    { id: 'mainPoster', label: '표지', caption: '' },
+    ...visible.map(pageInfo),
+  ];
+  const list = useRef<HTMLOListElement>(null);
+  const [target, setTarget] = useState<string | null>(null);
+
+  // 목록을 처음 열었을 때만 편집하던 곳으로 간다.
+  useLayoutEffect(() => {
+    revealRow(list.current, '[aria-current=true]', true);
+  }, []);
+
+  // 찾기와 행 메뉴는 각각 새로 선택한 행만 보여 주고 닫을 때는 위치를 유지한다.
+  useLayoutEffect(() => {
+    if (target) revealRow(list.current, '[data-found]');
+  }, [target]);
+
+  useLayoutEffect(() => {
+    if (expanded) revealRow(list.current, 'button[aria-expanded=true]');
+  }, [expanded]);
 
   // 손잡이는 즉시 끌고, 제목은 길게 눌렀을 때만 스크롤에서 드래그로 전환한다.
   const sensors = useSensors(
@@ -163,7 +216,7 @@ export default function MobileBlockList({
 
   return (
     <div className={styles.pages}>
-      <AddPageButton />
+      <MobilePageFinder pages={pages} onTarget={setTarget} />
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
@@ -189,8 +242,11 @@ export default function MobileBlockList({
           },
         }}
       >
-        <ol aria-label="페이지 순서">
-          <li aria-current={selectedId === 'mainPoster'}>
+        <ol ref={list} aria-label="페이지 순서">
+          <li
+            aria-current={selectedId === 'mainPoster'}
+            data-found={target === 'mainPoster' || undefined}
+          >
             <button type="button" onClick={() => onEdit('mainPoster')}>
               <span>01</span>표지
             </button>
@@ -199,14 +255,16 @@ export default function MobileBlockList({
             items={visible}
             strategy={verticalListSortingStrategy}
           >
-            {visible.map(({ id, component, type }, index) => {
-              const label = getBlockDisplayName(component, type);
+            {visible.map(({ id }, index) => {
+              const { label, caption } = pages[index + 1];
               const isOpen = expanded === id;
               return (
                 <SortablePage
                   key={id}
                   id={id}
                   label={label}
+                  caption={caption}
+                  found={target === id}
                   number={index + 2}
                   current={selectedId === id}
                   movable={visible.length > 1}
