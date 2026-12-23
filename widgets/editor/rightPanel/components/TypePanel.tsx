@@ -5,15 +5,19 @@ import { useShallow } from 'zustand/shallow';
 
 import { Image } from '@/components/atoms/image';
 import {
-  calendarCardNames,
-  galleryAlbumNames,
-  isCalendarCardType,
+  calendarNames,
+  galleryNames,
   isGalleryAlbumType,
 } from '@/shared/data/template/componentTemplate';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { cn } from '@/shared/utils/cn';
 
 import GalleryAlbumThumbnail from './GalleryAlbumThumbnail';
+
+const designNames: Record<string, string | undefined> = {
+  ...galleryNames,
+  ...calendarNames,
+};
 
 interface Props {
   typeArray: string[];
@@ -54,11 +58,7 @@ function TypePanel({ typeArray, selectedId }: Props) {
     <div className="min-h-0 flex-1 flex flex-wrap gap-3.5 content-start w-full overflow-y-auto scrollbar-hide relative">
       {typeArray.map(item => {
         const isSelected = selectedTemplate === item;
-        const name = isCalendarCardType(item)
-          ? calendarCardNames[item]
-          : isGalleryAlbumType(item)
-            ? galleryAlbumNames[item]
-            : undefined;
+        const name = designNames[item];
 
         return (
           <button
@@ -80,11 +80,12 @@ function TypePanel({ typeArray, selectedId }: Props) {
                 src={`/images/${item}.png`}
                 alt={name ? '' : `${item} 이미지`}
                 fill
-                wrapperClassName={
-                  name
-                    ? 'absolute inset-x-1 top-1 bottom-7 h-auto w-auto'
-                    : undefined
-                }
+                wrapperClassName={cn(
+                  'absolute h-auto w-auto',
+                  isCalendar
+                    ? 'inset-x-1 top-1 bottom-7'
+                    : 'inset-x-0 top-3 bottom-8'
+                )}
                 className="object-contain"
               />
             )}

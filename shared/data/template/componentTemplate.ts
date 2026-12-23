@@ -11,16 +11,18 @@ export function isGalleryAlbumType(type?: string): type is GalleryAlbumType {
   return !!type && Object.hasOwn(galleryAlbumNames, type);
 }
 
-export const galleryTemplate = [
-  'galleryType1',
-  'galleryType2',
-  'galleryType3',
-  'galleryType4',
-  'galleryType5',
-  'galleryType6',
-  'galleryType7',
-  ...Object.keys(galleryAlbumNames),
-];
+export const galleryNames = {
+  galleryType1: '가운데 확대',
+  galleryType2: '부채꼴 카드',
+  galleryType3: '아코디언',
+  galleryType4: '기본 슬라이드',
+  galleryType5: '폴라로이드',
+  galleryType6: '3열 모아보기',
+  galleryType7: '2열 모아보기',
+  ...galleryAlbumNames,
+} as const;
+
+export const galleryTemplate = Object.keys(galleryNames);
 
 export const calendarCardNames = {
   calendarType6: '영문 서명 월력',
@@ -35,13 +37,15 @@ export function isCalendarCardType(type?: string): type is CalendarCardType {
   return !!type && Object.hasOwn(calendarCardNames, type);
 }
 
-export const calendarTemplate = [
-  'calendarType1',
-  'calendarType2',
-  'calendarType3',
-  'calendarType4',
-  'calendarType5',
-  ...Object.keys(calendarCardNames),
-];
+export const calendarNames = {
+  calendarType1: '기본 월력',
+  calendarType2: '한 주 달력',
+  calendarType3: '카드 월력',
+  calendarType4: '손그림 동그라미',
+  calendarType5: '세로 일정',
+  ...calendarCardNames,
+} as const;
+
+export const calendarTemplate = Object.keys(calendarNames);
 
 export const shareUrlTemplate: string[] = [];
