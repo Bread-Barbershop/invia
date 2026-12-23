@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import { useToast } from '@/shared/hooks/useToast';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import {
@@ -23,6 +24,7 @@ export function useSaveReview(
   const [review, setReview] = useState<SaveReview | null>(null);
   const pending = useRef<((save: boolean) => void) | null>(null);
   const { info } = useToast();
+  const compact = useCompactEditor();
 
   useEffect(
     () => () => {
@@ -86,6 +88,7 @@ export function useSaveReview(
         const editor = useEditorStore.getState();
         editor.setIsEdit(false);
         editor.selectedBlock(target);
+        compact?.open('edit');
       }}
       onSave={changes => {
         if (!pending.current) return;

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
+import { CompactEditorContext } from '@/features/editor/CompactEditorContext';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useToastStore } from '@/shared/store/useToastStore';
 import { registerPendingPhotoReplacement } from '@/shared/utils/pendingPhotoReplacement';
@@ -225,6 +226,27 @@ it('표지 로딩 중에는 빈 표지로 판단하거나 저장하지 않는다
   } finally {
     useEditorStore.setState({ isLoadingPoster: false });
   }
+});
+
+it('PC로 이어가기에서 저장 전 확인 항목을 누르면 해당 모바일 편집 도구를 연다', () => {
+  const open = jest.fn();
+  useEditorStore.getState().updateShareUrl({ title: '' });
+  mockGetObjects.mockReturnValue([{ text: '결혼식' }]);
+  render(
+    <CompactEditorContext.Provider
+      value={{ tool: 'transfer', split: false, open }}
+    >
+      <UploadButton compact upload={upload} />
+    </CompactEditorContext.Provider>
+  );
+  fireEvent.click(screen.getByRole('button', { name: '저장' }));
+  fireEvent.click(screen.getByRole('button', { name: '돌아가기' }));
+  expect(open).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: '저장' }));
+  fireEvent.click(screen.getByRole('button', { name: '제목 입력' }));
+  expect(open).toHaveBeenCalledWith('edit');
+  expect(useEditorStore.getState().selectedId).toBe('shareUrl');
+  expect(upload.handleUpload).not.toHaveBeenCalled();
 });
 
 it('제목 입력을 누르면 공유 설정으로 이동하고 저장을 멈춘다', () => {

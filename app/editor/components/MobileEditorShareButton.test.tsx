@@ -53,9 +53,7 @@ const installClipboard = () => {
 const currentUrl = () => window.location.href;
 
 const clickShareButton = () =>
-  fireEvent.click(
-    screen.getByRole('button', { name: /내게 PC 링크 보내기/ })
-  );
+  fireEvent.click(screen.getByRole('button', { name: /내게 PC 링크 보내기/ }));
 
 describe('MobileEditorShareButton', () => {
   let originalClipboard: unknown;
@@ -112,9 +110,7 @@ describe('MobileEditorShareButton', () => {
     render(<MobileEditorShareButton />);
     clickShareButton();
 
-    await waitFor(() =>
-      expect(writeText).toHaveBeenCalledWith(currentUrl())
-    );
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(currentUrl()));
     expect(share).not.toHaveBeenCalled();
     expect(useToastStore.getState().message).toBe(EDITOR_LINK_COPIED_TOAST);
     expect(useToastStore.getState().variant).toBe('success');
@@ -135,9 +131,7 @@ describe('MobileEditorShareButton', () => {
     render(<MobileEditorShareButton />);
     clickShareButton();
 
-    await waitFor(() =>
-      expect(writeText).toHaveBeenCalledWith(currentUrl())
-    );
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(currentUrl()));
     expect(share).not.toHaveBeenCalled();
     expect(useToastStore.getState().message).toBe(EDITOR_LINK_COPIED_TOAST);
   });
@@ -165,9 +159,7 @@ describe('MobileEditorShareButton', () => {
     render(<MobileEditorShareButton />);
     clickShareButton();
 
-    await waitFor(() =>
-      expect(writeText).toHaveBeenCalledWith(currentUrl())
-    );
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(currentUrl()));
     expect(useToastStore.getState().message).toBe(EDITOR_LINK_COPIED_TOAST);
     expect(useToastStore.getState().variant).toBe('success');
     expect(useToastStore.getState().isVisible).toBe(true);
@@ -184,9 +176,7 @@ describe('MobileEditorShareButton', () => {
     render(<MobileEditorShareButton />);
     clickShareButton();
 
-    await waitFor(() =>
-      expect(writeText).toHaveBeenCalledWith(currentUrl())
-    );
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(currentUrl()));
     expect(useToastStore.getState().message).toBe(EDITOR_LINK_COPIED_TOAST);
   });
 
@@ -259,5 +249,101 @@ describe('MobileEditorShareButton', () => {
         SAVED_EDITOR_LINK_COPIED_TOAST
       )
     );
+  });
+
+  it('첫 저장 뒤에는 원래 주소가 템플릿이어도 저장한 편집 주소로 전환하고 자동으로 발송하지 않는다', async () => {
+    window.history.replaceState(
+      {},
+      '',
+      '/editor?template=showcase-1&source=home#preview'
+    );
+    const share = jest.fn().mockResolvedValue(undefined);
+    setNavigatorMember('share', share);
+    const onSave = jest.fn();
+    const { rerender } = render(
+      <MobileEditorShareButton dirty keptOnDevice onSave={onSave} />
+    );
+    expect(screen.getByText('지금은 이 기기에만 보관 중이에요')).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: '원본 디자인만 보내기' })
+    ).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: '저장하기' }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    rerender(
+      <MobileEditorShareButton
+        onSave={onSave}
+        invitationFolderId="saved-123"
+        invitationUuid="aud_work"
+      />
+    );
+    expect(share).not.toHaveBeenCalled();
+    expect(screen.getByText(SAVED_EDITOR_LINK_GUIDE_COPY)).toBeVisible();
+    clickShareButton();
+    await waitFor(() =>
+      expect(share).toHaveBeenCalledWith(
+        expect.objectContaining({
+          url: window.location.origin + '/editor/saved-123?uuid=aud_work',
+        })
+      )
+    );
+  });
+
+  it.each([
+    ['/editor?source=social#preview', '새 편집기 주소만 보내기', '/editor'],
+    [
+      '/editor?sample=wedding_14&other=ignored',
+      '원본 디자인만 보내기',
+      '/editor?sample=wedding_14',
+    ],
+    [
+      '/editor?template=t1&sample=s1&other=ignored',
+      '원본 디자인만 보내기',
+      '/editor?template=t1',
+    ],
+    [
+      '/editor/f?uuid=invitation&preview=yes',
+      '마지막 저장본만 보내기',
+      '/editor/f?uuid=invitation',
+    ],
+  ])(
+    '아직 저장하지 않은 내용은 보내지 않고 링크의 범위를 명시한다 (%s)',
+    async (path, label, expected) => {
+      window.history.replaceState({}, '', path);
+      installPointer('fine');
+      const writeText = installClipboard();
+      writeText.mockResolvedValue(undefined);
+      const onSave = jest.fn();
+      render(<MobileEditorShareButton dirty onSave={onSave} />);
+      fireEvent.click(screen.getByRole('button', { name: label }));
+      await waitFor(() =>
+        expect(writeText).toHaveBeenCalledWith(
+          window.location.origin + expected
+        )
+      );
+      expect(onSave).not.toHaveBeenCalled();
+    }
+  );
+
+  it('저장 중에는 이전 링크 전송을 막고 복사 실패 시 정확한 저장 주소를 직접 선택할 수 있다', async () => {
+    window.history.replaceState({}, '', '/editor?template=test');
+    installPointer('fine');
+    installClipboard().mockRejectedValue(new Error('denied'));
+    const props = { invitationFolderId: 'new-id', invitationUuid: 'new-uuid' };
+    const { rerender } = render(<MobileEditorShareButton {...props} busy />);
+    expect(
+      screen.getByRole('button', { name: '내게 PC 링크 보내기' })
+    ).toBeDisabled();
+    rerender(<MobileEditorShareButton {...props} />);
+    clickShareButton();
+    expect(await screen.findByRole('textbox')).toHaveValue(
+      window.location.origin + '/editor/new-id?uuid=new-uuid'
+    );
+    rerender(
+      <MobileEditorShareButton
+        invitationFolderId="other"
+        invitationUuid="other-id"
+      />
+    );
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 });

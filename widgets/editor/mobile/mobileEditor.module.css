@@ -435,7 +435,29 @@
 }
 .more {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  padding-bottom: 16px;
+}
+.more > .continueOnDesktop {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 16px;
+  min-height: 54px;
+  color: #224f92;
+  background: linear-gradient(105deg, #eaf2ff, #f1f3fa);
+}
+.continueOnDesktop svg:last-child {
+  margin-left: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .more button {
+    transition: transform 0.3s ease;
+  }
+  .more button:active {
+    transform: scale(0.97);
+  }
 }
 .more > div:only-child {
   margin: 0;

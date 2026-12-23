@@ -1,26 +1,24 @@
 'use client';
 
-import { Share2 } from 'lucide-react';
+import { Heart, Laptop, Save, Share2, Smartphone } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 
 import { useToast } from '@/shared/hooks/useToast';
 import { copyClipboardText } from '@/shared/utils/copyClipboardText';
 
-export const EDITOR_LINK_COPIED_TOAST =
-  '편집기 링크가 복사됐어요. 저장된 초대장·템플릿 외 미저장 초안은 PC로 옮겨지지 않아요.';
-export const SAVED_EDITOR_LINK_COPIED_TOAST =
-  '저장된 초대장 편집 링크가 복사됐어요. PC에서 열어 이어서 편집해 보세요.';
-export const TEMPLATE_EDITOR_LINK_COPIED_TOAST =
-  '선택한 템플릿 편집기 링크가 복사됐어요. PC에서 열어 시작해 보세요.';
-export const EDITOR_LINK_COPY_FAILED_TOAST =
-  '링크를 복사하지 못했어요. 주소창의 주소를 복사해 PC에서 열어 주세요.';
+import styles from './MobileEditorShareButton.module.css';
+
+export const EDITOR_LINK_COPIED_TOAST = '새 편집기 주소 복사 완료';
+export const SAVED_EDITOR_LINK_COPIED_TOAST = '저장본 링크를 복사했어요';
+export const TEMPLATE_EDITOR_LINK_COPIED_TOAST = '디자인 링크를 복사했어요';
+export const EDITOR_LINK_COPY_FAILED_TOAST = '주소를 직접 복사해 주세요';
 
 export const EDITOR_LINK_GUIDE_COPY =
-  '편집기 주소나 저장된 초대장 링크를 PC로 보낼 수 있어요. 저장 전 임시 초안은 이 브라우저에만 남아 기기 간에는 이어지지 않아요.';
+  '이 주소는 새 편집기를 열어요. 이 기기에 보관한 초안은 옮겨지지 않아요.';
 export const SAVED_EDITOR_LINK_GUIDE_COPY =
-  '저장된 초대장 편집 링크를 메시지로 보내 두면, PC에서 열어 이어서 편집할 수 있어요. (저장 전 임시 수정은 이 기기에만 남아요.)';
+  '나에게 보낸 링크를 PC에서 열고, 저장할 때 쓴 계정으로 로그인해 주세요.';
 export const TEMPLATE_EDITOR_LINK_GUIDE_COPY =
-  '선택한 템플릿 편집기 링크를 보내 PC에서 바로 열어볼 수 있어요. (이 기기의 미저장 초안은 옮겨지지 않아요.)';
+  '선택한 디자인만 전해져요. 여기서 바꾼 사진과 글은 저장해야 이어져요.';
 
 const SHARE_TITLE = 'Invia 초대장 편집기';
 const COARSE_POINTER_QUERY = '(pointer: coarse)';
@@ -54,7 +52,10 @@ export function resolveEditorLinkGuide(href: string): {
     }
     if (
       normalizedPath === '/editor' &&
-      Boolean(url.searchParams.get('template')?.trim())
+      Boolean(
+        url.searchParams.get('template')?.trim() ||
+        url.searchParams.get('sample')?.trim()
+      )
     ) {
       return {
         kind: 'template',
@@ -131,51 +132,145 @@ export async function sendEditorLinkToSelf(
   }
 }
 
-/**
- * 모바일 편집 화면에서 현재 편집 링크를 PC로 보내는 버튼.
- *
- * 모바일 편집기의 더보기 메뉴에서 사용한다.
- */
-export default function MobileEditorShareButton() {
+interface TransferProps {
+  invitationFolderId?: string;
+  invitationUuid?: string;
+  dirty?: boolean;
+  keptOnDevice?: boolean;
+  busy?: boolean;
+  onSave?: () => void;
+}
+
+// 첫 저장 후 주소창에는 /editor 또는 원래 템플릿이 남아 있을 수 있다.
+// 편집기에 필요한 식별자만 남기고, 입력 내용이나 부가 쿼리는 전달하지 않는다.
+function desktopAddress(href: string, folderId?: string, uuid?: string) {
+  if (!href) return '';
+  const current = new URL(href);
+  const link = new URL('/editor', current);
+  if (folderId?.trim() && uuid?.trim()) {
+    link.pathname += '/' + encodeURIComponent(folderId);
+    link.searchParams.set('uuid', uuid);
+  } else {
+    const path = current.pathname.replace(/\/+$/, '');
+    const params = current.searchParams;
+    const saved = params.get('uuid');
+    if (/^\/editor\/[^/]+$/.test(path) && saved?.trim()) {
+      link.pathname = path;
+      link.searchParams.set('uuid', saved);
+    } else if (path === '/editor') {
+      const key = params.get('template') ? 'template' : 'sample';
+      const id = params.get(key);
+      if (id?.trim()) link.searchParams.set(key, id);
+    }
+  }
+  return link.href;
+}
+
+const headings = {
+  draft: 'PC에서 새로 시작해요',
+  template: '같은 디자인으로 시작해요',
+  saved: '저장한 초대장을 이어서 편집해요',
+};
+const limitedActions = {
+  draft: '새 편집기 주소만 보내기',
+  template: '원본 디자인만 보내기',
+  saved: '마지막 저장본만 보내기',
+};
+
+export default function MobileEditorShareButton({
+  invitationFolderId,
+  invitationUuid,
+  dirty,
+  keptOnDevice,
+  busy,
+  onSave,
+}: TransferProps) {
   const toast = useToast();
   const [isSending, setIsSending] = useState(false);
+  const [manual, setManual] = useState('');
   const currentHref = useSyncExternalStore(
     emptySubscribe,
     () => window.location.href,
     () => ''
   );
-  const guide = resolveEditorLinkGuide(currentHref);
+  const link = desktopAddress(currentHref, invitationFolderId, invitationUuid);
+  const guide = resolveEditorLinkGuide(link);
+  const blocked = isSending || busy || !link;
+  const needsSave = Boolean(dirty && onSave);
+  const showAddress = manual && manual === link;
 
   const handleClick = async () => {
-    if (isSending) return;
+    if (blocked) return;
     setIsSending(true);
+    setManual('');
     try {
-      const href = window.location.href;
-      const clickGuide = resolveEditorLinkGuide(href);
-      const result = await sendEditorLinkToSelf(href);
-      if (result === 'copied') toast.success(clickGuide.copiedToast);
-      if (result === 'failed') toast.error(EDITOR_LINK_COPY_FAILED_TOAST);
+      const result = await sendEditorLinkToSelf(link);
+      if (result === 'copied') toast.success(guide.copiedToast);
+      if (result === 'failed') {
+        setManual(link);
+        toast.error(EDITOR_LINK_COPY_FAILED_TOAST);
+      }
     } finally {
       setIsSending(false);
     }
   };
 
   return (
-    <div className="mt-8 border-t border-black/15 pt-6">
-      <p className="text-xs font-bold tracking-[0.16em] text-black/40">
-        CONTINUE ON DESKTOP
-      </p>
-      <p className="mt-3 max-w-md break-keep text-sm leading-6 text-black/55">
-        {guide.description}
-      </p>
+    <div className={styles.transfer}>
+      {!showAddress && (
+        <div className={styles.devices} aria-hidden="true">
+          <Smartphone size={25} strokeWidth={1.6} />
+          <span>
+            <Heart size={14} fill="currentColor" />
+          </span>
+          <Laptop size={33} strokeWidth={1.5} />
+        </div>
+      )}
+      <div role="status">
+        <h3>
+          {needsSave
+            ? keptOnDevice
+              ? '지금은 이 기기에만 보관 중이에요'
+              : '수정한 내용을 먼저 저장해 주세요'
+            : headings[guide.kind]}
+        </h3>
+        {!showAddress && (
+          <p>
+            {needsSave
+              ? '저장한 뒤 링크를 보내면 PC에서 같은 계정으로 사진과 글을 이어서 편집할 수 있어요.'
+              : guide.description}
+          </p>
+        )}
+      </div>
+      {showAddress && (
+        <label className={styles.manual}>
+          편집 주소를 눌러 복사해 주세요
+          <input
+            readOnly
+            value={manual}
+            onFocus={event => event.target.select()}
+          />
+        </label>
+      )}
+      {needsSave && (
+        <button
+          type="button"
+          disabled={blocked}
+          className={styles.primary}
+          onClick={onSave}
+        >
+          <Save size={17} aria-hidden="true" />
+          저장하기
+        </button>
+      )}
       <button
         type="button"
         onClick={handleClick}
-        disabled={isSending}
-        className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-black px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait disabled:opacity-70 sm:w-auto sm:py-2.5"
+        disabled={blocked}
+        className={needsSave ? styles.secondary : styles.primary}
       >
-        내게 PC 링크 보내기
-        <Share2 className="h-4 w-4" aria-hidden="true" />
+        <Share2 size={16} aria-hidden="true" />
+        {needsSave ? limitedActions[guide.kind] : '내게 PC 링크 보내기'}
       </button>
     </div>
   );

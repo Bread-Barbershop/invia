@@ -31,13 +31,16 @@ type UploadButtonState = Omit<
 function UploadButton({
   upload,
   compact = false,
+  triggerRef,
 }: {
   upload: UploadButtonState;
   compact?: boolean;
+  triggerRef?: React.RefObject<HTMLButtonElement | null>;
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const tabRef = useRef<HTMLDivElement>(null);
-  const saveButtonRef = useRef<HTMLButtonElement>(null);
+  const localTrigger = useRef<HTMLButtonElement>(null);
+  const saveButtonRef = triggerRef ?? localTrigger;
   const modalRef = useRef<HTMLDivElement>(null);
   const {
     handleUpload,

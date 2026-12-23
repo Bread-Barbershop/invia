@@ -1,0 +1,124 @@
+.transfer {
+  margin: 0 auto;
+  padding: 12px 16px 18px;
+  text-align: center;
+  word-break: keep-all;
+  text-wrap: balance;
+  color: #22252b;
+}
+.devices {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  color: #495e82;
+}
+.devices span {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 30px;
+  color: #4275c6;
+  border-radius: 20px;
+  background: #eef4ff;
+}
+.transfer h3 {
+  font-size: 17px;
+  line-height: 1.45;
+  letter-spacing: -0.03em;
+  font-weight: 650;
+}
+.transfer p {
+  color: #606975;
+  margin: 8px auto 18px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.transfer button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 50px;
+  font-weight: 600;
+  border-radius: 16px;
+  font-size: 15px;
+}
+.transfer button:disabled {
+  opacity: 0.55;
+}
+.primary {
+  background: #202328;
+  color: white;
+}
+.transfer .secondary {
+  color: #4c5c74;
+  font-size: 14px;
+  margin-top: 4px;
+}
+.manual {
+  display: block;
+  margin: 8px auto 14px;
+  color: #47546c;
+  font-size: 13px;
+}
+.manual input {
+  margin-top: 6px;
+  width: 100%;
+  border-radius: 12px;
+  padding: 10px;
+  background: #f3f5f8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .devices span svg {
+    animation: send 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .devices > svg:last-child {
+    animation: receive 0.48s 0.32s ease-out both;
+  }
+  .transfer button {
+    transition:
+      transform 0.3s ease,
+      opacity 0.3s ease;
+  }
+  .transfer button:active {
+    transform: scale(0.97);
+  }
+}
+@keyframes send {
+  0% {
+    transform: translateX(-26px) scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: translateX(5px) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes receive {
+  from {
+    transform: translateY(3px);
+    opacity: 0.45;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .devices {
+    display: none;
+  }
+  .transfer {
+    padding-block: 2px 8px;
+  }
+  .transfer p {
+    margin: 3px auto 7px;
+    font-size: 13px;
+  }
+  .transfer button {
+    min-height: 44px;
+  }
+}

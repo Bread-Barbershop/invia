@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   Check,
   ChevronLeft,
+  ChevronRight,
+  Laptop,
   ChevronsDown,
   ChevronsUp,
   Ellipsis,
@@ -66,6 +68,9 @@ export default function MobileEditorTools({
   audienceName,
 }: Props) {
   const draft = useMobileDraft(upload);
+  const saveTrigger = useRef<HTMLButtonElement>(null);
+  const folderId = useEditorStore(state => state.invitationFolderId);
+  const uuid = useEditorStore(state => state.invitationUuid);
   const fabric = useOptionalFabricViewContext();
   const dirty = useEditorStore(state => state.isDirty);
   const applying = useEditorStore(state => state.isApplyingPosterTemplate);
@@ -204,7 +209,7 @@ export default function MobileEditorTools({
         </span>
         <div className={styles.actions}>
           <InvitationPreviewButton />
-          <UploadButton upload={upload} compact />
+          <UploadButton upload={upload} compact triggerRef={saveTrigger} />
         </div>
       </header>
 
@@ -366,8 +371,17 @@ export default function MobileEditorTools({
                     )}
                     {tool === 'more' && (
                       <div className={styles.more}>
+                        <button
+                          type="button"
+                          className={styles.continueOnDesktop}
+                          onClick={() => open('transfer')}
+                        >
+                          <Laptop size={21} aria-hidden="true" />
+                          PC에서 이어서 편집
+                          <ChevronRight size={18} aria-hidden="true" />
+                        </button>
                         {draft.available && (
-                          <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-blue-50 px-4 py-3">
+                          <label className="col-span-full flex cursor-pointer items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3">
                             <input
                               type="checkbox"
                               className="size-5 shrink-0 accent-blue-600"
@@ -380,9 +394,8 @@ export default function MobileEditorTools({
                             <span className="text-sm font-semibold">
                               이 기기에 초안 자동 보관
                               <span className="mt-1 block text-xs font-normal leading-5 text-slate-600">
-                                이번 편집 중 사진과 입력 내용을 이 브라우저에
-                                보관해요. 7일 안에 이어 쓰거나 삭제할 수 있어요.
-                                공유 기기에서는 꺼 두세요.
+                                이번에 쓴 글과 사진을 이 브라우저에 7일간
+                                보관해요. 공용 기기에서는 꺼 두세요.
                               </span>
                               {draft.status === 'failed' && (
                                 <span
@@ -404,15 +417,17 @@ export default function MobileEditorTools({
                           upload={upload}
                           audienceName={audienceName}
                         />
-                        <button type="button" onClick={() => open('transfer')}>
-                          PC에서 이어서 편집
-                        </button>
                       </div>
                     )}
                     {tool === 'transfer' && (
-                      <div className={styles.more}>
-                        <MobileEditorShareButton />
-                      </div>
+                      <MobileEditorShareButton
+                        invitationFolderId={folderId}
+                        invitationUuid={uuid}
+                        dirty={dirty || upload.hasUnsavedChanges}
+                        keptOnDevice={draft.status === 'saved'}
+                        busy={upload.isLoading || upload.isCleaningUp}
+                        onSave={() => saveTrigger.current?.click()}
+                      />
                     )}
                   </EditorErrorBoundary>
                 </div>
