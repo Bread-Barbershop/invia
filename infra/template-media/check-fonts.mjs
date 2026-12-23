@@ -34,7 +34,11 @@ async function check([file, key]) {
       /public, max-age=31536000, immutable/
     );
     bytes = Buffer.from(await response.arrayBuffer());
-    assert.equal(Number(response.headers.get('content-length')), bytes.length);
+    // fetch는 압축을 자동으로 풀지만 Content-Length는 전송 시점의 값이다.
+    const size = response.headers.get('content-length');
+    if (size !== null && !response.headers.has('content-encoding')) {
+      assert.equal(Number(size), bytes.length);
+    }
   }
   assert.equal(
     createHash('sha256').update(bytes).digest('hex').slice(0, 24) + ext,

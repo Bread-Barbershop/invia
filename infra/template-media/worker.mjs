@@ -42,9 +42,11 @@ const worker = {
     // 파일 내용에 따라 주소가 달라지므로 쿼리 문자열은 캐시 키에서 제외합니다.
     url.search = '';
     const cache = caches.default;
-    const cached = await cache.match(
-      new Request(url, { headers: request.headers })
-    );
+    // 공개 폰트는 모든 출처에 같은 응답을 반환한다. Origin이 없는 cache.put과
+    // 브라우저의 교차 출처 요청이 같은 키를 쓰도록 조회 시 Origin만 제외한다.
+    const lookup = new Request(url, { headers: request.headers });
+    if (key.startsWith('fonts/')) lookup.headers.delete('Origin');
+    const cached = await cache.match(lookup);
     if (cached) return head ? new Response(null, cached) : cached;
 
     const range = !head && request.headers.has('Range');
