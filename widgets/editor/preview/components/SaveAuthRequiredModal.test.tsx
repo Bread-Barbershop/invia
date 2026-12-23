@@ -9,9 +9,6 @@ import { SaveModal } from './SaveModal';
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ replace: jest.fn() }),
 }));
-jest.mock('./SaveLottie', () => ({
-  SaveLottie: () => <div data-testid="save-animation" />,
-}));
 
 function renderModal({
   authRequired = false,

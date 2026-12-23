@@ -33,10 +33,6 @@ jest.mock('@/shared/hooks/useConfirm', () => ({
   useConfirm: () => ({ confirm: mockConfirm }),
 }));
 
-jest.mock('./SaveLottie', () => ({
-  SaveLottie: () => <div data-testid="save-animation" />,
-}));
-
 describe('SaveModal', () => {
   const originalFetch = global.fetch;
   const prepareSms = jest.fn();
@@ -83,7 +79,7 @@ describe('SaveModal', () => {
     ).toBeInTheDocument();
   });
 
-  it('공개 준비가 완료되면 일반 저장 완료 문구를 표시한다', async () => {
+  it('공개 준비가 완료되면 일반 저장 완료 문구를 표시한다', () => {
     render(
       <SaveModal
         {...commonProps}
@@ -100,7 +96,8 @@ describe('SaveModal', () => {
     );
 
     expect(screen.getByText('성공적으로 저장되었습니다!')).toBeInTheDocument();
-    const animation = await screen.findByTestId('save-animation');
+    const animation = document.querySelector('[data-save-envelope="success"]')!;
+    expect(animation).toBeInTheDocument();
     const notice = screen.getByText(
       '초대장을 처음 저장하는 경우 초대장이 보여지기까지 최대 5분 정도 소요될 수 있습니다.'
     );
