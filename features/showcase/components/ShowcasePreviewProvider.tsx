@@ -135,7 +135,7 @@ function ShowcasePreviewModal({
     };
   }, [onClose]);
 
-  const frame = (
+  const renderFrame = (onOpen: () => void) => (
     <div
       ref={pageRef}
       className="relative h-full w-full max-w-[430px] overflow-hidden bg-white"
@@ -145,6 +145,7 @@ function ShowcasePreviewModal({
         id={design.id}
         name={design.name}
         iframeRef={iframeRef}
+        onOpen={onOpen}
       />
     </div>
   );
@@ -259,7 +260,7 @@ function ShowcasePreviewModal({
               design={design}
               iframeRef={iframeRef}
             >
-              {frame}
+              {renderFrame}
             </ShowcaseGalleryEffects>
           </div>
         </div>
