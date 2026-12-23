@@ -1,6 +1,8 @@
 import { ShareUrlState } from '@/shared/types/block';
 
 import { isJsonRecord } from './json';
+import { legacyTemplatePhotoUrl } from './media/driveImageUtils';
+import { isTemplateImageUrl } from './media/templateMedia';
 
 /** 공유 썸네일 기본값 SSOT */
 export const DEFAULT_TITLE = '초대장이 도착했어요.';
@@ -78,6 +80,9 @@ export function resolveShareImageUrl(
   const normalizedFileId = imageFileId?.trim();
 
   if (normalizedFileId) {
+    const templateUrl =
+      legacyTemplatePhotoUrl(normalizedFileId) ?? normalizedFileId;
+    if (isTemplateImageUrl(templateUrl)) return templateUrl;
     return `${DRIVE_IMAGE_BASE_URL}${normalizedFileId}`;
   }
 

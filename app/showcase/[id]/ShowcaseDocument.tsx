@@ -89,7 +89,7 @@ export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
       </div>
       <header className={styles.poster} data-opening-poster>
         <h1 className="sr-only">{design.name}</h1>
-        <InvitationTemplatePoster template={template} />
+        <InvitationTemplatePoster template={template} priority />
       </header>
       <GuestSurfaceProvider>
         <GuestRenderer

@@ -6,6 +6,7 @@ import sharp from 'sharp';
 import { DEFAULT_OG_IMAGE_PATH } from '@/shared/config/seo';
 import {
   isDriveFileId,
+  legacyTemplatePhotoUrl,
   publicDriveFileUrl,
 } from '@/shared/utils/media/driveImageUtils';
 import { isTemplateImageUrl } from '@/shared/utils/media/templateMedia';
@@ -43,7 +44,8 @@ function asShareImageSource(value: unknown): GuestShareImageSource | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   if (!trimmed) return null;
-  if (isTemplateImageUrl(trimmed)) return { kind: 'template', url: trimmed };
+  const url = legacyTemplatePhotoUrl(trimmed) ?? trimmed;
+  if (isTemplateImageUrl(url)) return { kind: 'template', url };
   if (isDriveFileId(trimmed)) return { kind: 'drive', fileId: trimmed };
   if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
     return { kind: 'path', path: trimmed };

@@ -10,12 +10,13 @@
   position: sticky;
   z-index: 50;
   top: var(--showcase-top, 0px);
-  min-height: var(--controls-height);
-  background-color: inherit;
+  height: 0;
 }
 
 :global(html[data-showcase-reading]) .controls {
-  transform: translateY(calc(-100% - var(--showcase-top)));
+  transform: translateY(
+    calc(0px - var(--controls-height) - var(--showcase-top, 0px))
+  );
   opacity: 0;
   pointer-events: none;
 }
@@ -68,8 +69,8 @@
   :global(html:not([data-showcase-desktop-preview])) .poster {
     /* 작은 화면에서도 표지 하단 날짜가 제작 버튼 뒤로 넘어가지 않게 한다. */
     min-height: min(130vw, 480px);
-    height: calc(100vh - var(--controls-height) - var(--dock-height, 0px));
-    height: calc(100dvh - var(--controls-height) - var(--dock-height, 0px));
+    height: calc(100vh - var(--dock-height, 0px));
+    height: calc(100dvh - var(--dock-height, 0px));
   }
 
   :global(html:not([data-showcase-desktop-preview])) .poster img {
