@@ -117,6 +117,33 @@ function SortablePage({
   );
 }
 
+// 목록을 필터링하지 않고 해당 행으로 이동해야 드래그 위치가 일치한다.
+function revealRow(
+  ol: HTMLOListElement | null,
+  selector: string,
+  initial = false
+) {
+  const row = ol?.querySelector(selector)?.closest('li');
+  if (!ol || !row) return;
+  const bounds = ol.getBoundingClientRect();
+  if (!bounds.height || !ol.clientHeight) return;
+  const r = row.getBoundingClientRect();
+  const y = r.top - bounds.top;
+  if (y >= 0 && y + r.height <= bounds.height) return;
+  // CSS zoom이 적용된 화면 거리만 스크롤 좌표로 환산한다.
+  const offset =
+    (y - Math.max(0, (bounds.height - r.height) / 2)) *
+    (ol.clientHeight / bounds.height);
+  if (
+    !initial &&
+    !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  ) {
+    ol.scrollBy({ top: offset, behavior: 'smooth' });
+  } else {
+    ol.scrollTop += offset;
+  }
+}
+
 export default function MobileBlockList({
   onEdit,
 }: {
@@ -132,43 +159,21 @@ export default function MobileBlockList({
     ...visible.map(pageInfo),
   ];
   const list = useRef<HTMLOListElement>(null);
-  const entered = useRef(false);
   const [target, setTarget] = useState<string | null>(null);
 
-  // 순서를 걸러내지 않고 현재 목록 안에서 이동해야 드래그 위치가 일치한다.
+  // 목록을 처음 열었을 때만 편집하던 곳으로 간다.
   useLayoutEffect(() => {
-    const ol = list.current;
-    if (!ol) return;
-    // 처음 열릴 때만 편집하던 곳으로 간다. 찾기나 행 메뉴를 닫을 때는 위치를 유지한다.
-    const initial = !entered.current;
-    entered.current = true;
-    if (!initial && !target && !expanded) return;
-    const row = target
-      ? ol.querySelector<HTMLElement>('[data-found]')
-      : expanded
-        ? ol
-            .querySelector<HTMLElement>('button[aria-expanded=true]')
-            ?.closest('li')
-        : ol.querySelector<HTMLElement>('[aria-current=true]');
-    if (!row) return;
-    const bounds = ol.getBoundingClientRect();
-    if (!bounds.height || !ol.clientHeight) return;
-    const r = row.getBoundingClientRect();
-    const y = r.top - bounds.top;
-    if (y >= 0 && y + r.height <= bounds.height) return;
-    // CSS zoom이 적용된 화면 거리만 스크롤 좌표로 환산한다.
-    const offset =
-      (y - Math.max(0, (bounds.height - r.height) / 2)) *
-      (ol.clientHeight / bounds.height);
-    if (
-      !initial &&
-      !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    ) {
-      ol.scrollBy({ top: offset, behavior: 'smooth' });
-    } else {
-      ol.scrollTop += offset;
-    }
-  }, [selectedId, target, expanded]);
+    revealRow(list.current, '[aria-current=true]', true);
+  }, []);
+
+  // 찾기와 행 메뉴는 각각 새로 선택한 행만 보여 주고 닫을 때는 위치를 유지한다.
+  useLayoutEffect(() => {
+    if (target) revealRow(list.current, '[data-found]');
+  }, [target]);
+
+  useLayoutEffect(() => {
+    if (expanded) revealRow(list.current, 'button[aria-expanded=true]');
+  }, [expanded]);
 
   // 손잡이는 즉시 끌고, 제목은 길게 눌렀을 때만 스크롤에서 드래그로 전환한다.
   const sensors = useSensors(

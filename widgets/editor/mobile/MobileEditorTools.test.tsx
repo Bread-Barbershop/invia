@@ -241,6 +241,35 @@ describe('모바일 편집 메뉴', () => {
       behavior: 'smooth',
     });
   });
+  it('검색 중 다른 페이지의 관리 메뉴를 여닫아도 이전 결과로 돌아가지 않는다', () => {
+    const store = useEditorStore.getState();
+    for (const id of ['a', 'b', 'c', 'd'])
+      store.addBlock('wedding', 'gallery', id);
+    render(<MobileEditor />);
+    press('페이지');
+    press('페이지 찾기');
+    const input = screen.getByRole('textbox', { name: '페이지 찾기' });
+    fireEvent.change(input, { target: { value: '01' } });
+    const list = screen.getByRole('list', { name: '페이지 순서' });
+    const rows = list.querySelectorAll('li');
+    Object.defineProperty(list, 'clientHeight', { value: 200 });
+    jest
+      .spyOn(list, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 100, 300, 200));
+    jest
+      .spyOn(rows[0], 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 0, 300, 60));
+    jest
+      .spyOn(rows[4], 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 240, 300, 100));
+    list.scrollBy = jest.fn();
+    const menu = screen.getAllByRole('button', { name: /페이지 관리/ })[3];
+    fireEvent.click(menu);
+    expect(list.scrollBy).toHaveBeenCalledWith({ top: 90, behavior: 'smooth' });
+    fireEvent.click(menu);
+    expect(list.scrollBy).toHaveBeenCalledTimes(1);
+    expect(input).toHaveValue('01');
+  });
   it('뒤로 가면 찾기부터 닫고 페이지 목록을 유지한다', async () => {
     const store = useEditorStore.getState();
     for (const id of ['a', 'b', 'c', 'd'])
