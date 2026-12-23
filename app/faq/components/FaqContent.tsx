@@ -1,46 +1,107 @@
 'use client';
 
-import { Minus, Plus, Search } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, ChevronDown, Plus, Search, X } from 'lucide-react';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 
 import { CollapsiblePanel } from '@/components/atoms/collapsible-panel/CollapsiblePanel';
 import ContactEmailActions from '@/features/contact/components/ContactEmailActions';
 
-import { FAQ_CATEGORIES, FAQ_ITEMS, type FaqCategoryId } from '../data';
-import { filterFaqItems } from '../search';
+import {
+  FAQ_CATEGORIES,
+  FAQ_ITEMS,
+  FEATURED_FAQ,
+  type FaqCategoryId,
+} from '../data';
+import { filterFaqItems, normalizeFaqSearchText } from '../search';
+
+import styles from './FaqContent.module.css';
 
 function FaqContent() {
   const [selectedCategory, setSelectedCategory] =
     useState<FaqCategoryId>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [openedItemId, setOpenedItemId] = useState<string | null>(
-    FAQ_ITEMS[0]?.id ?? null
+  const [beforeComposition, setBeforeComposition] = useState<string | null>(
+    null
   );
+  const [openedItemId, setOpenedItemId] = useState<string | null | undefined>(
+    undefined
+  );
+  const input = useRef<HTMLInputElement>(null);
+  const topics = useRef<HTMLDivElement>(null);
+  const firstExtraQuestion = useRef<HTMLButtonElement>(null);
+  const [showAll, setShowAll] = useState(false);
+
+  // 한글을 조합하는 동안에는 직전 검색 결과를 유지한다.
+  const query = beforeComposition ?? searchQuery;
+  const matches = filterFaqItems(FAQ_ITEMS, { category: 'all', query });
+  const filteredItems =
+    selectedCategory === 'all'
+      ? matches
+      : matches.filter(item => item.category === selectedCategory);
+  // 처음과 분류별 목록은 첫 답변부터, 검색 중에는 하나만 남았을 때 펼친다.
+  const searching = Boolean(normalizeFaqSearchText(query));
+  const isOverview = selectedCategory === 'all' && !searching;
+  const visibleItems = isOverview && !showAll ? FEATURED_FAQ : filteredItems;
+  const expandFirst = !searching || filteredItems.length === 1;
+  const activeId =
+    openedItemId === undefined && expandFirst
+      ? filteredItems[0]?.id
+      : openedItemId;
+
+  const clearSearch = () => {
+    setSearchQuery('');
+    setBeforeComposition(null);
+    setOpenedItemId(undefined);
+    input.current?.focus({ preventScroll: true });
+  };
+
+  const chooseCategory = (category: FaqCategoryId) => {
+    if (category !== selectedCategory) setOpenedItemId(undefined);
+    setSelectedCategory(category);
+  };
 
   useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 80rem)');
-    const clearHiddenSearch = (event: MediaQueryListEvent) => {
-      if (!event.matches) setSearchQuery('');
-    };
-    desktop.addEventListener('change', clearHiddenSearch);
-    return () => desktop.removeEventListener('change', clearHiddenSearch);
-  }, []);
+    if (showAll) firstExtraQuestion.current?.focus({ preventScroll: true });
+  }, [showAll]);
 
-  const filteredItems = useMemo(
-    () =>
-      filterFaqItems(FAQ_ITEMS, {
-        category: selectedCategory,
-        query: searchQuery,
-      }),
-    [searchQuery, selectedCategory]
+  // 회전이나 분할 화면으로 목록 폭이 바뀌어도 현재 분류가 화면 밖에 남지 않도록 한다.
+  useEffect(() => {
+    const list = topics.current;
+    if (!list) return;
+    const alignCategory = () => {
+      if (list.scrollWidth <= list.clientWidth) return;
+      const chip = list.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!chip) return;
+      list.scrollTo({
+        left: chip.offsetLeft - (list.clientWidth - chip.offsetWidth) / 2,
+      });
+    };
+    alignCategory();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(alignCategory);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [selectedCategory]);
+
+  const count = (
+    <span role="status" className="shrink-0 text-sm tabular-nums text-black/55">
+      <span className="sr-only">질문 </span>
+      {filteredItems.length}개
+    </span>
   );
 
   return (
     <div className="w-full px-5 pb-16 pt-5 text-[#171717] sm:px-8 lg:px-12 lg:pb-20 xl:pt-16">
       <section className="mx-auto max-w-6xl">
-        <h1 className="sr-only xl:hidden">자주 묻는 질문</h1>
-        <div className="hidden border-b border-black/15 xl:grid xl:grid-cols-[1fr_360px] xl:items-end xl:gap-16 xl:pb-14">
-          <div>
+        <div className="mb-4 flex items-baseline justify-between gap-2 xl:hidden">
+          <h1 className="text-[clamp(22px,6.4vw,30px)] font-semibold tracking-[-0.055em]">
+            무엇을 도와드릴까요?
+          </h1>
+          {count}
+        </div>
+        <div className="xl:grid xl:grid-cols-[1fr_360px] xl:items-end xl:gap-16 xl:border-b xl:border-black/15 xl:pb-14">
+          <div className="hidden xl:block">
             <p className="mb-5 text-xs font-bold tracking-[0.24em] text-black/45">
               HELP CENTER
             </p>
@@ -54,111 +115,194 @@ function FaqContent() {
               언제든 문의를 남겨주세요.
             </p>
           </div>
-
-          <label className="group flex items-center gap-3 border-b border-black/45 py-3 transition-colors focus-within:border-black">
-            <Search className="h-5 w-5 shrink-0 text-black/50 transition-colors group-focus-within:text-black" />
-            <span className="sr-only">FAQ 검색</span>
+          <form
+            role="search"
+            className={styles.search}
+            onSubmit={event => {
+              event.preventDefault();
+              if (beforeComposition === null) input.current?.blur();
+            }}
+          >
+            <Search
+              className="size-5 shrink-0 text-black/55"
+              aria-hidden="true"
+            />
             <input
+              ref={input}
+              aria-label="FAQ 검색"
               type="search"
               value={searchQuery}
-              onChange={event => setSearchQuery(event.target.value)}
+              onCompositionStart={() => setBeforeComposition(searchQuery)}
+              onCompositionEnd={event => {
+                setSearchQuery(event.currentTarget.value);
+                setBeforeComposition(null);
+                setOpenedItemId(undefined);
+              }}
+              onChange={event => {
+                setSearchQuery(event.target.value);
+                if (beforeComposition === null) setOpenedItemId(undefined);
+              }}
               placeholder="궁금한 내용을 검색해 보세요"
-              className="w-full bg-transparent text-base outline-none placeholder:text-black/35"
+              className="placeholder:text-black/45"
             />
-          </label>
+            {searchQuery && (
+              <button
+                type="button"
+                className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-black/60 motion-safe:animate-fade-in"
+                aria-label="검색어 지우기"
+                onClick={clearSearch}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            )}
+          </form>
         </div>
 
-        <div className="grid gap-6 pb-10 lg:grid-cols-[220px_1fr] lg:gap-16 xl:py-14">
-          <aside>
-            <p className="mb-4 text-[13px] font-bold tracking-[0.18em] text-black/40">
+        <div className="grid min-w-0 pb-10 xl:grid-cols-[220px_1fr] xl:gap-16 xl:py-14">
+          <aside className="min-w-0">
+            <p className="mb-4 hidden text-[13px] font-bold tracking-[0.18em] text-black/40 xl:block">
               CATEGORY
             </p>
-            <div className="flex flex-wrap gap-2 lg:flex-col lg:items-start">
-              {FAQ_CATEGORIES.map(category => {
-                const isSelected = selectedCategory === category.id;
-
-                return (
-                  <button
-                    key={category.id}
-                    type="button"
-                    onClick={() => setSelectedCategory(category.id)}
-                    className={`cursor-pointer rounded-full px-3.5 py-2 text-[15px] transition-colors lg:rounded-none lg:px-0 lg:py-1 ${
-                      isSelected
-                        ? 'bg-black font-semibold text-white lg:bg-transparent lg:text-black'
-                        : 'bg-black/5 text-black/55 hover:bg-black/10 hover:text-black lg:bg-transparent lg:hover:bg-transparent'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      {category.label}
-                      {isSelected && (
-                        <span className="hidden h-1.5 w-1.5 rounded-full bg-black lg:block" />
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
+            <div
+              ref={topics}
+              role="group"
+              aria-label="질문 분류"
+              className={`relative ${styles.topics}`}
+            >
+              {FAQ_CATEGORIES.map(category => (
+                <button
+                  key={category.id}
+                  type="button"
+                  aria-label={category.label}
+                  aria-pressed={selectedCategory === category.id}
+                  onClick={() => chooseCategory(category.id)}
+                >
+                  <span className="hidden sm:inline">{category.label}</span>
+                  <span className="sm:hidden">{category.shortLabel}</span>
+                </button>
+              ))}
             </div>
           </aside>
 
-          <div>
-            <div className="mb-3 flex items-end justify-between border-b border-black pb-4">
-              <h2 className="text-2xl font-semibold tracking-[-0.05em] sm:text-3xl">
+          <div className="min-w-0 border-t border-black/15 xl:border-t-0">
+            <div className="mb-3 hidden items-end justify-between border-b border-black pb-4 xl:flex">
+              <h2 className="text-3xl font-semibold tracking-[-0.05em]">
                 무엇을 도와드릴까요?
               </h2>
-              <span className="text-sm tabular-nums text-black/45">
-                {String(filteredItems.length).padStart(2, '0')}
-              </span>
+              {count}
             </div>
 
             {filteredItems.length > 0 ? (
-              <div>
-                {filteredItems.map((item, index) => {
-                  const isOpened = openedItemId === item.id;
+              <div
+                key={selectedCategory}
+                className="motion-safe:animate-fade-in"
+              >
+                {visibleItems.map((item, index) => {
+                  const isOpened = activeId === item.id;
                   const answerId = `${item.id}-answer`;
-
                   return (
                     <article key={item.id} className="border-b border-black/15">
                       <button
+                        ref={
+                          isOverview && index === FEATURED_FAQ.length
+                            ? firstExtraQuestion
+                            : undefined
+                        }
                         type="button"
                         aria-expanded={isOpened}
                         aria-controls={answerId}
                         onClick={() =>
-                          setOpenedItemId(currentId =>
-                            currentId === item.id ? null : item.id
-                          )
+                          setOpenedItemId(isOpened ? null : item.id)
                         }
-                        className="flex w-full cursor-pointer items-start gap-4 py-5 text-left sm:gap-7 sm:py-6"
+                        className="flex w-full cursor-pointer items-start gap-2 py-4 text-left sm:gap-7 sm:py-6"
                       >
-                        <span className="pt-0.5 text-xs font-semibold tabular-nums text-black/35">
+                        <span
+                          aria-hidden="true"
+                          className="w-5 shrink-0 pt-1 text-xs font-semibold tabular-nums text-black/40"
+                        >
                           {String(index + 1).padStart(2, '0')}
                         </span>
-                        <span className="flex-1 text-base font-semibold leading-6 tracking-[-0.02em] sm:text-lg sm:leading-7">
+                        <span className="flex-1 break-keep text-base font-semibold leading-6 tracking-[-0.02em] sm:text-lg sm:leading-7">
                           {item.question}
                         </span>
-                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-black/20">
-                          {isOpened ? (
-                            <Minus className="h-3.5 w-3.5" />
-                          ) : (
-                            <Plus className="h-3.5 w-3.5" />
-                          )}
+                        <span
+                          className={`relative flex size-6 shrink-0 items-center justify-center rounded-full border border-black/20 transition-colors motion-reduce:transition-none sm:size-7 ${isOpened ? 'bg-black text-white' : ''}`}
+                        >
+                          <Plus
+                            aria-hidden="true"
+                            className={`size-3.5 transition-transform duration-(--duration-accordion) motion-reduce:transition-none ${isOpened ? 'rotate-45' : ''}`}
+                          />
                         </span>
                       </button>
-
                       <CollapsiblePanel id={answerId} open={isOpened}>
-                        <p className="pb-6 pl-8 pr-11 text-sm leading-7 text-black/60 sm:pb-7 sm:pl-14 sm:pr-16 sm:text-base sm:leading-7">
-                          {item.answer}
-                        </p>
+                        <div className="break-keep pb-5 pl-7 pr-1 text-[15px] leading-[1.8] text-black/70 sm:pb-7 sm:pl-12 sm:pr-16 sm:text-base">
+                          {item.steps && (
+                            <ol className="mb-3 list-decimal space-y-2 pl-5 marker:font-semibold marker:text-black">
+                              {item.steps.map(step => (
+                                <li key={step}>{step}</li>
+                              ))}
+                            </ol>
+                          )}
+                          <p className="whitespace-pre-line">{item.answer}</p>
+                          {item.next && (
+                            <Link
+                              href={item.next.href}
+                              className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-black/5 px-4 text-sm font-semibold text-[#171717] transition-colors hover:bg-black/10"
+                            >
+                              {item.next.label}
+                              <ArrowRight size={15} aria-hidden="true" />
+                            </Link>
+                          )}
+                        </div>
                       </CollapsiblePanel>
                     </article>
                   );
                 })}
+                {isOverview && FAQ_ITEMS.length > FEATURED_FAQ.length && (
+                  <button
+                    type="button"
+                    className="mt-2 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 text-sm font-semibold"
+                    aria-expanded={showAll}
+                    onClick={() => {
+                      if (
+                        showAll &&
+                        !FEATURED_FAQ.some(item => item.id === activeId)
+                      ) {
+                        setOpenedItemId(null);
+                      }
+                      setShowAll(!showAll);
+                    }}
+                  >
+                    {showAll
+                      ? '접기'
+                      : `질문 ${FAQ_ITEMS.length - FEATURED_FAQ.length}개 더 보기`}
+                    <ChevronDown
+                      size={16}
+                      aria-hidden="true"
+                      className={showAll ? 'rotate-180' : ''}
+                    />
+                  </button>
+                )}
               </div>
             ) : (
-              <div className="flex min-h-52 flex-col items-center justify-center border-b border-black/15 px-4 text-center">
-                <p className="text-lg font-semibold">검색 결과가 없습니다.</p>
-                <p className="mt-2 text-sm leading-6 text-black/50">
-                  다른 검색어를 입력하거나 카테고리를 변경해 보세요.
+              <div className="flex min-h-52 flex-col items-center justify-center gap-4 border-b border-black/15 px-2 text-center motion-safe:animate-fade-in">
+                <p className="break-keep text-lg font-semibold">
+                  {matches.length
+                    ? '다른 분류에 답변이 있어요.'
+                    : '일치하는 질문이 없어요.'}
                 </p>
+                <button
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-black px-5 text-sm font-semibold text-white"
+                  type="button"
+                  onClick={() =>
+                    matches.length ? chooseCategory('all') : clearSearch()
+                  }
+                >
+                  {matches.length
+                    ? `전체에서 ${matches.length}개 보기`
+                    : '다시 검색하기'}
+                  <ArrowRight size={15} aria-hidden="true" />
+                </button>
               </div>
             )}
           </div>
