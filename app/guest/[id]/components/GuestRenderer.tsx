@@ -72,6 +72,7 @@ function GuestRenderer({
   largeText = false,
   readingBodyRef,
   renderBlock,
+  markPreviewSections = false,
 }: {
   blocks: NormalizedGuestPayload['blocks'];
   bulkData: GuestRendererBulkData;
@@ -83,6 +84,7 @@ function GuestRenderer({
   openingPoster?: InvitationOpeningPoster;
   largeText?: boolean;
   readingBodyRef?: Ref<HTMLDivElement>;
+  markPreviewSections?: boolean;
   renderBlock?: (
     block: GuestRendererBlock,
     view: React.ReactNode
@@ -181,6 +183,7 @@ function GuestRenderer({
         return (
           <ScrollFadeIn
             key={block.id}
+            data-preview-section={markPreviewSections ? block.id : undefined}
             className="w-full"
             {...scrollAnimation}
             animationType={

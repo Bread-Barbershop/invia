@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import { useEditorBgmPlayer } from '@/components/organisms/bgm/context/EditorBgmPlayerContext';
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import InvitationPreviewModal from '@/features/invitation/preview/InvitationPreviewModal';
 import {
   createPreviewSnapshot,
@@ -23,6 +24,7 @@ import {
 } from '../hooks/usePreviewShortcut';
 
 export default function InvitationPreviewButton() {
+  const compact = useCompactEditor();
   const { canvas } = useFabricViewContext();
   const { exportCanvasPreview, exportIntersectedJSON } =
     useFabricActionsContext();
@@ -114,10 +116,7 @@ export default function InvitationPreviewButton() {
       >
         미리보기
       </button>
-      <EditorHelpCallout
-        calloutId="preview-button"
-        targetRef={triggerRef}
-      />
+      <EditorHelpCallout calloutId="preview-button" targetRef={triggerRef} />
       {preview !== 'closed' && (
         <InvitationPreviewModal
           snapshot={typeof preview === 'object' ? preview : null}
@@ -128,6 +127,18 @@ export default function InvitationPreviewButton() {
               : undefined
           }
           onClose={close}
+          onEdit={id => {
+            const editor = useEditorStore.getState();
+            if (
+              id !== 'mainPoster' &&
+              !editor.block.some(item => item.id === id)
+            )
+              return;
+            close();
+            editor.selectedBlock(id);
+            editor.setIsEdit(false);
+            compact?.open('edit');
+          }}
         />
       )}
     </>

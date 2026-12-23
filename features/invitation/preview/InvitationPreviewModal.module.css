@@ -1,0 +1,104 @@
+.edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 160px;
+  min-width: 0;
+  height: 44px;
+  padding-inline: 15px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 13px;
+  color: white;
+  background: #272622;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-default),
+    transform var(--duration-default);
+}
+.edit:hover {
+  background: #443f39;
+}
+.edit:active {
+  transform: scale(0.96);
+}
+.edit span:first-child {
+  animation: lift var(--duration-default) cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .edit,
+  .edit span:first-child {
+    animation: none;
+    transition: none;
+  }
+}
+@media (max-width: 639px), (max-height: 520px) {
+  .dialog[open] {
+    padding: 0;
+  }
+  .dialog .shell {
+    border-radius: 0;
+    max-height: none;
+  }
+  .dialog .header {
+    min-height: 56px;
+    padding: max(5px, env(safe-area-inset-top))
+      max(8px, env(safe-area-inset-right)) 5px
+      max(14px, env(safe-area-inset-left));
+    gap: 10px;
+  }
+  .header .brand,
+  .dialog .caption {
+    display: none;
+  }
+  .dialog .stage {
+    padding: 0 0 env(safe-area-inset-bottom);
+  }
+  .dialog .paper {
+    max-width: 430px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .dialog .header h2 {
+    font-weight: 600;
+    font-size: 13px;
+    color: #26251f;
+    white-space: nowrap;
+  }
+  .header .status {
+    display: block;
+    font-size: 11px;
+    line-height: 16px;
+    color: #6a675f;
+    white-space: nowrap;
+  }
+  .dialog .reset span {
+    display: none;
+  }
+  .dialog .actions {
+    gap: 2px;
+  }
+  .dialog .reset {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .dialog .reset svg {
+    width: 17px;
+    height: 17px;
+  }
+  .edit {
+    font-size: 12px;
+    gap: 4px;
+    padding-inline: 12px;
+    width: 136px;
+  }
+}

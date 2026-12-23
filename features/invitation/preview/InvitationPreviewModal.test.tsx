@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import InvitationPreviewModal from './InvitationPreviewModal';
 import { createPreviewSnapshot, PREVIEW_MESSAGE } from './previewSnapshot';
@@ -67,14 +67,17 @@ describe('InvitationPreviewModal 불러오기 안내', () => {
     });
 
     expect(
-      screen.getByText('처음 여는 화면이라 조금 오래 걸리고 있어요. 곧 표시돼요.')
+      screen.getByText(
+        '처음 여는 화면이라 조금 오래 걸리고 있어요. 곧 표시돼요.'
+      )
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: '다시 불러오기' })
     ).toBeInTheDocument();
   });
 
-  it('끝내 준비되지 않으면 원인과 함께 실패를 알리고 다시 불러오기를 준다', () => {    render(
+  it('끝내 준비되지 않으면 원인과 함께 실패를 알리고 다시 불러오기를 준다', () => {
+    render(
       <InvitationPreviewModal
         snapshot={createSnapshot()}
         source="draft"
@@ -175,5 +178,78 @@ describe('InvitationPreviewModal 핸드셰이크', () => {
 
     expect(frame).not.toHaveClass('invisible');
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  function preview(source: 'draft' | 'saved') {
+    const snapshot = createSnapshot();
+    snapshot.payload.blocks = [
+      {
+        id: 'first',
+        type: 'wedding',
+        component: 'greeting',
+        props: { title: '인사말' },
+      },
+      {
+        id: 'another',
+        type: 'wedding',
+        component: 'greeting',
+        props: { title: '두 번째 인사' },
+      },
+    ];
+    const onEdit = jest.fn();
+    render(
+      <InvitationPreviewModal
+        snapshot={snapshot}
+        source={source}
+        onEdit={onEdit}
+        onClose={jest.fn()}
+      />
+    );
+    const frame = screen.getByTitle('초대장 미리보기') as HTMLIFrameElement;
+    const doc = frame.contentDocument!;
+    doc.open();
+    doc.write(
+      '<body><img data-opening-poster><div data-preview-section="another"><p>본문</p></div></body>'
+    );
+    doc.close();
+    const atCenter = jest.fn().mockReturnValue(doc.querySelector('img'));
+    doc.elementFromPoint = atCenter;
+    dispatchFromFrame(frame, { type: PREVIEW_MESSAGE.rendered });
+    return { doc, onEdit, atCenter };
+  }
+
+  it('스크롤하면 같은 종류의 블록도 지금 읽는 페이지로 구별한다', () => {
+    const { doc, onEdit, atCenter } = preview('draft');
+    expect(screen.getByRole('button', { name: '표지 편집' })).toBeVisible();
+    atCenter.mockReturnValue(doc.querySelector('p'));
+    act(() => {
+      fireEvent.scroll(doc);
+      jest.advanceTimersByTime(32);
+    });
+    expect(onEdit).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: '두 번째 인사 편집' }));
+    expect(onEdit).toHaveBeenCalledWith('another');
+  });
+
+  it('처음부터 다시 볼 때 이전 화면의 선택과 리스너를 정리한다', () => {
+    const { doc, atCenter } = preview('draft');
+    fireEvent.click(screen.getByRole('button', { name: '처음부터 보기' }));
+    atCenter.mockClear();
+    act(() => {
+      fireEvent.scroll(doc);
+      jest.advanceTimersByTime(32);
+    });
+    expect(atCenter).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole('button', { name: /편집$/ })
+    ).not.toBeInTheDocument();
+  });
+
+  it('저장된 초대장에는 편집 동작을 연결하지 않는다', () => {
+    const { atCenter } = preview('saved');
+    expect(atCenter).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole('button', { name: /편집$/ })
+    ).not.toBeInTheDocument();
   });
 });
