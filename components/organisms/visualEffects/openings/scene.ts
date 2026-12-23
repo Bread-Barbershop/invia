@@ -19,7 +19,10 @@ export type SceneFrame = {
   time: number;
   sidePull: number;
   rasterScale: number;
+  /** Everything visible on the stage, including beyond the cover's edges. */
   bounds: SceneBounds;
+  /** Where a scene that fills the stage prints the cover. */
+  cover?: SceneBounds;
   poster: HTMLImageElement | null;
   photo: HTMLImageElement | null;
   photos?: readonly HTMLImageElement[];
@@ -53,6 +56,35 @@ type PublicPhoto = SceneBounds & { image: HTMLImageElement };
 
 export function mix(start: number, end: number, progress: number) {
   return start + (end - start) * progress;
+}
+
+export function mixBounds(
+  start: SceneBounds,
+  end: SceneBounds,
+  progress: number
+): SceneBounds {
+  return {
+    x: mix(start.x, end.x, progress),
+    y: mix(start.y, end.y, progress),
+    width: mix(start.width, end.width, progress),
+    height: mix(start.height, end.height, progress),
+  };
+}
+
+/** Where the whole cover lies when the photo printed on it fills `photo`. */
+export function coverAround(
+  photo: SceneBounds,
+  crop: SceneBounds,
+  cover: SceneBounds
+): SceneBounds {
+  const width = photo.width / crop.width;
+  const height = (width * cover.height) / cover.width;
+  return {
+    x: photo.x - crop.x * width,
+    y: photo.y + photo.height / 2 - (crop.y + crop.height / 2) * height,
+    width,
+    height,
+  };
 }
 
 export function clamp(value: number, min = 0, max = 1) {
@@ -226,6 +258,27 @@ export function drawPublicPhoto(
     width,
     height
   );
+}
+
+/**
+ * An out-of-focus copy of a photo. It shrinks the photo and then doubles it
+ * back up step by step, because one big enlargement shows a blocky grid.
+ */
+export function softFocus(artwork: PublicPhoto, detail: number, size = 320) {
+  const ratio = artwork.width / artwork.height;
+  let lens: HTMLCanvasElement | null = null;
+  for (let edge = detail; ; edge *= 2) {
+    const width = Math.max(1, Math.round(edge * Math.min(ratio, 1)));
+    const height = Math.max(1, Math.round(edge * Math.min(1 / ratio, 1)));
+    const next = makeCanvas(width, height);
+    const paint = next.getContext('2d');
+    if (!paint) return lens;
+    paint.imageSmoothingQuality = 'high';
+    if (lens) paint.drawImage(lens, 0, 0, width, height);
+    else drawPublicPhoto(paint, artwork, 0, 0, width, height);
+    lens = next;
+    if (edge >= size) return lens;
+  }
 }
 
 export function drawPoster(

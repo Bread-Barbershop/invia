@@ -3,12 +3,15 @@ import {
   HEIGHT,
   WIDTH,
   clamp,
+  coverAround,
   createCanvasPainter,
   createRandom,
   drawPoster,
   drawPublicPhoto,
+  fitImage,
   getPublicPhoto,
   makeCanvas,
+  mixBounds,
   parseHex,
   smooth,
   type OpeningSceneFactory,
@@ -18,6 +21,7 @@ import {
 } from './scene';
 
 export const COVER = { x: 0, y: 0, width: WIDTH, height: HEIGHT };
+const PAGE = '#f8f5ef';
 export const SERIF = '"Noto Serif KR", "Batang", Georgia, serif';
 export const SANS =
   'Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
@@ -154,7 +158,17 @@ export function typography(
 
   return {
     height: runs.length * step,
+    step,
     count,
+    /** How many lines the paper has fed once this much of the text is typed. */
+    feed(progress: number) {
+      const typed = clamp(progress) * count;
+      let end = 0;
+      return runs.slice(0, -1).reduce((lines, line) => {
+        end += line.length;
+        return lines + smooth(typed, end - 0.4, end + 1.1);
+      }, 0);
+    },
     draw(
       x: number,
       y: number,
@@ -320,13 +334,145 @@ export function createOpeningArt(
     }
   }
 
-  function reveal(frame: SceneFrame, start: number, end: number) {
-    if (!frame.poster) return;
-    paint.fade(smooth(frame.time, start, end), () => {
-      const { x, y, width, height } = frame.bounds;
-      paint.rect('#f8f5ef', x, y, width, height);
-      drawPoster(context, frame.poster, COVER);
+  /** Progress of the handoff to the cover. Stays 0 when there is no cover. */
+  function handoff(frame: SceneFrame, start: number, end: number) {
+    return frame.poster ? smooth(frame.time, start, end) : 0;
+  }
+
+  /** The finished cover, exactly where the live one is about to appear. */
+  function page(frame: SceneFrame) {
+    const { poster, bounds } = frame;
+    // Leave the cover's own area alone so a half-faded page never washes it out.
+    const cover = poster?.naturalWidth
+      ? fitImage(poster.naturalWidth, poster.naturalHeight, COVER)
+      : null;
+    paint.keep(() => {
+      context.beginPath();
+      context.rect(bounds.x, bounds.y, bounds.width, bounds.height);
+      if (cover)
+        context.rect(
+          cover.x + 1,
+          cover.y + 1,
+          cover.width - 2,
+          cover.height - 2
+        );
+      context.clip('evenodd');
+      paint.rect(PAGE, bounds.x, bounds.y, bounds.width, bounds.height);
     });
+    drawPoster(context, poster, COVER);
+  }
+
+  function printCover(frame: SceneFrame, bounds: SceneBounds) {
+    drawPoster(context, frame.poster, bounds);
+  }
+
+  // Covers `area` with paper except for a soft-edged window that opens from
+  // `from` until it has cleared the whole area.
+  function veil(
+    paper: string,
+    area: SceneBounds,
+    from: SceneBounds,
+    progress: number
+  ) {
+    const window = mixBounds(from, area, progress);
+    const soft = 190 * Math.min(1, progress * 3);
+    const side = (start: number, length: number, vertical: boolean) => {
+      const low = start - soft;
+      const span = length + soft * 2;
+      const fill = vertical
+        ? context.createLinearGradient(0, low, 0, low + span)
+        : context.createLinearGradient(low, 0, low + span, 0);
+      const edge = span > 0 ? soft / span : 0;
+      fill.addColorStop(0, paper);
+      fill.addColorStop(edge, paper + '00');
+      fill.addColorStop(1 - edge, paper + '00');
+      fill.addColorStop(1, paper);
+      paint.rect(fill, area.x, area.y, area.width, area.height);
+    };
+    side(window.y, window.height, true);
+    side(window.x, window.width, false);
+  }
+
+  /**
+   * Turn a sheet in the scene into the cover: the sheet grows to the cover's
+   * edges while its photo travels to the photo slot printed on the cover. The
+   * rest of the cover then spreads over the paper, starting from that photo.
+   */
+  function settle(
+    frame: SceneFrame,
+    {
+      sheet,
+      paper,
+      photoFrame,
+      grow,
+      ink,
+      print,
+    }: {
+      sheet: SceneBounds;
+      /** Six-digit hex colour of the sheet. */
+      paper: string;
+      photoFrame?: SceneBounds;
+      grow: number;
+      ink: number;
+      /** Draws the cover in a scene's own way until `ink` completes it. */
+      print?: (cover: SceneBounds, sheet: SceneBounds) => void;
+    }
+  ) {
+    const { poster, bounds } = frame;
+    if (!poster?.naturalWidth || !poster.naturalHeight || grow <= 0) return;
+    const cover = fitImage(poster.naturalWidth, poster.naturalHeight, COVER);
+    const area = mixBounds(sheet, cover, grow);
+    const crop = options.posterPhotoCrop;
+    const artwork = photoFrame ? photo(frame) : null;
+    const slot = crop && {
+      x: cover.x + crop.x * cover.width,
+      y: cover.y + crop.y * cover.height,
+      width: crop.width * cover.width,
+      height: crop.height * cover.height,
+    };
+    const picture =
+      artwork && photoFrame && mixBounds(photoFrame, slot ?? photoFrame, grow);
+    // The cover moves with the photo, so the two never drift apart.
+    const printed =
+      picture && crop
+        ? coverAround(picture, crop, cover)
+        : { ...area, height: (cover.height * area.width) / cover.width };
+    paint.fade(grow, () =>
+      paint.rect(PAGE, bounds.x, bounds.y, bounds.width, bounds.height)
+    );
+    paint.shadow(38, 6, 22, 0.24 * (1 - grow), () =>
+      paint.rect(paper, area.x, area.y, area.width, area.height)
+    );
+    clip(area, () => {
+      const grain = () =>
+        paint.fade(0.8 * (1 - grow), () =>
+          paint.texture(area.x, area.y, area.width, area.height)
+        );
+      if (print) {
+        grain();
+        print(printed, area);
+        paint.fade(ink, () => drawPoster(context, poster, printed));
+        return;
+      }
+      if (ink > 0) drawPoster(context, poster, printed);
+      if (ink > 0 && ink < 1) {
+        const middle = {
+          ...area,
+          y: area.y + area.height / 2,
+          height: 0,
+        };
+        veil(paper, area, picture ?? middle, ink);
+      }
+      grain();
+    });
+
+    // A photo cut from the cover already matches its slot. A separate photo
+    // hands over to the printed one after it lands.
+    const separate = !crop || artwork?.image !== poster;
+    if (picture)
+      paint.fade(separate ? 1 - smooth(ink, 0.45, 1) : 1, () =>
+        image(artwork, picture)
+      );
   }
 
   function line(
@@ -361,7 +507,19 @@ export function createOpeningArt(
     paint.rect(light, x - radius, y - radius, radius * 2, radius * 2);
   }
 
-  return { ...paint, background, photo, image, reveal, line, clip, halo };
+  return {
+    ...paint,
+    background,
+    photo,
+    image,
+    handoff,
+    page,
+    printCover,
+    settle,
+    line,
+    clip,
+    halo,
+  };
 }
 
 export function openingLabels(

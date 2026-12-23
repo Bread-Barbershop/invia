@@ -203,11 +203,7 @@ export function mountOpeningPlayer(
     // If the real cover isn't ready, keep the normal fade for this playback.
     // Starting a move halfway through the handoff would make the cover jump.
     alignPoster = Boolean(target);
-    if (!target || !poster) {
-      canvas.style.transform = '';
-      canvas.style.transformOrigin = '';
-      return null;
-    }
+    if (!target || !poster) return null;
 
     const source = fitImage(
       poster.naturalWidth,
@@ -232,9 +228,34 @@ export function mountOpeningPlayer(
     const cy = source.y + source.height / 2;
     const dx = mix(cx, target.x + target.width / 2, progress) - cx * sx;
     const dy = mix(cy, target.y + target.height / 2, progress) - cy * sy;
-    canvas.style.transformOrigin = 'top left';
-    canvas.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
-    return progress;
+    return { progress, sx, sy, dx, dy };
+  }
+
+  /**
+   * Point the drawing at the live cover. The camera moves inside the canvas:
+   * moving the element itself uncovered the page behind its edges and stretched
+   * already rasterized pixels.
+   */
+  function aim({ sx, sy, dx, dy } = { sx: 1, sy: 1, dx: 0, dy: 0 }) {
+    const originX = layoutWidth / 2 - CENTER_X * sceneScale;
+    const originY = layoutHeight / 2 - CENTER_Y * sceneScale;
+    const pixelX = canvas.width / layoutWidth;
+    const pixelY = canvas.height / layoutHeight;
+    context?.setTransform(
+      sceneScale * sx * pixelX,
+      0,
+      0,
+      sceneScale * sy * pixelY,
+      (dx + originX * sx) * pixelX,
+      (dy + originY * sy) * pixelY
+    );
+    bounds = {
+      x: (-dx / sx - originX) / sceneScale,
+      y: (-dy / sy - originY) / sceneScale,
+      width: layoutWidth / sx / sceneScale,
+      height: layoutHeight / sy / sceneScale,
+    };
+    return Math.min(sx, sy);
   }
 
   function render(time: number) {
@@ -242,12 +263,21 @@ export function mountOpeningPlayer(
     const handoff = isKnot ? 0.53 : 0.24;
     try {
       const alignment = alignWithCover(time, handoff);
+      const zoom = aim(alignment ?? undefined);
       scene({
         // Land on the scene's final printed image before revealing the live one.
-        time: Math.min(duration, time + handoff * (alignment ?? 0)),
+        time: Math.min(duration, time + handoff * (alignment?.progress ?? 0)),
         sidePull: 0,
         bounds,
-        rasterScale: physicalScale,
+        cover: isKnot
+          ? {
+              x: CENTER_X - layoutWidth / sceneScale / 2,
+              y: CENTER_Y - layoutHeight / sceneScale / 2,
+              width: layoutWidth / sceneScale,
+              height: layoutHeight / sceneScale,
+            }
+          : undefined,
+        rasterScale: physicalScale * zoom,
         poster,
         photo,
         photos: photos.filter((image): image is HTMLImageElement =>
@@ -379,22 +409,7 @@ export function mountOpeningPlayer(
     const designScaleX = sceneScale * scaleX;
     const designScaleY = sceneScale * scaleY;
     physicalScale = Math.min(designScaleX, designScaleY);
-    context.setTransform(
-      designScaleX,
-      0,
-      0,
-      designScaleY,
-      canvas.width / 2 - CENTER_X * designScaleX,
-      canvas.height / 2 - CENTER_Y * designScaleY
-    );
-    const designWidth = width / sceneScale;
-    const designHeight = height / sceneScale;
-    bounds = {
-      x: CENTER_X - designWidth / 2,
-      y: CENTER_Y - designHeight / 2,
-      width: designWidth,
-      height: designHeight,
-    };
+    aim();
 
     if (mode === 'playing') render(elapsedAt(performance.now()));
     else maybeAutoplay();
@@ -497,8 +512,6 @@ export function mountOpeningPlayer(
 
   canvas.style.opacity = '1';
   canvas.style.scale = '';
-  canvas.style.transform = '';
-  canvas.style.transformOrigin = '';
   const observer =
     typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
   observer?.observe(stage);
