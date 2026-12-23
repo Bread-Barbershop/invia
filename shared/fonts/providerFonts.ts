@@ -1,3 +1,5 @@
+import { fontSource } from './fontAssets';
+
 const NAVER_FONTS = {
   MaruBuri: {
     '200': 'MaruBuri-ExtraLight',
@@ -46,7 +48,7 @@ const createFontFaces = (
       family,
       weight,
       style: 'normal',
-      url: `url(/font/${provider}/${fileName}.woff)`,
+      url: fontSource(`${provider}/${fileName}.woff`),
     }))
   );
 
