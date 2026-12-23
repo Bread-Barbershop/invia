@@ -15,7 +15,7 @@ beforeEach(() => {
 it('모바일 홈에서 갤러리와 FAQ로 이동하는 링크를 제공한다', () => {
   render(<MobileHomeQuickLinks />);
 
-  const gallery = screen.getByRole('link', { name: '갤러리 둘러보기' });
+  const gallery = screen.getByRole('link', { name: '초대장 디자인 둘러보기' });
   const faq = screen.getByRole('link', { name: '자주 묻는 질문' });
 
   expect(gallery).toHaveAttribute('href', '/gallery');
@@ -36,15 +36,17 @@ it('둘러보기 묶음에 문서 구조상 제목(h2)이 있다', () => {
   ).toBeInTheDocument();
 });
 
-it('갤러리 링크를 누르면 home_gallery_click(quick_link)을 남긴다', async () => {
+it('갤러리 링크를 누르면 home_gallery_click(hero_cta)을 남긴다', async () => {
   const user = userEvent.setup();
   render(<MobileHomeQuickLinks />);
 
-  await user.click(screen.getByRole('link', { name: '갤러리 둘러보기' }));
+  await user.click(
+    screen.getByRole('link', { name: '초대장 디자인 둘러보기' })
+  );
 
   expect(mockedTrack).toHaveBeenCalledTimes(1);
   expect(mockedTrack).toHaveBeenCalledWith('home_gallery_click', {
-    source: 'quick_link',
+    source: 'hero_cta',
   });
 });
 
