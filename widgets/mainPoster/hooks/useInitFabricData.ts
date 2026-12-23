@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 
+import { readSavedPoster } from '@/shared/utils/media/savedPoster';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 import { stabilizeCanvasAfterLoad } from '@/widgets/mainPoster/hooks/useTemplate';
 
@@ -13,7 +14,7 @@ export const useInitFabricData = () => {
       try {
         await runHistoryTransaction(
           async () => {
-            await canvas.loadFromJSON(initialData);
+            await canvas.loadFromJSON(readSavedPoster(initialData));
           },
           { save: true }
         );
