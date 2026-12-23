@@ -75,8 +75,10 @@ function GalleryPoster({ template }: { template: InvitationTemplate }) {
 
   return (
     <span
+      // 이미지가 JS보다 먼저 도착해도 표지를 숨기지 않는다.
       data-ready={ready}
-      className="block aspect-[375/812] max-xl:motion-safe:transition-opacity max-xl:motion-safe:duration-[360ms] max-xl:motion-safe:ease-out max-xl:motion-safe:[@media(scripting:enabled)]:data-[ready=false]:opacity-0 xl:motion-safe:transition-transform xl:motion-safe:duration-300 xl:motion-safe:group-hover:scale-[1.02]"
+      style={{ backgroundColor: template.colors.background }}
+      className="block aspect-[375/812] max-xl:motion-safe:transition-opacity max-xl:motion-safe:duration-[360ms] max-xl:motion-safe:ease-out max-xl:motion-safe:[@media(scripting:enabled)]:data-[ready=false]:opacity-80 xl:motion-safe:transition-transform xl:motion-safe:duration-300 xl:motion-safe:group-hover:scale-[1.02]"
     >
       <InvitationTemplatePoster
         template={template}
