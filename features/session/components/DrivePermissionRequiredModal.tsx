@@ -81,7 +81,7 @@ function DrivePermissionRequiredModal({
   return createPortal(
     <div
       ref={modalRef}
-      className={`fixed inset-0 z-[45000] flex items-center justify-center transition-opacity duration-(--duration-fade) motion-reduce:transition-none ${
+      className={`fixed inset-0 z-[45000] flex items-center justify-center bg-black/40 backdrop-blur-sm transition-opacity duration-(--duration-fade) motion-reduce:transition-none ${
         isClosing ? 'opacity-0' : 'motion-safe:animate-fade-in opacity-100'
       }`}
       {...backdropDismiss}
@@ -90,10 +90,8 @@ function DrivePermissionRequiredModal({
       aria-labelledby="drive-permission-title"
       tabIndex={-1}
     >
-      <div className="pointer-events-none absolute inset-0 bg-[rgb(0_0_0_/_8%)]" />
-
       <div
-        className={`relative flex w-[min(392px,calc(100vw-40px))] flex-col items-center gap-5 rounded-xl border border-white/22 bg-white/72 p-5 text-center shadow-[0_24px_60px_-20px_rgb(0_0_0_/_12%),0_8px_24px_-8px_rgb(0_0_0_/_18%),0_1px_8px_-2px_rgb(255_255_255_/_35%)] backdrop-blur-xl transition-all duration-(--duration-fade) motion-reduce:transition-none ${
+        className={`relative flex w-[min(392px,calc(100vw-40px))] flex-col items-center gap-5 rounded-xl bg-white p-5 text-center shadow-[0_24px_60px_-20px_rgb(0_0_0_/_12%),0_8px_24px_-8px_rgb(0_0_0_/_18%),0_1px_8px_-2px_rgb(255_255_255_/_35%)] transition-all duration-(--duration-fade) motion-reduce:transition-none ${
           isClosing
             ? 'scale-[0.98] opacity-0'
             : 'motion-safe:animate-fade-in scale-100 opacity-100'

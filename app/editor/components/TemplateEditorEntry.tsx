@@ -17,6 +17,7 @@ import DrivePermissionRequiredModal from '@/features/session/components/DrivePer
 import LoginModal from '@/features/session/components/LoginModal';
 import PrivacyNoticeModal from '@/features/session/components/PrivacyNoticeModal';
 import { useAuthGate } from '@/features/session/hooks/useAuthGate';
+import homeBackgroundImage from '@/shared/assets/images/home/home-background.webp';
 import { DEFAULT_BACKGROUND_TEXTURE } from '@/shared/data/backgroundTextures';
 import { DEFAULT_INVITATION_SETTINGS } from '@/shared/data/defaultInvitationSettings';
 import { createInvitationTemplate } from '@/shared/data/invitationTemplates';
@@ -28,6 +29,7 @@ import InvitationTemplatePoster from '@/widgets/editor/preview/components/Invita
 import { toEditorDraftSavedData } from './draftSavedData';
 
 import type { SavedData } from '../[id]/types/savedata';
+import type { ReactNode } from 'react';
 
 const EditorWorkspace = createEditorDynamic(() => import('./EditorWorkspace'), {
   label: '편집기',
@@ -62,6 +64,21 @@ export async function prepareTemplateEditorData(
     audioFolderId: '',
     invitationImage: [],
   };
+}
+
+// 편집기 셸은 단색 배경이고 작은 화면에서는 본문 높이가 내용만큼만 잡힌다.
+// 작성 전 안내 화면은 홈과 같은 배경을 깔고 남는 높이의 가운데에 놓는다.
+function EntryScreen({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-dvh w-full px-5 py-6 min-[1340px]:min-h-[calc(100dvh-96px)]">
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${homeBackgroundImage.src})` }}
+      />
+      {children}
+    </div>
+  );
 }
 
 export default function TemplateEditorEntry({
@@ -169,12 +186,14 @@ export default function TemplateEditorEntry({
 
   if (!template)
     return (
-      <div className="m-auto rounded-3xl bg-white p-10 text-center">
-        <h1 className="text-xl font-semibold">이 템플릿을 찾을 수 없어요.</h1>
-        <Link href="/" className="mt-5 inline-block underline">
-          홈에서 다른 디자인 고르기
-        </Link>
-      </div>
+      <EntryScreen>
+        <div className="m-auto rounded-3xl bg-white p-10 text-center shadow-xl ring-1 ring-black/5">
+          <h1 className="text-xl font-semibold">이 템플릿을 찾을 수 없어요.</h1>
+          <Link href="/" className="mt-5 inline-block underline">
+            홈에서 다른 디자인 고르기
+          </Link>
+        </div>
+      </EntryScreen>
     );
 
   if (
@@ -182,19 +201,21 @@ export default function TemplateEditorEntry({
     templateLoadError.attempt === loadAttempt
   )
     return (
-      <section className="m-auto rounded-3xl bg-white p-10 text-center">
-        <h1 className="text-xl font-semibold">템플릿을 불러오지 못했어요.</h1>
-        <p className="mt-3 text-sm text-text-secondary">
-          잠시 후 다시 시도해 주세요.
-        </p>
-        <button
-          type="button"
-          onClick={() => setLoadAttempt(attempt => attempt + 1)}
-          className="mt-6 rounded-full bg-bg-plain px-6 py-3 text-sm font-semibold text-white"
-        >
-          다시 불러오기
-        </button>
-      </section>
+      <EntryScreen>
+        <section className="m-auto rounded-3xl bg-white p-10 text-center shadow-xl ring-1 ring-black/5">
+          <h1 className="text-xl font-semibold">템플릿을 불러오지 못했어요.</h1>
+          <p className="mt-3 text-sm text-text-secondary">
+            잠시 후 다시 시도해 주세요.
+          </p>
+          <button
+            type="button"
+            onClick={() => setLoadAttempt(attempt => attempt + 1)}
+            className="mt-6 rounded-full bg-bg-plain px-6 py-3 text-sm font-semibold text-white"
+          >
+            다시 불러오기
+          </button>
+        </section>
+      </EntryScreen>
     );
 
   if (pendingDraft)
@@ -237,39 +258,42 @@ export default function TemplateEditorEntry({
       {showTransitionLoader ? (
         <ScreenTransitionLoader label="초대장을 준비하는 중" />
       ) : (
-        <section
-          className="m-auto flex w-full max-w-[880px] flex-col items-center gap-6 rounded-3xl bg-white px-6 py-8 text-center shadow-edit md:flex-row md:gap-16 md:px-14 md:py-12 md:text-left"
-          aria-label="선택한 템플릿으로 제작하기"
-        >
-          <div className="aspect-[200/433] w-[min(42vw,16dvh)] md:w-[200px] shrink-0 overflow-hidden rounded-lg shadow-lg">
-            <InvitationTemplatePoster template={template} sizes="200px" />
-          </div>
-          <div className="min-w-0 flex-1 break-keep">
-            <p className="text-xs text-text-secondary">선택한 템플릿</p>
-            <h1 className="mt-3 text-2xl md:text-3xl font-semibold text-text-plain">
-              {template.name}
-            </h1>
-            <p className="mt-4 text-sm leading-6 text-text-secondary">
-              로그인하면 이 디자인으로 바로 시작해요.
-              <br />
-              사진과 문구를 바꾸면 같은 디자인으로 완성할 수 있어요.
-            </p>
-            <button
-              type="button"
-              disabled={auth.isBusy || auth.isLoginPending}
-              onClick={() => auth.runAfterAuth(beginEditing)}
-              className="max-md:mx-auto mt-7 flex h-12 w-full max-w-[320px] items-center justify-center rounded-full bg-bg-plain px-6 font-semibold text-white hover:bg-[#202020] disabled:opacity-50"
-            >
-              로그인하고 시작하기
-            </button>
-            <Link
-              href="/gallery"
-              className="mt-4 block text-xs text-text-secondary underline underline-offset-4"
-            >
-              다른 디자인 살펴보기
-            </Link>
-          </div>
-        </section>
+        <EntryScreen>
+          <section
+            className="m-auto flex w-full max-w-[760px] flex-col items-center gap-6 rounded-3xl bg-white px-6 py-8 text-center shadow-xl ring-1 ring-black/5 md:flex-row md:gap-16 md:px-14 md:py-12 md:text-left"
+            aria-label="선택한 템플릿으로 제작하기"
+          >
+            <div className="aspect-[200/433] w-[min(42vw,16dvh)] md:w-[min(220px,26dvh)] shrink-0 overflow-hidden rounded-lg shadow-lg">
+              <InvitationTemplatePoster template={template} sizes="220px" />
+            </div>
+            <div className="min-w-0 flex-1 break-keep">
+              <p className="text-xs text-text-secondary">선택한 템플릿</p>
+              <h1 className="mt-3 text-2xl md:text-3xl font-semibold text-text-plain">
+                {template.name}
+              </h1>
+              <p className="mt-4 text-sm leading-6 text-text-secondary">
+                로그인하면 이 디자인으로 바로 시작해요.
+                <span className="block text-balance">
+                  사진과 문구를 바꾸면 같은 디자인으로 완성할 수 있어요.
+                </span>
+              </p>
+              <button
+                type="button"
+                disabled={auth.isBusy || auth.isLoginPending}
+                onClick={() => auth.runAfterAuth(beginEditing)}
+                className="max-md:mx-auto mt-7 flex h-12 w-full max-w-[320px] items-center justify-center rounded-full bg-bg-plain px-6 font-semibold text-white hover:bg-[#202020] disabled:opacity-50"
+              >
+                로그인하고 시작하기
+              </button>
+              <Link
+                href="/gallery"
+                className="mt-4 block text-xs text-text-secondary underline underline-offset-4"
+              >
+                다른 디자인 살펴보기
+              </Link>
+            </div>
+          </section>
+        </EntryScreen>
       )}
       <LoginModal
         open={auth.isLoginOpen}
