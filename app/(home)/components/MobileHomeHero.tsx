@@ -2,16 +2,19 @@
 
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState, useRef, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import DashboardNavigation from '@/features/session/components/DashboardNavigation';
 import HomeButton from '@/features/session/components/HomeButton';
 import { useShowcasePreview } from '@/features/showcase/components/ShowcasePreviewProvider';
+import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
 import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog';
+import { getShowcaseCardLabel } from '@/shared/data/showcaseCardLabel';
 
 import styles from './MobileHome.module.css';
 import MobileHomeQuickLinks from './MobileHomeQuickLinks';
 import { MobileShowcaseCardStack } from './MobileShowcaseCardStack';
+import { showcaseItems } from './showcaseItems';
 
 const MOBILE_HOME_QUERY = '(max-width: 1339px)';
 
@@ -108,51 +111,101 @@ function MobileHomeHero() {
   const openPreview = useShowcasePreview();
   const [index, setIndex] = useState(0);
   const current = INVITATION_TEMPLATES[index];
+  // 카드 이름표는 템플릿 데이터에서 다시 만들어 "세미나 세미나" 같은 중복을 막는다.
+  const showcaseCards = useMemo(
+    () =>
+      showcaseItems.map(item => ({
+        ...item,
+        alt: getShowcaseCardLabel(item.id),
+      })),
+    []
+  );
   useMobileHomeViewport();
 
   return (
-    <section
-      className={styles.home}
-      style={{ '--cover-tone': current.colors.accent } as CSSProperties}
-    >
-      <header className="relative z-20 flex h-14 w-full items-center justify-between px-4 lg:justify-start lg:gap-8 lg:px-10">
-        <HomeButton className="max-lg:px-0" />
-        <DashboardNavigation responsive />
-      </header>
-      <div className={styles.layout}>
-        <div className={styles.intro}>
-          <p>제작부터 공유까지 무료</p>
-          <p aria-hidden="true" className={styles.title}>
-            우리의 이야기, <br />첫 시작은 초대장으로
-          </p>
-        </div>
-        <MobileShowcaseCardStack onChange={setIndex} onPreview={openPreview} />
-        <button
-          type="button"
-          className={styles.caption}
-          aria-haspopup="dialog"
-          onClick={() => openPreview(current.id)}
+    <>
+      {/* 위아래 여백을 균등하게 나누되 위쪽에는 헤더와 간격을 먼저 확보한다. */}
+      <section className="fixed inset-0 isolate grid h-[var(--mobile-home-viewport-height,100dvh)] w-full grid-cols-1 grid-rows-[minmax(max-content,1fr)_minmax(0,max-content)_minmax(1.5rem,1fr)] justify-items-center overflow-x-hidden overflow-y-auto text-[#171717]">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-cover bg-center bg-no-repeat"
+          style={{ backgroundImage: `url(${homeBackgroundImage.src})` }}
+        />
+
+        {/* 다른 화면과 같은 헤더를 두어 모바일 홈에서도 메뉴로 이동할 수 있게 한다. */}
+        <header className="relative z-20 mb-2 flex h-14 w-full items-center justify-between self-start px-4 lg:justify-start lg:gap-8 lg:px-10">
+          <HomeButton className="max-lg:px-0" />
+          <DashboardNavigation responsive />
+        </header>
+
+        <div
+          className={`${styles.layout} flex min-h-0 w-full max-w-[375px] flex-col items-center px-5`}
         >
-          <span key={current.id} aria-live="polite">
-            {current.name}
-          </span>
-          <span>
-            미리보기
-            <ArrowUpRight aria-hidden="true" size={14} />
-          </span>
-        </button>
-        <div className={styles.actions}>
-          <Link
-            className={styles.start}
-            href={`/editor?template=${encodeURIComponent(current.id)}`}
+          <section
+            className="
+              flex w-fit max-w-full shrink-0 items-center justify-center px-8 py-4
+              max-[375px]:px-5 [@media(max-height:740px)]:py-3
+              rounded-[32px] border-x border-white/30 bg-white/6
+              shadow-2xl backdrop-blur-xs supports-backdrop-filter:bg-white/6
+            "
+            style={{
+              boxShadow: 'inset 8px 8px 16px rgba(0, 0, 0, 0.06)',
+            }}
           >
-            이 디자인으로 만들기 <ArrowRight size={17} aria-hidden="true" />
-          </Link>
-          <MobileHomeQuickLinks />
-          <p>초대장과 사진은 내 Google Drive에 저장돼요.</p>
+            <div className="flex min-w-0 flex-col items-start gap-2 text-left text-text-plain [@media(max-height:740px)]:gap-1.5">
+              <p className="select-none text-[13px] font-medium leading-none tracking-[-0.01em] [@media(max-height:740px)]:text-[12px]">
+                제작부터 공유까지 무료
+              </p>
+              <p
+                aria-hidden="true"
+                className="select-none break-keep text-[length:clamp(24px,min(8.3vw,4dvh),32px)] font-black leading-[1.12] tracking-[-0.01em]"
+              >
+                우리의 이야기
+                <br />첫 시작은 초대장으로
+              </p>
+              <p className="max-w-full select-none text-balance break-keep text-[12px] font-medium leading-[1.5] tracking-[-0.01em]">
+                초대장과 사진은 내 Google Drive에 저장돼요.
+              </p>
+            </div>
+          </section>
+
+          {/*
+           * 문서당 h2는 하나만 둔다. 모바일 분기는 데스크톱 분기와 함께 DOM에 있으므로
+           * 같은 h2를 또 두면 문서 개요가 중복되고, 화면에 보이지 않는 분기 때문에
+           * 제목 목록에도 같은 말이 두 번 생긴다. 카드 묶음은 role=group의 이름으로 묶는다. (NEW-45)
+           */}
+          <MobileShowcaseCardStack
+            cards={showcaseCards}
+            onChange={setIndex}
+            onPreview={openPreview}
+          />
+
+          <button
+            type="button"
+            className={styles.caption}
+            aria-haspopup="dialog"
+            onClick={() => openPreview(current.id)}
+          >
+            <span key={current.id} aria-live="polite">
+              {current.name}
+            </span>
+            <span>
+              미리보기
+              <ArrowUpRight aria-hidden="true" size={14} />
+            </span>
+          </button>
+          <div className={styles.actions}>
+            <Link
+              className={styles.start}
+              href={`/editor?template=${encodeURIComponent(current.id)}`}
+            >
+              이 디자인으로 만들기 <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <MobileHomeQuickLinks />
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 

@@ -62,12 +62,32 @@ describe('모바일 홈 문서 구조', () => {
 });
 
 describe('모바일 홈 첫 화면 CTA (P3)', () => {
+  it('저장 안내는 도입부에만, 이름과 미리보기는 표지 아래에 한 번만 표시한다', () => {
+    render(<MobileHomeHero />);
+    const note = screen.getByText(
+      '초대장과 사진은 내 Google Drive에 저장돼요.'
+    );
+    expect(note.parentElement).toContainElement(
+      screen.getByText('제작부터 공유까지 무료')
+    );
+    const caption = screen.getByRole('button', {
+      name: '클래식 모먼트 미리보기',
+    });
+    expect(
+      screen.getByRole('group', { name: '대표 초대장 디자인' })
+    ).not.toContainElement(caption);
+    expect(screen.getAllByText('미리보기')).toHaveLength(1);
+  });
+
   it('앞에 있는 표지와 제작 링크를 함께 넘기고 이전 카드로 돌아간다', async () => {
     render(<MobileHomeHero />);
     const link = screen.getByRole('link', { name: '이 디자인으로 만들기' });
     expect(link).toHaveAttribute('href', '/editor?template=showcase-0');
     fireEvent.click(screen.getByRole('button', { name: '다음 쇼케이스 카드' }));
     expect(link).toHaveAttribute('href', '/editor?template=showcase-1');
+    expect(
+      screen.getByRole('button', { name: '어반 모노크롬 미리보기' })
+    ).toBeVisible();
     expect(
       await screen.findByRole(
         'button',
