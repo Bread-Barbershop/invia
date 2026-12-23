@@ -35,7 +35,7 @@
 
 @font-face {
   font-family: 'NanumSquare';
-  src: url('/font/NanumSquare/NanumSquare_acB.ttf') format('truetype');
+  src: url('https://cdn.invia.co.kr/fonts/1a266ecb0450fcdd0c765909.ttf') format('truetype');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -43,7 +43,7 @@
 
 @font-face {
   font-family: 'MaruBuri';
-  src: url('/font/naver/MaruBuri-ExtraLight.woff') format('woff');
+  src: url('https://cdn.invia.co.kr/fonts/79355a7946a45f4a6e22fb9c.woff') format('woff');
   font-weight: 200;
   font-style: normal;
   font-display: swap;
@@ -51,7 +51,7 @@
 
 @font-face {
   font-family: 'MaruBuri';
-  src: url('/font/naver/MaruBuri-Light.woff') format('woff');
+  src: url('https://cdn.invia.co.kr/fonts/d933dd1023ec25fcc9715c24.woff') format('woff');
   font-weight: 300;
   font-style: normal;
   font-display: swap;
@@ -67,7 +67,7 @@
 
 @font-face {
   font-family: 'MaruBuri';
-  src: url('/font/naver/MaruBuri-SemiBold.woff') format('woff');
+  src: url('https://cdn.invia.co.kr/fonts/010a1ccb90b55cd3d65010ae.woff') format('woff');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -75,7 +75,7 @@
 
 @font-face {
   font-family: 'MaruBuri';
-  src: url('/font/naver/MaruBuri-Bold.woff') format('woff');
+  src: url('https://cdn.invia.co.kr/fonts/9127de035fcfd85d889365b0.woff') format('woff');
   font-weight: 700;
   font-style: normal;
   font-display: swap;

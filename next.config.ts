@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import type { NextConfig } from 'next';
 
+import fontFiles from './shared/fonts/fontFiles.json';
 import legacyImages from './infra/template-media/legacy-images.json';
 import { TEMPLATE_MEDIA_ORIGIN, templateImageUrl } from './shared/utils/media/templateMedia';
 import { getShowcaseFontAssetUrl } from './shared/data/showcaseFontAssets';
@@ -67,6 +68,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // 과거 초대장과 이전 배포의 CSS에 남은 파일명도 지원한다.
+      ...Object.entries(fontFiles).map(([name, key]) => ({
+        source: '/font/' + name,
+        destination: TEMPLATE_MEDIA_ORIGIN + '/fonts/' + key,
+        permanent: false,
+      })),
       // 기존 초대장에 저장된 로컬 사진 경로를 보존한다.
       ...Object.entries(legacyImages).map(([source, filename]) => ({
         source: encodeURI(source),

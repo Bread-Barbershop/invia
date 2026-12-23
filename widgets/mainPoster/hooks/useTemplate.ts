@@ -324,12 +324,16 @@ export const preloadFonts = async (
   const fontRequests = collectTemplateFonts(normalizedTemplateJson);
 
   for (const request of fontRequests) {
-    const customFonts = CUSTOM_FONTS.filter(
+    const matchingWeight = CUSTOM_FONTS.filter(
       font =>
         font.family === request.family &&
-        font.weight === request.weight &&
-        font.style === request.style
+        font.weight === request.weight
     );
+    // 별도 이탤릭 파일이 없는 글꼴은 일반체를 먼저 로드해 브라우저가 기울이게 한다.
+    const style = matchingWeight.some(font => font.style === request.style)
+      ? request.style
+      : 'normal';
+    const customFonts = matchingWeight.filter(font => font.style === style);
 
     if (customFonts.length === 0) continue;
 
