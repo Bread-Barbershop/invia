@@ -13,6 +13,7 @@ import {
   makeCanvas,
   mix,
   smooth,
+  softFocus,
   type OpeningSceneFactory,
   type SceneBounds,
 } from './scene';
@@ -227,18 +228,7 @@ export const createHandwritingScene: OpeningSceneFactory = (
     if (backdropImage !== artworkImage) {
       backdropImage = artworkImage;
       backdrop = null;
-      if (flattened && artwork) {
-        const height = Math.round(
-          clamp((12 * artwork.height) / artwork.width, 1, 32)
-        );
-        const blur = makeCanvas(12, height);
-        const blurContext = blur.getContext('2d');
-        if (blurContext) {
-          blurContext.imageSmoothingQuality = 'high';
-          drawPublicPhoto(blurContext, artwork, 0, 0, blur.width, blur.height);
-          backdrop = blur;
-        }
-      }
+      if (flattened && artwork) backdrop = softFocus(artwork, 16);
     }
 
     const cover = poster
@@ -268,14 +258,45 @@ export const createHandwritingScene: OpeningSceneFactory = (
     rect('#fff', bounds.x, bounds.y, bounds.width, bounds.height);
     keep(() => {
       context.scale(WIDTH / WIDTH_REF, HEIGHT / HEIGHT_REF);
-      keep(() => {
+      const follow = () => {
         context.translate(
           mix(CENTER, focusX, move),
           mix(HEIGHT_REF / 2, focusY, move)
         );
         context.scale(scale, scale);
         context.translate(-focusX, -focusY);
+      };
+      const wash = ({ x, y, width, height }: SceneBounds) => {
+        rect(
+          grad(
+            x,
+            y,
+            x + width * 0.8,
+            y + height,
+            '#426985',
+            '#83a1b3',
+            '#d8d7d3'
+          ),
+          x,
+          y,
+          width,
+          height
+        );
+        const blurredPhoto = backdrop;
+        if (blurredPhoto)
+          fade(0.48, () =>
+            context.drawImage(blurredPhoto, x, y, width, height)
+          );
+        fade(0.2, () => texture(x, y, width, height));
+      };
 
+      keep(() => {
+        follow();
+        // The rest of the cover lies around the photo as the camera pulls back.
+        if (poster && crop && artwork && !gallerySky)
+          fade(flattened ? 1 : smooth(time, 2.44, 2.9), () =>
+            drawPoster(context, poster, COVER)
+          );
         if (gallerySky) drawRegion(gallerySky);
         else if (artwork && !flattened) {
           drawPublicPhoto(
@@ -286,41 +307,23 @@ export const createHandwritingScene: OpeningSceneFactory = (
             region.width,
             region.height
           );
-        } else {
-          rect(
-            grad(
-              region.x,
-              region.y,
-              region.x + region.width * 0.8,
-              region.y + region.height,
-              '#426985',
-              '#83a1b3',
-              '#d8d7d3'
-            ),
-            region.x,
-            region.y,
-            region.width,
-            region.height
-          );
-          const blurredPhoto = backdrop;
-          if (blurredPhoto) fade(0.48, () => drawRegion(blurredPhoto));
-          fade(0.2, () =>
-            texture(region.x, region.y, region.width, region.height)
-          );
-          if (artwork)
-            fade(smooth(time, 3.34, 3.75), () =>
-              drawPublicPhoto(
-                context,
-                artwork,
-                region.x,
-                region.y,
-                region.width,
-                region.height
-              )
-            );
-        }
+        } else if (!flattened) wash(region);
+      });
+      // A photo cut from the cover starts out of focus across the whole stage,
+      // then clears while the cover comes into view.
+      if (flattened)
+        fade(1 - smooth(time, 2.7, 3.6), () =>
+          wash({
+            x: (bounds.x * WIDTH_REF) / WIDTH,
+            y: (bounds.y * HEIGHT_REF) / HEIGHT,
+            width: (bounds.width * WIDTH_REF) / WIDTH,
+            height: (bounds.height * HEIGHT_REF) / HEIGHT,
+          })
+        );
+      keep(() => {
+        follow();
 
-        fade(flattened ? 1 - smooth(time, 3.02, 3.34) : 1 - opacity, () => {
+        fade(flattened ? 1 - smooth(time, 2.62, 3.1) : 1 - opacity, () => {
           context.translate(
             focusX,
             mix(

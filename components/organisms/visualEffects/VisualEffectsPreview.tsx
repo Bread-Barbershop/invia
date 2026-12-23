@@ -26,6 +26,71 @@ import type { AnimationEvent, CSSProperties, RefObject } from 'react';
 
 type EffectsScope = 'viewport' | 'frame' | 'editor';
 
+const ENVELOPE_DURATION_MS = 2600;
+
+/** 봉투에서 나온 편지지가 실제 표지 자리에 정확히 놓이도록 크기와 위치를 맞춘다. */
+function useEnvelopeLetter(
+  contentRef?: RefObject<HTMLElement | null>,
+  posterUrl?: string
+) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [liveUrl, setLiveUrl] = useState<string>();
+
+  useEffect(() => {
+    const card = cardRef.current;
+    const stage = card?.parentElement;
+    if (!card || !stage) return;
+    let frame = 0;
+    let active = true;
+
+    void import('./openings/openingPosterBounds').then(
+      ({ openingPosterBounds, openingPosterSource }) => {
+        // 표지는 봉투가 열리는 도중에 늦게 뜨거나 자리를 옮길 수 있다.
+        const fit = () => {
+          if (!active) return;
+          frame = requestAnimationFrame(fit);
+          const content = contentRef?.current;
+          const { offsetWidth: width, offsetHeight: height } = card;
+          if (!width || !height) return;
+          const cover = openingPosterBounds(stage, content) ?? {
+            x: 0,
+            y: 0,
+            width: stage.clientWidth,
+            height: stage.clientHeight,
+          };
+          const scale = (width * 0.88) / cover.width;
+          const folded = (visible: number) =>
+            `${Math.max(0, cover.height - (height * visible) / scale)}px`;
+          const values = {
+            width: `${cover.width}px`,
+            height: `${cover.height}px`,
+            x: `${cover.x - card.offsetLeft}px`,
+            y: `${cover.y - card.offsetTop}px`,
+            scale: `${scale}`,
+            inset: `${width * 0.06}px`,
+            rest: `${height * 0.12}px`,
+            rise: `${height * -0.3}px`,
+            tucked: folded(0.82),
+            raised: folded(1.24),
+            drop: `${stage.clientHeight - card.offsetTop + height}px`,
+          };
+          for (const [name, value] of Object.entries(values))
+            card.style.setProperty(`--letter-${name}`, value);
+          setLiveUrl(openingPosterSource(stage, content));
+        };
+        fit();
+      },
+      () => undefined
+    );
+    return () => {
+      active = false;
+      cancelAnimationFrame(frame);
+    };
+  }, [contentRef]);
+
+  return { cardRef, letterUrl: posterUrl ?? liveUrl };
+}
+
 function EnvelopeIntro({
   speed,
   easing,
@@ -33,6 +98,7 @@ function EnvelopeIntro({
   contentRef,
   backgroundColor = '#F8F5EE',
   openingAtmosphere,
+  posterUrl,
   onOpened,
 }: {
   speed: number;
@@ -41,11 +107,13 @@ function EnvelopeIntro({
   contentRef?: RefObject<HTMLElement | null>;
   backgroundColor?: string;
   openingAtmosphere?: ResolvedInvitationEffects;
+  posterUrl?: string;
   onOpened: () => void;
 }) {
-  const duration = 1200 / speed;
+  const duration = ENVELOPE_DURATION_MS / speed;
   const contained = scope !== 'viewport';
   const { dialogRef, frameRef } = useOpeningDialog(contained, contentRef);
+  const { cardRef, letterUrl } = useEnvelopeLetter(contentRef, posterUrl);
 
   useEffect(() => {
     const timeout = window.setTimeout(onOpened, duration + 80);
@@ -83,8 +151,16 @@ function EnvelopeIntro({
       <p className="invia-intro-greeting" lang="en">
         You’re invited
       </p>
-      <div className="invia-intro-card" aria-hidden="true">
+      <div ref={cardRef} className="invia-intro-card" aria-hidden="true">
+        <span className="invia-intro-back" />
         <span className="invia-intro-flap" />
+        <span className="invia-intro-letter">
+          {letterUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={letterUrl} alt="" decoding="sync" />
+          )}
+        </span>
+        <span className="invia-intro-pocket" />
         <span className="invia-intro-seal">✦</span>
       </div>
     </>
@@ -232,6 +308,7 @@ function InvitationEffectsLayers({
           contentRef={contentRef}
           backgroundColor={backgroundColor}
           openingAtmosphere={effects}
+          posterUrl={poster.posterUrl}
           onOpened={reveal}
         />
       )}

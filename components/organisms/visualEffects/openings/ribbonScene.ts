@@ -244,7 +244,7 @@ export function createRibbonScene(
         .join('   .   ')
     : suppliedDate;
 
-  return ({ time, bounds, rasterScale, poster }) => {
+  return ({ time, bounds, cover = bounds, rasterScale, poster }) => {
     const reveal = smooth(time, 2.84, 4.68);
     const card = mix(0.81, 1, reveal);
     table(bounds, rasterScale);
@@ -285,10 +285,10 @@ export function createRibbonScene(
           });
         fade(smooth(time, 2.94, 4.16), () =>
           drawPoster(context, poster, {
-            x: mix(38, bounds.x, reveal),
-            y: mix(54, bounds.y, reveal),
-            width: mix(WIDTH - 76, bounds.width, reveal),
-            height: mix(HEIGHT - 108, bounds.height, reveal),
+            x: mix(38, cover.x, reveal),
+            y: mix(54, cover.y, reveal),
+            width: mix(WIDTH - 76, cover.width, reveal),
+            height: mix(HEIGHT - 108, cover.height, reveal),
           })
         );
         fade(1 - reveal, () => {
