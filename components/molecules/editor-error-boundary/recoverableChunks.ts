@@ -4,6 +4,8 @@ type ChunkElement = HTMLScriptElement | HTMLLinkElement;
 const loading = new Map<string, Promise<boolean>>();
 /** 받지 못한 파일. 다시 요청할 때 넣을 새 태그를 들고 있는다. */
 const failed = new Map<string, ChunkElement>();
+/** 로더가 직접 요청한 파일. 다시 시도할 때도 이어서 쓴다. */
+const requestedBy = new WeakMap<() => Promise<unknown>, Set<string>>();
 
 const urlOf = (element: ChunkElement) =>
   element instanceof HTMLScriptElement ? element.src : element.href;
@@ -68,6 +70,9 @@ export function loadRecoverably<T>(loader: () => Promise<T>): Promise<T> {
 
   requestFailedChunks();
 
+  const ownUrls = requestedBy.get(loader) ?? new Set<string>();
+  requestedBy.set(loader, ownUrls);
+
   const lastElement = document.head.lastElementChild;
   const loaded = loader();
 
@@ -81,14 +86,24 @@ export function loadRecoverably<T>(loader: () => Promise<T>): Promise<T> {
       (added instanceof HTMLLinkElement && added.rel === 'stylesheet')
     ) {
       watch(added);
+      ownUrls.add(urlOf(added));
     }
   }
 
-  // 다른 창이 먼저 요청한 파일을 함께 쓸 수 있어, 받는 중인 파일을 모두 기다린다.
-  const settled = Promise.all(loading.values()).then(results => {
-    if (results.every(Boolean)) return loaded;
-    throw new Error('화면에 필요한 파일을 받지 못했습니다.');
-  });
+  return new Promise((resolve, reject) => {
+    const rejectUnless = (succeeded: boolean) => {
+      if (!succeeded)
+        reject(new Error('화면에 필요한 파일을 받지 못했습니다.'));
+    };
+    loaded.then(resolve, reject);
 
-  return Promise.race([loaded, settled]);
+    // 직접 요청한 파일은 하나만 실패해도 나머지를 기다리지 않고 알린다.
+    for (const url of ownUrls) void loading.get(url)?.then(rejectUnless);
+
+    // 다른 창이 먼저 요청한 파일은 함께 쓰는지 알 수 없다. 상관없는 실패를
+    // 오류로 보이지 않도록, 모두 끝나고 화면이 준비될 틈을 준 뒤에 알린다.
+    void Promise.all(loading.values()).then(results => {
+      setTimeout(() => rejectUnless(results.every(Boolean)));
+    });
+  });
 }

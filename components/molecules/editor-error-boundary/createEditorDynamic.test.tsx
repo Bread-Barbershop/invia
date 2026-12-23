@@ -1,4 +1,10 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { createPortal } from 'react-dom';
 
 import { createEditorDynamic } from './createEditorDynamic';
@@ -256,7 +262,7 @@ describe('createEditorDynamic 파일 다시 받기', () => {
     );
 
     await fail('/shared.js');
-    expect(screen.getAllByRole('alert')).toHaveLength(2);
+    await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(2));
 
     for (const button of screen.getAllByRole('button', { name: '다시 시도' })) {
       fireEvent.click(button);
@@ -265,6 +271,54 @@ describe('createEditorDynamic 파일 다시 받기', () => {
     await succeed('/shared.js');
     expect(await screen.findByText('첫 창')).toBeInTheDocument();
     expect(await screen.findByText('둘째 창')).toBeInTheDocument();
+  });
+
+  it('파일 하나가 실패하면 응답 없는 다른 파일을 기다리지 않고 알린다', async () => {
+    const Panel = createEditorDynamic(
+      runtime.importing(['/fails.js', '/hangs.js'], () => <p>열린 창</p>),
+      { label: '창' }
+    );
+    render(<Panel />);
+
+    await fail('/fails.js');
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+    await fail('/fails.js');
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+    await succeed('/fails.js');
+    await succeed('/hangs.js');
+    expect(await screen.findByText('열린 창')).toBeInTheDocument();
+  });
+
+  it('다른 창의 파일이 실패해도 상관없는 창은 그대로 연다', async () => {
+    const First = createEditorDynamic(
+      runtime.importing(['/first.js'], () => <p>첫 창</p>),
+      { label: '첫 창' }
+    );
+    const Second = createEditorDynamic(
+      runtime.importing(['/second.js'], () => <p>둘째 창</p>),
+      { label: '둘째 창' }
+    );
+    render(
+      <>
+        <First />
+        <Second />
+      </>
+    );
+
+    await fail('/first.js');
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+
+    await succeed('/second.js');
+    expect(await screen.findByText('둘째 창')).toBeInTheDocument();
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+    await succeed('/first.js');
+    expect(await screen.findByText('첫 창')).toBeInTheDocument();
   });
 
   it('연결이 돌아오면 받지 못한 파일을 미리 다시 요청한다', async () => {
