@@ -93,7 +93,7 @@ function PrivacyNoticeModal({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[50000] flex items-center justify-center overflow-y-auto bg-black/50 px-5 py-5"
+          className="fixed inset-0 z-[50000] flex items-center justify-center overflow-y-auto bg-black/40 px-5 py-5 backdrop-blur-sm"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

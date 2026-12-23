@@ -99,7 +99,7 @@ function LoginModal({
   return createPortal(
     <div
       ref={modalRef}
-      className={`fixed inset-0 z-[45000] flex items-center justify-center transition-opacity duration-(--duration-fade) motion-reduce:transition-none ${
+      className={`fixed inset-0 z-[45000] flex items-center justify-center bg-black/40 backdrop-blur-sm transition-opacity duration-(--duration-fade) motion-reduce:transition-none ${
         isClosing ? 'opacity-0' : 'motion-safe:animate-fade-in opacity-100'
       }`}
       {...backdropDismiss}
@@ -108,8 +108,6 @@ function LoginModal({
       aria-labelledby={titleId}
       tabIndex={-1}
     >
-      <div className="pointer-events-none absolute inset-0 bg-[rgb(0_0_0_/_8%)]" />
-
       <div
         className={`relative flex w-[min(392px,calc(100vw-40px))] flex-col items-center gap-6 rounded-[12px] bg-white p-5 ring-1 ring-white/22 ring-inset transition-all duration-(--duration-fade) motion-reduce:transition-none ${
           isClosing
