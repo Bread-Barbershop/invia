@@ -179,7 +179,7 @@ export function OpeningStampCropDialog({
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       data-crop-controls="true"
-      className="fixed inset-0 m-auto max-h-[92dvh] w-[min(94vw,520px)] overflow-auto rounded-2xl bg-white p-4 text-left text-text-primary shadow-xl backdrop:bg-black/50 sm:p-6"
+      className="fixed inset-0 m-auto max-h-[92dvh] w-[min(94vw,520px)] overflow-auto rounded-2xl bg-white p-4 text-left text-text-primary shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:p-6"
       onClick={event => event.stopPropagation()}
       onKeyDown={event => event.stopPropagation()}
       onCancel={event => {

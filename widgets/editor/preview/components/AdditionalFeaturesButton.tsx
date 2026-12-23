@@ -82,7 +82,7 @@ function InvitationSettingsModal({ onClose }: { onClose: () => void }) {
       }}
       {...backdropDismiss}
       className={cn(
-        'fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(440px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white p-0 text-text-primary shadow-edit backdrop:bg-black/50',
+        'fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(440px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white p-0 text-text-primary shadow-edit backdrop:bg-black/40 backdrop:backdrop-blur-sm',
         'motion-safe:animate-fade-in motion-safe:backdrop:animate-fade-in'
       )}
     >

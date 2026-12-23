@@ -156,7 +156,7 @@ export default function EditorDraftRecoveryDialog({
       data-editor-popup="draft-recovery"
     >
       <div
-        className="absolute inset-0 bg-[rgb(0_0_0_/_28%)]"
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
         aria-hidden="true"
       />
 

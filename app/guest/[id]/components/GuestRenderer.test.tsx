@@ -7,6 +7,8 @@ import {
 } from '@testing-library/react';
 import React from 'react';
 
+import { fontSource } from '@/shared/fonts/fontAssets';
+
 import GuestRenderer from './GuestRenderer';
 
 import type { NormalizedGuestPayload } from '../validation/parseGuestPayload';
@@ -398,9 +400,13 @@ describe('GuestRenderer', () => {
 
     expect(screen.getByTestId('picture-view')).toBeInTheDocument();
     const rules = container.querySelector('style')?.textContent;
-    expect(rules).toContain('GowunBatang-Regular.ttf');
-    expect(rules).toContain('GowunBatang-Bold.ttf');
-    expect(rules).not.toContain('NotoSansKR');
+    expect(rules).toContain(
+      `src: ${fontSource('GowunBatang/GowunBatang-Regular.ttf')}; font-weight: 400;`
+    );
+    expect(rules).toContain(
+      `src: ${fontSource('GowunBatang/GowunBatang-Bold.ttf')}; font-weight: 700;`
+    );
+    expect(rules).not.toContain(fontSource('NotoSansKR-Variable.woff2'));
     expect(container.firstElementChild).not.toHaveStyle({ opacity: '0' });
   });
 

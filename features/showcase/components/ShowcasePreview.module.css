@@ -1,3 +1,12 @@
+/* 초대장이 열리기 전에는 도구를 숨겼다가 초대장과 함께 나타낸다. */
+.effects {
+  transition: opacity var(--duration-fade);
+}
+
+.effects[inert] {
+  opacity: 0;
+}
+
 @media not all and (min-width: 800px) {
   /* 도구는 원래 레이아웃에 두고, 그 아래 초대장만 화면 끝까지 확장한다. */
   .content {

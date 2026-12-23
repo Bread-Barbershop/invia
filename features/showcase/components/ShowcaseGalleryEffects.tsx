@@ -113,7 +113,7 @@ export default function ShowcaseGalleryEffects({
   design,
   iframeRef,
 }: {
-  children: ReactNode;
+  children: (onOpen: () => void) => ReactNode;
   design: ShowcaseInvitation;
   iframeRef: RefObject<HTMLIFrameElement | null>;
 }) {
@@ -125,6 +125,8 @@ export default function ShowcaseGalleryEffects({
   );
   const [playedOpening, setPlayedOpening] = useState<InvitationOpening>();
   const [previewing, setPreviewing] = useState(false);
+  // 초대장이 열리기 전에는 도구를 자리만 남기고 숨긴다.
+  const [ready, setReady] = useState(false);
   const [ambient, setAmbient] = useState<AmbientEffect | ''>('');
   const stageRef = useRef<HTMLDivElement>(null);
   useShowcaseScroll(iframeRef, stageRef);
@@ -224,10 +226,13 @@ export default function ShowcaseGalleryEffects({
   }
 
   return (
-    <div className="flex h-full w-full max-w-[430px] flex-col bg-[#F5F4F0] shadow-[0_4px_32px_#0000000d] min-[800px]:rounded-t-[18px]">
+    <div
+      className={`flex h-full w-full max-w-[430px] flex-col shadow-[0_4px_32px_#0000000d] min-[800px]:rounded-t-[18px] ${ready ? 'bg-[#F5F4F0]' : 'bg-[#FAF9F6]'}`}
+    >
       <div
         role="group"
         aria-label="초대장 효과 체험"
+        inert={!ready}
         className={`${styles.effects} relative z-10 flex shrink-0 items-center gap-1.5 border-b border-black/8 px-2 py-1 min-[800px]:px-3`}
       >
         <div className="flex min-w-0 flex-1 items-center rounded-lg bg-white text-text-plain ring-1 ring-inset ring-black/12">
@@ -266,7 +271,7 @@ export default function ShowcaseGalleryEffects({
           ref={contentRef}
           className={`${styles.content} min-[800px]:h-full`}
         >
-          {children}
+          {children(() => setReady(true))}
         </div>
         {previewing && (
           <InvitationVisualEffects
