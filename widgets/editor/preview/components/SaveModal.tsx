@@ -20,62 +20,8 @@ import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 import { useConfirm } from '@/shared/hooks/useConfirm';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 
-const loadSaveLottie = () =>
-  import('./SaveLottie').then(module => module.SaveLottie);
-
-// Lottie는 장식용 청크라 실패해도 저장 결과·로그인 안내를 막지 않도록
-// 독립 경계에서 정적 그래픽으로 조용히 대체한다.
-const SaveLottieLoadingFallback = (
-  <span
-    className="grid h-[200px] w-[200px] place-items-center"
-    aria-hidden="true"
-  >
-    <svg viewBox="0 0 64 64" width="64" height="64" role="presentation">
-      <circle cx="32" cy="32" r="26" fill="#EEF5EE" />
-      <circle
-        cx="32"
-        cy="32"
-        r="20"
-        fill="none"
-        stroke="#476247"
-        strokeWidth="4"
-        strokeDasharray="94 32"
-        strokeLinecap="round"
-      />
-    </svg>
-  </span>
-);
-
-const SaveLottieResultFallback = (
-  <span
-    className="grid h-[100px] w-[100px] place-items-center"
-    aria-hidden="true"
-  >
-    <svg viewBox="0 0 64 64" width="56" height="56" role="presentation">
-      <circle cx="32" cy="32" r="26" fill="#EEF5EE" />
-      <path
-        d="M21 33.5 28.5 41 44 24.5"
-        fill="none"
-        stroke="#476247"
-        strokeWidth="4.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  </span>
-);
-
-const SaveLoadingLottie = createEditorDynamic(loadSaveLottie, {
-  label: '저장 애니메이션',
-  loading: null,
-  fallback: SaveLottieLoadingFallback,
-});
-
-const SaveResultLottie = createEditorDynamic(loadSaveLottie, {
-  label: '저장 결과 애니메이션',
-  loading: null,
-  fallback: SaveLottieResultFallback,
-});
+import { SaveEnvelope } from './SaveEnvelope';
+import styles from './SaveEnvelope.module.css';
 
 const LinkShareModal = createEditorDynamic(
   () =>
@@ -275,9 +221,12 @@ const ModalFrame = forwardRef<
           </button>
         )}
         {isLoading ? (
-          <div className="-mt-2 flex w-full flex-col items-center gap-3 text-center">
-            <SaveLoadingLottie variant="loading" loop />
-            <div className="-mt-8 grid w-full justify-items-center gap-2">
+          <div className="flex w-full flex-col items-center gap-6 text-center">
+            <SaveEnvelope
+              variant="loading"
+              hasPhotos={Boolean(photoProgress)}
+            />
+            <div className="grid w-full justify-items-center gap-4">
               <div role="status" aria-atomic="true">
                 <SaveLoadingMessage
                   message={loadingMessage}
@@ -289,14 +238,18 @@ const ModalFrame = forwardRef<
                   </p>
                 )}
               </div>
-              {photoProgress && (
+              {photoProgress ? (
                 <progress
                   aria-label="사진 업로드"
                   aria-valuetext={photoCount}
                   value={photoProgress.completed}
                   max={photoProgress.total}
-                  className="h-2 w-[229px] max-w-full accent-[#476247]"
+                  className={styles.bar}
                 />
+              ) : (
+                <span aria-hidden="true" className={styles.bar}>
+                  <span className={styles.sweep} />
+                </span>
               )}
             </div>
           </div>
@@ -399,7 +352,7 @@ const SaveStepView = ({
       )}
     </div>
     <div className="flex w-full flex-col items-center gap-2">
-      <SaveResultLottie variant={isFail ? 'fail' : 'success'} />
+      <SaveEnvelope variant={isFail ? 'fail' : 'success'} />
       {!isFail && hasUnsavedChanges && (
         <div
           role="status"
