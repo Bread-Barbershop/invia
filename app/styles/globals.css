@@ -4,13 +4,62 @@
 @import 'tailwindcss';
 
 :root {
+  --inter: 'Inter', 'Inter Fallback';
+  --line-seed-kr: 'LINESeedKR', 'LINESeedKR Fallback';
   --noto-kr: 'Noto Sans KR';
   --pretendard: 'pretendard', 'pretendard Fallback';
 }
 
 @font-face {
+  font-family: 'Inter';
+  src: url('https://cdn.invia.co.kr/fonts/693b77d4f32ee9b8bfc99558.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'LINESeedKR';
+  src: url('https://cdn.invia.co.kr/fonts/9206d758600c8aa60ac77f0f.woff2') format('woff2');
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'LINESeedKR';
+  src: url('https://cdn.invia.co.kr/fonts/709275188a8ef23040274490.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'LINESeedKR';
+  src: url('https://cdn.invia.co.kr/fonts/57f95a6c2ce2ff6fa84e28f9.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* 기존 dev의 next/font가 생성한 폴백 메트릭을 유지한다. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  ascent-override: 89.79%;
+  descent-override: 22.36%;
+  line-gap-override: 0%;
+  size-adjust: 107.89%;
+}
+
+@font-face {
+  font-family: 'LINESeedKR Fallback';
+  src: local('Arial');
+  ascent-override: 98.87%;
+  descent-override: 25.8%;
+  line-gap-override: 0%;
+  size-adjust: 106.2%;
+}
+
+@font-face {
   font-family: 'pretendard';
-  src: url('/font/PretendardVariable.woff2') format('woff2');
+  src: url('https://cdn.invia.co.kr/fonts/9599f12fd42fc0bce1cd50b4.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
@@ -27,7 +76,7 @@
 
 @font-face {
   font-family: 'Noto Sans KR';
-  src: url('/font/NotoSansKR-Variable.woff2') format('woff2');
+  src: url('https://cdn.invia.co.kr/fonts/a8ca8b31610fb14936fd922f.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -59,7 +108,7 @@
 
 @font-face {
   font-family: 'MaruBuri';
-  src: url('/font/naver/MaruBuri-Regular.woff') format('woff');
+  src: url('https://cdn.invia.co.kr/fonts/02a824ba2ac657c041e65367.woff') format('woff');
   font-weight: 400;
   font-style: normal;
   font-display: swap;

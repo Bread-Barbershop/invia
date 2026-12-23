@@ -1,7 +1,6 @@
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Metadata, Viewport } from 'next';
-import localFont from 'next/font/local';
 import { ReactNode } from 'react';
 import { preload } from 'react-dom';
 
@@ -17,41 +16,9 @@ import {
   WEBSITE_JSON_LD,
   serializeJsonLd,
 } from '@/shared/config/seo';
+import { fontAssetUrl } from '@/shared/fonts/fontAssets';
 
 import './styles/globals.css';
-
-const inter = localFont({
-  src: '../public/font/InterVariable.woff2',
-  display: 'swap',
-  variable: '--inter',
-  weight: '100 900',
-  preload: false,
-});
-
-const lineSeedKr = localFont({
-  src: [
-    {
-      path: '../public/font/LINESeedKR/LINESeedKR-Th.woff2',
-      weight: '300',
-      style: 'normal',
-    },
-    {
-      path: '../public/font/LINESeedKR/LINESeedKR-Rg.woff2',
-      weight: '400',
-      style: 'normal',
-    },
-    {
-      path: '../public/font/LINESeedKR/LINESeedKR-Bd.woff2',
-      weight: '700',
-      style: 'normal',
-    },
-  ],
-  display: 'swap',
-  variable: '--line-seed-kr',
-  // 본문(LINESeedKR)은 초대장 일부 블록(font-serif·font-lineseed)에서만 쓰이므로
-  // 전 화면 <link rel=preload>로 1.31MB를 미리 받지 않고, 실제로 쓰는 화면에서만 내려받는다.
-  preload: false,
-});
 
 const defaultOgImage = {
   url: DEFAULT_OG_IMAGE_PATH,
@@ -95,9 +62,8 @@ export default function RootLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
-  // Pretendard는 2MB라서 next/font의 기본 선로딩(높은 순위)을 쓰면 첫 화면 사진과
-  // 스타일이 밀린다. 미리 받되 순위를 낮춘다. 글꼴 선언은 globals.css에 있다.
-  preload('/font/PretendardVariable.woff2', {
+  // 첫 화면 사진과 스타일이 밀리지 않도록 2MB인 Pretendard만 낮은 순위로 미리 받는다.
+  preload(fontAssetUrl('PretendardVariable.woff2'), {
     as: 'font',
     type: 'font/woff2',
     crossOrigin: 'anonymous',
@@ -105,11 +71,7 @@ export default function RootLayout({
   });
 
   return (
-    <html
-      lang="ko"
-      className={`${inter.variable} ${lineSeedKr.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="ko" suppressHydrationWarning>
       <body className="antialiased font-pretendard" suppressHydrationWarning>
         <script
           type="application/ld+json"

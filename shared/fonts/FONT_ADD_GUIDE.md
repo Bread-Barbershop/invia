@@ -1,16 +1,12 @@
-# Font Add Guide
-
-# 필수 단계는 `1,2`번만 해주시면 됩니다
-
-이 프로젝트에서 새 폰트를 추가하는 기본 흐름은 아래와 같습니다.
+# 웹폰트 추가하기
 
 ## 1. 폰트 파일 추가
 
-- 폰트 파일을 `public/font` 하위에 추가합니다.
-- 예시
-  - `public/font/MyFont/MyFont-Regular.ttf`
-  - `public/font/MyFont/MyFont-Bold.ttf`
-- variable font라면 파일 1개를 두고 여러 `weight`로 매핑할 수 있습니다.
+- 배포 가능한 공개 웹폰트만 올립니다. 저작권 고지와 라이선스는 `public/font`에 유지합니다.
+- [미디어 관리 방법](../../docs/showcase-photos.md)의 Cloudflare 계정과 `invia-template-media` 버킷을 사용합니다. 원본의 SHA-256 앞 24자를 소문자로 쓰고 확장자를 유지해 `fonts/<24자리>.woff2`처럼 저장합니다. WOFF2, WOFF, TTF, OTF를 지원합니다.
+- `shared/fonts/fontFiles.json`에 기존 `/font/` 뒤의 경로를 키로, 새 파일 이름을 값으로 등록합니다. 같은 파일은 여러 굵기에서 같은 주소를 사용합니다. 변경 시 새 키를 발급하고 기존 객체는 보존합니다.
+- `node --test infra/template-media/check-worker.mjs`로 경로와 캐시 정책을 확인합니다. Worker 변경이 있다면 기존 Pages 프로젝트에 먼저 반영합니다. `node infra/template-media/check-fonts.mjs`로 로그인 없이 모든 파일의 해시, CORS, 크기, 형식, 1년 캐시를 확인한 뒤 앱에 반영합니다.
+- 예전 `/font/...` 경로는 Next.js가 CDN으로 리디렉션합니다. 앱은 CDN에 직접 요청합니다. 전역 CSS와 미리보기 CSS에 등록한 파일을 교체할 때는 CSS의 해시 주소도 함께 바꿉니다.
 
 ## 2. CUSTOM_FONTS 등록
 
@@ -18,18 +14,18 @@
 - `CUSTOM_FONTS` 배열에 새 폰트 정보를 추가합니다.
 - `family` 값은 실제 `fontFamily` 값과 에디터 표시명으로 함께 사용되므로 최종 이름으로 정확히 작성해야 합니다.
 
-예시:
+일반체와 굵은 글꼴은 다음과 같이 등록합니다.
 
 ```ts
 {
   family: 'My Font',
-  url: 'url(/font/MyFont/MyFont-Regular.ttf)',
+  url: fontSource('MyFont/MyFont-Regular.ttf'),
   weight: '400',
   style: 'normal',
 },
 {
   family: 'My Font',
-  url: 'url(/font/MyFont/MyFont-Bold.ttf)',
+  url: fontSource('MyFont/MyFont-Bold.ttf'),
   weight: '700',
   style: 'normal',
 },
@@ -100,7 +96,8 @@ const LEGACY_FONT_TOKEN_MAP: Record<string, string> = {
 
 ## 체크리스트
 
-- `public/font` 경로와 `url(...)` 경로가 정확히 일치하는지 확인
+- CDN의 원본과 로컬 파일이 같은지 확인합니다. 원본 디렉터리가 있으면 `node infra/template-media/check-fonts.mjs --local <디렉터리>`로 대조할 수 있습니다.
+- 표지 서버는 필요한 글꼴만 CDN에서 받고 해시를 검사한 뒤 등록합니다. 실제 표지와 공유 카드에서 한글 줄바꿈과 글자 위치를 확인합니다. 로딩 실패 시 결과를 최장 60초만 캐시하고 다음 렌더링에서 등록을 다시 시도합니다.
 - `family` 문자열이 공백/대소문자까지 포함해 정확한지 확인
 - variable font가 실제 지원하는 weight만 등록했는지 확인
 - 한글 폰트라면 한글 glyph가 포함되어 있는지 확인

@@ -1,43 +1,27 @@
-import { readdirSync } from 'node:fs';
-import path from 'node:path';
-
 import type { NextConfig } from 'next';
 
-import fontFiles from './shared/fonts/fontFiles.json';
 import legacyImages from './infra/template-media/legacy-images.json';
-import { TEMPLATE_MEDIA_ORIGIN, templateImageUrl } from './shared/utils/media/templateMedia';
-import { getShowcaseFontAssetUrl } from './shared/data/showcaseFontAssets';
 import { SHOWCASE_ORIGINAL_TEMPLATES } from './shared/data/showcaseOriginalTemplates';
+import fontFiles from './shared/fonts/fontFiles.json';
+import {
+  TEMPLATE_MEDIA_ORIGIN,
+  templateImageUrl,
+} from './shared/utils/media/templateMedia';
 
-const showcaseFontFiles = new Set<string>();
-const fallbackFont = getShowcaseFontAssetUrl('Noto Sans KR');
-if (fallbackFont) showcaseFontFiles.add(`./public${fallbackFont}`);
-for (const { fontFamilies } of Object.values(SHOWCASE_ORIGINAL_TEMPLATES)) {
-  for (const family of fontFamilies) {
-    const asset = getShowcaseFontAssetUrl(family);
-    if (asset) showcaseFontFiles.add(`./public${asset}`);
-  }
-}
-
-function listFiles(directory: string): string[] {
-  return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
-    const filePath = path.join(directory, entry.name).replaceAll(path.sep, '/');
-    return entry.isDirectory() ? listFiles(filePath) : [`./${filePath}`];
-  });
-}
-
-const showcaseJsonFiles = new Set(
-  Object.values(SHOWCASE_ORIGINAL_TEMPLATES).map(template => `./public${template.jsonUrl}`)
+const showcasePosterAssets = Array.from(
+  new Set(
+    Object.values(SHOWCASE_ORIGINAL_TEMPLATES).map(
+      template => `./public${template.jsonUrl}`
+    )
+  )
 );
-const unusedFontFiles = listFiles('public/font').filter(file => !showcaseFontFiles.has(file));
-const showcasePosterAssets = [...showcaseJsonFiles, ...showcaseFontFiles];
 const showcasePosterExcludes = [
   './public/audio/**',
   './public/samples/**',
   './public/assets/**',
   './public/templates/thumbnails/**',
   './public/templates/manifest.json',
-  ...unusedFontFiles,
+  './public/font/**',
   './public/images/**',
   './public/templates/artwork/**',
 ];
@@ -52,24 +36,16 @@ const nextConfig: NextConfig = {
     '/showcase/*/poster': showcasePosterExcludes,
     '/showcase/*/cover': showcasePosterExcludes,
   },
-  async headers() {
-    return [
-      {
-        // 모든 화면이 쓰는 2MB 글꼴을 다시 받지 않게 한다. 글꼴을 바꿀 때는 파일 이름도 바꾼다.
-        source: '/font/PretendardVariable.woff2',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable',
-          },
-        ],
-      },
-    ];
-  },
   async redirects() {
     return [
       // 과거 초대장과 이전 배포의 CSS에 남은 파일명도 지원한다.
-      ...Object.entries(fontFiles).map(([name, key]) => ({
+      ...Object.entries({
+        ...fontFiles,
+        'NotoSansKR-Variable.ttf': fontFiles['NotoSansKR-Variable.woff2'],
+        'NotoSerifKR-Variable.ttf': fontFiles['NotoSerifKR-Variable.woff2'],
+        'NotoSerifKR-Italic-Variable.ttf':
+          fontFiles['NotoSerifKR-Variable.woff2'],
+      }).map(([name, key]) => ({
         source: '/font/' + name,
         destination: TEMPLATE_MEDIA_ORIGIN + '/fonts/' + key,
         permanent: false,
@@ -99,10 +75,6 @@ const nextConfig: NextConfig = {
         {
           source: '/templates/thumbnails/:name.png',
           destination: '/templates/thumbnails/:name.webp',
-        },
-        {
-          source: '/font/:name(NotoSansKR-Variable|NotoSerifKR-Variable).ttf',
-          destination: '/font/:name.woff2',
         },
       ],
     };
