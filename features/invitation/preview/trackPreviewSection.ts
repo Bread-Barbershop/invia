@@ -27,6 +27,10 @@ export function trackPreviewSection(
   };
 
   measure();
+  // 고정된 오프닝이 닫혀도 본문 크기와 스크롤 위치는 그대로일 수 있다.
+  // close는 버블링하지 않고 dialog가 문서에서 제거된 뒤에도 발생한다.
+  const opening = doc.querySelector('dialog[open]');
+  opening?.addEventListener('close', schedule);
   doc.addEventListener('scroll', schedule, { passive: true });
   view.addEventListener('resize', schedule);
   const observer =
@@ -34,6 +38,7 @@ export function trackPreviewSection(
   observer?.observe(doc.body);
   return () => {
     if (frame !== null) window.cancelAnimationFrame(frame);
+    opening?.removeEventListener('close', schedule);
     doc.removeEventListener('scroll', schedule);
     view.removeEventListener('resize', schedule);
     observer?.disconnect();
