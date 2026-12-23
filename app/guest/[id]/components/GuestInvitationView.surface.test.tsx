@@ -16,7 +16,6 @@ jest.mock('@/components/organisms/visualEffects/ParticleLayer', () => ({
 jest.mock('./GuestPrivacyNotice', () => ({
   GuestPrivacyNotice: () => null,
 }));
-jest.mock('@/widgets/mainPoster/libs/customImage-filter', () => ({}));
 jest.mock('@/shared/hooks/useResolvedImageSource', () => ({
   useResolvedImageSource: () => 'https://example.com/poster.jpg',
 }));

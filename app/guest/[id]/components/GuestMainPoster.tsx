@@ -1,7 +1,5 @@
 'use client';
 
-import '@/widgets/mainPoster/libs/customImage-filter';
-
 import {
   useEffect,
   useRef,

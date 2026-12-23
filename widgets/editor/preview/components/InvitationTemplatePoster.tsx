@@ -5,11 +5,14 @@ import type { InvitationTemplate } from '@/shared/data/invitationTemplates';
 interface Props extends Pick<ImageProps, 'onLoad' | 'onError'> {
   template: InvitationTemplate;
   sizes?: string;
+  /** 첫 화면에 바로 보이는 표지는 지연 로딩하지 않고 먼저 받는다. */
+  priority?: boolean;
 }
 
 export default function InvitationTemplatePoster({
   template,
   sizes = '(max-width: 430px) 100vw, 430px',
+  priority = false,
   onLoad,
   onError,
 }: Props) {
@@ -20,6 +23,8 @@ export default function InvitationTemplatePoster({
       width={template.poster.width}
       height={template.poster.height}
       sizes={sizes}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
       unoptimized
       onLoad={onLoad}
       onError={onError}

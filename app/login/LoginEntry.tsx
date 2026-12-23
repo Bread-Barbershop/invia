@@ -7,7 +7,7 @@ import DrivePermissionRequiredModal from '@/features/session/components/DrivePer
 import LoginModal from '@/features/session/components/LoginModal';
 import PrivacyNoticeModal from '@/features/session/components/PrivacyNoticeModal';
 import { useAuthGate } from '@/features/session/hooks/useAuthGate';
-import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
+import homeBackgroundImage from '@/shared/assets/images/home/home-background.webp';
 import InviaLogo from '@/shared/assets/logo/invia-logo.svg';
 import InviaSimpleLogo3d from '@/shared/assets/logo/invia-simple-logo-3d.png';
 
