@@ -18,6 +18,11 @@ jest.mock('@/shared/data/invitationTemplates', () => ({
   getInvitationTemplates: () => [{ id: 'template-1' }],
 }));
 
+jest.mock('./InvitationTemplatePicker', () => ({
+  __esModule: true,
+  default: () => null,
+}));
+
 describe('ComponentsPopup 닫기', () => {
   const createAnchorRef = () => {
     const button = document.createElement('button');
@@ -79,6 +84,21 @@ describe('ComponentsPopup 닫기', () => {
     expect(
       screen.getByRole('dialog', { name: '블록 추가' })
     ).toBeInTheDocument();
+  });
+
+  it('템플릿을 고를 때만 배경을 흐리고 블록 추가 메뉴에서는 초대장을 그대로 보여 준다', () => {
+    render(
+      <ComponentsPopup anchorRef={createAnchorRef()} onPopClose={jest.fn()} />
+    );
+    const overlay = screen.getByRole('dialog', { name: '블록 추가' })
+      .parentElement as HTMLElement;
+    expect(overlay).not.toHaveClass('backdrop-blur-sm');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: '결혼식 템플릿 선택 열기' })
+    );
+
+    expect(overlay).toHaveClass('bg-black/40', 'backdrop-blur-sm');
   });
 
   it('전체와 개별 분류를 전환하고 검색은 전체 분류에서 수행한다', () => {
