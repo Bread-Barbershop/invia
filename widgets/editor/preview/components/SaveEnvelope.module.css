@@ -1,0 +1,194 @@
+.envelope {
+  display: block;
+  flex: 0 0 auto;
+  overflow: visible;
+  color: #24211e;
+  fill: #ffffff;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.envelope path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* 애니메이션이 꺼져도 각 단계의 마지막 모습이 그대로 보이도록 기본값을 완성된 상태로 둔다. */
+.loading .card {
+  animation: save-envelope-insert 2.8s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+
+.fail .card {
+  transform: translateY(-11px);
+}
+
+.success .flapOpen {
+  transform: scaleY(0);
+  transform-origin: 48px 42px;
+  opacity: 0;
+  animation: save-envelope-lift 0.24s ease-in backwards;
+}
+
+.flapClosed {
+  transform-origin: 48px 42px;
+  animation: save-envelope-close 0.28s 0.24s ease-out backwards;
+}
+
+.badge {
+  transform-origin: 83px 42px;
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.success .badge {
+  fill: #121212;
+  animation: save-envelope-badge 0.28s 0.48s ease-out backwards;
+}
+
+.fail .badge {
+  fill: #f04848;
+}
+
+.badge path {
+  fill: none;
+}
+
+.bar {
+  display: block;
+  inline-size: 160px;
+  max-inline-size: 100%;
+  block-size: 3px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: #e7e3db;
+  appearance: none;
+}
+
+.bar::-webkit-progress-bar {
+  background: #e7e3db;
+}
+
+.bar::-webkit-progress-value {
+  border-radius: 999px;
+  background: #524940;
+  transition: inline-size 0.3s ease-out;
+}
+
+.bar::-moz-progress-bar {
+  border-radius: 999px;
+  background: #524940;
+}
+
+.sweep {
+  display: block;
+  inline-size: 40%;
+  block-size: 100%;
+  border-radius: inherit;
+  background: #524940;
+  animation: save-envelope-sweep 1.85s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes save-envelope-insert {
+  0% {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+
+  18% {
+    opacity: 1;
+    transform: translateY(-30px);
+  }
+
+  62%,
+  86% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+@keyframes save-envelope-lift {
+  from {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+
+  to {
+    opacity: 1;
+    transform: scaleY(0);
+  }
+}
+
+@keyframes save-envelope-close {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes save-envelope-badge {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes save-envelope-sweep {
+  from {
+    transform: translateX(-72%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading .card,
+  .success .flapOpen,
+  .flapClosed,
+  .success .badge {
+    animation: none;
+  }
+
+  .sweep {
+    margin-inline: auto;
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .envelope {
+    color: CanvasText;
+    fill: Canvas;
+  }
+
+  .success .badge,
+  .fail .badge {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+
+  .bar {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+
+  .bar::-webkit-progress-bar {
+    background: GrayText;
+  }
+
+  .bar::-webkit-progress-value,
+  .sweep {
+    background: CanvasText;
+  }
+
+  .bar::-moz-progress-bar {
+    background: CanvasText;
+  }
+}
