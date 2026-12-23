@@ -237,7 +237,7 @@ export default function AudienceVisibilityDialog({
           type="button"
           disabled={busy}
           onClick={dismiss}
-          className="rounded-lg border px-4 py-2"
+          className="rounded-lg border border-border-neutral px-4 py-2"
         >
           취소
         </button>

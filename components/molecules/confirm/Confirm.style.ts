@@ -1,7 +1,7 @@
 import { cva } from 'class-variance-authority';
 
 export const confirmVariants = cva(
-  'flex w-fit flex-col gap-5 rounded-xl border px-5 pt-5 pb-3 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.12),0_8px_24px_-8px_rgba(0,0,0,0.18)]',
+  'flex w-fit flex-col gap-5 rounded-xl border px-5 pt-5 pb-3 outline-none shadow-[0_24px_60px_-20px_rgba(0,0,0,0.12),0_8px_24px_-8px_rgba(0,0,0,0.18)]',
   {
     variants: {
       variant: {

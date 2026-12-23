@@ -144,7 +144,7 @@ export function PhotoCropDialog({
       ref={dialog}
       aria-labelledby={titleId}
       data-crop-controls="true"
-      className="fixed inset-0 m-auto max-h-[90dvh] w-[min(92vw,640px)] overflow-auto rounded-xl bg-white p-4 text-left text-text-primary shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 m-auto max-h-[90dvh] w-[min(92vw,640px)] overflow-auto rounded-2xl bg-white p-4 text-left text-text-primary shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:p-6"
       onClick={e => e.stopPropagation()}
       onKeyDown={e => e.stopPropagation()}
       onCancel={e => {
@@ -244,8 +244,8 @@ export function PhotoCropDialog({
         )}
       </div>
       <fieldset className="mt-3 flex items-center gap-3">
-        <legend className="text-sm font-semibold">자를 영역 위치</legend>
-        <div className="grid grid-cols-3 gap-1">
+        <legend className="mb-2 text-sm font-semibold">자를 영역 위치</legend>
+        <div className="grid shrink-0 grid-cols-3 gap-1">
           {positions.map(([label, arrow, x, y]) => {
             const next = crop && alignCrop(crop, x, y);
             const same =
@@ -281,7 +281,7 @@ export function PhotoCropDialog({
           {error}
         </p>
       )}
-      <div className="sticky bottom-0 z-10 mt-4 flex flex-wrap justify-end gap-2 bg-white py-2 shadow-[0_-8px_12px_#fff]">
+      <div className="sticky -bottom-4 z-10 mt-4 -mb-4 flex flex-wrap justify-end gap-2 bg-white pt-2 pb-6 shadow-[0_-8px_12px_#fff] sm:-bottom-6 sm:-mb-6 sm:pb-8">
         <button
           type="button"
           className={button}
