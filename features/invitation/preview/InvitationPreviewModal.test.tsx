@@ -180,7 +180,7 @@ describe('InvitationPreviewModal 핸드셰이크', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
-  function preview(source: 'draft' | 'saved') {
+  function preview(source: 'draft' | 'saved', withOpening = false) {
     const snapshot = createSnapshot();
     snapshot.payload.blocks = [
       {
@@ -212,11 +212,31 @@ describe('InvitationPreviewModal 핸드셰이크', () => {
       '<body><img data-opening-poster><div data-preview-section="another"><p>본문</p></div></body>'
     );
     doc.close();
-    const atCenter = jest.fn().mockReturnValue(doc.querySelector('img'));
+    if (withOpening) {
+      const opening = doc.createElement('dialog');
+      opening.open = true;
+      doc.body.append(opening);
+    }
+    const atCenter = jest.fn(
+      () => doc.querySelector('dialog[open]') ?? doc.querySelector('img')
+    );
     doc.elementFromPoint = atCenter;
     dispatchFromFrame(frame, { type: PREVIEW_MESSAGE.rendered });
     return { doc, onEdit, atCenter };
   }
+
+  it('오프닝이 닫히면 스크롤하지 않아도 표지를 바로 편집할 수 있다', () => {
+    const { doc, onEdit } = preview('draft', true);
+    expect(screen.queryByRole('button', { name: '표지 편집' })).toBeNull();
+    const opening = doc.querySelector('dialog')!;
+    act(() => {
+      opening.remove();
+      fireEvent(opening, new Event('close'));
+      jest.advanceTimersByTime(32);
+    });
+    fireEvent.click(screen.getByRole('button', { name: '표지 편집' }));
+    expect(onEdit).toHaveBeenCalledWith('mainPoster');
+  });
 
   it('스크롤하면 같은 종류의 블록도 지금 읽는 페이지로 구별한다', () => {
     const { doc, onEdit, atCenter } = preview('draft');
