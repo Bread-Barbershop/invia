@@ -93,6 +93,7 @@ function ShowcasePreviewModal({
   const pageRef = useRef<HTMLDivElement>(null);
   const backdropDismiss = useBackdropDismiss<HTMLDialogElement>(onClose);
   const design = invitations[index];
+  const [openedId, setOpenedId] = useState<string>();
   const previous =
     invitations[(index - 1 + invitations.length) % invitations.length];
   const next = invitations[(index + 1) % invitations.length];
@@ -145,6 +146,7 @@ function ShowcasePreviewModal({
         id={design.id}
         name={design.name}
         iframeRef={iframeRef}
+        onOpen={() => setOpenedId(design.id)}
       />
     </div>
   );
@@ -258,6 +260,7 @@ function ShowcasePreviewModal({
               key={design.id}
               design={design}
               iframeRef={iframeRef}
+              ready={openedId === design.id}
             >
               {frame}
             </ShowcaseGalleryEffects>

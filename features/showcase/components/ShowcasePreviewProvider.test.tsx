@@ -64,6 +64,45 @@ describe('초대장 카드 미리보기', () => {
     expect(screen.getByRole('button', { name: '재생하기' })).toBeEnabled();
   });
 
+  it('초대장이 열릴 때 오프닝과 배경, 재생 도구를 함께 보여준다', async () => {
+    const user = userEvent.setup();
+    render(
+      <ShowcasePreviewProvider>
+        <SampleCard />
+      </ShowcasePreviewProvider>
+    );
+    await user.click(
+      screen.getByRole('button', { name: '민준이의 첫 초대 미리보기' })
+    );
+    const controls = () =>
+      screen.getByRole('group', { name: '초대장 효과 체험' });
+    expect(controls()).toHaveAttribute('inert');
+
+    fireEvent.load(screen.getByTitle('민준이의 첫 초대 초대장 내용'));
+
+    expect(controls()).not.toHaveAttribute('inert');
+    expect(screen.queryByText('초대장을 펼치고 있어요')).toBeNull();
+  });
+
+  it('다른 초대장으로 넘기면 새 초대장이 열릴 때까지 도구를 다시 숨긴다', async () => {
+    const user = userEvent.setup();
+    render(
+      <ShowcasePreviewProvider>
+        <SampleCard />
+      </ShowcasePreviewProvider>
+    );
+    await user.click(
+      screen.getByRole('button', { name: '민준이의 첫 초대 미리보기' })
+    );
+    fireEvent.load(screen.getByTitle('민준이의 첫 초대 초대장 내용'));
+
+    await user.click(screen.getByRole('button', { name: '다음 초대장' }));
+
+    expect(
+      screen.getByRole('group', { name: '초대장 효과 체험' })
+    ).toHaveAttribute('inert');
+  });
+
   it('오프닝과 배경을 공용 드롭다운에서 변경하고 선택 표시를 유지한다', async () => {
     const user = userEvent.setup();
     render(
