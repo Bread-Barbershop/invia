@@ -579,6 +579,9 @@
   background: linear-gradient(#fff 0%, #faf8f5 48%, white);
   text-align: center;
 }
+.welcome[data-cover-welcome] {
+  z-index: 40;
+}
 .welcome > div {
   width: 100%;
   margin: auto;
@@ -859,15 +862,17 @@
 }
 
 /* 캔버스 비율은 그대로 두고 좁은 영역의 남는 높이에 맞춘다. */
-.workspace[data-paper] .preview {
+.workspace[data-paper] .preview:not(:has([data-cover-welcome])) {
   width: calc(375px * var(--paper-fit, 1));
   overflow: hidden;
   border-radius: 16px;
 }
-.workspace[data-paper] .preview :global(#preview-container) {
+.workspace[data-paper]
+  .preview:not(:has([data-cover-welcome]))
+  :global(#preview-container) {
   zoom: var(--paper-fit, 1);
 }
-.workspace[data-split][data-paper] .overlay {
+.workspace[data-split][data-paper]:not(:has([data-cover-welcome])) .overlay {
   left: calc(187.5px * var(--paper-fit, 1) + var(--panel-gap));
 }
 .workspace:not([data-arranging]) .preview [data-canvas='true'] {
