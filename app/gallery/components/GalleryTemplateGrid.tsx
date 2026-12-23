@@ -123,7 +123,16 @@ export default function GalleryTemplateGrid() {
   );
 }
 
-function GalleryPoster({ template }: { template: InvitationTemplate }) {
+// 휴대폰 첫 화면에 보이는 두 줄(2열)까지만 먼저 받는다.
+const PRIORITY_POSTER_COUNT = 4;
+
+function GalleryPoster({
+  template,
+  priority,
+}: {
+  template: InvitationTemplate;
+  priority: boolean;
+}) {
   const [ready, setReady] = useState(false);
   const reveal = () => setReady(true);
 
@@ -136,6 +145,7 @@ function GalleryPoster({ template }: { template: InvitationTemplate }) {
     >
       <InvitationTemplatePoster
         template={template}
+        priority={priority}
         sizes="(min-width: 1280px) 240px, (min-width: 800px) calc((100vw - 76px) / 4), (min-width: 560px) calc((100vw - 64px) / 3), calc((100vw - 52px) / 2)"
         onLoad={reveal}
         onError={reveal}
@@ -182,7 +192,7 @@ function GalleryTemplateCards({
       aria-label="초대장 디자인"
       className="grid w-full max-w-[1836px] grid-cols-2 items-start gap-x-3 gap-y-5 min-[560px]:grid-cols-3 min-[800px]:grid-cols-4 xl:grid-cols-[repeat(auto-fit,min(240px,100%))] xl:gap-x-[26px] xl:gap-y-10"
     >
-      {templates.map(template => {
+      {templates.map((template, index) => {
         const isSelected = selectedId === template.id;
 
         return (
@@ -204,7 +214,10 @@ function GalleryTemplateCards({
                 });
               }}
             >
-              <GalleryPoster template={template} />
+              <GalleryPoster
+                template={template}
+                priority={index < PRIORITY_POSTER_COUNT}
+              />
               {collection && (
                 <span className={styles.name}>{template.name}</span>
               )}
