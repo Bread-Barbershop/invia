@@ -492,6 +492,27 @@ describe('하객별 구분', () => {
     expect(openEditor).not.toHaveBeenCalled();
   });
 
+  it('저장하지 않은 초대장에서는 먼저 할 일과 공개 여부를 알려준다', () => {
+    useEditorStore.setState({ invitationFolderId: '' });
+
+    render(<Dialog />);
+
+    expect(
+      screen.getByRole('dialog', { name: '먼저 초대장을 저장해 주세요' })
+    ).toHaveTextContent('저장하면 기본 초대장이 공개돼요.');
+  });
+
+  it('첫 저장 안내에서 취소하면 저장하지 않고 닫는다', async () => {
+    const user = userEvent.setup();
+    useEditorStore.setState({ invitationFolderId: '' });
+    render(<Dialog />);
+
+    await user.click(screen.getByRole('button', { name: '취소' }));
+
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it('첫 하객 그룹 저장 전에 표지를 확인하고, 취소하면 그룹 작업도 멈춘다', async () => {
     const user = userEvent.setup();
     useEditorStore.setState({ invitationFolderId: '' });
