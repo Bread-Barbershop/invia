@@ -23,6 +23,16 @@ describe('갤러리 전체 템플릿 목록', () => {
     render(await GalleryPage({ searchParams: Promise.resolve(searchParams) }));
   }
 
+  it('개인 모음과 공유 모음은 검색 색인에서 제외하고 전체 목록을 숨긴다', async () => {
+    const params = { picks: 'showcase-0,showcase-1' };
+    const metadata = await generateMetadata({
+      searchParams: Promise.resolve(params),
+    });
+    expect(metadata.robots).toEqual({ index: false, follow: true });
+    await renderPage(params);
+    expect(screen.queryByText('클래식 모먼트')).toBeNull();
+  });
+
   it.each([
     {
       category: undefined,
@@ -99,10 +109,7 @@ describe('갤러리 전체 템플릿 목록', () => {
     ).toHaveAttribute('href', '/showcase/showcase-60');
   });
 
-  it.each([
-    { category: 'wedding', q: '없는 디자인' },
-    { q: '없는 디자인' },
-  ])(
+  it.each([{ category: 'wedding', q: '없는 디자인' }, { q: '없는 디자인' }])(
     '검색이 있으면 목록을 표시하지 않는다 (%j)',
     async filter => {
       await renderPage(filter);
