@@ -60,6 +60,19 @@ export function isDriveFileId(value: string) {
   return DRIVE_FILE_ID_REGEX.test(value);
 }
 
+/** 이전 공개 템플릿에 등록된 사진만 변환한다. 개인 Drive 주소는 건드리지 않는다. */
+export function legacyTemplatePhotoUrl(source: string): string | undefined {
+  const id = isDriveFileId(source)
+    ? source
+    : /^https:\/\/lh3\.googleusercontent\.com\/d\/([\w-]+)(?:=s0)?(?:\?v=[\w.-]+)?$/.exec(
+        source
+      )?.[1];
+  if (!id || !Object.hasOwn(legacyTemplatePhotos, id)) return undefined;
+  return templateImageUrl(
+    legacyTemplatePhotos[id as keyof typeof legacyTemplatePhotos]
+  );
+}
+
 /**
  * Resolves a raw image source into a renderable URL.
  */
@@ -68,16 +81,8 @@ export function resolveDriveImageSource(
   optionsOrVersion?: ResolveDriveImageSourceOptions | string
 ) {
   if (!source) return source;
-  // 이전 버전에서 저장한 공개 템플릿 사진만 새 주소로 해석한다.
-  const legacyId =
-    /^https:\/\/lh3\.googleusercontent\.com\/d\/([\w-]+)(?:=s0)?$/.exec(
-      source
-    )?.[1];
-  if (legacyId && Object.hasOwn(legacyTemplatePhotos, legacyId)) {
-    return templateImageUrl(
-      legacyTemplatePhotos[legacyId as keyof typeof legacyTemplatePhotos]
-    );
-  }
+  const templateUrl = legacyTemplatePhotoUrl(source);
+  if (templateUrl) return templateUrl;
   if (isHttpUrl(source)) return source;
 
   const options =

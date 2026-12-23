@@ -10,6 +10,7 @@ import {
   previewDriveFileUrl,
   publicDriveFileUrl,
 } from '@/shared/utils/media/driveImageUtils';
+import { readSavedPoster } from '@/shared/utils/media/savedPoster';
 import { resolveStoredKakaoTitle } from '@/shared/utils/shareUrlDefaults';
 
 import { captureDriveError } from './captureDriveError';
@@ -358,6 +359,7 @@ async function readCloneSource(sourceFolderId: string) {
   const legacyEffects = parsed.payload.bulkData.invitationEffects?.legacyEffects;
   const normalizedData: Record<string, unknown> = {
     ...data,
+    mainPoster: readSavedPoster(data.mainPoster),
     ...(legacyEffects && {
       bulkData: {
         ...bulkData,

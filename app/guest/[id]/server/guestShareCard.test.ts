@@ -65,6 +65,19 @@ const landscapePng = async () => {
 };
 
 describe('resolveGuestShareImageSource', () => {
+  it('이전 공개 템플릿 사진을 카드로 쓰되 개인 Drive 주소는 직접 요청하지 않는다', () => {
+    const image =
+      'https://lh3.googleusercontent.com/d/1st36u_ZSi8dTd750AbcK2XGNIPP2AKt4';
+    const personal = `https://lh3.googleusercontent.com/d/${DRIVE_ID}`;
+    const payload = basePayload({
+      blocks: [{ props: { images: [personal, image] } }],
+    });
+    expect(resolveGuestShareImageSource(payload)).toEqual({
+      kind: 'template',
+      url: 'https://cdn.invia.co.kr/images/e11822cfd64176e86ebcba51.webp',
+    });
+  });
+
   it('본문의 공개 템플릿 사진만 CDN에서 가져온다', () => {
     const url = 'https://cdn.invia.co.kr/images/66522777f3298964572d8483.webp';
     const resolve = (image: string) =>

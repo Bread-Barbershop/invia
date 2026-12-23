@@ -25,6 +25,7 @@ import {
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { cn } from '@/shared/utils/cn';
 import { normalizeOpeningEventType } from '@/shared/utils/invitationOpenings';
+import { readSavedPoster } from '@/shared/utils/media/savedPoster';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 
 import { useImageUploadPreparation } from '../hooks/useImageUploadPreparation';
@@ -243,14 +244,11 @@ export const MainPosterPreview = ({
     const loadData = async () => {
       try {
         useEditorStore.setState({ isLoadingPoster: true });
-        const savedPoster =
-          typeof initialData === 'string'
-            ? JSON.parse(initialData)
-            : initialData;
+        const savedPoster = readSavedPoster(initialData);
         const jsonData = restoreLegacyPosterBackground({
           ...savedPoster,
           openingTemplateType:
-            normalizeOpeningEventType(savedPoster?.openingTemplateType) ?? null,
+            normalizeOpeningEventType(savedPoster.openingTemplateType) ?? null,
         });
 
         await preloadFonts(jsonData);
