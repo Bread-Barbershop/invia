@@ -1,5 +1,9 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+
+import { isTemplateImageUrl } from '@/shared/utils/media/templateMedia';
+
+import templateImageSizes from './fixtures/templateImageSizes.json';
 
 /**
  * 표지 템플릿 JSON의 이미지 객체가 원본 이미지와 어긋나지 않는지 검사한다.
@@ -28,88 +32,11 @@ type TemplateJson = {
 };
 
 const TEMPLATE_DIR = path.join(process.cwd(), 'public/templates/json');
-const PUBLIC_DIR = path.join(process.cwd(), 'public');
 
-/** PNG·JPEG·WebP 바이트에서 원본 픽셀 크기를 읽는다. */
-const readImageSize = (
-  buffer: Buffer
-): { width: number; height: number } | null => {
-  // PNG: IHDR
-  if (buffer.length > 24 && buffer.readUInt32BE(0) === 0x89504e47) {
-    return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
-  }
-
-  // JPEG: SOF 마커
-  if (buffer.length > 4 && buffer[0] === 0xff && buffer[1] === 0xd8) {
-    let offset = 2;
-    while (offset + 9 < buffer.length) {
-      if (buffer[offset] !== 0xff) {
-        offset += 1;
-        continue;
-      }
-      const marker = buffer[offset + 1];
-      const size = buffer.readUInt16BE(offset + 2);
-      if (
-        marker !== undefined &&
-        marker >= 0xc0 &&
-        marker <= 0xc3 &&
-        size >= 8
-      ) {
-        return {
-          height: buffer.readUInt16BE(offset + 5),
-          width: buffer.readUInt16BE(offset + 7),
-        };
-      }
-      offset += 2 + size;
-    }
-    return null;
-  }
-
-  // WebP: RIFF 컨테이너
-  if (
-    buffer.length > 30 &&
-    buffer.toString('ascii', 0, 4) === 'RIFF' &&
-    buffer.toString('ascii', 8, 12) === 'WEBP'
-  ) {
-    const chunk = buffer.toString('ascii', 12, 16);
-    if (chunk === 'VP8 ') {
-      return {
-        width: buffer.readUInt16LE(26) & 0x3fff,
-        height: buffer.readUInt16LE(28) & 0x3fff,
-      };
-    }
-    if (chunk === 'VP8L') {
-      const bits = buffer.readUInt32LE(21);
-      return {
-        width: (bits & 0x3fff) + 1,
-        height: ((bits >> 14) & 0x3fff) + 1,
-      };
-    }
-    if (chunk === 'VP8X') {
-      return {
-        width: buffer.readUIntLE(24, 3) + 1,
-        height: buffer.readUIntLE(27, 3) + 1,
-      };
-    }
-  }
-
-  return null;
-};
-
-/** data URI·public 폴더 파일은 크기를 읽고, 원격 URL은 검증에서 제외한다. */
-const resolveImageSize = (
-  src: string
-): { width: number; height: number } | null => {
-  if (src.startsWith('data:')) {
-    const base64 = src.slice(src.indexOf(',') + 1);
-    return readImageSize(Buffer.from(base64, 'base64'));
-  }
-  if (/^https?:\/\//.test(src)) return null;
-
-  const filePath = path.join(PUBLIC_DIR, src.replace(/^\//, ''));
-  if (!existsSync(filePath)) return null;
-  return readImageSize(readFileSync(filePath));
-};
+// CDN 파일명은 원본의 SHA-256 앞 24자리다. 프레임 값에서 크기를 추론하지 않는다.
+// 사진 교체 시 node infra/template-media/update-poster-sizes.mjs 로 갱신한다.
+const sizes: Record<string, { width: number; height: number }> =
+  templateImageSizes;
 
 const templateFiles = readdirSync(TEMPLATE_DIR).filter(file =>
   file.endsWith('.json')
@@ -120,13 +47,21 @@ const templateImages = templateFiles.flatMap(file => {
     readFileSync(path.join(TEMPLATE_DIR, file), 'utf8')
   ) as TemplateJson;
   return (json.objects ?? [])
-    .filter(obj => obj.type === 'Image' && typeof obj.src === 'string')
-    .map(obj => ({ file, obj, natural: resolveImageSize(obj.src as string) }));
+    .filter(obj => obj.type === 'Image')
+    .map(obj => {
+      if (typeof obj.src !== 'string' || !isTemplateImageUrl(obj.src)) {
+        throw new Error(`${file}: 공개 템플릿 이미지 주소를 확인하세요.`);
+      }
+      const key = path.posix.basename(obj.src);
+      const natural = sizes[key];
+      if (!natural) {
+        throw new Error(
+          `${file}: ${key} 크기 누락. node infra/template-media/update-poster-sizes.mjs 실행 후 다시 검사하세요.`
+        );
+      }
+      return { file, obj, natural };
+    });
 });
-
-const verifiableImages = templateImages.flatMap(({ file, obj, natural }) =>
-  natural ? [{ file, obj, natural }] : []
-);
 
 const describeTarget = (file: string, obj: TemplateImageObject) =>
   `${file} ${obj.id ?? '(id 없음)'}`;
@@ -134,15 +69,14 @@ const describeTarget = (file: string, obj: TemplateImageObject) =>
 describe('표지 템플릿 이미지 배치', () => {
   it('검증할 템플릿과 이미지 객체를 충분히 읽었다', () => {
     expect(templateFiles.length).toBeGreaterThanOrEqual(70);
-    expect(verifiableImages.length).toBeGreaterThanOrEqual(50);
+    expect(templateImages.length).toBeGreaterThanOrEqual(50);
   });
 
   it('이미지 프레임(width·height)이 원본 크기를 넘지 않는다', () => {
-    const failures = verifiableImages.flatMap(({ file, obj, natural }) => {
+    const failures = templateImages.flatMap(({ file, obj, natural }) => {
       const width = obj.width ?? natural.width;
       const height = obj.height ?? natural.height;
-      const overflow =
-        width > natural.width + 1 || height > natural.height + 1;
+      const overflow = width > natural.width + 1 || height > natural.height + 1;
       return overflow
         ? [
             `${describeTarget(file, obj)}: 프레임 ${width}×${height} > 원본 ${natural.width}×${natural.height}`,
@@ -159,7 +93,7 @@ describe('표지 템플릿 이미지 배치', () => {
     // Fabric이 좌상단만 그려 원본 구도(예: 백일 표지의 요람)가 사라진다.
     // 반올림 오차(2% 미만)는 크롭으로 보지 않는다.
     const CROP_THRESHOLD = 0.98;
-    const failures = verifiableImages.flatMap(({ file, obj, natural }) => {
+    const failures = templateImages.flatMap(({ file, obj, natural }) => {
       const width = obj.width ?? natural.width;
       const height = obj.height ?? natural.height;
       const cropsWidth = width < natural.width * CROP_THRESHOLD;
@@ -178,7 +112,7 @@ describe('표지 템플릿 이미지 배치', () => {
   });
 
   it('scaleX와 scaleY가 어긋나 이미지가 찌그러지지 않는다', () => {
-    const failures = verifiableImages.flatMap(({ file, obj }) => {
+    const failures = templateImages.flatMap(({ file, obj }) => {
       const scaleX = obj.scaleX ?? 1;
       const scaleY = obj.scaleY ?? 1;
       const distortion =
@@ -194,10 +128,11 @@ describe('표지 템플릿 이미지 배치', () => {
   });
 
   it('백일 표지(firstBirthday_11)는 원본 1276×1520 전체를 319×380으로 그린다', () => {
-    const target = verifiableImages.find(
+    const target = templateImages.find(
       image => image.file === 'firstBirthday_11.v1.json'
     );
-    if (!target) throw new Error('firstBirthday_11 표지 이미지를 찾지 못했습니다.');
+    if (!target)
+      throw new Error('firstBirthday_11 표지 이미지를 찾지 못했습니다.');
 
     expect(target.natural).toEqual({ width: 1276, height: 1520 });
     expect(target.obj.width).toBe(1276);
