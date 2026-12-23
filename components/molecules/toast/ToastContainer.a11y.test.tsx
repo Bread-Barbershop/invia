@@ -56,6 +56,55 @@ describe('토스트 안내 읽기', () => {
     expect(screen.queryByRole('alert')).toBeEmptyDOMElement();
   });
 
+  it('자동 숨김이 끝날 때까지 0.5초간 안내 문구를 유지한다', () => {
+    render(<ToastContainer />);
+    act(() => useToastStore.getState().showToast('저장 완료'));
+
+    act(() => jest.advanceTimersByTime(3000));
+    expect(useToastStore.getState().isVisible).toBe(false);
+    act(() => jest.advanceTimersByTime(499));
+    expect(screen.getByRole('status')).toHaveTextContent('저장 완료');
+    act(() => jest.advanceTimersByTime(1));
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
+  it('긴 메시지에는 읽을 시간을 주고 가장 긴 경우도 6초에 퇴장한다', () => {
+    render(<ToastContainer />);
+    const message = '가'.repeat(80);
+    act(() => useToastStore.getState().showToast(message, 'warning'));
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent(message);
+    expect(
+      alert.querySelector('svg')?.closest('[aria-hidden="true"]')
+    ).toBeTruthy();
+    act(() => jest.advanceTimersByTime(5999));
+    expect(useToastStore.getState().isVisible).toBe(true);
+    act(() => jest.advanceTimersByTime(1));
+    expect(useToastStore.getState().isVisible).toBe(false);
+    act(() => jest.advanceTimersByTime(500));
+    expect(alert).toBeEmptyDOMElement();
+  });
+
+  it('긴 경고를 짧은 정보로 바꾸면 새 알림의 표시 시간과 모션 설정을 따른다', () => {
+    render(<ToastContainer />);
+    act(() => useToastStore.getState().showToast('가'.repeat(40), 'warning'));
+    act(() => jest.advanceTimersByTime(3500));
+    expect(useToastStore.getState().isVisible).toBe(true);
+    act(() =>
+      useToastStore
+        .getState()
+        .showToast('기기 보관', 'info', { animation: 'fade' })
+    );
+    const status = screen.getByRole('status');
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement();
+    expect(status).toHaveAttribute('data-animation', 'fade');
+    act(() => jest.advanceTimersByTime(2999));
+    expect(status).toHaveTextContent('기기 보관');
+    expect(useToastStore.getState().isVisible).toBe(true);
+    act(() => jest.advanceTimersByTime(1));
+    expect(useToastStore.getState().isVisible).toBe(false);
+  });
+
   it('안내가 없어도 live region은 화면에 남아 새 메시지를 기다린다', () => {
     render(<ToastContainer />);
 

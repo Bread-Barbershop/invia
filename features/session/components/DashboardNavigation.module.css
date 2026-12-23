@@ -1,0 +1,97 @@
+@media (width < 64rem) {
+  /* 갤러리에서는 메뉴 안의 정책 링크를 사용하고 목록을 화면 끝까지 넓힌다. */
+  .shell:has([data-gallery-scroll]) > footer {
+    display: none;
+  }
+
+  .shell [data-gallery-scroll] {
+    bottom: 0;
+  }
+
+  .panel {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% - 2px);
+    right: 12px;
+    display: flex;
+    width: min(300px, 100vw - 24px);
+    height: auto;
+    max-height: calc(100dvh - 70px - env(safe-area-inset-bottom));
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid rgb(0 0 0 / 6%);
+    border-radius: 23px;
+    background: #fff;
+    box-shadow:
+      0 24px 60px -14px rgb(26 22 20 / 23%),
+      0 4px 12px rgb(26 22 20 / 6%);
+    transform-origin: top right;
+    transition:
+      opacity var(--duration-default) ease,
+      transform var(--duration-dropdown) cubic-bezier(0.2, 0.85, 0.24, 1),
+      visibility var(--duration-default);
+  }
+
+  .panel[data-open='false'] {
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-7px) scale(0.96);
+  }
+
+  .panel > :is(a, button) {
+    min-height: 48px;
+    flex-shrink: 0;
+    justify-content: space-between;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 15px;
+    font-size: 15px;
+  }
+
+  .panel > :is(a, button):is(:hover, :focus-visible) {
+    background: #f5f4f2;
+  }
+
+  .panel > [aria-current='page'] {
+    background: #f4f2ee;
+    color: #312b24;
+  }
+
+  .panel > [aria-current='page']::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .toggle {
+    display: grid;
+    place-items: center;
+  }
+
+  .toggle > svg {
+    grid-area: 1 / 1;
+    transition:
+      transform var(--duration-dropdown) cubic-bezier(0.22, 1, 0.36, 1),
+      opacity var(--duration-default);
+  }
+
+  .toggle[aria-expanded='false'] > :last-child,
+  .toggle[aria-expanded='true'] > :first-child {
+    transform: rotate(-45deg) scale(0.72);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .toggle > svg {
+    transition: none;
+  }
+}

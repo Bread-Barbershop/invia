@@ -4,6 +4,15 @@ import { getInvitationTemplates } from '@/shared/data/invitationTemplates';
 
 import InvitationTemplatePicker from './InvitationTemplatePicker';
 
+beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute('open');
+  };
+});
+
 describe('InvitationTemplatePicker', () => {
   const templates = getInvitationTemplates('wedding');
 
@@ -90,9 +99,9 @@ describe('InvitationTemplatePicker', () => {
         onApply={jest.fn()}
       />
     );
-    expect(screen.getAllByRole('button', { name: /템플릿 선택$/ })).toHaveLength(
-      templates.length
-    );
+    expect(
+      screen.getAllByRole('button', { name: /템플릿 선택$/ })
+    ).toHaveLength(templates.length);
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     expect(screen.queryByText(/큰 글씨/)).not.toBeInTheDocument();
   });
@@ -120,9 +129,40 @@ describe('InvitationTemplatePicker', () => {
     expect(categories.getByRole('button', { pressed: true })).toHaveTextContent(
       '송년·신년'
     );
-    expect(screen.getAllByRole('button', { name: /템플릿 선택$/ })).toHaveLength(
-      getInvitationTemplates('yearEnd').length
+    expect(
+      screen.getAllByRole('button', { name: /템플릿 선택$/ })
+    ).toHaveLength(getInvitationTemplates('yearEnd').length);
+  });
+
+  it('카드를 열고 다른 디자인을 미리 본 후 닫아도 적용하지 않는다', () => {
+    const props = {
+      type: 'wedding' as const,
+      isApplying: false,
+      onSelect: jest.fn(),
+      onTypeChange: jest.fn(),
+      onBack: jest.fn(),
+      onClose: jest.fn(),
+      onApply: jest.fn(),
+    };
+    const { rerender } = render(
+      <InvitationTemplatePicker {...props} selectedId={templates[0].id} />
     );
+    fireEvent.click(
+      screen.getByRole('button', { name: templates[1].name + ' 템플릿 선택' })
+    );
+    expect(props.onSelect).toHaveBeenCalledWith(templates[1].id);
+    rerender(
+      <InvitationTemplatePicker {...props} selectedId={templates[1].id} />
+    );
+    expect(
+      screen.getByTitle(templates[1].name + ' 초대장 내용')
+    ).toHaveAttribute('src', '/showcase/' + templates[1].id);
+    fireEvent.click(screen.getByRole('button', { name: '다음 템플릿' }));
+    expect(props.onSelect).toHaveBeenLastCalledWith(templates[2].id);
+    fireEvent.click(screen.getByRole('button', { name: '미리보기 닫기' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(props.onClose).not.toHaveBeenCalled();
+    expect(props.onApply).not.toHaveBeenCalled();
   });
 
   it('분류 이동과 돌아가기, 적용 동작을 별도 버튼으로 제공한다', () => {
@@ -149,7 +189,14 @@ describe('InvitationTemplatePicker', () => {
       screen.getByRole('button', { name: '블록 추가로 돌아가기' })
     );
     fireEvent.click(screen.getByRole('button', { name: '템플릿 선택 닫기' }));
-    fireEvent.click(screen.getByRole('button', { name: '선택한 템플릿 적용' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: '선택한 템플릿 미리보기' })
+    );
+    expect(onApply).not.toHaveBeenCalled();
+    expect(
+      screen.getByTitle(templates[0].name + ' 초대장 내용')
+    ).toHaveAttribute('src', '/showcase/' + templates[0].id);
+    fireEvent.click(screen.getByRole('button', { name: '이 템플릿 선택' }));
 
     expect(onTypeChange).toHaveBeenCalledWith('firstBirthday');
     expect(onBack).toHaveBeenCalledTimes(1);

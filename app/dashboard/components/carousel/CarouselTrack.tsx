@@ -18,7 +18,7 @@ import CarouselItem from './item/CarouselItem';
 
 import type { SyntheticEvent } from 'react';
 
-const SHOWCASE_FADE = 'motion-safe:animate-[fade-in_360ms_ease-out]';
+const SHOWCASE_FADE = 'motion-safe:animate-fade-in';
 
 function fadeLoadedCover(event: SyntheticEvent<HTMLDivElement>) {
   // Images still loading after the track appears fade as they arrive.

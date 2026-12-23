@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 
+import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { EditorHelpCallout } from '@/components/molecules/editor-help-callout';
 import type { SaveFailureInfo } from '@/features/invitation/save/saveInvitationFlow';
 import DrivePermissionRequiredModal from '@/features/session/components/DrivePermissionRequiredModal';
@@ -21,15 +22,25 @@ import type { useInvitationUpload } from '../hooks/useInvitationUpload';
 
 type UploadButtonState = Omit<
   ReturnType<typeof useInvitationUpload>,
-  'failureKind'
+  'failureKind' | 'hasUnsavedChanges'
 > & {
   failureKind?: SaveFailureInfo['kind'] | null;
+  hasUnsavedChanges?: boolean;
 };
 
-function UploadButton({ upload }: { upload: UploadButtonState }) {
+function UploadButton({
+  upload,
+  compact = false,
+  triggerRef,
+}: {
+  upload: UploadButtonState;
+  compact?: boolean;
+  triggerRef?: React.RefObject<HTMLButtonElement | null>;
+}) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const tabRef = useRef<HTMLDivElement>(null);
-  const saveButtonRef = useRef<HTMLButtonElement>(null);
+  const localTrigger = useRef<HTMLButtonElement>(null);
+  const saveButtonRef = triggerRef ?? localTrigger;
   const modalRef = useRef<HTMLDivElement>(null);
   const {
     handleUpload,
@@ -40,6 +51,7 @@ function UploadButton({ upload }: { upload: UploadButtonState }) {
     isDraftPersisted,
     isCleaningUp,
     pendingInvitation,
+    hasUnsavedChanges,
     loadingMessage,
     photoProgress,
   } = upload;
@@ -98,7 +110,7 @@ function UploadButton({ upload }: { upload: UploadButtonState }) {
         className="w-full h-11 bg-white rounded-lg shadow-edit flex-center flex-col gap-0.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
         onClick={() => void requestSave()}
       >
-        <span>모두 저장하기</span>
+        <span>{compact ? '저장' : '모두 저장하기'}</span>
         <kbd
           aria-hidden="true"
           className="text-[10px] font-medium leading-none tracking-wide text-text-secondary"
@@ -109,22 +121,32 @@ function UploadButton({ upload }: { upload: UploadButtonState }) {
       <EditorHelpCallout calloutId="upload-button" targetRef={saveButtonRef} />
       {reviewDialog}
       {isModalOpen && (
-        <SaveModal
-          ref={modalRef}
-          isLoading={isLoading}
-          isFail={isFail}
-          failureKind={failureKind}
-          authRequired={isAuthRequired}
-          isDraftPersisted={isDraftPersisted}
-          onGoogleLogin={handleGoogleLogin}
-          escapeDisabled={authDialogOpen}
-          pendingInvitation={pendingInvitation}
-          skipDashboardHandoff={Boolean(pendingInvitation?.audienceSlug)}
-          loadingMessage={loadingMessage}
-          photoProgress={photoProgress}
-          retry={() => void handleUpload()}
-          onClose={handleClose}
-        />
+        <EditorErrorBoundary
+          label="저장·공유 창"
+          title="저장·공유 창을 불러오지 못했어요."
+          presentation="modal"
+          resetKey={isModalOpen}
+          onDismiss={handleClose}
+          dismissLabel="닫기"
+        >
+          <SaveModal
+            ref={modalRef}
+            isLoading={isLoading}
+            isFail={isFail}
+            failureKind={failureKind}
+            authRequired={isAuthRequired}
+            isDraftPersisted={isDraftPersisted}
+            onGoogleLogin={handleGoogleLogin}
+            escapeDisabled={authDialogOpen}
+            pendingInvitation={pendingInvitation}
+            hasUnsavedChanges={hasUnsavedChanges}
+            skipDashboardHandoff={Boolean(pendingInvitation?.audienceSlug)}
+            loadingMessage={loadingMessage}
+            photoProgress={photoProgress}
+            retry={() => void handleUpload()}
+            onClose={handleClose}
+          />
+        </EditorErrorBoundary>
       )}
       <LoginModal
         open={auth.isLoginOpen}

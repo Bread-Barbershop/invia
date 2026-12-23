@@ -10,8 +10,7 @@ jest.mock('next/navigation', () => ({
 }));
 
 jest.mock('@/features/session/components/PublicSessionProvider', () => ({
-  PublicSessionProvider: ({ children }: { children: ReactNode }) =>
-    children,
+  PublicSessionProvider: ({ children }: { children: ReactNode }) => children,
   usePublicSession: () => ({
     isLoggedIn: false,
     failed: false,
@@ -60,7 +59,9 @@ it('404 본문 카드의 시각적 설명문은 그대로 보인다', () => {
   expect(
     screen.getByText('디자인을 미리 보고 마음에 드는 초대장을 골라보세요.')
   ).toBeInTheDocument();
-  expect(screen.getByText('Invia 메인 페이지로 이동합니다.')).toBeInTheDocument();
+  expect(
+    screen.getByText('Invia 메인 페이지로 이동합니다.')
+  ).toBeInTheDocument();
 });
 
 it('로카피라이트는 공백이 살아 있는 완전한 문장으로 읽힌다', () => {
@@ -87,9 +88,9 @@ it('404 헤더는 Supporters를 표시하지 않고 로그인 상태에 따라 L
 
   const header = screen.getByRole('banner');
   expect(header).not.toHaveTextContent('Supporters');
-  expect(
-    screen.getByRole('button', { name: 'Login' })
-  ).toBeInTheDocument();
+  // JSDOM은 반응형 CSS를 적용하지 않아 한 버튼 안의 두 레이블을 모두 읽는다.
+  const login = screen.getByRole('button', { name: /Login/ });
+  expect(login).toHaveTextContent('로그인');
 });
 
 it('404 헤더는 좁은 화면에서도 메뉴 버튼으로 같은 내비게이션을 연다', async () => {
@@ -104,6 +105,15 @@ it('404 헤더는 좁은 화면에서도 메뉴 버튼으로 같은 내비게이
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
   const navigation = screen.getByRole('navigation', { name: '주 메뉴' });
   expect(navigation).toHaveTextContent('Gallery');
+  expect(navigation).toHaveTextContent('디자인 둘러보기');
+  expect(navigation).toHaveTextContent('초대장 만들기');
+  expect(navigation).toHaveTextContent('자주 묻는 질문');
+  expect(navigation.querySelector('a[href="/policy"]')).toHaveTextContent(
+    '개인정보 처리방침'
+  );
+  await user.keyboard('{Escape}');
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(toggle).toHaveFocus();
 });
 
 it('줄바꿈으로 나뉜 안내 문장을 복사해도 문장 사이가 붙지 않는다', () => {

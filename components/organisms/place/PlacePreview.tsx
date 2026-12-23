@@ -15,6 +15,8 @@ import {
 
 import { NaverMapScript } from './NaverMapScript';
 import { Navigation } from './Navigation';
+import { selectedNavigationApps } from './navigationApps';
+import { NavigationReveal } from './NavigationReveal';
 import { hasPlaceCoordinates } from './placeCoordinates';
 import { PlaceMap } from './PlaceMap';
 import { buildPlaceMapSearchUrl } from './placeMapSearchUrl';
@@ -60,6 +62,7 @@ export const PlacePreview = ({
   const { lat, lng } = blockInfo.props;
   const hasCoordinates = hasPlaceCoordinates(lng, lat);
   const showMap = blockInfo.props.openMap && hasCoordinates;
+  const apps = selectedNavigationApps(blockInfo.props.navigationApps);
   // 지도를 켰는데 좌표가 없으면 지도·내비가 조용히 사라지지 않도록 안내를 남긴다.
   const mapUnavailable = blockInfo.props.openMap && !hasCoordinates;
   const trimmedAddress = placeAddress?.trim() ?? '';
@@ -113,14 +116,14 @@ export const PlacePreview = ({
         <NaverMapScript onReady={() => setIsScriptLoaded(true)} />
       )}
       <section
-        className="flex flex-col justify-center items-center text-text-primary"
+        className="flex flex-col justify-center items-center text-text-primary [[data-invitation-dark]_&]:text-white"
         style={detailStyle}
       >
         <p className="font-normal">{placeAddress}</p>
         <p className="font-normal">{placeDescription}</p>
       </section>
       {checkedPlaceTel && Boolean(placeTel?.trim()) && (
-        <p className="font-normal text-text-tertiary" style={detailStyle}>
+        <p className="font-normal text-text-tertiary [[data-invitation-dark]_&]:text-white/85" style={detailStyle}>
           {telHref ? (
             <a
               href={telHref}
@@ -159,7 +162,7 @@ export const PlacePreview = ({
 
       {mapUnavailable && (!isGuestPage || Boolean(addressSearchUrl)) && (
         <div className="flex w-full flex-col items-center gap-2">
-          <p role="status" className="text-center text-sm text-text-secondary">
+          <p role="status" className="text-center text-sm text-text-secondary [[data-invitation-dark]_&]:text-white/85">
             {isGuestPage
               ? '지도에서 행사장 위치를 확인해 주세요.'
               : trimmedAddress
@@ -181,13 +184,16 @@ export const PlacePreview = ({
         </div>
       )}
 
-      {showMap && blockInfo.props.openNavi && (
-        <Navigation
-          lat={blockInfo.props.lat}
-          lng={blockInfo.props.lng}
-          name={blockInfo.props.placeAddress}
-        />
-      )}
+      <NavigationReveal>
+        {showMap && blockInfo.props.openNavi && apps.length > 0 && (
+          <Navigation
+            apps={apps}
+            lat={lat}
+            lng={lng}
+            name={blockInfo.props.placeAddress}
+          />
+        )}
+      </NavigationReveal>
     </MiddlePreviewWrapper>
   );
 };

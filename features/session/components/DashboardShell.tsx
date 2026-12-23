@@ -1,20 +1,19 @@
 import { ReactNode, Suspense } from 'react';
 
 import { getAuthSession } from '@/app/api/auth/_lib/getAuthSession';
-import EditorSaveStatus from '@/features/editor/save-status/EditorSaveStatus';
+import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
+import EditorSaveStatusLazy from '@/features/editor/save-status/EditorSaveStatusLazy';
 import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
 import { cn } from '@/shared/utils/cn';
 
 import DashboardNavigation from './DashboardNavigation';
+import styles from './DashboardNavigation.module.css';
 import FooterPolicyLink from './FooterPolicyLink';
 import HeaderPrivacyNoticeButton from './HeaderPrivacyNoticeButton';
 import HomeButton from './HomeButton';
 import { PublicSessionProvider } from './PublicSessionProvider';
 
-// 편집기는 데스크톱 전용이라 DESKTOP_CONTENT_MIN_WIDTH(1340px) 미만에서는 EditorViewportGuard가
-// 전체 화면 안내를 띄운다. 그때 뒤에 남아 있던 데스크톱 헤더·푸터는 952px 폭을 밀어내
-// 안내 오른쪽 가장자리에 글자 조각이 잘려 보이고, 화면 밖 링크에 포커스가 사라졌다.
-// (NEW-20) 안내가 대신 헤더·푸터를 그리므로 이 폭에서는 셸 크롬을 렌더하지 않는다.
+// 작은 화면은 편집기 안에 전용 상단 버튼과 하단 메뉴를 표시한다.
 const EDITOR_DESKTOP_ONLY_CHROME_CLASS = 'max-[1340px]:hidden';
 
 export default async function DashboardShell({
@@ -34,7 +33,7 @@ export default async function DashboardShell({
 
   const shell = (
     <div
-      className={`relative isolate min-h-dvh grid grid-rows-[auto_1fr_auto] ${
+      className={`relative isolate min-h-dvh ${hasResponsiveHeader ? styles.shell : ''} grid grid-rows-[auto_1fr_auto] ${
         minimumWidth ? 'overflow-x-auto' : 'overflow-x-hidden'
       } ${isEditor ? 'bg-[#E7E9EB]' : 'bg-transparent'}`}
       style={{
@@ -59,7 +58,7 @@ export default async function DashboardShell({
         <div
           className={cn(
             'flex h-full items-center gap-8',
-            hasResponsiveHeader && 'max-lg:gap-2'
+            hasResponsiveHeader && 'max-lg:contents'
           )}
         >
           <HomeButton
@@ -72,11 +71,22 @@ export default async function DashboardShell({
           />
         </div>
 
-        <div className="flex items-center gap-4">
+        <div
+          className={cn(
+            'flex items-center gap-4',
+            hasResponsiveHeader && 'max-lg:ml-auto max-lg:mr-1 max-lg:h-11'
+          )}
+        >
           {isEditor && (
-            <Suspense fallback={null}>
-              <EditorSaveStatus />
-            </Suspense>
+            <EditorErrorBoundary
+              label="헤더 저장 상태"
+              title="저장 상태를 불러오지 못했어요."
+              fallback={null}
+            >
+              <Suspense fallback={null}>
+                <EditorSaveStatusLazy />
+              </Suspense>
+            </EditorErrorBoundary>
           )}
           <HeaderPrivacyNoticeButton />
         </div>
@@ -91,14 +101,25 @@ export default async function DashboardShell({
       <footer
         className={cn(
           'h-10 bg-transparent flex items-center justify-between px-10',
+          hasResponsiveHeader &&
+            'max-lg:h-auto max-lg:min-h-12 max-lg:flex-wrap max-lg:gap-x-3 max-lg:px-5 max-lg:pb-[env(safe-area-inset-bottom)] max-lg:text-xs',
           isEditor && EDITOR_DESKTOP_ONLY_CHROME_CLASS
         )}
       >
-        <FooterPolicyLink className="text-text-secondary" />
+        <FooterPolicyLink
+          className={cn(
+            'text-text-secondary',
+            hasResponsiveHeader &&
+              'max-lg:flex max-lg:min-h-11 max-lg:items-center'
+          )}
+        />
 
         <div className="text-text-secondary">
           © {new Date().getFullYear()}{' '}
-          <span className="font-semibold">Invia</span>. All rights reserved.
+          <span className="font-semibold">Invia</span>
+          <span className={hasResponsiveHeader ? 'max-lg:hidden' : undefined}>
+            . All rights reserved.
+          </span>
         </div>
       </footer>
     </div>

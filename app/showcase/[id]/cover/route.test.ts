@@ -37,6 +37,14 @@ describe('/showcase/[id]/cover', () => {
   });
 
   it('포스터를 1200×630 JPEG 공유 카드로 렌더링한다', async () => {
+    const photo = await sharp({
+      create: { width: 2, height: 2, channels: 3, background: '#eee' },
+    }).webp().toBuffer();
+    jest.spyOn(global, 'fetch').mockImplementation(async () =>
+      new Response(new Uint8Array(photo), {
+        headers: { 'content-type': 'image/webp' },
+      })
+    );
     const response = await callRoute('showcase-24');
 
     expect(response.status).toBe(200);

@@ -300,7 +300,10 @@ export async function prepareImageForCanvas(
     maxSourceSizeBytes = IMAGE_UPLOAD_MAX_SOURCE_BYTES,
   } = options;
 
-  if (!isImageFile(file)) {
+  // 일부 모바일 파일 선택기는 사진의 MIME 타입을 비워 둔다.
+  // 이 경우에도 아래의 디코딩과 캔버스 재인코딩을 모두 통과해야 한다.
+  const untypedPhoto = file.type === '' && /\.(jpe?g|png|webp)$/i.test(file.name);
+  if (!isImageFile(file) && !untypedPhoto) {
     throw new ImagePreparationError(
       'unsupported_type',
       `unsupported: ${file.type}`

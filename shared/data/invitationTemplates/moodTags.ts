@@ -74,6 +74,17 @@ export const TEMPLATE_MOOD_TAGS: Record<string, readonly string[]> = {
   'showcase-58': ['겨울', '우아', '차분', '내추럴'],
   // 서울숲 정원의 야외 예식
   'showcase-79': ['내추럴', '로맨틱', '빈티지', '차분'],
+  'showcase-81': ['여름', '내추럴', '빈티지', '로맨틱'],
+  'showcase-85': ['가을', '내추럴', '로맨틱', '따뜻한'],
+  'showcase-86': ['봄', '미니멀', '화사', '경쾌'],
+  'showcase-87': ['전통', '봄', '따뜻한', '우아'],
+  'showcase-88': ['다크', '시크', '로맨틱', '빈티지'],
+  'showcase-89': ['귀여운', '화사', '경쾌'],
+  'showcase-90': ['다크', '빈티지', '로맨틱'],
+  'showcase-91': ['파스텔', '화사', '우아'],
+  'showcase-92': ['전통', '귀여운', '따뜻한'],
+  'showcase-93': ['빈티지', '화려', '경쾌'],
+  'showcase-94': ['플로럴', '내추럴', '로맨틱', '가을'],
 
   // 세미나 — 큰 질문과 선명한 인사이트
   'showcase-12': ['모던', '화려', '시크'],
@@ -97,6 +108,7 @@ export const TEMPLATE_MOOD_TAGS: Record<string, readonly string[]> = {
   'showcase-56': ['차분', '전통', '빈티지', '우아'],
   // 한남동 살롱, 어두운 배경
   'showcase-57': ['다크', '시크', '럭셔리', '감성'],
+  'showcase-84': ['모던', '플로럴', '화려', '시크'],
 
   // 생일 — 잔을 부딪히는 스물일곱
   'showcase-17': ['럭셔리', '따뜻한', '모던', '경쾌'],
@@ -119,6 +131,7 @@ export const TEMPLATE_MOOD_TAGS: Record<string, readonly string[]> = {
   'showcase-49': ['겨울', '따뜻한', '감성', '럭셔리'],
   // 북촌 한식당의 예순 번째 생일상
   'showcase-80': ['전통', '겨울', '따뜻한', '차분'],
+  'showcase-82': ['귀여운', '빈티지', '경쾌', '파스텔'],
   // 꽃을 곁들인 편지
   'showcase-41': ['로맨틱', '감성', '전통', '따뜻한'],
 
@@ -158,6 +171,7 @@ export const TEMPLATE_MOOD_TAGS: Record<string, readonly string[]> = {
   // 조명 낮춘 방의 LP
   'showcase-53': ['감성', '따뜻한', '빈티지', '다크'],
   'showcase-54': ['미니멀', '모던', '차분', '따뜻한'],
+  'showcase-83': ['따뜻한', '빈티지', '경쾌', '화려'],
 };
 
 /** 설명문에 적힌 말로 분위기를 짐작한다. 표지가 새로 늘어 태그가 없을 때 쓴다. */

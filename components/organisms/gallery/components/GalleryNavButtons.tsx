@@ -61,7 +61,7 @@ export function GalleryNavButtons({
           'w-8 h-8 rounded-full flex items-center justify-center',
           'bg-white/70 hover:bg-white text-gray-700/80 hover:text-black',
           'shadow-sm backdrop-blur-[2px] border border-black/10',
-          'transition-all duration-150 active:scale-95 cursor-pointer select-none',
+          'transition-all duration-300 active:scale-95 cursor-pointer select-none',
           'disabled:opacity-25 disabled:pointer-events-none',
           buttonClassName
         )}
@@ -82,7 +82,7 @@ export function GalleryNavButtons({
           'w-8 h-8 rounded-full flex items-center justify-center',
           'bg-white/70 hover:bg-white text-gray-700/80 hover:text-black',
           'shadow-sm backdrop-blur-[2px] border border-black/10',
-          'transition-all duration-150 active:scale-95 cursor-pointer select-none',
+          'transition-all duration-300 active:scale-95 cursor-pointer select-none',
           'disabled:opacity-25 disabled:pointer-events-none',
           buttonClassName
         )}

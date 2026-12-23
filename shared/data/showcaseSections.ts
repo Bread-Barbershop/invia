@@ -1,3 +1,4 @@
+import type { normalizeDividerSettings } from '@/components/organisms/divider/dividerSettings';
 import type { FaqItem } from '@/components/organisms/faq/Faq.schema';
 import type {
   GalleryVariant,
@@ -12,7 +13,16 @@ export const DEFAULT_SHOWCASE_COUPLE = {
   bride: '김아현',
 } as const;
 
+type InterviewQuestion = {
+  question: string;
+  answer: string;
+  image: string;
+};
+
 export type ShowcaseSection =
+  | ({ component: 'divider' } & Partial<
+      ReturnType<typeof normalizeDividerSettings>
+    >)
   | {
       component: 'greeting';
       title?: string;
@@ -67,8 +77,15 @@ export type ShowcaseSection =
       story: string;
       groom?: string;
       bride?: string;
+      portraits?: { groom: string; bride: string };
     }
-  | { component: 'picture'; title: string; image: string; caption?: string }
+  | {
+      component: 'picture';
+      title: string;
+      image: string;
+      imageRatio?: '1/1' | '4/3' | '16/9';
+      caption?: string;
+    }
   | {
       component: 'gallery';
       title: string;
@@ -76,14 +93,12 @@ export type ShowcaseSection =
       images: string[];
       template: GalleryVariant;
       ratio: RatioType;
+      showAllPhotos?: boolean;
     }
-  | {
-      component: 'interview';
-      title: string;
-      question: string;
-      answer: string;
-      image: string;
-    }
+  | ({ component: 'interview'; title: string } & (
+      | InterviewQuestion
+      | { questions: InterviewQuestion[] }
+    ))
   | {
       component: 'timeline';
       title: string;

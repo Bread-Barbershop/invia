@@ -3,6 +3,8 @@ import type {
   OpeningPosterCrop,
 } from '@/shared/utils/invitationOpenings';
 
+import { templateImageUrl } from '../utils/media/templateMedia';
+
 import { formatExampleDateForIso } from './invitationTemplates/posterDate';
 import { SHOWCASE_PHOTOS } from './showcaseImages';
 import { getShowcaseOriginalTemplate } from './showcaseOriginalTemplates';
@@ -19,8 +21,6 @@ type OpeningSample = {
   photoUrl?: string;
   photoUrls?: readonly string[];
 };
-
-const artwork = (filename: string) => `/templates/artwork/${filename}.webp`;
 
 function coverCrop(
   x: number,
@@ -74,11 +74,11 @@ const samples: Partial<Record<string, OpeningSample>> = {
     posterNames: ['MINSUNG PARK', 'AHHYUN KIM'],
     posterOccasion: 'Wedding Day',
     posterDate: 'August 11, 2026 · 15:00',
-    photoUrl: artwork('wedding_07-photo-3'),
+    photoUrl: templateImageUrl('ceaeade3e1c461b34d171440.webp'),
     photoUrls: [
-      artwork('wedding_07-photo-1'),
-      artwork('wedding_07-photo-2'),
-      artwork('wedding_07-photo-4'),
+      templateImageUrl('0a98b3f10832025f3a96591a.webp'),
+      templateImageUrl('5557a3ee28d45b06e40c3d15.webp'),
+      templateImageUrl('b4838196c5468c517465a951.webp'),
     ],
   },
   'showcase-8': {
@@ -157,14 +157,14 @@ const samples: Partial<Record<string, OpeningSample>> = {
     posterNames: ['한서준', '윤지우'],
     posterOccasion: '겨울 정원에서',
     posterDate: '2027.02.06 · 오후 3시',
-    photoUrl: '/images/showcase/winter-garden-cover.webp',
+    photoUrl: templateImageUrl('d67eece51c9d801e57593885.webp'),
   },
   'showcase-66': {
     opening: 'typewriter',
     posterNames: ['도현', '예린'],
     posterOccasion: '책방 마당의 작은 결혼식',
     posterDate: '2027.05.15 · 오후 4시',
-    photoUrl: '/images/showcase/bookshop-cover.webp',
+    photoUrl: templateImageUrl('5e53f332146cf51364c81fc0.webp'),
   },
   'showcase-68': {
     opening: 'birthdayCandle',
@@ -174,22 +174,22 @@ const samples: Partial<Record<string, OpeningSample>> = {
   },
 };
 
-const cleanPhotoTemplates = new Set([
-  'wedding_03',
-  'wedding_04',
-  'wedding_05',
-  'wedding_06',
-  'wedding_08',
-  'wedding_09',
-  'wedding_10',
-  'wedding_12',
-  'wedding_14',
-  'seminar_01',
-  'seminar_02',
-  'seminar_03',
-  'seminar_04',
-  'seminar_05',
-]);
+const openingPhotos: Record<string, string> = {
+  seminar_01: templateImageUrl('ebfa9051e09508affe9f4f8f.webp'),
+  seminar_02: templateImageUrl('96d2f2e4d5559e96bd6ce30f.webp'),
+  seminar_03: templateImageUrl('a86c2119a20125e947aa8dae.webp'),
+  seminar_04: templateImageUrl('8ffad0a74da8fe2fc66897be.webp'),
+  seminar_05: templateImageUrl('159b18a5fec01af8923cbaa6.webp'),
+  wedding_03: templateImageUrl('cc953959bc1b318ef2a6513c.webp'),
+  wedding_04: templateImageUrl('647f15207495855d7463ea2c.webp'),
+  wedding_05: templateImageUrl('5b171dacd9409e1cd785408c.webp'),
+  wedding_06: templateImageUrl('51a57d7f86209c8824e73259.webp'),
+  wedding_08: templateImageUrl('fd774e54947df98b1fe669ae.webp'),
+  wedding_09: templateImageUrl('04455636e74c846c072496a0.webp'),
+  wedding_10: templateImageUrl('27b5e460198c5fc2a5e2bd2c.webp'),
+  wedding_12: templateImageUrl('69b4ebc8020b57db798b6cd5.webp'),
+  wedding_14: templateImageUrl('ce499b2ce3d9a5e5b69fff62.webp'),
+};
 
 export function showcaseOpeningSample(
   id: string,
@@ -203,10 +203,7 @@ export function showcaseOpeningSample(
     .at(-1)
     ?.replace(/\.v1\.json$/, '');
   const photoUrl =
-    sample?.photoUrl ??
-    (filename && cleanPhotoTemplates.has(filename)
-      ? artwork(`${filename}-photo`)
-      : undefined);
+    sample?.photoUrl ?? (filename ? openingPhotos[filename] : undefined);
   const posterDate = sample?.posterDate
     ? (formatExampleDateForIso(sample.posterDate, eventDate) ??
       sample.posterDate)

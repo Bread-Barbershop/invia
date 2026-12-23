@@ -104,6 +104,7 @@ export const petBirthdayCollection: ShowcaseInvitation[] = [
           },
         ],
       },
+      { component: 'divider', height: 40, thickness: 2, color: '#6E7A5A' },
       {
         component: 'picture',
         title: '우리 집 창가',
@@ -128,7 +129,7 @@ export const petBirthdayCollection: ShowcaseInvitation[] = [
         title: '생일상',
         subtitle: 'ON THE TABLE',
         style: 'garden',
-        note: '알레르기가 있으면 미리 알려 주세요. 콩이 간식은 따로 덜어 두겠습니다.',
+        note: '못 먹는 재료가 있다면 알려 주세요. 콩이 간식은 전용 그릇에 담아 둘게요.',
         courses: [
           {
             name: '콩이 몫',
@@ -186,12 +187,12 @@ export const petBirthdayCollection: ShowcaseInvitation[] = [
           {
             question: '아이와 함께 가도 되나요?',
             answer:
-              '네, 아이들도 환영합니다. 다만 콩이가 아이를 처음 보면 짖을 수 있으니, 들어오실 때 잠깐 안아 주세요.',
+              '네. 콩이가 낯선 얼굴을 보면 짖기도 해서 처음 인사는 조금 떨어져서 해 주세요. 콩이는 제가 데리고 있을게요.',
           },
           {
             question: '선물은 챙겨야 하나요?',
             answer:
-              '마음만으로 충분합니다. 굳이 챙기신다면 콩이가 먹는 간식만 알려 주세요. 포장은 집에 두고 오셔도 됩니다.',
+              '콩이는 공을 굴려 주는 사람을 제일 좋아해요. 선물은 생략하고 한 번씩만 놀아 주세요.',
           },
           {
             question: '주차가 되나요?',

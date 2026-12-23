@@ -1,7 +1,8 @@
-import { JSONContent } from '@tiptap/core';
 
 import { calendarTemplate } from '@/shared/data/template/componentTemplate';
 import { DAY_MS, getTodayKstDateString } from '@/shared/utils/dateValidation';
+
+import type { JSONContent } from '@tiptap/core';
 
 export const calendarSchema = {
   type: calendarTemplate,

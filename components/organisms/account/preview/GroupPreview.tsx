@@ -35,14 +35,14 @@ export const GroupPreview = ({
     <div
       className={cn(
         styles.card,
-        'relative flex w-70 flex-col justify-center overflow-hidden rounded-lg border border-border-button shadow-btn-drop-black'
+        'relative flex w-full flex-col justify-center overflow-hidden rounded-lg border border-border-button shadow-btn-drop-black'
       )}
     >
       <Button
         id={headerId}
         className={cn(
           styles.groupButton,
-          'h-[43px] w-full border-none py-2 text-sm font-bold enabled:active:bg-btn-hover',
+          'relative h-auto min-h-[43px] w-full border-none px-10 py-2 text-sm font-bold enabled:active:bg-btn-hover',
           isOpenAccount && 'rounded-b-none'
         )}
         style={{ fontFamily }}
@@ -58,7 +58,7 @@ export const GroupPreview = ({
         <div
           aria-hidden="true"
           className={cn(
-            'absolute right-2 flex-center size-8 transition-transform animate-expand shrink-0',
+            'absolute right-2 flex-center size-8 transition-transform motion-safe:animate-expand motion-reduce:transition-none shrink-0',
             isOpenAccount && 'rotate-180'
           )}
         >

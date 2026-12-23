@@ -61,7 +61,7 @@ export const bookLaunchCollection: ShowcaseInvitation[] = [
         component: 'countdown',
         title: '책이 나오기까지',
         onDayMessage: '오늘입니다. 서점 문장 2층에서 기다리겠습니다.',
-        afterMessage: '함께해 주셔서 고맙습니다. 그날 사진은 다음 날 보내 드릴게요.',
+        afterMessage: '첫 독자가 되어 주셔서 고맙습니다. 낭독회 사진은 내일 보내 드릴게요.',
       },
       {
         component: 'gallery',
@@ -194,8 +194,8 @@ export const bookLaunchCollection: ShowcaseInvitation[] = [
         subwayStation: '안국역',
         subwayExit: '2번 출구',
         subwayWalk:
-          '안국역 2번 출구에서 북촌로를 따라 10분쯤 걸어오시면 됩니다. 오르막이 조금 있으니 편한 신발을 권합니다.',
-        busRoutes: '109, 151, 1711 · 북촌한옥마을 하차',
+          '안국역 2번 출구에서 북촌로를 따라 10분쯤 걸어오시면 됩니다. 책방 앞 골목부터는 길이 가파릅니다.',
+        busRoutes: '109번, 151번, 1711번을 타시면 북촌한옥마을에서 내리세요.',
         parkingHours:
           '서점 앞에는 주차할 곳이 없습니다. 북촌 공영주차장을 이용해 주세요. 차량 번호를 미리 알려 주시면 등록해 드립니다.',
         alternativeParking:
@@ -227,9 +227,9 @@ export const bookLaunchCollection: ShowcaseInvitation[] = [
               '아닙니다. 그날 서점에서도 살 수 있고, 사지 않으셔도 앉아 계실 수 있습니다. 첫 인쇄가 오백 부라 그날 다 팔리면 다음 주에 다시 들어옵니다.',
           },
           {
-            question: '아이와 함께 가도 되나요?',
+            question: '낭독 중에 아이와 잠시 나가도 될까요?',
             answer:
-              '괜찮습니다. 다만 낭독하는 십오 분은 조용히 앉아 있기 어려울 수 있어요. 1층 책방에 앉아 계셔도 됩니다.',
+              '낭독은 15분 정도 걸립니다. 그동안 1층 책방에서 아이와 책을 보다가 다시 올라오셔도 돼요.',
           },
           {
             question: '늦게 도착하면 들어갈 수 없나요?',

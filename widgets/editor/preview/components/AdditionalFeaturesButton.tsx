@@ -83,7 +83,7 @@ function InvitationSettingsModal({ onClose }: { onClose: () => void }) {
       {...backdropDismiss}
       className={cn(
         'fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(440px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white p-0 text-text-primary shadow-edit backdrop:bg-black/50',
-        'motion-safe:animate-[fade-in_180ms_ease-out] motion-safe:backdrop:animate-[fade-in_180ms_ease-out]'
+        'motion-safe:animate-fade-in motion-safe:backdrop:animate-fade-in'
       )}
     >
       <form
@@ -168,7 +168,7 @@ function InvitationSettingsModal({ onClose }: { onClose: () => void }) {
             aria-hidden={!optionsOpen}
             inert={!optionsOpen}
             className={cn(
-              'grid transition-[grid-template-rows,opacity] duration-200 motion-reduce:transition-none',
+              'grid transition-[grid-template-rows,opacity] duration-(--duration-accordion) motion-reduce:transition-none',
               optionsOpen
                 ? 'grid-rows-[1fr] opacity-100'
                 : 'grid-rows-[0fr] opacity-0'
@@ -229,7 +229,7 @@ function InvitationSettingsModal({ onClose }: { onClose: () => void }) {
             </p>
           )}
         </div>
-        <div className="flex justify-end gap-2">
+        <div className="sticky bottom-0 z-10 flex justify-end gap-2 bg-white py-2 shadow-[0_-8px_12px_#fff]">
           <button
             type="button"
             className="h-10 rounded-lg border border-black/10 px-4 text-sm font-semibold transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2"

@@ -9,12 +9,23 @@ interface Props {
 }
 
 function SortableItem({ id, className, children }: Props) {
-  const { setNodeRef, attributes, listeners, transform, transition } =
-    useSortable({ id });
+  const {
+    setNodeRef,
+    attributes,
+    listeners,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id });
 
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
+    ...(isDragging && {
+      position: 'relative' as const,
+      zIndex: 2,
+      opacity: 0.85,
+    }),
   };
   return (
     <li

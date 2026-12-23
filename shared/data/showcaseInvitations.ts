@@ -1,5 +1,7 @@
 import type { InvitationType } from '@/shared/types/block';
 
+import { templateImageUrl } from '../utils/media/templateMedia';
+
 import { birthdayCollection } from './showcaseBirthdayCollection';
 import { bookLaunchCollection } from './showcaseBookLaunchCollection';
 import { bridalShowerCollection } from './showcaseBridalShowerCollection';
@@ -10,9 +12,12 @@ import { homePartyCollection } from './showcaseHomePartyCollection';
 import { SHOWCASE_PHOTOS } from './showcaseImages';
 import { kitchenExhibitionCollection } from './showcaseKitchenExhibitionCollection';
 import { newTemplateCollection } from './showcaseNewTemplateCollection';
+import { partyCollection } from './showcasePartyCollection';
 import { petBirthdayCollection } from './showcasePetBirthdayCollection';
+import { printCollection } from './showcasePrintCollection';
 import { seminarCollection } from './showcaseSeminarCollection';
 import { studioCollection } from './showcaseStudioCollection';
+import { weddingLetterCollection } from './showcaseWeddingLetterCollection';
 import { wreathClassCollection } from './showcaseWreathClassCollection';
 import { yearEndCollection } from './showcaseYearEndCollection';
 
@@ -28,6 +33,8 @@ export type ShowcaseInvitation = {
   palette: [background: string, accent: string, text: string];
   font: string;
   bodyFont?: string;
+  bodyFontSize?: `${number}px`;
+  automaticBodyColor?: boolean;
   eyebrow: string;
   heading: string;
   message: string[];
@@ -1027,7 +1034,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         subwayWalk:
           '삼성역 3번 출구에서 도보 3분입니다. 호텔 2층으로 올라오시면 그랜드 볼룸이 나옵니다.',
         parkingHours:
-          '호텔 지하 주차장을 이용하시고, 접수대에서 차량 번호를 등록해 주세요.',
+          '지하에 주차한 뒤 예식 접수대에 차 번호를 알려 주시면 등록해 드려요.',
       },
       {
         component: 'notice',
@@ -1142,7 +1149,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         subwayStation: '봉은사역',
         subwayExit: '6번 출구',
         subwayWalk:
-          '봉은사역 6번 출구에서 봉은사로를 따라 도보 약 6분입니다. 호텔 로비에서 2층으로 안내해 드립니다.',
+          '봉은사역 6번 출구에서 봉은사로를 따라 도보 약 6분입니다. 호텔에 도착하시면 로비에서 2층으로 올라와 주세요.',
         parkingHours:
           '호텔 지하 주차장을 이용하시고, 라운지 입구에서 차량 번호를 등록해 주세요.',
       },
@@ -1237,7 +1244,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         subwayWalk:
           '신사역 4번 출구에서 강남대로107길로 들어와 도보 약 7분입니다. 길을 따라 걸으면 강변 산책로가 먼저 보입니다.',
         parkingHours:
-          '호텔 지하 주차장을 이용하시고, 접수대에서 차량 번호를 등록해 주세요.',
+          '호텔 지하에 주차하신 분은 돌아가시기 전에 접수대에서 주차 등록을 해 주세요.',
       },
       {
         component: 'notice',
@@ -1513,7 +1520,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         subtitle: 'Forest Table',
         style: 'ivy',
         courses: [
-          { name: '따뜻한 접시', dishes: ['버섯 수프와 구운 빵'] },
+          { name: '따뜻한 접시', dishes: ['버섯 크림수프와 바게트'] },
           { name: '마지막 한 입', dishes: ['배와 꿀을 곁들인 타르트'] },
         ],
       },
@@ -1528,7 +1535,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         title: '숲길에 어울리는 차림',
         colors: ['#4F5C42', '#EDE8D8', '#8C7A5E'],
         guidelines: [
-          '숲길과 나무 데크를 걸어요. 굽이 낮고 바닥이 넓은 신발을 신어 주세요.',
+          '숲을 지나 나무 데크까지 걸어오셔야 해요. 굽이 가는 구두는 데크 틈에 낄 수 있어요.',
           '해가 지면 기온이 떨어져요. 가벼운 겉옷을 꼭 챙겨 주세요.',
         ],
       },
@@ -1609,8 +1616,8 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         component: 'sponsorshipInfomation',
         title: '행사를 함께 준비한 파트너',
         images: [
-          '/samples/seminar_01/images/01_chatgpt_image_2026년_8월_12일_오후_07_36_16_1_1.png',
-          '/samples/seminar_01/images/04_chatgpt_image_2026년_8월_12일_오후_07_36_17_4_1.png',
+          templateImageUrl('07a04e245871bc0ceb2ddaab.png'),
+          templateImageUrl('7c0a2e147feb024e10bf696d.png'),
         ],
       },
       {
@@ -1697,7 +1704,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         organizer: 'NextGrowth',
         message:
           '서로 다른 업계의 실무자가 한 테이블에 앉는 자리를 기획합니다.',
-        image: '/samples/seminar_01/images/09_주최사.png',
+        image: templateImageUrl('aece02dcf22f2385259f6d2d.png'),
       },
     ],
   },
@@ -1872,7 +1879,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         organizer: 'NextGrowth',
         message:
           '객석 마이크와 발언 순서를 맡습니다. 말로 묻기 어려운 분은 입장 때 질문 카드를 받아 주세요.',
-        image: '/samples/seminar_01/images/09_주최사.png',
+        image: templateImageUrl('aece02dcf22f2385259f6d2d.png'),
       },
     ],
   },
@@ -2274,7 +2281,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         component: 'place',
         title: '우리의 케이크 테이블',
         detail:
-          '케이크 진열장 옆 창가 자리를 잡아 두었어요. 들어오시면 이름을 말씀해 주세요.',
+          '케이크 진열장 바로 옆 창가에 저희 자리가 있어요. 입구에서 성함을 알려 주시면 돼요.',
       },
       {
         component: 'transportation',
@@ -2286,7 +2293,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         busRoutes:
           '합정역에서 망원동 방면 버스로 5분, 동막로15길 입구에서 내려요.',
         parkingHours:
-          '가게 앞 주차는 한 대뿐이에요. 근처 공영주차장을 이용해 주세요.',
+          '가게 앞엔 차 한 대만 들어가요. 자리가 차면 가까운 공영주차장에 세워 주세요.',
       },
       {
         component: 'notice',
@@ -2610,7 +2617,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
           },
           {
             name: '아이 간식',
-            dishes: ['간을 약하게 한 채소죽'],
+            dishes: ['싱겁게 끓인 애호박죽'],
           },
         ],
       },
@@ -2978,7 +2985,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
       {
         component: 'countdown',
         title: '우리의 첫날까지',
-        onDayMessage: '오늘입니다. 따뜻하게 입고 오세요.',
+        onDayMessage: '오늘 온실에서 뵙겠습니다. 오가는 길에 입을 외투를 챙겨 주세요.',
         afterMessage: '와 주셔서 고마웠어요. 사진은 곧 보내 드릴게요.',
       },
       {
@@ -3458,7 +3465,7 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         component: 'account',
         title: '마음 전하실 곳',
         message:
-          '축의금은 받지 않으려 했습니다. 그래도 마음을 전하고 싶어 하시는 분들이 있어 계좌만 적어 둡니다. 오셔서 함께해 주시는 것만으로 충분합니다.',
+          '멀리서 축하를 보내고 싶다고 물어봐 주신 분들께 두 사람의 계좌를 남깁니다. 정원에서 뵙는 분들은 가벼운 걸음으로 와 주세요.',
         groups: [
           {
             name: '신랑 측',
@@ -3500,9 +3507,9 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
         title: '자주 묻는 질문',
         items: [
           {
-            question: '아이와 함께 가도 되나요?',
+            question: '마당에 아이들도 앉을 수 있나요?',
             answer:
-              '괜찮습니다. 마당에 아이들이 앉을 자리를 조금 낮게 준비해 두었습니다. 뛰어놀아도 됩니다.',
+              '네, 아이들 키에 맞는 낮은 자리를 마련했어요. 식이 끝나면 마당에서 마음껏 뛰어놀아도 돼요.',
           },
           {
             question: '몇 시까지 앉아 있어도 되나요?',
@@ -3526,6 +3533,9 @@ export const SHOWCASE_INVITATIONS: ShowcaseInvitation[] = [
   ...birthdayCollection,
   ...seminarCollection,
   ...newTemplateCollection,
+  ...printCollection,
+  ...weddingLetterCollection,
+  ...partyCollection,
   ...familyCelebrationCollection,
   ...bridalShowerCollection,
   ...studioCollection,

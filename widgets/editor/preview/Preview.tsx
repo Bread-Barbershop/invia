@@ -28,6 +28,7 @@ import InvitationChapter, {
 } from '@/components/organisms/invitation-chapter/InvitationChapter';
 import { AmbientParticles } from '@/components/organisms/visualEffects/ParticleLayer';
 import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import {
   InvitationReadingBody,
   ReadingModeToggle,
@@ -44,6 +45,7 @@ import { effectiveStylePreset } from '@/shared/utils/effectiveStylePreset';
 import { usesDarkInvitationCards } from '@/shared/utils/invitationBackgroundColor';
 import { resolveInvitationEffects } from '@/shared/utils/invitationEffects';
 import { isAdvancedOpening } from '@/shared/utils/invitationOpenings';
+import EmptyPosterGuide from '@/widgets/mainPoster/components/EmptyPosterGuide';
 import { MainPosterPreview } from '@/widgets/mainPoster/components/MainPosterPreview';
 
 import { EditorCanvasOpeningPreview } from './components/EditorCanvasOpeningPreview';
@@ -68,6 +70,7 @@ function Preview({
 }: {
   toolbarRef?: RefObject<HTMLDivElement | null>;
 }) {
+  const compact = useCompactEditor();
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const previewScrollContainerRef = useRef<HTMLDivElement>(null);
   const helpButtonRef = useRef<HTMLButtonElement>(null);
@@ -156,6 +159,21 @@ function Preview({
       : null;
   const { isTourActive, toggleTour } = useEditorHelpTour();
   const visibleBlocks = block.filter(item => isBlockEnabled(item.component));
+  const [posterEmpty, setPosterEmpty] = useState(false);
+  const editingPoster =
+    selectedId === 'mainPoster' &&
+    (compact?.tool === 'poster' || compact?.tool === 'edit');
+  const promptForCover = !!compact && posterEmpty && !editingPoster;
+  const welcome =
+    !visibleBlocks.length && (compact ? promptForCover : !selectedId);
+  const inlineCover = promptForCover && visibleBlocks.length > 0;
+  const openCover = (tool: 'design' | 'edit') => {
+    selectedBlock('mainPoster');
+    setIsEdit(false);
+    if (promptForCover && tool === 'edit')
+      useEditorStore.getState().setActiveTab('text');
+    compact?.open(tool);
+  };
 
   useEffect(() => {
     if (!selectedId || draggingRef.current) return;
@@ -163,7 +181,9 @@ function Preview({
     if (!el) return;
 
     el.scrollIntoView({
-      behavior: 'smooth',
+      behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        ? 'instant'
+        : 'smooth',
       block: 'center',
     });
   }, [selectedId, block]);
@@ -189,19 +209,23 @@ function Preview({
     });
   };
 
+  const readingControls = (
+    <EditorBgmOverlay
+      readingToggle={
+        allowLargeText &&
+        !(compact && welcome) && (
+          <ReadingModeToggle large={largeText} onToggle={toggleReadingMode} />
+        )
+      }
+    />
+  );
   return (
     <div
       id="preview-container"
       ref={previewContainerRef}
       className={`w-93.75 h-[812px] flex flex-col relative shrink-0`}
     >
-      <EditorBgmOverlay
-        readingToggle={
-          allowLargeText && (
-            <ReadingModeToggle large={largeText} onToggle={toggleReadingMode} />
-          )
-        }
-      />
+      {!inlineCover && readingControls}
       {!playingAdvancedOpening && (
         <AmbientParticles
           key={`ambient-${invitationEffectsReplay}`}
@@ -236,12 +260,10 @@ function Preview({
           ref={previewScrollContainerRef}
           className="overflow-y-auto h-full w-full box-border scrollbar-hide"
         >
-          {visibleBlocks.length === 0 && !selectedId && (
+          {welcome && (
             <EmptyCanvasGuide
-              onChoosePoster={() => {
-                selectedBlock('mainPoster');
-                setIsEdit(false);
-              }}
+              onChoosePoster={() => openCover('design')}
+              onCreatePoster={compact ? () => openCover('edit') : undefined}
             />
           )}
           <div className="relative isolate flex min-h-full flex-col font-lineseed">
@@ -255,7 +277,41 @@ function Preview({
                 blockRefs.current.mainPoster = el;
               }}
             >
-              <MainPosterPreview />
+              {/* 짧은 가로 화면에서 본문으로 자동 이동해도 안내 글을 가리지 않게 함께 스크롤한다. */}
+              {inlineCover && readingControls}
+              {inlineCover && (
+                <EmptyCanvasGuide
+                  invitationType={visibleBlocks[0].type}
+                  onChoosePoster={() => openCover('design')}
+                  onCreatePoster={() => openCover('edit')}
+                />
+              )}
+              <div
+                className={
+                  inlineCover
+                    ? 'absolute inset-0 invisible overflow-hidden'
+                    : 'contents'
+                }
+                inert={promptForCover}
+              >
+                <MainPosterPreview onEmptyChange={setPosterEmpty} />
+              </div>
+              {!compact &&
+                posterEmpty &&
+                block.length > 0 &&
+                selectedId !== 'mainPoster' && (
+                  <EmptyPosterGuide
+                    onChoosePoster={() => openCover('design')}
+                  />
+                )}
+              {compact && !promptForCover && compact.tool !== 'poster' && (
+                <button
+                  type="button"
+                  aria-label="표지 편집"
+                  className="absolute inset-0 z-20 touch-pan-y cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                  onClick={() => openCover('edit')}
+                />
+              )}
               <AmbientParticles
                 key={invitationEffectsReplay}
                 effects={effects}
@@ -327,6 +383,7 @@ function Preview({
                         onSelect={() => {
                           selectedBlock(comp.id);
                           setIsEdit(false);
+                          compact?.open('edit');
                         }}
                       >
                         <ScrollFadeIn
@@ -355,7 +412,9 @@ function Preview({
                                 variant: comp.type,
                               })}
                               // 편집기에서는 전화번호가 걸리지 않고 블록 선택만 되게 한다.
-                              enablePhoneLink={false}
+                              {...(comp.component === 'place'
+                                ? { enablePhoneLink: false }
+                                : {})}
                             />
                           </InvitationChapter>
                         </ScrollFadeIn>
@@ -384,7 +443,7 @@ function Preview({
         aria-label="도움말 보기"
         aria-expanded={isTourActive}
         title="편집기 도움말 (?)"
-        className="absolute left-[-24px] top-[95%] z-[20000] flex h-8 w-8 -translate-x-full -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black/5 bg-white text-[#111827] shadow-[0_8px_24px_0_rgb(0_0_0_/_6%),0_2px_10px_0_rgb(0_0_0_/_8%)] transition-colors enabled:hover:bg-[#FAFAFB] enabled:active:bg-[#F5F8FF]"
+        className="max-[1340px]:hidden absolute left-[-24px] top-[95%] z-[20000] flex h-8 w-8 -translate-x-full -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black/5 bg-white text-[#111827] shadow-[0_8px_24px_0_rgb(0_0_0_/_6%),0_2px_10px_0_rgb(0_0_0_/_8%)] transition-colors enabled:hover:bg-[#FAFAFB] enabled:active:bg-[#F5F8FF]"
         onClick={event => {
           event.stopPropagation();
           toggleTour();

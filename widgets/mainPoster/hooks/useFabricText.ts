@@ -1,5 +1,5 @@
 import { Canvas, Pattern, Shadow, Textbox } from 'fabric';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, type RefObject } from 'react';
 
 import { debounce } from '@/shared/utils/debounce';
 
@@ -12,8 +12,10 @@ import {
 } from '../types/fabric';
 import { isTextboxObject } from '../utils/fabricUtils';
 import { MIXED_VALUE, normalizeFontWeight } from '../utils/fontUtils';
+import { mobileTextStyle, placeNewText } from '../utils/mobilePosterText';
 
 interface Props {
+  isUpdating: RefObject<boolean>;
   syncActiveObjectInfo?: (canvas: Canvas) => void;
   saveHistory: () => void;
 }
@@ -60,9 +62,14 @@ const getFallbackValue = (key: string) => {
   }
 };
 
-export const useFabricText = ({ syncActiveObjectInfo, saveHistory }: Props) => {
-  const createTextBox = (canvas: Canvas) => {
-    const newTextbox = new Textbox('텍스트를 입력해주세요', {
+export const useFabricText = ({
+  syncActiveObjectInfo,
+  saveHistory,
+  isUpdating,
+}: Props) => {
+  const createTextBox = (canvas: Canvas, initialText?: string) => {
+    const mobileInput = initialText !== undefined;
+    const newTextbox = new Textbox(initialText ?? '텍스트를 입력해주세요', {
       left: canvas.width / 2,
       top: canvas.height / 2,
       originX: 'center',
@@ -72,17 +79,33 @@ export const useFabricText = ({ syncActiveObjectInfo, saveHistory }: Props) => {
       fontFamily: 'Pretendard',
       fontWeight: '400',
       splitByGrapheme: true,
+      ...(mobileInput ? mobileTextStyle(canvas) : {}),
     });
 
     newTextbox.set({ id: `text-${Date.now()}` });
-    canvas.add(newTextbox);
+    if (mobileInput) {
+      placeNewText(canvas, newTextbox);
+      // 첫 글자만 있는 중간 상태 대신 입력 전과 입력 완료 시점만 기록한다.
+      saveHistory();
+      const updating = isUpdating.current;
+      isUpdating.current = true;
+      try {
+        canvas.add(newTextbox);
+      } finally {
+        isUpdating.current = updating;
+      }
+    } else canvas.add(newTextbox);
     canvas.setActiveObject(newTextbox);
     if (syncActiveObjectInfo) {
       syncActiveObjectInfo(canvas);
     }
-    newTextbox.enterEditing();
-    newTextbox.selectAll();
+    // 모바일 입력란에서 작성 중이면 Fabric의 숨겨진 입력란으로 포커스를 옮기지 않는다.
+    if (!mobileInput) {
+      newTextbox.enterEditing();
+      newTextbox.selectAll();
+    }
     canvas.requestRenderAll();
+    return newTextbox;
   };
 
   const handleNumberInValidity = (styleObj: RichStyle) => {

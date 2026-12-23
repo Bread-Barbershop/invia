@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
@@ -13,6 +13,7 @@ import {
 import { toDataURL } from '@/components/molecules/link-share/invitationQr';
 import { DRIVE_NETWORK_USER_MESSAGE } from '@/features/invitation/save/driveNetworkError';
 import { DASHBOARD_PENDING_INVITATION_KEY } from '@/shared/constants/dashboardPendingInvitation';
+import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 
 import {
   familyAudience,
@@ -23,8 +24,13 @@ import { SaveModal } from './SaveModal';
 jest.mock('@/components/molecules/link-share/invitationQr', () => ({
   toDataURL: jest.fn(),
 }));
+const mockReplace = jest.fn();
+const mockConfirm = jest.fn();
 jest.mock('next/navigation', () => ({
-  useRouter: () => ({ replace: jest.fn() }),
+  useRouter: () => ({ replace: mockReplace }),
+}));
+jest.mock('@/shared/hooks/useConfirm', () => ({
+  useConfirm: () => ({ confirm: mockConfirm }),
 }));
 
 jest.mock('./SaveLottie', () => ({
@@ -35,6 +41,9 @@ describe('SaveModal', () => {
   const originalFetch = global.fetch;
   const prepareSms = jest.fn();
   beforeEach(() => {
+    mockReplace.mockReset();
+    mockConfirm.mockReset().mockResolvedValue(true);
+    useEditorStore.getState().reset();
     global.fetch = prepareSms.mockReset().mockResolvedValue({
       ok: true,
       json: async () => ({ message: '민서·지훈 결혼식에 초대합니다.' }),
@@ -74,7 +83,7 @@ describe('SaveModal', () => {
     ).toBeInTheDocument();
   });
 
-  it('공개 준비가 완료되면 일반 저장 완료 문구를 표시한다', () => {
+  it('공개 준비가 완료되면 일반 저장 완료 문구를 표시한다', async () => {
     render(
       <SaveModal
         {...commonProps}
@@ -91,7 +100,7 @@ describe('SaveModal', () => {
     );
 
     expect(screen.getByText('성공적으로 저장되었습니다!')).toBeInTheDocument();
-    const animation = screen.getByTestId('save-animation');
+    const animation = await screen.findByTestId('save-animation');
     const notice = screen.getByText(
       '초대장을 처음 저장하는 경우 초대장이 보여지기까지 최대 5분 정도 소요될 수 있습니다.'
     );
@@ -159,9 +168,9 @@ describe('SaveModal', () => {
 
     await user.click(screen.getByRole('button', { name: '링크 공유하기' }));
 
-    expect(screen.getByRole('textbox', { name: '초대장 링크' })).toHaveValue(
-      familyUrl
-    );
+    expect(
+      await screen.findByRole('textbox', { name: '초대장 링크' })
+    ).toHaveValue(familyUrl);
     expect(
       await screen.findByRole('img', { name: '초대장 공유 QR 코드' })
     ).toBeInTheDocument();
@@ -227,8 +236,86 @@ describe('SaveModal', () => {
 
     await user.click(screen.getByRole('button', { name: '링크 공유하기' }));
 
-    for (const line of notice) expect(screen.getByText(line)).toBeVisible();
+    for (const line of notice) {
+      expect(await screen.findByText(line)).toBeVisible();
+    }
     await screen.findByRole('img', { name: '초대장 공유 QR 코드' });
+  });
+
+
+  it('저장 중 변경 사항이 남아 있으면 다시 저장 안내를 보여 주고 공유를 막는다', () => {
+    const retry = jest.fn();
+    render(
+      <SaveModal
+        {...commonProps}
+        retry={retry}
+        hasUnsavedChanges
+        pendingInvitation={{
+          invitationFolderId: 'invitation-folder-id',
+          invitationUuid: 'invitation-uuid',
+          dataJsonFileId: 'data-json-file-id',
+          guestUrl: 'https://example.com/i/code',
+          published: true,
+          ready: true,
+          createdAt: new Date(0).toISOString(),
+        }}
+      />
+    );
+
+    expect(
+      screen.getByText('저장 중 변경된 내용이 있어요.')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/최신 내용으로 다시 저장해 주세요/)
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '링크 공유하기' })
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '다시 저장하기' }));
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('저장이 끝난 뒤 스토어가 다시 더러워지면 저장 완료 대신 다시 저장을 안내한다', () => {
+    act(() => useEditorStore.getState().setIsDirty(true));
+    render(<SaveModal {...commonProps} pendingInvitation={null} />);
+
+    expect(
+      screen.getByText('저장 중 변경된 내용이 있어요.')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/최신 내용으로 다시 저장해 주세요/)
+    ).toBeInTheDocument();
+  });
+
+  it('나가기 직전 최신 dirty 상태를 다시 확인하고 취소하면 나가지 않는다', async () => {
+    mockConfirm.mockResolvedValueOnce(false);
+    render(
+      <SaveModal
+        {...commonProps}
+        pendingInvitation={{
+          ...savedBasicInvitation,
+          guestUrl: 'https://example.com/i/code',
+        }}
+      />
+    );
+
+    act(() => useEditorStore.getState().setIsDirty(true));
+    fireEvent.click(screen.getByRole('button', { name: '여기서 나가기' }));
+
+    expect(await screen.findByRole('button', { name: '여기서 나가기' })).toBeVisible();
+    expect(mockConfirm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining('아직 저장되지 않은 변경 사항'),
+      })
+    );
+    expect(mockReplace).not.toHaveBeenCalled();
+
+    mockConfirm.mockResolvedValueOnce(true);
+    fireEvent.click(screen.getByRole('button', { name: '여기서 나가기' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(mockReplace).toHaveBeenCalledWith('/dashboard');
   });
 
   it('저장이 실패하면 공유 버튼을 표시하지 않고 일반 실패에는 네트워크 안내를 숨긴다', () => {

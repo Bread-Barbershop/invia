@@ -34,7 +34,7 @@ describe('페이지 추가 단축키', () => {
     window.innerWidth = originalInnerWidth;
   });
 
-  it('버튼 바로 아래에 열고 화면 크기가 변하면 버튼 위치를 다시 따른다', () => {
+  it('버튼 바로 아래에 열고 화면 크기가 변하면 버튼 위치를 다시 따른다', async () => {
     render(<AddPageButton />);
     const button = screen.getByRole('button', { name: '+페이지 추가' });
     const bounds = jest.spyOn(button, 'getBoundingClientRect');
@@ -43,7 +43,7 @@ describe('페이지 추가 단축키', () => {
       .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
       .mockReturnValue(656);
     fireEvent.click(button);
-    const dialog = screen.getByRole('dialog', { name: '블록 추가' });
+    const dialog = await screen.findByRole('dialog', { name: '블록 추가' });
     expect(dialog).toHaveStyle({ top: '212px', left: '356px' });
 
     bounds.mockReturnValue(new DOMRect(450, 220, 112, 44));
@@ -51,32 +51,32 @@ describe('페이지 추가 단축키', () => {
     expect(dialog).toHaveStyle({ top: '272px', left: '12px' });
   });
 
-  it('/ 키를 누르면 블록 검색창을 열고 포커스한다', () => {
+  it('/ 키를 누르면 블록 검색창을 열고 포커스한다', async () => {
     render(<AddPageButton />);
 
     fireEvent.keyDown(window, { key: '/' });
 
     expect(
-      screen.getByRole('dialog', { name: '블록 추가' })
+      await screen.findByRole('dialog', { name: '블록 추가' })
     ).toBeInTheDocument();
     expect(screen.getByPlaceholderText('블록 검색')).toHaveFocus();
   });
 
-  it('Escape로 닫은 뒤 다시 열면 검색창에 포커스하고 전체 분류를 선택한다', () => {
+  it('Escape로 닫은 뒤 다시 열면 검색창에 포커스하고 전체 분류를 선택한다', async () => {
     render(<AddPageButton />);
     const button = screen.getByRole('button', { name: '+페이지 추가' });
     fireEvent.click(button);
-    fireEvent.change(screen.getByPlaceholderText('블록 검색'), {
+    fireEvent.change(await screen.findByPlaceholderText('블록 검색'), {
       target: { value: '사진' },
     });
     fireEvent.keyDown(window, { key: 'Escape' });
     fireEvent.click(button);
-    expect(screen.getByPlaceholderText('블록 검색')).toHaveFocus();
-    expect(screen.getByPlaceholderText('블록 검색')).toHaveValue('');
-    expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute(
-      'aria-current',
-      'location'
-    );
+    const search = await screen.findByPlaceholderText('블록 검색');
+    expect(search).toHaveFocus();
+    expect(search).toHaveValue('');
+    expect(
+      await screen.findByRole('button', { name: '전체' })
+    ).toHaveAttribute('aria-current', 'location');
   });
 
   it('입력 중이거나 대화상자가 열려 있거나 작은 화면이면 / 키로 열지 않는다', () => {

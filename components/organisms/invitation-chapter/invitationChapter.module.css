@@ -140,7 +140,7 @@
   padding: 25px 0;
 }
 .chapter[data-design='showcase-4'] {
-  --chapter-paper-grain: url('/images/showcase/paper-grain.webp');
+  --chapter-paper-grain: url('https://cdn.invia.co.kr/images/7c652dbaf439493c3e668b4f.webp');
   background-image: var(--chapter-paper-grain);
   background-size: 100% auto;
   margin: 14px 12px 30px;

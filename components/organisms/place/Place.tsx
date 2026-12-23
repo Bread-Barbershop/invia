@@ -28,6 +28,8 @@ import { sanitizeEnglishTitleInput } from '@/shared/utils/stringUtils';
 import { Popup } from '../popup/Popup';
 
 import { NaverMapScript } from './NaverMapScript';
+import { NavigationOptions } from './NavigationOptions';
+import { NavigationReveal } from './NavigationReveal';
 import { hasPlaceCoordinates } from './placeCoordinates';
 import { PlaceMap } from './PlaceMap';
 import { SketchMapModeTabs, SketchMapPanel } from './sketch/SketchMapPanel';
@@ -216,9 +218,10 @@ export function Place({ blockInfo, id }: Props) {
             <Popup
               onClose={closeAddressSearch}
               popupTitle="주소 검색"
-              wrapperClassName="max-w-[480px] h-[640px]"
+              wrapperClassName="max-w-[480px] h-[640px] max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-16px)] overflow-hidden"
+              contentClassName="min-h-0 flex-1 overflow-auto"
             >
-              <div className="relative">
+              <div className="relative h-full">
                 {!isPostcodeReady && (
                   <p
                     role="status"
@@ -238,7 +241,7 @@ export function Place({ blockInfo, id }: Props) {
                   onResize={() => setIsPostcodeReady(true)}
                   onSearch={() => setIsPostcodeReady(true)}
                   autoClose={false}
-                  style={{ height: '560px' }}
+                  style={{ height: '100%' }}
                 />
               </div>
             </Popup>
@@ -330,10 +333,18 @@ export function Place({ blockInfo, id }: Props) {
                   onChange={() => handleUpdateBlock('openNavi', !openNavi)}
                   checked={openNavi}
                 >
-                  <span className="text-[13px]">
-                    내비 앱 바로가기 버튼(카카오, 티맵, 네이버)
-                  </span>
+                  <span className="text-[13px]">내비 앱 바로가기 버튼</span>
                 </Checkbox>
+                <NavigationReveal>
+                  {openNavi && (
+                    <NavigationOptions
+                      value={blockInfo.props.navigationApps}
+                      onChange={navigationApps =>
+                        updateBlock(id, { navigationApps })
+                      }
+                    />
+                  )}
+                </NavigationReveal>
               </div>
             )}
           </div>

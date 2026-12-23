@@ -28,6 +28,26 @@
 .card footer {
   color: inherit;
 }
+
+:global([data-invia-large-text]) .card {
+  text-wrap-style: balance;
+}
+
+:global([data-invia-large-text]) .card :is(.monthGrid th, .week small) {
+  font-size: 1rem;
+}
+
+:global([data-invia-large-text])
+  :is(.calendarType6, .calendarType7)
+  .monthGrid
+  td {
+  font-size: 1.125rem;
+}
+
+:global([data-invia-large-text]) .card :is(.stub span, footer) {
+  font-size: 1.125rem;
+}
+
 .card header,
 .bookTitle,
 .calendarType7 footer,
@@ -83,7 +103,7 @@
 .card .signature {
   margin: 28px 0 14px;
   font:
-    400 clamp(38px, 11cqi, 48px)/1.1 'Calendar Allura',
+    400 clamp(38px, 11cqi, 48px)/1.3 'Calendar Allura',
     cursive;
 }
 .calendarType6 .monthGrid {

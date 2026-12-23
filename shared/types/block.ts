@@ -140,6 +140,8 @@ export interface UISlice {
   shapeConfig: ShapeConfig;
   setShapeConfig: (config: Partial<ShapeConfig>) => void;
   isDirty: boolean;
+  /** 편집이 일어날 때마다 1씩 증가하는 변경 버전. 저장 중 추가 편집 여부를 판단한다. */
+  editRevision: number;
   setIsDirty: (isDirty: boolean) => void;
   /** 표지 템플릿 적용 중 여부 — 중앙 캔버스 로딩 표시에 쓴다. */
   isLoadingPoster: boolean;

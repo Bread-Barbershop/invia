@@ -8,6 +8,7 @@ import { PictureLoadingSkeleton } from '@/components/atoms/picture/PictureLoadin
 import { PicturePreview } from '@/components/atoms/picture/PicturePreview';
 import SortableItem from '@/features/DndKit/Sort/SortableItem';
 import SortableWrapper from '@/features/DndKit/Sort/SortableWrapper';
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import { useDriveImageResolveContext } from '@/shared/hooks/useDriveImageResolveMode';
 import { cn } from '@/shared/utils/cn';
 import { prepareReplacementImage } from '@/shared/utils/imageCompression';
@@ -15,6 +16,7 @@ import { describeImagePreparationError } from '@/shared/utils/imageUploadPrepara
 import { resolveDriveImageSource } from '@/shared/utils/media/driveImageUtils';
 import { registerPendingPhotoReplacement } from '@/shared/utils/pendingPhotoReplacement';
 
+import { MobilePictureGrid } from './MobilePictureGrid';
 import { croppedPhotoFile } from './photoCrop';
 import { PhotoCropDialog } from './PhotoCropDialog';
 import { pictureVariants } from './Picture.style';
@@ -24,6 +26,7 @@ interface PictureProps {
   label: string;
   labelClassName?: string;
   multiple?: boolean;
+  maxFiles?: number;
   onChange?: (files: (File | string)[]) => void;
   onUpdateFiles?: (files: (File | string)[]) => void;
   onDelete?: (files?: (File | string)[]) => void;
@@ -39,6 +42,7 @@ export const Picture = ({
   label = '사진',
   labelClassName,
   multiple,
+  maxFiles = 30,
   onChange,
   onUpdateFiles,
   onDelete,
@@ -47,10 +51,21 @@ export const Picture = ({
   inputClassName,
   loadingCount = 0,
 }: PictureProps) => {
+  const compact = useCompactEditor();
+  const mobileGallery = Boolean(
+    compact && multiple && onUpdateFiles && onDelete
+  );
+  const [selected, setSelected] = useState<string | null>(null);
+  const [removed, setRemoved] = useState<{
+    file: File | string;
+    index: number;
+  } | null>(null);
   const [preview, setPreview] = useState<
     { id: string; src: string; file: File | string }[]
   >([]);
 
+  const index = preview.findIndex(item => item.id === selected);
+  const active = preview[index];
   const previewRef = useRef(preview);
   const nextId = useRef(0);
   const pendingReplacement = useRef<{
@@ -184,67 +199,100 @@ export const Picture = ({
       pending.release();
       setReplacing(false);
     }
+    const item = preview.find(entry => entry.id === id);
+    if (mobileGallery && item) {
+      setRemoved({ file: item.file, index: preview.indexOf(item) });
+      setSelected(null);
+    }
     const updatedFiles = preview
       .filter(item => item.id !== id)
       .map(item => item.file);
     onDelete(updatedFiles);
   };
+  const busy = replacing || loadingCount > 0;
   return (
     <div className={cn('flex flex-col gap-1', className)}>
-      <div className={pictureVariants()}>
-        <Label className={cn('font-semibold shrink-0', labelClassName)}>
-          {label}
-        </Label>
-        <SortableWrapper
-          items={preview}
-          onChange={(items, e) => {
-            e?.stopPropagation();
-            handleMove(items);
-          }}
-          className="flex-row flex-wrap gap-2"
-          suffix={
-            <>
-              {Array.from({ length: loadingCount }).map((_, index) => (
-                <li key={`picture-loading-${index}`}>
-                  <PictureLoadingSkeleton className={previewClassName} />
-                </li>
-              ))}
-              {(multiple || preview.length === 0) &&
-                loadingCount === 0 &&
-                !replacing && (
-                  <li>
-                    <PictureInput
-                      aria-label={`${label} 추가`}
-                      multiple={multiple}
-                      className={inputClassName}
-                      onChange={handleChange}
-                    />
-                  </li>
-                )}
-            </>
+      {mobileGallery ? (
+        <MobilePictureGrid
+          label={label}
+          photos={preview}
+          limit={maxFiles}
+          index={index}
+          loadingCount={loadingCount}
+          busy={busy}
+          onAdd={handleChange}
+          onMove={handleMove}
+          onSelect={setSelected}
+          onReplace={file => void handleReplace(active.id, file)}
+          onCrop={() => setCropId(active.id)}
+          onDelete={() => handleRemove(active.id)}
+          onUndo={
+            removed
+              ? () => {
+                  const files = preview.map(item => item.file);
+                  files.splice(removed.index, 0, removed.file);
+                  onUpdateFiles?.(files);
+                  setRemoved(null);
+                }
+              : undefined
           }
-        >
-          {item => (
-            <SortableItem id={item.id} key={item.id}>
-              <PicturePreview
-                src={item.src}
-                className={previewClassName}
-                onDelete={() => handleRemove(item.id)}
-                onReplace={
-                  loadingCount === 0 && !replacing && updateFiles
-                    ? (file: File) => void handleReplace(item.id, file)
-                    : undefined
-                }
-                onCrop={
-                  loadingCount === 0 && !replacing && updateFiles
-                    ? () => setCropId(item.id)
-                    : undefined
-                }
-              />
-            </SortableItem>
-          )}
-        </SortableWrapper>
-      </div>
+        />
+      ) : (
+        <div className={pictureVariants()}>
+          <Label className={cn('font-semibold shrink-0', labelClassName)}>
+            {label}
+          </Label>
+          <SortableWrapper
+            items={preview}
+            onChange={(items, e) => {
+              e?.stopPropagation();
+              handleMove(items);
+            }}
+            className="flex-row flex-wrap gap-2"
+            suffix={
+              <>
+                {Array.from({ length: loadingCount }).map((_, index) => (
+                  <li key={`picture-loading-${index}`}>
+                    <PictureLoadingSkeleton className={previewClassName} />
+                  </li>
+                ))}
+                {(multiple || preview.length === 0) &&
+                  loadingCount === 0 &&
+                  !replacing && (
+                    <li>
+                      <PictureInput
+                        aria-label={`${label} 추가`}
+                        multiple={multiple}
+                        className={inputClassName}
+                        onChange={handleChange}
+                      />
+                    </li>
+                  )}
+              </>
+            }
+          >
+            {item => (
+              <SortableItem id={item.id} key={item.id}>
+                <PicturePreview
+                  src={item.src}
+                  className={previewClassName}
+                  onDelete={() => handleRemove(item.id)}
+                  onReplace={
+                    loadingCount === 0 && !replacing && updateFiles
+                      ? (file: File) => void handleReplace(item.id, file)
+                      : undefined
+                  }
+                  onCrop={
+                    loadingCount === 0 && !replacing && updateFiles
+                      ? () => setCropId(item.id)
+                      : undefined
+                  }
+                />
+              </SortableItem>
+            )}
+          </SortableWrapper>
+        </div>
+      )}
       {replacing && (
         <p role="status" className="text-xs text-text-secondary">
           새 사진을 처리하고 있어요.

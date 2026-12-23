@@ -1,9 +1,11 @@
+import { templateImageUrl } from '@/shared/utils/media/templateMedia';
+
 export const POSTER_BACKGROUND_VERSION = 1;
 
 type TemplateBackground = {
   color: string;
   inset?: { left: number; top: number; width: number; height: number };
-  stockImage?: { sourceLength: number; sourceHash: number };
+  stockImage?: { cdnUrl: string; sourceLength: number; sourceHash: number };
 };
 
 const WEDDING_07_BACKGROUND = { color: '#314952' };
@@ -39,21 +41,33 @@ const LEGACY_TEMPLATE_BACKGROUNDS = new Map<string, TemplateBackground>([
     'Photo Slot 1781693436810',
     {
       color: '#AC6232',
-      stockImage: { sourceLength: 57939, sourceHash: 0x46e4483d },
+      stockImage: {
+        cdnUrl: templateImageUrl('a142476c6da7eb0951994bc1.webp'),
+        sourceLength: 57939,
+        sourceHash: 0x46e4483d,
+      },
     },
   ],
   [
     'Photo Slot 1781694552818',
     {
       color: '#B05B6D',
-      stockImage: { sourceLength: 72287, sourceHash: 0x9fff7d99 },
+      stockImage: {
+        cdnUrl: templateImageUrl('e542c0966d96c4ed25133a0c.webp'),
+        sourceLength: 72287,
+        sourceHash: 0x9fff7d99,
+      },
     },
   ],
   [
     'Photo Slot 1781696600049',
     {
       color: '#827361',
-      stockImage: { sourceLength: 5103, sourceHash: 0x9759262e },
+      stockImage: {
+        cdnUrl: templateImageUrl('500f10f74f959bb7b675e94b.webp'),
+        sourceLength: 5103,
+        sourceHash: 0x9759262e,
+      },
     },
   ],
 ]);
@@ -76,12 +90,15 @@ type SerializedPosterObject = Record<string, unknown> & {
 
 function matchesStockSeminarImage(
   image: SerializedPosterObject,
-  { sourceLength, sourceHash }: NonNullable<TemplateBackground['stockImage']>
+  {
+    cdnUrl,
+    sourceLength,
+    sourceHash,
+  }: NonNullable<TemplateBackground['stockImage']>
 ) {
   const { src, filters, clipPath, shadow, imageBaseScale } = image;
   if (
     typeof src !== 'string' ||
-    src.length !== sourceLength ||
     imageBaseScale != null ||
     (Array.isArray(filters) && filters.length > 0) ||
     clipPath ||
@@ -92,6 +109,9 @@ function matchesStockSeminarImage(
   ) {
     return false;
   }
+
+  if (src === cdnUrl) return true;
+  if (src.length !== sourceLength) return false;
 
   // FNV-1a fingerprint of the inline WebP in the original template.
   let hash = 0x811c9dc5;

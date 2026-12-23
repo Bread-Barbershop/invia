@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
+import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { ScreenTransitionLoader } from '@/components/molecules/screen-transition-loader';
 import {
   loadEditorDraft,
@@ -22,13 +24,16 @@ import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog'
 import type { PersistedEditorBlock } from '@/shared/types/block';
 import { createDefaultShareUrlState } from '@/shared/utils/shareUrlDefaults';
 import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
-import { FabricProvider } from '@/widgets/mainPoster/context/FabricContext';
 
 import { toEditorDraftSavedData } from './draftSavedData';
-import EditorEntryAnalytics from './EditorEntryAnalytics';
-import MainContentsArea from './MainContentsArea';
 
 import type { SavedData } from '../[id]/types/savedata';
+
+const EditorWorkspace = createEditorDynamic(() => import('./EditorWorkspace'), {
+  label: '편집기',
+  title: '편집기를 불러오지 못했어요.',
+  loading: <ScreenTransitionLoader label="에디터를 준비하는 중" />,
+});
 
 export async function prepareTemplateEditorData(
   templateId: string
@@ -148,11 +153,19 @@ export default function TemplateEditorEntry({
     if (!template || !savedData || startedTemplateIdRef.current === templateId)
       return;
     startedTemplateIdRef.current = templateId;
+    // 좁은 화면에서는 선택한 디자인을 먼저 확인하고 로그인 버튼으로 인증을 시작한다.
+    if (
+      !initialIsLoggedIn &&
+      !auth.isLoggedIn &&
+      window.matchMedia?.('(max-width: 767px)').matches
+    ) {
+      return;
+    }
     const authRun = auth.runAfterAuth(beginEditing);
     if (authRun) {
       void authRun.finally(() => setIsInitialAuthPending(false));
     }
-  }, [auth, beginEditing, savedData, template, templateId]);
+  }, [auth, beginEditing, savedData, template, templateId, initialIsLoggedIn]);
 
   if (!template)
     return (
@@ -200,12 +213,20 @@ export default function TemplateEditorEntry({
 
   if (readyTemplateId === templateId && savedData)
     return (
-      <FabricProvider initialData={savedData.mainPoster}>
-        <div className="flex h-full w-full flex-col justify-center overflow-x-auto overflow-y-hidden bg-[#E7E9EB]">
-          <EditorEntryAnalytics hasTemplate />
-          <MainContentsArea savedData={savedData} draftKey={draftKey} />
-        </div>
-      </FabricProvider>
+      <div className="flex h-full w-full flex-col justify-center overflow-x-auto overflow-y-hidden bg-[#E7E9EB]">
+        <EditorErrorBoundary
+          label="편집기"
+          title="편집기를 불러오지 못했어요."
+          resetKey={templateId}
+          className="min-h-[240px] w-full"
+        >
+          <EditorWorkspace
+            savedData={savedData}
+            draftKey={draftKey}
+            hasTemplate
+          />
+        </EditorErrorBoundary>
+      </div>
     );
 
   const showTransitionLoader =
@@ -217,15 +238,15 @@ export default function TemplateEditorEntry({
         <ScreenTransitionLoader label="초대장을 준비하는 중" />
       ) : (
         <section
-          className="m-auto flex w-full max-w-[880px] items-center gap-16 rounded-3xl bg-white px-14 py-12 shadow-edit"
+          className="m-auto flex w-full max-w-[880px] flex-col items-center gap-6 rounded-3xl bg-white px-6 py-8 text-center shadow-edit md:flex-row md:gap-16 md:px-14 md:py-12 md:text-left"
           aria-label="선택한 템플릿으로 제작하기"
         >
-          <div className="h-[433px] w-[200px] shrink-0 overflow-hidden rounded-lg shadow-lg">
+          <div className="aspect-[200/433] w-[min(42vw,16dvh)] md:w-[200px] shrink-0 overflow-hidden rounded-lg shadow-lg">
             <InvitationTemplatePoster template={template} sizes="200px" />
           </div>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 break-keep">
             <p className="text-xs text-text-secondary">선택한 템플릿</p>
-            <h1 className="mt-3 text-3xl font-semibold text-text-plain">
+            <h1 className="mt-3 text-2xl md:text-3xl font-semibold text-text-plain">
               {template.name}
             </h1>
             <p className="mt-4 text-sm leading-6 text-text-secondary">
@@ -237,12 +258,12 @@ export default function TemplateEditorEntry({
               type="button"
               disabled={auth.isBusy || auth.isLoginPending}
               onClick={() => auth.runAfterAuth(beginEditing)}
-              className="mt-7 flex h-12 w-full max-w-[320px] items-center justify-center rounded-full bg-bg-plain px-6 font-semibold text-white hover:bg-[#202020] disabled:opacity-50"
+              className="max-md:mx-auto mt-7 flex h-12 w-full max-w-[320px] items-center justify-center rounded-full bg-bg-plain px-6 font-semibold text-white hover:bg-[#202020] disabled:opacity-50"
             >
               로그인하고 시작하기
             </button>
             <Link
-              href="/"
+              href="/gallery"
               className="mt-4 block text-xs text-text-secondary underline underline-offset-4"
             >
               다른 디자인 살펴보기

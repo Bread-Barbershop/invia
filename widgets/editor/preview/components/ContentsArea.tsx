@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react';
-import { RefObject, useMemo } from 'react';
+import { RefObject, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/shallow';
 
 import { UtilityButton } from '@/components/atoms/button';
@@ -28,6 +28,7 @@ const COLORS = {
 };
 
 interface Props {
+  onAdded?: (ids?: string[]) => void;
   scrollContainerRef: RefObject<HTMLDivElement | null>;
   searchQuery?: string;
   activeCategory?: string;
@@ -38,6 +39,7 @@ interface Props {
 }
 
 function ContentsArea({
+  onAdded,
   scrollContainerRef,
   searchQuery = '',
   activeCategory = 'all',
@@ -54,26 +56,32 @@ function ContentsArea({
     }))
   );
 
+  const batchPending = useRef(false);
+  const [showAll, setShowAll] = useState(false);
   const query = searchQuery.trim();
   const filteredCategories = useMemo(
     () => filterComponentCategories(componentCls, query),
     [query]
   );
   const orderedCategories = useMemo(
-    // 검색 중에는 분류를 섞지 않고 원래 순서로 결과만 보여준다.
+    // 모바일 검색에서는 현재 행사부터 보여 준다.
     () =>
       prioritizeComponentCategories(
         filteredCategories,
-        query ? null : currentType
+        query && !onAdded ? null : currentType
       ),
-    [filteredCategories, query, currentType]
+    [filteredCategories, query, currentType, onAdded]
   );
-  const visibleCategories =
+  const categories =
     query || activeCategory === 'all'
       ? orderedCategories
       : orderedCategories.filter(
           category => category.english === activeCategory
         );
+
+  const groupMatches = Boolean(onAdded && query && categories.length > 1);
+  const visibleCategories =
+    groupMatches && !showAll ? categories.slice(0, 1) : categories;
 
   const resolveInvitationType = (
     category: InvitationType | 'layout'
@@ -92,9 +100,25 @@ function ContentsArea({
 
     selectedBlock(id);
     setIsEdit(false);
+    onAdded?.();
   };
 
   const handleAddAll = (category: (typeof componentCls)[number]) => {
+    if (onAdded) {
+      if (batchPending.current) return;
+      batchPending.current = true;
+      const ids: string[] = [];
+      for (const item of category.list) {
+        if (!item.component || item.component === 'bgm') continue;
+        const id = crypto.randomUUID();
+        addBlock(resolveInvitationType(category.english), item.component, id);
+        ids.push(id);
+      }
+      if (ids[0]) selectedBlock(ids[0]);
+      setIsEdit(false);
+      onAdded(ids);
+      return;
+    }
     if (query) {
       category.list.forEach((item, index) => {
         if (item.component) {
@@ -137,7 +161,7 @@ function ContentsArea({
       ) : (
         visibleCategories.map(items => (
           <div key={items.english} data-type={items.english}>
-            <div className="font-semibold flex justify-between items-center h-11">
+            <div className="font-semibold flex justify-between items-center min-h-11 flex-wrap gap-1">
               <div className="flex items-center gap-1.5">
                 <h2 className="text-sm font-semibold">{items.korea}</h2>
                 {!query && items.english === currentType && (
@@ -160,18 +184,20 @@ function ContentsArea({
                     템플릿 사용하기
                   </UtilityButton>
                 )}
-                <UtilityButton
-                  className="text-primary w-fit"
-                  onClick={() => handleAddAll(items)}
-                >
-                  모두 추가하기
-                </UtilityButton>
+                {(!onAdded || !query || items.list.length > 1) && (
+                  <UtilityButton
+                    className="text-primary w-fit"
+                    onClick={() => handleAddAll(items)}
+                  >
+                    모두 추가하기
+                  </UtilityButton>
+                )}
               </div>
             </div>
             <div>
-              <ul className="grid grid-cols-5 gap-x-7 gap-y-0.5 ">
+              <ul className="grid grid-cols-2 min-[420px]:grid-cols-3 min-[650px]:grid-cols-5 gap-x-2 min-[1340px]:gap-x-7 gap-y-0.5">
                 {items.list.map((item, index) => (
-                  <li key={index} className="h-11 w-25.25">
+                  <li key={index} className="h-11 w-full min-[1340px]:w-25.25">
                     <button
                       type="button"
                       className="flex size-full items-center gap-0.5 rounded-sm transition-opacity hover:opacity-80"
@@ -203,6 +229,16 @@ function ContentsArea({
             </div>
           </div>
         ))
+      )}
+      {groupMatches && (
+        <button
+          className="min-h-11 shrink-0 rounded-xl bg-neutral-50 text-sm font-medium"
+          aria-expanded={showAll}
+          type="button"
+          onClick={() => setShowAll(!showAll)}
+        >
+          {showAll ? '다른 행사 접기' : '다른 행사 결과 보기'}
+        </button>
       )}
     </div>
   );

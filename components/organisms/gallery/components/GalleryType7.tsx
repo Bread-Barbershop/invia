@@ -1,7 +1,6 @@
 import React, {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -14,13 +13,16 @@ import { GalleryTemplateProps } from '../types/galleryType';
 
 import { GalleryPhotoCard } from './GalleryPhotoCard';
 
-function GalleryType7({ imageClick, preview, ratio }: GalleryTemplateProps) {
+function GalleryType7({
+  imageClick,
+  preview,
+  ratio,
+  showAllPhotos = false,
+}: GalleryTemplateProps) {
   const [isFullyExpanded, setIsFullyExpanded] = useState(false);
   const [isBottom, setIsBottom] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const isScrollable = useMemo(() => {
-    return preview.length > 2 ? true : false;
-  }, [preview]);
+  const isScrollable = !showAllPhotos && preview.length > 2;
   const checkScrollBottom = useCallback(() => {
     if (scrollRef.current) {
       const { scrollTop, scrollHeight, clientHeight } = scrollRef.current;
@@ -37,11 +39,11 @@ function GalleryType7({ imageClick, preview, ratio }: GalleryTemplateProps) {
 
   useEffect(() => {
     const el = scrollRef.current;
-    if (!el) return;
+    if (!el || !isScrollable) return;
     const ro = new ResizeObserver(() => checkScrollBottom());
     ro.observe(el);
     return () => ro.disconnect();
-  }, [checkScrollBottom]);
+  }, [checkScrollBottom, isScrollable]);
 
   const ratioValue =
     {
@@ -64,11 +66,11 @@ function GalleryType7({ imageClick, preview, ratio }: GalleryTemplateProps) {
       <div
         ref={scrollRef}
         onScroll={checkScrollBottom}
-        style={{
+        style={showAllPhotos ? undefined : {
           maxHeight: isFullyExpanded ? '300px' : collapsedHeight,
         }}
         className={cn(
-          'relative w-full grid grid-cols-2 gap-[15px] overflow-y-auto duration-500 ease-in-out scrollbar-hide transition-[max-height]'
+          'relative w-full grid grid-cols-2 gap-[15px] overflow-y-auto duration-(--duration-accordion) motion-reduce:transition-none ease-in-out scrollbar-hide transition-[max-height]'
         )}
       >
         {preview.map((file, index) => (
@@ -91,7 +93,7 @@ function GalleryType7({ imageClick, preview, ratio }: GalleryTemplateProps) {
         <>
           <div
             className={cn(
-              'flex justify-center items-end absolute bottom-0 left-0 right-0 h-13 pointer-events-none transition-opacity duration-300 ease-in-out',
+              'flex justify-center items-end absolute bottom-0 left-0 right-0 h-13 pointer-events-none transition-opacity duration-(--duration-accordion) motion-reduce:transition-none ease-in-out',
               (!isFullyExpanded || !isBottom) &&
                 'bg-linear-to-t from-white from-0% via-white/24 via-53% to-white/6 to-100%'
             )}
@@ -110,7 +112,7 @@ function GalleryType7({ imageClick, preview, ratio }: GalleryTemplateProps) {
           >
             <Arrow
               className={cn(
-                'w-3 h-[15px] text-black transition-transform duration-300',
+                'w-3 h-[15px] text-black transition-transform duration-(--duration-accordion) motion-reduce:transition-none',
                 isFullyExpanded && 'rotate-180'
               )}
             />

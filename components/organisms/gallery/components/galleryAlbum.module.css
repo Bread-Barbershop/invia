@@ -1,0 +1,206 @@
+.stage {
+  --sign: 1;
+  --timing: var(--duration-photo) cubic-bezier(0.22, 0.8, 0.28, 1);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.stage[data-backward='true'] {
+  --sign: -1;
+}
+
+.frame {
+  position: relative;
+  isolation: isolate;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.layer[data-layer='current'] {
+  z-index: 2;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.light .frame {
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.light .layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 14% 26%,
+    #fff6d6ba,
+    #ffb4764a 42%,
+    transparent 75%
+  );
+  pointer-events: none;
+  opacity: 0;
+}
+
+.curtain .frame {
+  overflow: hidden;
+  border-radius: 50% 50% 3px 3px / 36% 36% 3px 3px;
+}
+
+.curtain .frame::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgb(255 253 238 / 55%);
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.print {
+  padding: 8% 11%;
+  perspective: 900px;
+}
+
+.print .layer,
+.print .frame::before,
+.print .frame::after {
+  background: #fffefa;
+  border: 1px solid rgb(81 50 28 / 9%);
+  box-shadow:
+    0 2px 5px rgb(52 38 24 / 8%),
+    0 8px 18px rgb(52 38 24 / 13%);
+  padding: 3% 3% 8%;
+  border-radius: 2px;
+}
+
+.print .frame::before,
+.print .frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: rotate(-5deg);
+  background: #ede7dc;
+}
+
+.print .frame::after {
+  transform: rotate(4deg);
+  background: #f9f6ed;
+}
+
+.print .layer {
+  z-index: 2;
+  transform-origin: 48% 87%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .light .layer[data-layer='current'][data-turn='true'] {
+    animation: dissolve var(--timing);
+  }
+  .light .layer[data-layer='current'][data-turn='true']::after {
+    animation: sunlight var(--duration-photo) ease-in-out;
+  }
+  .light .layer[data-layer='outgoing'] {
+    animation: recede var(--timing);
+  }
+
+  .curtain .layer[data-layer='current'][data-turn='true'] {
+    animation: part var(--timing);
+  }
+  .curtain .layer[data-layer='current'][data-turn='true'] > div {
+    animation: focus var(--timing);
+  }
+  .curtain .layer[data-layer='outgoing'] {
+    animation: recede var(--timing);
+  }
+
+  .print .layer[data-layer='current'][data-turn='true'] {
+    animation: settle var(--timing);
+  }
+  .print .layer[data-layer='outgoing'] {
+    animation: turn var(--timing);
+  }
+}
+
+@keyframes dissolve {
+  from {
+    opacity: 0;
+    transform: scale(1.09) translateX(calc(var(--sign) * 2%));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sunlight {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  36% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes recede {
+  from {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+}
+
+@keyframes part {
+  from {
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(0 0);
+  }
+}
+
+@keyframes focus {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: rotate(calc(var(--sign) * 4deg)) scale(0.97);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes turn {
+  from {
+    opacity: 1;
+    z-index: 3;
+    transform: none;
+  }
+  54% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    z-index: 3;
+    transform: translate3d(calc(var(--sign) * -108%), -8%, 50px)
+      rotate(calc(var(--sign) * -16deg)) rotateY(calc(var(--sign) * 18deg));
+  }
+}

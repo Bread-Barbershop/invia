@@ -1,26 +1,45 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
+import { useState } from 'react';
 
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
 import { usePublicSession } from '@/features/session/components/PublicSessionProvider';
 import { useAuthGate } from '@/features/session/hooks/useAuthGate';
 import { useConfirm } from '@/shared/hooks/useConfirm';
-import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { useEditorDirtyStore } from '@/shared/store/useEditorDirtyStore';
 
+import DashboardNavLabel from './DashboardNavLabel';
 import DrivePermissionRequiredModal from './DrivePermissionRequiredModal';
 import LoginModal from './LoginModal';
-import PrivacyNoticeModal from './PrivacyNoticeModal';
+
+const PrivacyNoticeModal = createEditorDynamic(
+  () => import('./PrivacyNoticeModal'),
+  {
+    label: '개인정보 안내',
+    title: '개인정보 안내를 불러오지 못했어요.',
+    presentation: 'modal',
+    className: 'w-[335px] max-w-[calc(100vw-32px)]',
+    loading: null,
+  }
+);
 
 import type { MouseEvent } from 'react';
 
 type HeaderAuthControlProps = {
   initialIsLoggedIn?: boolean;
+  responsive?: boolean;
+  onAction?: () => void;
 };
 
 const HEADER_ACTION_CLASS =
   'flex items-center border-b border-transparent px-2 py-[6.5px] text-[16px] font-semibold text-text-plain transition-colors enabled:hover:border-black enabled:hover:text-black disabled:opacity-50 cursor-pointer';
 
-function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
+function HeaderAuthControl({
+  initialIsLoggedIn,
+  responsive = false,
+  onAction,
+}: HeaderAuthControlProps) {
   const router = useRouter();
   const publicSession = usePublicSession();
   const {
@@ -42,7 +61,11 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
   } = useAuthGate({ initialIsLoggedIn });
   const pathname = usePathname();
   const { confirm } = useConfirm();
-  const isDirty = useEditorStore(state => state.isDirty);
+  const isDirty = useEditorDirtyStore(state => state.isDirty);
+  const [hasOpenedPrivacy, setHasOpenedPrivacy] = useState(isPrivacyNoticeOpen);
+  if (isPrivacyNoticeOpen && !hasOpenedPrivacy) {
+    setHasOpenedPrivacy(true);
+  }
   const modals = (
     <>
       <LoginModal
@@ -51,11 +74,16 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
         onClose={closeLogin}
         onGoogleLogin={loginWithGoogle}
       />
-      <PrivacyNoticeModal
-        open={isPrivacyNoticeOpen}
-        onClose={closePrivacyNotice}
-        onConfirm={confirmPrivacyNotice}
-      />
+      {hasOpenedPrivacy && (
+        <PrivacyNoticeModal
+          open={isPrivacyNoticeOpen}
+          onClose={closePrivacyNotice}
+          onConfirm={confirmPrivacyNotice}
+          onErrorDismiss={closePrivacyNotice}
+          errorDismissLabel="닫기"
+          errorResetKey={isPrivacyNoticeOpen}
+        />
+      )}
       <DrivePermissionRequiredModal
         open={isDrivePermissionRequiredOpen}
         isLoading={isLoginPending}
@@ -66,6 +94,7 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
   );
 
   const handleDashboardClick = async (e: MouseEvent) => {
+    onAction?.();
     if (pathname.startsWith('/editor') && isDirty) {
       const isConfirm = await confirm({
         message:
@@ -95,6 +124,7 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
       if (!isConfirm) return;
     }
 
+    onAction?.();
     await logout();
   };
 
@@ -119,10 +149,12 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
           type="button"
           onClick={handleDashboardClick}
           disabled={isBusy}
-          aria-label="My Page (마이페이지로 이동)"
+          aria-current={pathname === '/dashboard' ? 'page' : undefined}
           className={HEADER_ACTION_CLASS}
         >
-          My Page
+          <DashboardNavLabel item="/dashboard" responsive={responsive}>
+            My Page<span className="sr-only"> (마이페이지로 이동)</span>
+          </DashboardNavLabel>
         </button>
         <button
           type="button"
@@ -130,7 +162,9 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
           disabled={isBusy}
           className={HEADER_ACTION_CLASS}
         >
-          Logout
+          <DashboardNavLabel item="logout" responsive={responsive}>
+            Logout
+          </DashboardNavLabel>
         </button>
         {modals}
       </>
@@ -141,11 +175,16 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
     <>
       <button
         type="button"
-        onClick={login}
+        onClick={() => {
+          onAction?.();
+          login();
+        }}
         disabled={isBusy}
         className={HEADER_ACTION_CLASS}
       >
-        Login
+        <DashboardNavLabel item="login" responsive={responsive}>
+          Login
+        </DashboardNavLabel>
       </button>
       {modals}
     </>

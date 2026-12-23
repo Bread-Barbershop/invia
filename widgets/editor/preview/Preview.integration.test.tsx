@@ -2,15 +2,18 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import mealMenuStyles from '@/components/organisms/mealMenu/MealMenuPreview.module.css';
+import { CompactEditorContext } from '@/features/editor/CompactEditorContext';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import Edit from '@/widgets/editor/leftPanel/components/Edit';
 import { InvitationEffectsControls } from '@/widgets/editor/leftPanel/components/InvitationEffectsControls';
+
+import { MainPosterPreview } from '@/widgets/mainPoster/components/MainPosterPreview';
 
 import Preview from './Preview';
 import styles from './Preview.module.css';
 
 jest.mock('@/widgets/mainPoster/components/MainPosterPreview', () => ({
-  MainPosterPreview: () => null,
+  MainPosterPreview: jest.fn(() => null),
 }));
 jest.mock('@/widgets/mainPoster/components/MainPoster', () => ({
   MainPoster: () => <div>포스터 편집 패널</div>,
@@ -103,13 +106,75 @@ describe('미리보기 블록 클릭 선택', () => {
     expect(choosePoster).toHaveFocus();
     await user.keyboard('{Enter}');
 
-    expect(screen.getByText('포스터 편집 패널')).toBeVisible();
+    expect(await screen.findByText('포스터 편집 패널')).toBeVisible();
     expect(choosePoster).not.toBeInTheDocument();
     expect(useEditorStore.getState()).toMatchObject({
       selectedId: 'mainPoster',
       isEdit: false,
       isDirty: false,
     });
+  });
+
+  it('표지 선택을 취소하면 빈 화면에서 다시 시작하고, 직접 만들기는 내용 도구를 연다', async () => {
+    const user = userEvent.setup();
+    const open = jest.fn();
+    const renderWithTool = (tool: 'design' | 'edit' | null) => (
+      <CompactEditorContext.Provider value={{ split: false, tool, open }}>
+        <Preview />
+      </CompactEditorContext.Provider>
+    );
+    const { rerender } = render(renderWithTool(null));
+    const report = jest
+      .mocked(MainPosterPreview)
+      .mock.calls.at(-1)?.[0]?.onEmptyChange;
+    act(() => report?.(true));
+    await user.click(screen.getByRole('button', { name: '표지 고르기' }));
+    expect(open).toHaveBeenCalledWith('design');
+    expect(useEditorStore.getState()).toMatchObject({
+      selectedId: 'mainPoster',
+      isDirty: false,
+    });
+    rerender(renderWithTool('design'));
+    rerender(renderWithTool(null));
+    await user.click(screen.getByRole('button', { name: '직접 만들기' }));
+    expect(open).toHaveBeenLastCalledWith('edit');
+    expect(useEditorStore.getState()).toMatchObject({
+      activeTab: 'text',
+      isDirty: false,
+    });
+    rerender(renderWithTool('edit'));
+    expect(screen.queryByRole('button', { name: '표지 고르기' })).toBeNull();
+    act(() => report?.(false));
+    rerender(renderWithTool(null));
+    expect(screen.getByRole('button', { name: '표지 편집' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: '직접 만들기' })).toBeNull();
+  });
+
+  it('본문이 있으면 빈 표지 한 장 대신 짧은 안내를 띄우고 페이지를 유지한다', async () => {
+    const state = useEditorStore.getState();
+    state.addBlock('etc', 'divider', 'first');
+    state.selectedBlock('first');
+    const open = jest.fn();
+    render(
+      <CompactEditorContext.Provider value={{ split: true, tool: null, open }}>
+        <Preview />
+      </CompactEditorContext.Provider>
+    );
+    const report = jest
+      .mocked(MainPosterPreview)
+      .mock.calls.at(-1)?.[0]?.onEmptyChange;
+    act(() => report?.(true));
+    expect(
+      screen.getByRole('heading', { name: '표지를 더해 볼까요?' })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: '갤러리에서 먼저 둘러보기' })
+    ).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: '표지 고르기' }));
+    expect(open).toHaveBeenLastCalledWith('design');
+    expect(useEditorStore.getState().block[0].id).toBe('first');
+    act(() => report?.(false));
+    expect(screen.queryByRole('button', { name: '표지 고르기' })).toBeNull();
   });
 
   it('페이지가 있는 미리보기에서는 포스터 선택 안내를 표시하지 않는다', () => {
@@ -261,9 +326,11 @@ describe('미리보기 블록 클릭 선택', () => {
 
       await user.click(preview);
       await user.click(
-        screen.getByRole('combobox', { name: '블록 카드 스타일' })
+        await screen.findByRole('combobox', { name: '블록 카드 스타일' })
       );
-      await user.click(screen.getByRole('option', { name: '테두리 카드' }));
+      await user.click(
+        await screen.findByRole('option', { name: '테두리 카드' })
+      );
 
       expect(preview.querySelector('[data-section-style]')).toHaveAttribute(
         'data-section-style',

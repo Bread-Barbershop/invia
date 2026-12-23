@@ -203,7 +203,17 @@ describe('갤러리 캐러셀 기능 및 필름 효과 테스트', () => {
       });
     });
 
-    it.each(['galleryType6', 'galleryType7'])(
+    it('2열 그리드에서 전체 사진을 펼치도록 설정할 수 있다', () => {
+      const grid = {
+        ...mockBlock,
+        props: { ...mockBlock.props, template: 'galleryType7' },
+      };
+      render(<Gallery blockInfo={grid} id={grid.id} />);
+      fireEvent.click(screen.getByRole('checkbox', { name: '사진 전체 펼쳐 보기' }));
+      expect(mockUpdateBlock).toHaveBeenCalledWith(grid.id, { showAllPhotos: true });
+    });
+
+    it.each(['galleryType6', 'galleryType7', 'galleryType8'])(
       '%s 그리드는 필름 효과를 숨기고 캐러셀로 돌아가면 저장된 설정을 표시한다',
       template => {
         const enabled = {
@@ -486,7 +496,7 @@ describe('갤러리 캐러셀 기능 및 필름 효과 테스트', () => {
 
     it.each([
       'galleryType1', 'galleryType2', 'galleryType3', 'galleryType4',
-      'galleryType5', 'galleryType6', 'galleryType7',
+      'galleryType5', 'galleryType6', 'galleryType7', 'galleryType8',
     ] as const)('%s는 확대를 켰을 때만 사진을 열 수 있는 버튼을 제공한다', template => {
       const mockBlock: EditorBlock<'gallery'> = {
         id: 'gallery-test-2',

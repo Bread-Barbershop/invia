@@ -1,0 +1,171 @@
+.dialog {
+  margin: auto;
+  padding: 0;
+  border: none;
+  width: min(428px, calc(100vw - 24px));
+  max-width: none;
+  height: min(
+    960px,
+    calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+  );
+  max-height: none;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 24px 96px #17131040;
+  color: #1c1c1d;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.dialog::backdrop {
+  background: #211e1b85;
+  backdrop-filter: blur(6px);
+}
+.dialog header,
+.dialog footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.dialog header {
+  padding-left: 20px;
+}
+.dialog header > div {
+  min-width: 0;
+}
+.dialog h2 {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 17px;
+  letter-spacing: -0.035em;
+  font-weight: 650;
+}
+.dialog p {
+  font-size: 12px;
+  color: #676666;
+  font-variant-numeric: tabular-nums;
+}
+.stage {
+  position: relative;
+  overflow: hidden;
+  background: #f6f4f0;
+  isolation: isolate;
+}
+.poster {
+  height: 100%;
+  padding: 8px 0;
+}
+.poster[data-swipe] {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+}
+.poster[data-dragging] {
+  cursor: grabbing;
+}
+.poster p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.poster p + img {
+  opacity: 0;
+}
+.poster img {
+  transition: opacity 0.3s ease-out;
+  object-fit: contain;
+}
+.dialog button {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 999px;
+  background: #f5f5f4;
+  cursor: pointer;
+}
+.dialog button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+.dialog .choose {
+  flex: 1;
+  background: #1e2023;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+}
+@media (max-height: 540px) {
+  .dialog {
+    height: calc(100dvh - 12px);
+    border-radius: 18px;
+  }
+  .dialog header,
+  .dialog footer {
+    padding-block: 4px;
+  }
+  .dialog h2 {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poster img {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: lift 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .dialog::backdrop {
+    animation: fade 0.3s ease-out;
+  }
+  .stage {
+    animation: fade 0.4s ease-out;
+  }
+  .stage[data-direction='1'],
+  .stage[data-direction='-1'] {
+    animation: turn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .stage[data-direction='-1'] {
+    --enter: -15%;
+  }
+  .poster[data-swipe] {
+    transform: translate3d(var(--drag, 0), 0, 0);
+    transition: transform 0.3s ease-out;
+  }
+  .poster[data-dragging] {
+    transition: none;
+  }
+  .dialog button {
+    transition: transform 0.3s ease-out;
+  }
+  .dialog button:active {
+    transform: scale(0.96);
+  }
+}
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: translateX(var(--enter, 15%));
+  }
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.98);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

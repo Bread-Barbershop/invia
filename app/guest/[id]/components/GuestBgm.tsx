@@ -13,7 +13,7 @@ import type { ReactNode } from 'react';
 
 interface GuestBgmProps {
   bgm: GuestBgmData;
-  mode?: 'guest' | 'dashboard-preview';
+  mode?: 'guest' | 'dashboard-preview' | 'showcase';
   previewFolderId?: string;
   localAudioSrc?: string | null;
   readingToggle?: ReactNode;
@@ -21,6 +21,7 @@ interface GuestBgmProps {
 
 const USER_BGM_ID = 'user-bgm';
 const PREVIEW_CONTROL_TOP = '!top-[var(--phone-frame-bgm-top,2rem)]';
+const HINT_FALLBACK_DELAY_MS = 1_200;
 
 function driveAudioUrl(fileId: string) {
   return `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download`;
@@ -59,7 +60,7 @@ function GuestBgm({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isOn, setIsOn] = useState(false);
   const [isHintDismissed, setIsHintDismissed] = useState(false);
-  const [isPosterReady, setIsPosterReady] = useState(false);
+  const [isHintReady, setIsHintReady] = useState(false);
   const [directFailedUserBgmFileId, setDirectFailedUserBgmFileId] = useState<
     string | null
   >(null);
@@ -87,6 +88,7 @@ function GuestBgm({
     return bgm.selectedBgmId;
   }, [bgm.selectedBgmId, bgm.userBgmFileId, isUserBgm, mode, localAudioSrc]);
 
+  const track = BGM_LIST.find(item => item.id === bgm.selectedBgmId);
   const selectedAudioSrc = useMemo(() => {
     if (!bgm.selectedBgmId) return null;
 
@@ -104,8 +106,9 @@ function GuestBgm({
         : driveAudioUrl(bgm.userBgmFileId);
     }
 
-    return BGM_LIST.find(item => item.id === bgm.selectedBgmId)?.src ?? null;
+    return track?.src ?? null;
   }, [
+    track,
     bgm.selectedBgmId,
     bgm.userBgmFileId,
     isUserBgm,
@@ -202,16 +205,24 @@ function GuestBgm({
   }, []);
 
   useEffect(() => {
-    const handlePosterReady = () => setIsPosterReady(true);
+    // 쇼케이스에서는 사용자가 넘겨 보는 표지 위에 재생 안내를 띄우지 않는다.
+    if (mode === 'showcase') return;
+    const handlePosterReady = () => setIsHintReady(true);
 
     window.addEventListener('guest-main-poster-ready', handlePosterReady, {
       once: true,
     });
+    // 대표 포스터가 없거나 로드에 실패해 준비 이벤트가 오지 않아도 안내가 보이게 한다.
+    const fallbackTimer = window.setTimeout(
+      handlePosterReady,
+      HINT_FALLBACK_DELAY_MS
+    );
 
     return () => {
       window.removeEventListener('guest-main-poster-ready', handlePosterReady);
+      window.clearTimeout(fallbackTimer);
     };
-  }, []);
+  }, [mode]);
 
   const handleToggle = () => {
     if (!selectedAudioKey) return;
@@ -223,7 +234,8 @@ function GuestBgm({
   const isDashboardPreview = mode === 'dashboard-preview';
   const bgmToggle = selectedAudioSrc && (
     <BgmToggleButton
-      inline={Boolean(readingToggle)}
+      inline={Boolean(readingToggle) || mode === 'showcase'}
+      trackTitle={mode === 'showcase' ? track?.title : undefined}
       className={
         isDashboardPreview && !readingToggle
           ? `${PREVIEW_CONTROL_TOP} !right-[var(--phone-frame-bgm-right,2rem)]`
@@ -236,7 +248,7 @@ function GuestBgm({
 
   return (
     <>
-      <audio ref={audioRef} preload="none" />
+      <audio ref={audioRef} preload={src && !isUserBgm ? 'auto' : 'none'} />
       {readingToggle ? (
         <ReadingModeToolbar phoneFrame={isDashboardPreview}>
           {readingToggle}
@@ -245,7 +257,7 @@ function GuestBgm({
       ) : (
         bgmToggle
       )}
-      {selectedAudioSrc && isPosterReady && (
+      {selectedAudioSrc && isHintReady && (
         <BgmPlaybackHint
           className={
             readingToggle

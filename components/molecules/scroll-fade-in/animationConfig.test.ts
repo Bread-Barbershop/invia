@@ -5,7 +5,7 @@ describe('resolveScrollAnimation', () => {
     expect(resolveScrollAnimation({})).toEqual({
       animationType: 'none',
       triggerMode: 'down-only',
-      animationDurationMs: 700,
+      animationDurationMs: 1200,
       animationEasing: 'natural',
     });
   });
@@ -24,6 +24,11 @@ describe('resolveScrollAnimation', () => {
     expect(resolveScrollAnimation({ triggerMode: 'up-only' }).triggerMode).toBe(
       'both'
     );
+  });
+  it('기존 초대장에 저장된 0.7초는 새 기본값으로 덮어쓰지 않는다', () => {
+    expect(
+      resolveScrollAnimation({ animationDurationMs: 700 }).animationDurationMs
+    ).toBe(700);
   });
   it('저장된 전환 시간과 부드러움을 복원하고 잘못된 값은 제한한다', () => {
     expect(
@@ -44,7 +49,7 @@ describe('resolveScrollAnimation', () => {
         animationDurationMs: NaN,
         animationEasing: 'url(evil)',
       })
-    ).toMatchObject({ animationDurationMs: 700, animationEasing: 'natural' });
+    ).toMatchObject({ animationDurationMs: 1200, animationEasing: 'natural' });
   });
 });
 

@@ -11,7 +11,6 @@ import {
   useState,
 } from 'react';
 
-import NoticeConfirmButton from '@/components/atoms/button/NoticeConfirmButton';
 import {
   SHOWCASE_CATEGORY_LABELS,
   SHOWCASE_INVITATIONS,
@@ -19,12 +18,14 @@ import {
 } from '@/shared/data/showcaseInvitations';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 
+import PreviewFrame from './PreviewFrame';
 import { SHOWCASE_ACTION_CLASS_NAME } from './showcaseActionStyles';
 import ShowcaseGalleryEffects from './ShowcaseGalleryEffects';
+import styles from './ShowcasePreview.module.css';
 import ShowcaseShareButton from './ShowcaseShareButton';
 import { useShowcasePageCurl } from './useShowcasePageCurl';
 
-import type { ReactNode, RefObject } from 'react';
+import type { ReactNode } from 'react';
 
 const ShowcasePreviewContext = createContext<(id: string) => void>(() => {});
 export const ShowcasePreviewOpenContext = createContext(false);
@@ -36,15 +37,19 @@ export function useShowcasePreview() {
 export default function ShowcasePreviewProvider({
   children,
   invitationIds,
+  renderPreviewAction,
 }: {
   children: ReactNode;
   invitationIds?: readonly string[];
+  renderPreviewAction?: (design: ShowcaseInvitation) => ReactNode;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const close = useCallback(() => setSelectedId(null), []);
   const invitations = invitationIds
-    ? SHOWCASE_INVITATIONS.filter(invitation =>
-        invitationIds.includes(invitation.id)
+    ? SHOWCASE_INVITATIONS.filter(
+        invitation =>
+          // 찜 목록에서 현재 디자인을 빼도 사용자가 보고 있는 초대장은 유지한다.
+          invitation.id === selectedId || invitationIds.includes(invitation.id)
       )
     : SHOWCASE_INVITATIONS;
   const index = invitations.findIndex(
@@ -59,6 +64,7 @@ export default function ShowcasePreviewProvider({
       {index >= 0 && (
         <ShowcasePreviewModal
           invitations={invitations}
+          previewAction={renderPreviewAction?.(invitations[index])}
           index={index}
           onSelect={setSelectedId}
           onClose={close}
@@ -70,28 +76,25 @@ export default function ShowcasePreviewProvider({
 
 function ShowcasePreviewModal({
   invitations,
+  previewAction,
   index,
   onSelect,
   onClose,
 }: {
   invitations: readonly ShowcaseInvitation[];
+  previewAction?: ReactNode;
   index: number;
   onSelect: (id: string) => void;
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const pcNoticeRef = useRef<HTMLDialogElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   const backdropDismiss = useBackdropDismiss<HTMLDialogElement>(onClose);
-  const closePcNotice = () => pcNoticeRef.current?.close();
-  const pcNoticeBackdropDismiss = useBackdropDismiss<HTMLDialogElement>(
-    closePcNotice,
-    'outside-dialog'
-  );
   const design = invitations[index];
-  const previous = invitations[(index - 1 + invitations.length) % invitations.length];
+  const previous =
+    invitations[(index - 1 + invitations.length) % invitations.length];
   const next = invitations[(index + 1) % invitations.length];
   const move = useShowcasePageCurl({
     pageRef,
@@ -133,7 +136,10 @@ function ShowcasePreviewModal({
   }, [onClose]);
 
   const frame = (
-    <div ref={pageRef} className="relative h-full w-full max-w-[430px] overflow-hidden bg-white">
+    <div
+      ref={pageRef}
+      className="relative h-full w-full max-w-[430px] overflow-hidden bg-white"
+    >
       <PreviewFrame
         key={design.id}
         id={design.id}
@@ -154,7 +160,7 @@ function ShowcasePreviewModal({
         onClose();
       }}
       {...backdropDismiss}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-[#252522] backdrop:bg-black/55 backdrop:backdrop-blur-sm open:flex open:items-center open:justify-center min-[800px]:p-9"
+      className={`${styles.dialog} fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-[#252522] backdrop:bg-black/55 backdrop:backdrop-blur-sm open:flex open:items-center open:justify-center min-[800px]:p-9`}
     >
       <section className="relative flex h-full w-full flex-col overflow-hidden bg-[#F5F4F0] min-[800px]:max-h-[920px] min-[800px]:max-w-[1050px] min-[800px]:rounded-[24px] min-[800px]:shadow-2xl">
         <header className="flex shrink-0 items-center justify-between gap-2 border-b border-black/8 pt-[max(3.5px,env(safe-area-inset-top))] pr-2.5 pb-[3.5px] pl-3.5 max-[359px]:gap-1 max-[359px]:pr-1 max-[359px]:pl-2.5 min-[800px]:px-7 min-[800px]:py-4">
@@ -175,7 +181,12 @@ function ShowcasePreviewModal({
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <ShowcaseShareButton key={design.id} id={design.id} name={design.name} />
+            {previewAction}
+            <ShowcaseShareButton
+              key={design.id}
+              id={design.id}
+              name={design.name}
+            />
             <button
               ref={closeButtonRef}
               type="button"
@@ -273,16 +284,12 @@ function ShowcasePreviewModal({
             {String(index + 1).padStart(2, '0')}{' '}
             <span className="mx-2 opacity-40">/</span> {invitations.length}
           </p>
-          <button
-            type="button"
-            onClick={event => {
-              event.currentTarget.focus({ preventScroll: true });
-              pcNoticeRef.current?.showModal();
-            }}
+          <Link
+            href={`/editor?template=${encodeURIComponent(design.id)}`}
             className={`${SHOWCASE_ACTION_CLASS_NAME} max-w-full justify-self-center min-[800px]:hidden`}
           >
             이거 쓸래요
-          </button>
+          </Link>
           <button
             type="button"
             onClick={() => move(1)}
@@ -294,79 +301,6 @@ function ShowcasePreviewModal({
           </button>
         </nav>
       </section>
-      <dialog
-        ref={pcNoticeRef}
-        {...pcNoticeBackdropDismiss}
-        aria-labelledby="showcase-pc-notice-title"
-        aria-describedby="showcase-pc-notice-description"
-        className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-dvh w-full max-w-none overflow-auto overscroll-contain rounded-t-[22px] border border-black/8 bg-[#F9F8F3] px-6 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] text-text-plain backdrop:bg-black/40"
-      >
-        <h2
-          id="showcase-pc-notice-title"
-          className="break-keep text-[22px] font-bold tracking-[-0.045em]"
-        >
-          {design.name} 시작하기
-        </h2>
-        <p
-          id="showcase-pc-notice-description"
-          className="mt-3 mb-5 break-keep text-sm leading-relaxed text-black/60"
-        >
-          이 템플릿은 PC에서 로그인한 뒤 사용할 수 있어요.
-        </p>
-        <div className="flex justify-center">
-          <NoticeConfirmButton onClick={closePcNotice} />
-        </div>
-      </dialog>
     </dialog>
-  );
-}
-
-function syncPreviewPosterLayout(frame: HTMLIFrameElement | null) {
-  frame?.contentDocument?.documentElement?.toggleAttribute(
-    'data-showcase-desktop-preview',
-    window.innerWidth >= 800
-  );
-}
-
-function PreviewFrame({
-  id,
-  name,
-  iframeRef,
-}: {
-  id: string;
-  name: string;
-  iframeRef: RefObject<HTMLIFrameElement | null>;
-}) {
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  useEffect(() => {
-    const handleResize = () => syncPreviewPosterLayout(iframeRef.current);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [iframeRef]);
-
-  return (
-    <>
-      {!isLoaded && (
-        <div
-          role="status"
-          className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#FAF9F6] text-[12px] text-black/50"
-        >
-          <span className="size-6 animate-spin rounded-full border border-black/10 border-t-black/60" />
-          초대장을 펼치고 있어요
-        </div>
-      )}
-      <iframe
-        ref={iframeRef}
-        data-showcase-preview=""
-        title={`${name} 초대장 내용`}
-        src={`/showcase/${id}`}
-        onLoad={event => {
-          syncPreviewPosterLayout(event.currentTarget);
-          setIsLoaded(true);
-        }}
-        className={`h-full w-full border-0 transition-opacity duration-300 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
-      />
-    </>
   );
 }

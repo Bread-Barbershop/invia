@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { CompactEditorContext } from '@/features/editor/CompactEditorContext';
 import { PREVIEW_MESSAGE } from '@/features/invitation/preview/previewSnapshot';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 
@@ -103,6 +104,40 @@ describe('편집 화면 전체 초대장 미리보기', () => {
     expect(useEditorStore.getState().block).toBe(original);
     expect(button).toHaveFocus();
     expect(document.body.style.overflow).toBe('');
+  });
+
+  it('모바일에서 현재 페이지 편집으로 돌아가면 그 블록을 선택하고 도구를 연다', async () => {
+    const user = userEvent.setup();
+    const open = jest.fn();
+    useEditorStore.getState().addBlock('wedding', 'calendar', 'date');
+    const original = useEditorStore.getState().block;
+    render(
+      <CompactEditorContext.Provider value={{ open, tool: null, split: false }}>
+        <InvitationPreviewButton />
+      </CompactEditorContext.Provider>
+    );
+    await user.click(screen.getByRole('button', { name: '미리보기' }));
+    const frame = (await screen.findByTitle(
+      '초대장 미리보기'
+    )) as HTMLIFrameElement;
+    const doc = frame.contentDocument!;
+    doc.open();
+    doc.write('<body><div data-preview-section="date"></div></body>');
+    doc.close();
+    doc.elementFromPoint = () => doc.querySelector('[data-preview-section]');
+    fireEvent(
+      window,
+      new MessageEvent('message', {
+        origin: window.location.origin,
+        source: frame.contentWindow,
+        data: { type: PREVIEW_MESSAGE.rendered },
+      })
+    );
+    await user.click(screen.getByRole('button', { name: /편집$/ }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(useEditorStore.getState().selectedId).toBe('date');
+    expect(useEditorStore.getState().block).toBe(original);
+    expect(open).toHaveBeenCalledWith('edit');
   });
 
   it('표지 요소를 내보내지 못해도 원본 표지와 본문 미리보기를 연다', async () => {

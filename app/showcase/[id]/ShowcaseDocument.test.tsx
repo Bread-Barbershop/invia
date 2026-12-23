@@ -1,8 +1,15 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 
 import GuestRenderer from '@/app/guest/[id]/components/GuestRenderer';
 import { SHOWCASE_AMBIENT_ATTRIBUTE } from '@/features/showcase/components/showcaseAmbientPreview';
 import { buildShowcaseInvitation } from '@/shared/data/buildShowcaseInvitation';
+import { getShowcaseBgmItem } from '@/shared/data/showcaseBgm';
 import { SHOWCASE_INVITATIONS } from '@/shared/data/showcaseInvitations';
 
 import { SHOWCASE_ACTION_CLASS_NAME } from '@/features/showcase/components/showcaseActionStyles';
@@ -20,12 +27,59 @@ jest.mock('./isEmbeddedShowcasePreview', () => ({
   useEmbeddedShowcasePreview: () => mockEmbedded,
 }));
 
+beforeEach(() => {
+  jest.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+  jest.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
+  jest.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+});
+
 afterEach(() => {
+  jest.restoreAllMocks();
   mockEmbedded = false;
   document.documentElement.removeAttribute(SHOWCASE_AMBIENT_ATTRIBUTE);
 });
 
 describe('디자인마다 바로 읽을 수 있는 초대장', () => {
+  it.each([
+    ['showcase-77', 'Window Seat', true],
+    ['showcase-78', 'Soap Bubbles', true],
+    ['showcase-86', 'Tangerine Club', false],
+    ['showcase-88', 'Half a Step', false],
+  ] as const)(
+    '%s에서 버튼을 눌러 선택된 음악을 듣고 멈춘다',
+    (id, title, embedded) => {
+      mockEmbedded = embedded;
+      const design = SHOWCASE_INVITATIONS.find(item => item.id === id)!;
+      const { container } = render(
+        <ShowcaseDocument
+          design={design}
+          {...buildShowcaseInvitation(design)}
+        />
+      );
+      const audio = container.querySelector('audio')!;
+      expect(audio).not.toHaveAttribute('src');
+      expect(audio.play).not.toHaveBeenCalled();
+      const play = screen.getByRole('button', { name: '배경음악 켜기' });
+      const toolbar = screen.getByRole('group', { name: '초대장 보기 설정' });
+      expect(within(toolbar).getAllByRole('button')).toEqual([
+        screen.getByRole('button', { name: '큰 글씨로 보기' }),
+        play,
+      ]);
+      expect(within(play).getByText(title)).not.toBeVisible();
+      expect(play).toHaveClass('h-11', 'w-11');
+      expect(play).toHaveAccessibleDescription(title);
+      fireEvent.click(play);
+      fireEvent(audio, new Event('canplay'));
+      expect(audio).toHaveAttribute('src', getShowcaseBgmItem(id)!.src);
+      expect(audio.preload).toBe('auto');
+      expect(audio.loop).toBe(true);
+      expect(audio.play).toHaveBeenCalledTimes(1);
+      jest.mocked(audio.pause).mockClear();
+      fireEvent.click(screen.getByRole('button', { name: '배경음악 끄기' }));
+      expect(audio.pause).toHaveBeenCalled();
+    }
+  );
+
   it('편지 쓰는 겨울 표지는 그대로 두고 본문 글씨 크기만 전환한다', () => {
     const design = SHOWCASE_INVITATIONS.find(
       item => item.name === '편지 쓰는 겨울'

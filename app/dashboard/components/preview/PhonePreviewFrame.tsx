@@ -85,7 +85,7 @@ function PhonePreviewFrame({
         >
           {payload && (
             <div
-              className={`transition-opacity duration-200 ${
+              className={`transition-opacity duration-(--duration-fade) motion-reduce:transition-none ${
                 isPosterReady ? 'opacity-100' : 'opacity-0'
               }`}
             >

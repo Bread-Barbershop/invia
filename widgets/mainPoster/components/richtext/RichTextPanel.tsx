@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { UtilityButton } from '@/components/atoms/button';
 import { LeftEditorWrapper } from '@/components/organisms/wrapper/LeftEditorWrapper';
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 import { isTextboxObject } from '@/widgets/mainPoster/utils/fabricUtils';
 
@@ -20,9 +21,12 @@ type activeStyle = {
 };
 
 export const RichTextPanel = () => {
+  const compact = useCompactEditor();
   const { getRichStyles, canvas } = useFabricContext();
   const rawActiveObject = canvas?.getActiveObject();
-  const activeObject = isTextboxObject(rawActiveObject) ? rawActiveObject : null;
+  const activeObject = isTextboxObject(rawActiveObject)
+    ? rawActiveObject
+    : null;
 
   const [activeStyles, setActiveStyles] = useState<activeStyle>({
     fontWeight: '400',
@@ -82,6 +86,10 @@ export const RichTextPanel = () => {
             size="sm"
             onClick={() => {
               activeObject.exitEditing();
+              if (compact) {
+                compact.open('poster');
+                return;
+              }
               canvas.upperCanvasEl.setAttribute('tabindex', '-1');
               canvas.upperCanvasEl.focus({ preventScroll: true });
               canvas.requestRenderAll();
@@ -90,7 +98,9 @@ export const RichTextPanel = () => {
             위치 조정
           </UtilityButton>
           <p className="text-xs text-text-secondary">
-            드래그하거나 방향키로 1px씩 옮기세요.
+            {compact
+              ? '표지에서 문구를 끌어 옮기세요.'
+              : '드래그하거나 방향키로 1px씩 옮기세요.'}
           </p>
         </div>
       )}

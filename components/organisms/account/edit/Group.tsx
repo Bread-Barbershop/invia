@@ -109,6 +109,7 @@ export const Group = ({
             }}
             mainInputProps={{
               placeholder: '계좌번호',
+              inputMode: 'numeric',
               className: 'w-[173px]',
               value: account.account,
               onChange: e =>

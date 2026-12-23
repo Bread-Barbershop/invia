@@ -352,7 +352,7 @@ function PolicySectionCard({
           {section.title}
         </h2>
       </div>
-      <div className="mt-5 flex flex-col gap-3 pl-8 sm:mt-6 sm:gap-4 sm:pl-14">
+      <div className="mt-5 flex flex-col gap-3 pl-8 wrap-anywhere sm:mt-6 sm:gap-4 sm:pl-14">
         {section.contents.map(content => (
           <PolicyContentBlock key={content.id} content={content} />
         ))}

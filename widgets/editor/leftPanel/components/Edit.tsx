@@ -1,18 +1,44 @@
 'use client';
-import React from 'react';
 import { useShallow } from 'zustand/shallow';
 
-import ShareUrl from '@/components/organisms/share-url/ShareUrl';
+import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
+import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import { BlockEditorAppearanceContext } from '@/components/organisms/wrapper/LeftEditorWrapper';
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import { isBlockEnabled } from '@/shared/data/registry/blockAvailability';
-import { blockRegistry } from '@/shared/data/registry/registry';
+import {
+  blockEditComponents,
+  BlockEditLoading,
+} from '@/shared/data/registry/editComponents';
 import { supportsSectionStyle } from '@/shared/data/sectionStyles';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
-import { MainPoster } from '@/widgets/mainPoster/components/MainPoster';
 
 import { SectionStyleControls } from './SectionStyleControls';
 
+const MainPoster = createEditorDynamic(
+  () =>
+    import('@/widgets/mainPoster/components/MainPoster').then(
+      module => module.MainPoster
+    ),
+  {
+    label: '표지 편집 도구',
+    loading: <BlockEditLoading />,
+  }
+);
+
+const ShareUrl = createEditorDynamic(
+  () =>
+    import('@/components/organisms/share-url/ShareUrl').then(
+      module => module.default
+    ),
+  {
+    label: '공유 썸네일 편집 도구',
+    loading: <BlockEditLoading />,
+  }
+);
+
 function Edit() {
+  const compact = useCompactEditor();
   const { block, selectedId, isEmpty } = useEditorStore(
     useShallow(state => ({
       block: state.block.find(b => b.id === state.selectedId),
@@ -20,8 +46,28 @@ function Edit() {
       isEmpty: !state.block.some(item => isBlockEnabled(item.component)),
     }))
   );
-  if (selectedId === 'mainPoster') return <MainPoster />;
-  if (selectedId === 'shareUrl') return <ShareUrl />;
+  if (selectedId === 'mainPoster')
+    return (
+      <EditorErrorBoundary
+        label="표지 편집 도구"
+        title="표지 편집 도구를 불러오지 못했어요."
+        resetKey={selectedId}
+        className="w-full"
+      >
+        <MainPoster />
+      </EditorErrorBoundary>
+    );
+  if (selectedId === 'shareUrl')
+    return (
+      <EditorErrorBoundary
+        label="공유 썸네일 편집 도구"
+        title="공유 썸네일 편집 도구를 불러오지 못했어요."
+        resetKey={selectedId}
+        className="w-full"
+      >
+        <ShareUrl />
+      </EditorErrorBoundary>
+    );
 
   const isLegacyMusicSelected = block?.component === 'bgm';
   if (!block || !selectedId || isLegacyMusicSelected)
@@ -41,20 +87,40 @@ function Edit() {
     );
   }
 
-  const EditInfo = blockRegistry[block.component]
-    .editComponent as React.ComponentType<{
-    blockInfo: typeof block;
-    id: string;
-  }>;
+  const EditInfo = blockEditComponents[block.component];
   return (
     <BlockEditorAppearanceContext.Provider
       value={
         supportsSectionStyle(block.component) ? (
-          <SectionStyleControls block={block} />
+          compact ? (
+            <details className="w-full group rounded-xl bg-neutral-50 px-2 mb-1">
+              <summary className="flex h-10 cursor-pointer list-none items-center justify-between px-1 text-[13px] font-semibold text-text-secondary [&::-webkit-details-marker]:hidden">
+                블록 스타일 · 효과 · 색상
+                <span
+                  aria-hidden="true"
+                  className="text-lg motion-safe:transition-transform duration-300 group-open:rotate-45"
+                >
+                  ＋
+                </span>
+              </summary>
+              <div className="motion-safe:animate-fade-in">
+                <SectionStyleControls block={block} />
+              </div>
+            </details>
+          ) : (
+            <SectionStyleControls block={block} />
+          )
         ) : null
       }
     >
-      <EditInfo key={selectedId} blockInfo={block} id={selectedId} />
+      <EditorErrorBoundary
+        label="블록 편집 도구"
+        title="편집 도구를 불러오지 못했어요."
+        resetKey={selectedId}
+        className="w-full"
+      >
+        <EditInfo key={selectedId} blockInfo={block} id={selectedId} />
+      </EditorErrorBoundary>
     </BlockEditorAppearanceContext.Provider>
   );
 }

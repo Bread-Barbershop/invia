@@ -7,19 +7,27 @@ import { useShallow } from 'zustand/shallow';
 import { UtilityButton } from '@/components/atoms/button';
 // import { Label } from '@/components/atoms/label/Label';
 import { NavigationBar } from '@/components/molecules/navigation-bar/NavigationBar';
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { cn } from '@/shared/utils/cn';
+import { PANEL_PHASE_SECONDS } from '@/shared/utils/motionSettings';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 
 import { BackgroundColorPanel } from './background/BackgroundColorPanel';
 import { GraphicPanel } from './graphic/GraphicPanel';
 import { ImagePanel } from './image/ImagePanel';
+import {
+  MobilePosterPhotos,
+  MobilePosterText,
+  selectPosterLayer,
+} from './MobilePosterFields';
 import { RichTextPanel } from './richtext/RichTextPanel';
 import { ShapePanel } from './shape/ShapePanel';
 import { SlotPanel } from './slot/SlotPanel';
 import { StickerPanel } from './sticker/StickerPanel';
 
 export const MainPoster = () => {
+  const compact = useCompactEditor();
   const { activeTab, setActiveTab } = useEditorStore(
     useShallow(state => ({
       activeTab: state.activeTab,
@@ -34,26 +42,32 @@ export const MainPoster = () => {
 
   if (!canvas) return null;
 
+  const chooseTab = (tab: 'text' | 'image' | 'background') => {
+    if (canvas.isDrawingMode) toggleDrawingMode(canvas, { enable: false });
+    if (compact && tab !== 'background') selectPosterLayer(canvas, tab);
+    setActiveTab(tab);
+  };
+
   const PanelItems = [
     {
       id: 'background',
       value: '배경색',
       onClick: () => {
-        setActiveTab('background');
+        chooseTab('background');
       },
     },
     {
       id: 'text',
       value: '텍스트',
       onClick: () => {
-        setActiveTab('text');
+        chooseTab('text');
       },
     },
     {
       id: 'image',
       value: '이미지',
       onClick: () => {
-        setActiveTab('image');
+        chooseTab('image');
       },
     },
     {
@@ -124,23 +138,25 @@ export const MainPoster = () => {
       )} */}
 
       <div className="w-full px-5">
-        <NavigationBar
-          action={
-            activeTab === 'text' ? (
-              <UtilityButton
-                size="md"
-                variant="primary"
-                className="text-sm"
-                onClick={() => createTextBox(canvas)}
-              >
-                텍스트 추가
-              </UtilityButton>
-            ) : null
-          }
-          direction="right"
-        >
-          포스터
-        </NavigationBar>
+        {!compact && (
+          <NavigationBar
+            action={
+              activeTab === 'text' ? (
+                <UtilityButton
+                  size="md"
+                  variant="primary"
+                  className="text-sm"
+                  onClick={() => createTextBox(canvas)}
+                >
+                  텍스트 추가
+                </UtilityButton>
+              ) : null
+            }
+            direction="right"
+          >
+            포스터
+          </NavigationBar>
+        )}
 
         <div className="w-full h-11 flex gap-2 items-center justify-center bg-white rounded-lg user-select-none">
           {PanelItems.map(item => {
@@ -176,15 +192,25 @@ export const MainPoster = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            transition={{ duration: PANEL_PHASE_SECONDS, ease: 'easeOut' }}
             className="w-full"
           >
-            {activeTab === 'text' && <RichTextPanel />}
+            {activeTab === 'text' && (
+              <>
+                {compact && <MobilePosterText canvas={canvas} />}
+                <RichTextPanel />
+              </>
+            )}
             {(activeTab === 'image' || activeTab === 'template') && (
-              <ImagePanel />
+              <>
+                {compact && <MobilePosterPhotos canvas={canvas} />}
+                <ImagePanel />
+              </>
             )}
             {activeTab === 'slot' && <SlotPanel />}
-            {activeTab === 'graphic' && <GraphicPanel />}
+            {activeTab === 'graphic' && (
+              <GraphicPanel settingsOnly={Boolean(compact)} />
+            )}
             {activeTab === 'shape' && <ShapePanel />}
             {activeTab === 'sticker' && <StickerPanel />}
             {(activeTab === 'background' || !activeTab) && (

@@ -36,6 +36,7 @@ export const GuestMainPoster = ({
   useEffect(() => {
     if (!resolvedSrc) {
       // 대표 이미지가 없는 초대장도 본문을 볼 수 있도록 안내 화면을 표시한다.
+      window.dispatchEvent(new Event('guest-main-poster-ready'));
       onReadyRef.current?.();
     }
   }, [resolvedSrc]);
@@ -76,6 +77,7 @@ function GuestMainPosterImage({
     slowTimerRef.current = window.setTimeout(() => {
       slowTimerRef.current = null;
       setImageIsSlow(true);
+      window.dispatchEvent(new Event('guest-main-poster-ready'));
       onReadyRef.current?.();
     }, 10_000);
 
@@ -107,6 +109,7 @@ function GuestMainPosterImage({
     clearSlowTimer();
     setImageFailed(true);
     setImageIsSlow(false);
+    window.dispatchEvent(new Event('guest-main-poster-ready'));
     onReadyRef.current?.();
   };
 

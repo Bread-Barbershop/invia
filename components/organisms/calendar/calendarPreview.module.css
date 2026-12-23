@@ -51,8 +51,10 @@
   padding-top: 0;
 }
 
-@media (max-width: 460px) {
-  .preview [data-calendar-month] {
-    font-size: clamp(1.5rem, 9vw, 2.75rem);
-  }
+.preview {
+  container-type: inline-size;
+}
+
+.preview [data-calendar-month] {
+  font-size: clamp(1.5rem, 10cqi, 2.75rem);
 }

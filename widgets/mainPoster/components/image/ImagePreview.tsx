@@ -2,6 +2,7 @@
 import { ChangeEvent, ReactNode, RefObject, useEffect, useState } from 'react';
 
 import { ImageUploadButton } from '@/components/atoms/button/ImageUploadButton';
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import { cn } from '@/shared/utils/cn';
 
 interface ImagePreviewProps {
@@ -12,6 +13,7 @@ interface ImagePreviewProps {
   onInputChange: (event: ChangeEvent<HTMLInputElement>) => void;
   emptyStateContent?: ReactNode;
   allowPreviewClick?: boolean;
+  replaceable?: boolean;
   /** 사진 준비 중에는 다시 선택하지 못하도록 입력을 잠근다. */
   busy?: boolean;
   imageSize?: number;
@@ -27,11 +29,13 @@ export const ImagePreview = ({
   onInputChange,
   emptyStateContent,
   allowPreviewClick = false,
+  replaceable = allowPreviewClick,
   busy = false,
   imageSize = 335,
   imageClassName,
   previewWrapperClassName,
 }: ImagePreviewProps) => {
+  const showReplace = Boolean(useCompactEditor() && replaceable);
   const [previewDimensions, setPreviewDimensions] = useState<{
     width: number;
     height: number;
@@ -91,6 +95,16 @@ export const ImagePreview = ({
 
   return (
     <>
+      {showReplace && (
+        <button
+          type="button"
+          disabled={busy}
+          className="h-11 w-full shrink-0 rounded-xl bg-primary text-sm font-semibold text-white transition-opacity duration-300 disabled:opacity-50"
+          onClick={onUploadClick}
+        >
+          사진 교체
+        </button>
+      )}
       <div
         aria-busy={busy || undefined}
         className={cn(
@@ -99,7 +113,11 @@ export const ImagePreview = ({
           previewWrapperClassName
         )}
         style={resolvedPreviewDimensions}
-        onClick={allowPreviewClick && !busy ? onUploadClick : undefined}
+        onClick={
+          (allowPreviewClick || showReplace) && !busy
+            ? onUploadClick
+            : undefined
+        }
       >
         <Image
           src={src}
@@ -109,7 +127,7 @@ export const ImagePreview = ({
           height={resolvedPreviewDimensions.height}
           unoptimized
         />
-        {allowPreviewClick ? (
+        {allowPreviewClick && !showReplace ? (
           <button
             type="button"
             disabled={busy}

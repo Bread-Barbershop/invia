@@ -1,4 +1,4 @@
-import type { FaqCategoryId, FaqItem } from './data';
+import { faqAnswerText, type FaqCategoryId, type FaqItem } from './data';
 
 /**
  * FAQ 검색어 정규화.
@@ -17,16 +17,13 @@ export function normalizeFaqSearchText(text: string): string {
 /** 한 문항이 검색어에 걸리는지 비교할 문자열 (질문 + 답변 + 별칭) */
 export function buildFaqSearchIndex(item: FaqItem): string {
   return normalizeFaqSearchText(
-    [item.question, item.answer, ...(item.keywords ?? [])].join(' ')
+    [item.question, faqAnswerText(item), ...(item.keywords ?? [])].join(' ')
   );
 }
 
 /** 여러 단어로 검색하면 모든 단어가 문항 안에 있어야 합니다. */
 export function matchesFaqQuery(item: FaqItem, query: string): boolean {
-  const tokens = query
-    .split(/\s+/)
-    .map(normalizeFaqSearchText)
-    .filter(Boolean);
+  const tokens = query.split(/\s+/).map(normalizeFaqSearchText).filter(Boolean);
 
   if (tokens.length === 0) return true;
 

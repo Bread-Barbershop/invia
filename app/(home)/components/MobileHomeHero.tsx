@@ -1,19 +1,17 @@
 'use client';
 
-import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import NoticeConfirmButton from '@/components/atoms/button/NoticeConfirmButton';
 import DashboardNavigation from '@/features/session/components/DashboardNavigation';
 import HomeButton from '@/features/session/components/HomeButton';
 import { useShowcasePreview } from '@/features/showcase/components/ShowcasePreviewProvider';
 import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
-import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
+import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog';
 import { getShowcaseCardLabel } from '@/shared/data/showcaseCardLabel';
-import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
-import { trackHomeGalleryClick } from '@/shared/utils/analytics';
 
+import styles from './MobileHome.module.css';
 import MobileHomeQuickLinks from './MobileHomeQuickLinks';
 import { MobileShowcaseCardStack } from './MobileShowcaseCardStack';
 import { showcaseItems } from './showcaseItems';
@@ -110,10 +108,9 @@ function useMobileHomeViewport() {
 }
 
 function MobileHomeHero() {
-  const [isPcGuideOpen, setIsPcGuideOpen] = useState(false);
-  const closePcGuide = () => setIsPcGuideOpen(false);
-  const backdropDismiss = useBackdropDismiss<HTMLDivElement>(closePcGuide);
   const openPreview = useShowcasePreview();
+  const [index, setIndex] = useState(0);
+  const current = INVITATION_TEMPLATES[index];
   // 카드 이름표는 템플릿 데이터에서 다시 만들어 "세미나 세미나" 같은 중복을 막는다.
   const showcaseCards = useMemo(
     () =>
@@ -141,7 +138,9 @@ function MobileHomeHero() {
           <DashboardNavigation responsive />
         </header>
 
-        <div className="flex min-h-0 w-full max-w-[375px] flex-col items-center px-5">
+        <div
+          className={`${styles.layout} flex min-h-0 w-full max-w-[375px] flex-col items-center px-5`}
+        >
           <section
             className="
               flex w-fit max-w-full shrink-0 items-center justify-center px-8 py-4
@@ -177,101 +176,35 @@ function MobileHomeHero() {
            */}
           <MobileShowcaseCardStack
             cards={showcaseCards}
+            onChange={setIndex}
             onPreview={openPreview}
           />
 
-          {/*
-           * 모바일 방문자는 PC 제작 화면에 막히므로, 휴대폰에서도 끝까지 볼 수 있는
-           * 갤러리 둘러보기를 첫 화면의 주 행동으로 둔다. 제작 진입은 PC 안내와 함께
-           * 보조 행동으로 남겨, 버튼이 막다른 길이 되지 않게 한다. (P3)
-           */}
-          <div className="mx-auto mt-[27px] grid w-fit max-w-full shrink-0 auto-rows-fr gap-2 [@media(max-height:740px)]:mt-4">
+          <button
+            type="button"
+            className={styles.caption}
+            aria-haspopup="dialog"
+            onClick={() => openPreview(current.id)}
+          >
+            <span key={current.id} aria-live="polite">
+              {current.name}
+            </span>
+            <span>
+              미리보기
+              <ArrowUpRight aria-hidden="true" size={14} />
+            </span>
+          </button>
+          <div className={styles.actions}>
             <Link
-              href="/gallery"
-              onClick={() => trackHomeGalleryClick('hero_cta')}
-              className="
-                inline-flex min-h-12 cursor-pointer items-center justify-center
-                rounded-full bg-[#121212] px-10 py-[13.5px] text-[14px] font-semibold
-                leading-none tracking-[-0.01em] text-white transition-all
-                hover:bg-[#202020] active:bg-[#0D0D0D]
-                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5ca9]
-              "
+              className={styles.start}
+              href={`/editor?template=${encodeURIComponent(current.id)}`}
             >
-              초대장 디자인 둘러보기
+              이 디자인으로 만들기 <ArrowRight size={17} aria-hidden="true" />
             </Link>
-
-            <button
-              type="button"
-              onClick={() => setIsPcGuideOpen(true)}
-              aria-haspopup="dialog"
-              className="
-                inline-flex min-h-12 cursor-pointer items-center justify-center
-                rounded-full border border-black/15 bg-white px-5 py-3
-                text-[14px] font-semibold leading-none tracking-[-0.01em]
-                text-[#33363a] transition-colors hover:border-black/25
-                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5ca9]
-              "
-            >
-              무료로 제작하기 (PC)
-            </button>
+            <MobileHomeQuickLinks />
           </div>
-
-          <MobileHomeQuickLinks />
         </div>
       </section>
-
-      <AnimatePresence>
-        {isPcGuideOpen && (
-          <motion.div
-            className="fixed inset-0 z-[50000] flex items-center justify-center overflow-y-auto bg-[rgb(0_0_0_/_16%)] px-5 py-5"
-            {...backdropDismiss}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-          >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="mobile-pc-guide-title"
-              aria-describedby="mobile-pc-guide-description"
-              className="box-border flex h-fit max-h-[calc(100dvh-40px)] w-full max-w-[475px] flex-col items-center overflow-hidden rounded-[12px] bg-white px-5 py-[10px] pt-6 text-center text-text-plain shadow-[0_18px_60px_rgba(0,0,0,0.12)]"
-              onClick={event => event.stopPropagation()}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-            >
-              <div className="min-h-0 w-full flex-1 overflow-y-auto overscroll-contain">
-                <h2
-                  id="mobile-pc-guide-title"
-                  className="break-keep text-[20px] font-bold leading-7 tracking-[-0.01em] text-balance"
-                >
-                  초대장은 PC에서 만들어 주세요
-                </h2>
-                <p
-                  id="mobile-pc-guide-description"
-                  className="mt-6 break-keep text-[14px] font-medium leading-[22px] text-balance"
-                >
-                  <span className="block">
-                    브라우저 창의 너비가 {DESKTOP_CONTENT_MIN_WIDTH}px
-                    이상이어야 해요.
-                  </span>
-                  <span className="block">
-                    PC에서도 이 안내가 보이면 창을 최대화해 주세요.
-                  </span>
-                </p>
-              </div>
-              <NoticeConfirmButton
-                className="mt-1.5 min-h-11 leading-none"
-                onClick={closePcGuide}
-              >
-                알겠어요
-              </NoticeConfirmButton>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </>
   );
 }

@@ -41,31 +41,28 @@ describe('초대장 카드 미리보기', () => {
     ['showcase-2', '시그니처 손글씨'],
     ['showcase-3', '드림 블러'],
     ['showcase-31', '우편 초대장'],
-  ])(
-    '갤러리 %s에서 %s 오프닝을 추천한다',
-    async (id, label) => {
-      const user = userEvent.setup();
-      function OpenSample() {
-        const openPreview = useShowcasePreview();
-        return <button onClick={() => openPreview(id)}>초대장 미리보기</button>;
-      }
-      render(
-        <ShowcasePreviewProvider>
-          <OpenSample />
-        </ShowcasePreviewProvider>
-      );
-
-      await user.click(screen.getByRole('button', { name: '초대장 미리보기' }));
-
-      const trigger = screen.getByRole('combobox', { name: '오프닝' });
-      await user.click(trigger);
-      const menu = screen.getByRole('listbox', { name: '오프닝' });
-      expect(
-        within(menu).getByRole('option', { name: `${label} · 추천` })
-      ).toHaveAttribute('aria-selected', 'true');
-      expect(screen.getByRole('button', { name: '재생하기' })).toBeEnabled();
+  ])('갤러리 %s에서 %s 오프닝을 추천한다', async (id, label) => {
+    const user = userEvent.setup();
+    function OpenSample() {
+      const openPreview = useShowcasePreview();
+      return <button onClick={() => openPreview(id)}>초대장 미리보기</button>;
     }
-  );
+    render(
+      <ShowcasePreviewProvider>
+        <OpenSample />
+      </ShowcasePreviewProvider>
+    );
+
+    await user.click(screen.getByRole('button', { name: '초대장 미리보기' }));
+
+    const trigger = screen.getByRole('combobox', { name: '오프닝' });
+    await user.click(trigger);
+    const menu = screen.getByRole('listbox', { name: '오프닝' });
+    expect(
+      within(menu).getByRole('option', { name: `${label} · 추천` })
+    ).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: '재생하기' })).toBeEnabled();
+  });
 
   it('오프닝과 배경을 공용 드롭다운에서 변경하고 선택 표시를 유지한다', async () => {
     const user = userEvent.setup();
@@ -106,9 +103,12 @@ describe('초대장 카드 미리보기', () => {
 
     await user.click(background);
     expect(
-      within(screen.getByRole('listbox', { name: '배경' })).getByRole('option', {
-        name: '풍선',
-      })
+      within(screen.getByRole('listbox', { name: '배경' })).getByRole(
+        'option',
+        {
+          name: '풍선',
+        }
+      )
     ).toHaveAttribute('aria-selected', 'true');
   });
 
@@ -216,8 +216,12 @@ describe('초대장 카드 미리보기', () => {
         name: '다른 초대장 미리보기',
       });
       const header = dialog.querySelector('header')!;
-      expect(within(dialog).getAllByRole('button', { name: '템플릿 공유' })).toHaveLength(1);
-      expect(within(header).getByRole('button', { name: '미리보기 닫기' })).toHaveFocus();
+      expect(
+        within(dialog).getAllByRole('button', { name: '템플릿 공유' })
+      ).toHaveLength(1);
+      expect(
+        within(header).getByRole('button', { name: '미리보기 닫기' })
+      ).toHaveFocus();
       await user.click(
         within(header).getByRole('button', { name: '템플릿 공유' })
       );
@@ -272,50 +276,24 @@ describe('초대장 카드 미리보기', () => {
     document.body.style.overflow = '';
   });
 
-  it.each(['알겠어요', '바깥 오버레이'])(
-    'PC 제작 안내를 %s로 닫으면 보고 있던 초대장으로 돌아간다',
-    async dismissWith => {
-      const user = userEvent.setup();
-      render(
-        <ShowcasePreviewProvider>
-          <SampleCard />
-        </ShowcasePreviewProvider>
-      );
-      await user.click(
-        screen.getByRole('button', { name: '민준이의 첫 초대 미리보기' })
-      );
-      const preview = screen.getByTitle('민준이의 첫 초대 초대장 내용');
-
-      const action = screen.getByRole('button', { name: '이거 쓸래요' });
-      expect(action).toHaveClass(...SHOWCASE_ACTION_CLASS_NAME.split(/\s+/));
-      await user.click(action);
-      const notice = screen.getByRole('dialog', {
-        name: '민준이의 첫 초대 시작하기',
-      });
-      expect(notice).toBeVisible();
-      if (dismissWith === '바깥 오버레이') {
-        jest
-          .spyOn(notice, 'getBoundingClientRect')
-          .mockReturnValue(new DOMRect(0, 300, 350, 180));
-        await user.pointer({
-          target: notice,
-          keys: '[MouseLeft]',
-          coords: { clientX: 150, clientY: 200 },
-        });
-      } else {
-        await user.click(screen.getByRole('button', { name: '알겠어요' }));
-      }
-
-      expect(
-        screen.queryByRole('dialog', { name: '민준이의 첫 초대 시작하기' })
-      ).not.toBeInTheDocument();
-      expect(
-        screen.getByRole('dialog', { name: '민준이의 첫 초대' })
-      ).toBeVisible();
-      expect(screen.getByTitle('민준이의 첫 초대 초대장 내용')).toBe(preview);
-    }
-  );
-
+  it('휴대폰에서도 보고 있는 디자인의 편집기로 연결한다', async () => {
+    const user = userEvent.setup();
+    render(
+      <ShowcasePreviewProvider>
+        <SampleCard />
+      </ShowcasePreviewProvider>
+    );
+    await user.click(
+      screen.getByRole('button', { name: '민준이의 첫 초대 미리보기' })
+    );
+    const action = screen.getByRole('link', { name: '이거 쓸래요' });
+    expect(action).toHaveClass(...SHOWCASE_ACTION_CLASS_NAME.split(/\s+/));
+    const href = screen
+      .getByRole('link', { name: '이 템플릿으로 시작하기' })
+      .getAttribute('href');
+    expect(href).toMatch(/^\/editor\?template=.+/);
+    expect(action).toHaveAttribute('href', href);
+  });
   it('미리보기를 표시하기 전에 데스크톱 상태를 적용하고 창 너비 변경 시 갱신한다', async () => {
     const viewport = jest.replaceProperty(window, 'innerWidth', 1440);
     try {
@@ -343,6 +321,59 @@ describe('초대장 카드 미리보기', () => {
       viewport.replaceValue(388);
       fireEvent(window, new Event('resize'));
       expect(documentRoot).not.toHaveAttribute('data-showcase-desktop-preview');
+    } finally {
+      viewport.restore();
+    }
+  });
+
+  it('모바일에서 본문 스크롤 방향과 양 끝에 맞춰 안팎의 도구를 함께 전환한다', async () => {
+    const viewport = jest.replaceProperty(window, 'innerWidth', 390);
+    try {
+      const user = userEvent.setup();
+      render(
+        <ShowcasePreviewProvider>
+          <SampleCard />
+        </ShowcasePreviewProvider>
+      );
+      await user.click(
+        screen.getByRole('button', { name: '생신 초대 미리보기' })
+      );
+      const dialog = screen.getByRole('dialog');
+      const iframe = dialog.querySelector('iframe')!;
+      const doc = iframe.contentDocument!;
+      const root =
+        doc.documentElement ?? doc.appendChild(doc.createElement('html'));
+      Object.defineProperties(root, {
+        scrollHeight: { value: 2000 },
+        clientHeight: { value: 600 },
+      });
+      fireEvent.load(iframe);
+
+      function scrollTo(y: number, hidden: boolean) {
+        root.scrollTop = y;
+        fireEvent.scroll(doc);
+        for (const element of [dialog, root]) {
+          expect(element.hasAttribute('data-showcase-reading')).toBe(hidden);
+        }
+      }
+
+      scrollTo(15, false);
+      scrollTo(32, true);
+      scrollTo(170, true);
+      scrollTo(163, true);
+      scrollTo(158, false);
+      scrollTo(200, true);
+      scrollTo(1400, false);
+      scrollTo(1420, false);
+      scrollTo(0, false);
+      scrollTo(100, true);
+      fireEvent.keyDown(doc, { key: 'Tab' });
+      expect(dialog).not.toHaveAttribute('data-showcase-reading');
+
+      scrollTo(160, true);
+      viewport.replaceValue(800);
+      fireEvent(window, new Event('resize'));
+      scrollTo(280, false);
     } finally {
       viewport.restore();
     }

@@ -4,13 +4,17 @@ import { RotateCcw, X } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { componentCls } from '@/shared/data/componentsInfo/componentInfo';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
+import { getBlockDisplayName } from '@/shared/utils/blockManagement';
 
+import styles from './InvitationPreviewModal.module.css';
 import {
   INVITATION_PREVIEW_PATH,
   PREVIEW_MESSAGE,
   type PreviewSnapshot,
 } from './previewSnapshot';
+import { trackPreviewSection } from './trackPreviewSection';
 
 type PreviewLoadError = {
   message: string;
@@ -29,7 +33,29 @@ type InvitationPreviewModalProps = {
   audienceContext?: { eventTitle: string; audienceName: string };
   loadError?: PreviewLoadError;
   onClose: () => void;
+  onEdit?: (id: string) => void;
 };
+
+function editLabel(snapshot: PreviewSnapshot, id: string) {
+  if (id === 'mainPoster') return '표지';
+  const block = snapshot.payload.blocks.find(item => item.id === id);
+  if (!block) return;
+  const props = block.props;
+  if (
+    props &&
+    typeof props === 'object' &&
+    'title' in props &&
+    typeof props.title === 'string' &&
+    props.title.trim()
+  ) {
+    return props.title.trim();
+  }
+  const type = componentCls.find(item => item.english === block.type)?.english;
+  return getBlockDisplayName(
+    block.component,
+    type === 'layout' ? undefined : type
+  );
+}
 
 export default function InvitationPreviewModal({
   snapshot,
@@ -37,12 +63,17 @@ export default function InvitationPreviewModal({
   audienceContext,
   loadError,
   onClose,
+  onEdit,
 }: InvitationPreviewModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const contextId = useId();
   const backdropDismiss = useBackdropDismiss<HTMLDialogElement>(onClose);
   const [session, setSession] = useState(0);
+  const [target, setTarget] = useState<string | null>(null);
+  const edit = source === 'draft' ? onEdit : undefined;
+  const label =
+    snapshot && target && edit ? editLabel(snapshot, target) : undefined;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -73,19 +104,39 @@ export default function InvitationPreviewModal({
         onClose();
       }}
       {...backdropDismiss}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-[#252522] backdrop:bg-black/50 backdrop:backdrop-blur-sm open:flex open:items-center open:justify-center sm:p-6"
+      className={`${styles.dialog} fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-[#252522] backdrop:bg-black/50 backdrop:backdrop-blur-sm open:flex open:items-center open:justify-center sm:p-6`}
     >
-      <section className="flex h-full w-full max-w-[1040px] flex-col overflow-hidden bg-[#F5F4F0] sm:max-h-[940px] sm:rounded-[24px] sm:shadow-2xl">
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-black/8 px-6 py-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="text-[17px] font-black tracking-[-0.06em]">
+      <section
+        className={`${styles.shell} flex h-full w-full max-w-[1040px] flex-col overflow-hidden bg-[#F5F4F0] sm:max-h-[940px] sm:rounded-[24px] sm:shadow-2xl`}
+      >
+        <header
+          className={`${styles.header} flex shrink-0 items-center justify-between gap-3 border-b border-black/8 px-6 py-4`}
+        >
+          <div
+            className={
+              audienceContext
+                ? 'flex min-w-0 items-center gap-3'
+                : 'flex shrink-0 items-center gap-3'
+            }
+          >
+            <span
+              className={`${styles.brand} text-[17px] font-black tracking-[-0.06em]`}
+            >
               invia
             </span>
-            <span className="h-4 w-px bg-black/15" aria-hidden="true" />
+            <span
+              className={`${styles.brand} h-4 w-px bg-black/15`}
+              aria-hidden="true"
+            />
             <div className="min-w-0">
               <h2 id={titleId} className="text-sm text-black/60">
                 초대장 미리보기
               </h2>
+              {!audienceContext && (
+                <p className={`${styles.status} hidden`}>
+                  {source === 'draft' ? '저장 전 내용 포함' : '저장된 초대장'}
+                </p>
+              )}
               {audienceContext && (
                 <p
                   id={contextId}
@@ -105,28 +156,62 @@ export default function InvitationPreviewModal({
               )}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="미리보기 닫기"
-            className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black/5 transition-colors hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            <X size={20} strokeWidth={1.5} />
-          </button>
+          <div className={`${styles.actions} flex min-w-0 items-center gap-3`}>
+            {label && edit && target && (
+              <button
+                type="button"
+                className={styles.edit}
+                aria-label={`${label} 편집`}
+                title={`${label} 편집`}
+                onClick={() => edit(target)}
+              >
+                <span key={target} className="truncate">
+                  {label}
+                </span>
+                <span className="shrink-0">편집</span>
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={!snapshot}
+              onClick={restart}
+              aria-label="처음부터 보기"
+              title="처음부터 보기"
+              className={`${styles.reset} inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3 text-xs text-black/65 enabled:hover:bg-black/5 disabled:opacity-40`}
+            >
+              <RotateCcw size={15} aria-hidden="true" />
+              <span>처음부터 보기</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="미리보기 닫기"
+              className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black/5 transition-colors hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <X size={20} strokeWidth={1.5} />
+            </button>
+          </div>
         </header>
-        <div className="flex min-h-0 flex-1 flex-col items-center gap-4 overflow-hidden px-4 py-5 sm:px-8">
-          <p className="text-center text-xs leading-relaxed text-black/50">
+        <div
+          className={`${styles.stage} flex min-h-0 flex-1 flex-col items-center gap-4 overflow-hidden px-4 py-5 sm:px-8`}
+        >
+          <p
+            className={`${styles.caption} text-center text-xs leading-relaxed text-black/50`}
+          >
             {source === 'saved'
               ? '저장된 초대장의 하객 화면이에요.'
               : '저장 전 변경사항까지 반영한 하객 화면이에요.'}
           </p>
-          <div className="relative min-h-0 w-full max-w-[390px] flex-1 overflow-hidden rounded-[22px] border border-black/10 bg-white shadow-[0_12px_40px_#0000000d]">
+          <div
+            className={`${styles.paper} relative min-h-0 w-full max-w-[390px] flex-1 overflow-hidden rounded-[22px] border border-black/10 bg-white shadow-[0_12px_40px_#0000000d]`}
+          >
             {snapshot ? (
               <InvitationPreviewFrame
                 key={session}
                 snapshot={snapshot}
                 onClose={onClose}
                 onRetry={restart}
+                onTargetChange={edit ? setTarget : undefined}
               />
             ) : (
               <PreviewFeedback
@@ -138,20 +223,6 @@ export default function InvitationPreviewModal({
             )}
           </div>
         </div>
-        <footer className="flex shrink-0 items-center justify-between border-t border-black/8 px-6 py-4">
-          <span className="text-xs text-black/45">
-            화면을 내려 전체 초대장을 확인해 보세요.
-          </span>
-          <button
-            type="button"
-            disabled={!snapshot}
-            onClick={restart}
-            className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-xs text-black/60 enabled:hover:bg-black/5 disabled:opacity-40"
-          >
-            <RotateCcw size={14} />
-            처음부터 보기
-          </button>
-        </footer>
       </section>
     </dialog>,
     document.body
@@ -162,7 +233,9 @@ function InvitationPreviewFrame({
   snapshot,
   onClose,
   onRetry,
+  onTargetChange,
 }: {
+  onTargetChange?: (id: string | null) => void;
   snapshot: PreviewSnapshot;
   onClose: () => void;
   onRetry: () => void;
@@ -171,6 +244,12 @@ function InvitationPreviewFrame({
   const [status, setStatus] = useState<'loading' | 'slow' | 'ready' | 'error'>(
     'loading'
   );
+  useEffect(() => {
+    if (status !== 'ready' || !onTargetChange) return;
+    const doc = iframeRef.current?.contentDocument;
+    if (doc) return trackPreviewSection(doc, onTargetChange);
+  }, [status, onTargetChange, snapshot]);
+
   // 같은 snapshot을 다시 보낼 때는 같은 번호를 써서 iframe이 중복으로 그리지 않게 한다.
   const snapshotSeqRef = useRef(0);
 
@@ -271,7 +350,7 @@ function PreviewFeedback({
   isError?: boolean;
 }) {
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#faf9f6] px-6 text-center">
+    <div className="absolute inset-0 flex flex-col items-center justify-center-safe gap-2 overflow-y-auto bg-[#faf9f6] px-6 py-4 text-center">
       <p
         role={isError ? 'alert' : 'status'}
         className="text-sm font-semibold text-text-primary"

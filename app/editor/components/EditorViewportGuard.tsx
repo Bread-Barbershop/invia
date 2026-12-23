@@ -1,238 +1,49 @@
 'use client';
 
-import { ArrowUpRight, Home, LayoutGrid, Maximize2 } from 'lucide-react';
-import Link from 'next/link';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useMemo, useState } from 'react';
 
 import { ScreenTransitionLoader } from '@/components/molecules/screen-transition-loader';
-import { EditorViewportBlockedContext } from '@/features/editor/EditorViewportBlockedContext';
-import DashboardNavigation from '@/features/session/components/DashboardNavigation';
-import FooterPolicyLink from '@/features/session/components/FooterPolicyLink';
-import HeaderPrivacyNoticeButton from '@/features/session/components/HeaderPrivacyNoticeButton';
-import HomeButton from '@/features/session/components/HomeButton';
-import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
-import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
+import {
+  CompactEditorContext,
+  type EditorTool,
+  useEditorViewport,
+} from '@/features/editor/CompactEditorContext';
 import { useEditorCalloutStore } from '@/shared/store/useEditorCalloutStore';
-
-import MobileEditorShareButton from './MobileEditorShareButton';
 
 import type { ReactNode } from 'react';
 
-function EditorDesktopNotice({
-  viewportWidth,
-  focusOnResize,
-  initialIsLoggedIn,
-}: {
-  viewportWidth: number | null;
-  focusOnResize: boolean;
-  initialIsLoggedIn?: boolean;
-}) {
-  const homeLink = useRef<HTMLAnchorElement>(null);
+function EditorViewportGuard({ children }: { children: ReactNode }) {
+  const layout = useEditorViewport();
+  const compact = layout === 'phone' || layout === 'split';
+  const [batch, setBatch] = useState<string[]>([]);
   useEffect(() => {
-    if (focusOnResize) homeLink.current?.focus();
-  }, [focusOnResize]);
-
-  const content = (
-    <div
-      role="region"
-      aria-label="데스크톱 브라우저 권장 안내"
-      className="fixed inset-0 isolate z-[40000] grid min-h-dvh grid-rows-[auto_1fr_auto] overflow-y-auto bg-[#F8F9FA] text-[#171717]"
-    >
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url(${homeBackgroundImage.src})` }}
-      />
-
-      <header className="relative z-30 flex h-14 items-center justify-between bg-transparent px-4 lg:px-10">
-        <div className="flex h-full items-center gap-2 lg:gap-8">
-          <HomeButton className="max-lg:px-0" />
-
-          <DashboardNavigation
-            initialIsLoggedIn={initialIsLoggedIn}
-            responsive
-          />
-        </div>
-
-        <HeaderPrivacyNoticeButton />
-      </header>
-
-      <main className="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.72fr)] lg:gap-20 lg:px-12 lg:py-20">
-        <section>
-          <p className="text-xs font-bold tracking-[0.24em] text-black/45">
-            WIDER WORKSPACE REQUIRED
-          </p>
-          <h1 className="mt-6 max-w-3xl text-[clamp(4rem,9vw,8.8rem)] font-semibold leading-[0.88]">
-            Create on
-            <br />
-            desktop.
-          </h1>
-          <p className="mt-8 max-w-xl break-keep text-base leading-7 text-black/60 sm:text-lg sm:leading-8">
-            섬세한 편집을 위해 {DESKTOP_CONTENT_MIN_WIDTH}px 이상의 데스크톱
-            브라우저에서 열어주세요.
-          </p>
-          <p className="mt-4 max-w-xl break-keep text-sm leading-6 text-black/45">
-            지금 이 화면에서도 갤러리와 디자인 미리보기는 둘러볼 수 있어요.
-          </p>
-        </section>
-
-        <section className="border-t border-black lg:border-t-0">
-          <div className="flex items-end justify-between gap-6 border-b border-black/15 py-6">
-            <span className="text-xs font-bold tracking-[0.2em] text-black/40">
-              WORKSPACE WIDTH
-            </span>
-            <Maximize2 className="h-7 w-7 text-black/60" />
-          </div>
-
-          <div className="grid grid-cols-2 border-b border-black/15">
-            <div className="border-r border-black/15 py-5 pr-4">
-              <p className="text-xs font-bold tracking-[0.16em] text-black/40">
-                REQUIRED
-              </p>
-              <p className="mt-3 text-2xl font-semibold tracking-[-0.05em]">
-                {DESKTOP_CONTENT_MIN_WIDTH}px+
-              </p>
-            </div>
-            <div className="py-5 pl-4">
-              <p className="text-xs font-bold tracking-[0.16em] text-black/40">
-                CURRENT
-              </p>
-              <p className="mt-3 text-2xl font-semibold tracking-[-0.05em]">
-                {viewportWidth === null ? 'Checking' : `${viewportWidth}px`}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-3 pt-6">
-            <Link
-              ref={homeLink}
-              href="/"
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-black px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-black/80"
-            >
-              홈으로 돌아가기
-              <Home className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/gallery"
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/20 px-4 py-2.5 text-sm font-semibold transition-colors hover:border-black"
-            >
-              갤러리 둘러보기
-              <LayoutGrid className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/faq"
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/20 px-4 py-2.5 text-sm font-semibold transition-colors hover:border-black"
-            >
-              FAQ 살펴보기
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <MobileEditorShareButton />
-        </section>
-      </main>
-
-      <footer className="relative flex h-10 items-center justify-between bg-transparent px-10">
-        <FooterPolicyLink className="text-text-secondary" />
-
-        <div className="text-text-secondary">
-          {/* 노드 경계에서 공백이 사라져 "© 2026Invia" 로 읽히지 않도록
-              화면용 문구는 숨기고 완전한 문장을 따로 준다. */}
-          <span aria-hidden="true">
-            © {new Date().getFullYear()}{' '}
-            <span className="font-semibold">Invia</span>. All rights reserved.
-          </span>
-          <span className="sr-only">
-            {`© ${new Date().getFullYear()} Invia. All rights reserved.`}
-          </span>
-        </div>
-      </footer>
-    </div>
-  );
-
-  if (typeof document === 'undefined') {
-    return content;
-  }
-
-  return createPortal(content, document.body);
-}
-
-const subscribeResize = (callback: () => void) => {
-  if (typeof window === 'undefined') return () => {};
-  window.addEventListener('resize', callback);
-  return () => window.removeEventListener('resize', callback);
-};
-
-function EditorViewportGuard({
-  children,
-  initialIsLoggedIn,
-}: {
-  children: ReactNode;
-  initialIsLoggedIn?: boolean;
-}) {
-  const viewportWidth = useSyncExternalStore(
-    subscribeResize,
-    () => (typeof window !== 'undefined' ? window.innerWidth : null),
-    () => null
-  );
+    if (!batch.length) return;
+    const timeout = window.setTimeout(() => setBatch([]), 8000);
+    return () => window.clearTimeout(timeout);
+  }, [batch]);
+  const [tool, open] = useState<EditorTool | null>(null);
+  if (layout === 'desktop' && tool !== null) open(null);
   const hideAllCallouts = useEditorCalloutStore(state => state.hideAllCallouts);
-
-  const shouldShowDesktopNotice =
-    viewportWidth !== null && viewportWidth < DESKTOP_CONTENT_MIN_WIDTH;
-  const fitsEditorViewport =
-    viewportWidth !== null && viewportWidth >= DESKTOP_CONTENT_MIN_WIDTH;
-  // 휴대폰처럼 좁은 화면으로 처음 들어오면 편집기는 한 번도 마운트하지 않는다.
-  // 화면에 보이지 않는 초안 복원 다이얼로그(role=dialog)가 DOM에 남아
-  // 스크린리더에 읽히는 것을 막고, 필요 없는 편집기 초기화도 아끼기 위해서다.
-  // 데스크톱에서 창을 좁힌 경우에는 이미 쓰던 편집 상태를 잃지 않도록 유지한다.
-  const [hasMountedEditor, setHasMountedEditor] = useState(false);
+  const controls = useMemo(
+    () =>
+      compact
+        ? { tool, open, batch, setBatch, split: layout === 'split' }
+        : null,
+    [compact, layout, tool, batch]
+  );
 
   useEffect(() => {
-    if (!shouldShowDesktopNotice) return;
+    if (compact) hideAllCallouts();
+  }, [compact, hideAllCallouts]);
 
-    hideAllCallouts();
-  }, [hideAllCallouts, shouldShowDesktopNotice]);
+  if (layout === null)
+    return <ScreenTransitionLoader label="에디터를 준비하는 중" />;
 
-  useEffect(() => {
-    if (!fitsEditorViewport) return;
-
-    // 한 번 데스크톱에서 편집기를 연 뒤에는 창을 좁혀도 쓰던 상태를 잃지 않도록 기억한다.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setHasMountedEditor(true);
-  }, [fitsEditorViewport]);
-
-  const shouldMountEditor = fitsEditorViewport || hasMountedEditor;
-
+  // 폭이 바뀌어도 같은 편집기와 Fabric 캔버스를 유지한다.
   return (
-    <>
-      <div
-        className="h-full w-full"
-        inert={shouldShowDesktopNotice ? true : undefined}
-        aria-hidden={shouldShowDesktopNotice ? true : undefined}
-      >
-        {shouldMountEditor ? (
-          <EditorViewportBlockedContext.Provider
-            value={shouldShowDesktopNotice}
-          >
-            {children}
-          </EditorViewportBlockedContext.Provider>
-        ) : viewportWidth === null ? (
-          // 폭을 아직 모르는 구간(서버 렌더·하이드레이션 전)에는 빈 본문 대신
-          // 준비 안내를 그린다. 서버와 첫 클라이언트 렌더가 모두 이 자리표시자라
-          // 하이드레이션 불일치가 없고, 폭이 확인되면 편집기나 데스크톱 안내로
-          // 바로 넘어간다. 좁은 화면에서는 편집기를 마운트하지 않는 규칙도 그대로다.
-          <ScreenTransitionLoader label="에디터를 준비하는 중" />
-        ) : null}
-      </div>
-      {shouldShowDesktopNotice && (
-        <EditorDesktopNotice
-          viewportWidth={viewportWidth}
-          focusOnResize={hasMountedEditor}
-          initialIsLoggedIn={initialIsLoggedIn}
-        />
-      )}
-    </>
+    <CompactEditorContext.Provider value={controls}>
+      <div className="h-full w-full">{children}</div>
+    </CompactEditorContext.Provider>
   );
 }
 

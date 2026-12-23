@@ -1,17 +1,17 @@
-import { blockRegistry } from '@/shared/data/registry/registry';
+import { blockSchema } from '@/shared/data/registry/block.schema';
 import type { InvitationType } from '@/shared/types/block';
 import { BlockType, PropsFromFields } from '@/shared/types/editor';
 import { getDefaultPlaceTitle } from '@/shared/utils/placeTitle';
 
 type DefaultProps<T extends BlockType> = PropsFromFields<
-  (typeof blockRegistry)[T]['fields']
+  (typeof blockSchema)[T]['fields']
 >;
 
 export function createDefaultProps<T extends BlockType>(
   type: T,
   invitationType?: InvitationType
 ): DefaultProps<T> {
-  const fields = blockRegistry[type].fields;
+  const fields = blockSchema[type].fields;
 
   const props = Object.fromEntries(
     Object.entries(fields).map(([key, value]) => {

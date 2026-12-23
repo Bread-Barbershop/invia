@@ -108,6 +108,39 @@ function renderCalendarAt(pathname: string, date: string) {
 }
 
 describe('GuestRenderer 달력 공개 미리보기', () => {
+  it.each([
+    [true, '오후 12:30'],
+    [false, '12:30 PM'],
+  ] as const)(
+    '큰 글씨 월력에서 날짜 표시 설정(%s)을 지키고 시간은 날짜 칸 밖에 한 번만 표시한다',
+    (showStringDate, time) => {
+      const block = calendarBlock('2028-02-29');
+      render(
+        <GuestRenderer
+          largeText
+          blocks={[
+            {
+              ...block,
+              props: {
+                ...block.props,
+                template: 'calendarType3',
+                showStringDate,
+                time,
+              },
+            },
+          ]}
+          bulkData={bulkData}
+        />
+      );
+
+      expect(screen.getByText('화요일 오후 12시 30분')).toBeVisible();
+      expect(screen.queryByText('12:30')).not.toBeInTheDocument();
+      expect(Boolean(screen.queryByText('2028년 2월 29일'))).toBe(
+        showStringDate
+      );
+    }
+  );
+
   it('저장된 블록 제목색은 해당 블록에만 적용한다', () => {
     const first = calendarBlock('2028-02-29');
     render(

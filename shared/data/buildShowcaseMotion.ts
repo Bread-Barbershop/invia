@@ -271,10 +271,25 @@ const AMBIENT_OVERRIDES: Record<string, AmbientEffect | 'none'> = {
   'showcase-49': 'bokeh',
   'showcase-80': 'bokeh',
   'showcase-25': 'none',
-  // 밤의 샴페인은 조명 빛망울, 봄 마당 두 편은 꽃잎.
-  'showcase-77': 'bokeh',
-  'showcase-78': 'petals',
+  // 샴페인과 비눗방울은 사진 속 빛을 살리고, 정원 예식에만 꽃잎을 얹는다.
+  'showcase-77': 'none',
+  'showcase-78': 'none',
   'showcase-79': 'petals',
+  // 필름과 인쇄 질감이 있는 표지는 원화 위로 효과가 겹치지 않게 둔다.
+  'showcase-81': 'none',
+  'showcase-82': 'confetti',
+  'showcase-83': 'none',
+  'showcase-84': 'none',
+  'showcase-85': 'none',
+  'showcase-86': 'none',
+  'showcase-87': 'none',
+  'showcase-88': 'none',
+  'showcase-89': 'none',
+  'showcase-90': 'none',
+  'showcase-91': 'none',
+  'showcase-92': 'none',
+  'showcase-93': 'none',
+  'showcase-94': 'none',
 };
 
 // 카드 스타일이 종이·테두리인 템플릿은 사진과 인터뷰를 양옆에서 모으는

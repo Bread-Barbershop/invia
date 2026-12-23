@@ -120,7 +120,7 @@
       "scaleY": 0.2833,
       "cropX": 0,
       "cropY": 0,
-      "src": "/images/showcase/postcard-cover.webp",
+      "src": "https://cdn.invia.co.kr/images/d350dcc16de6630018709b3d.webp",
       "crossOrigin": "anonymous",
       "slot": {
         "key": "exhibition_04-photo",

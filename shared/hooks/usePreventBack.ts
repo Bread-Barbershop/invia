@@ -35,6 +35,11 @@ export function usePreventBack() {
 
     // 2. 뒤로가기 방지
     const handlePopState = async () => {
+      const pop = new Event('invia:editor-back', { cancelable: true });
+      if (!window.dispatchEvent(pop)) {
+        history.pushState(null, '', window.location.href);
+        return;
+      }
       if (!useEditorStore.getState().isDirty) {
         return;
       }

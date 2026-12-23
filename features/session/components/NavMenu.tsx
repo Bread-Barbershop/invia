@@ -5,19 +5,27 @@ import React from 'react';
 import { Fragment } from 'react/jsx-runtime';
 
 import { useConfirm } from '@/shared/hooks/useConfirm';
-import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
+import { useEditorDirtyStore } from '@/shared/store/useEditorDirtyStore';
 import { trackHomeGalleryClick } from '@/shared/utils/analytics';
 
 import { DASHBOARD_SHELL_NAV_MENU } from '../config/dashboardShell.config';
 
+import DashboardNavLabel from './DashboardNavLabel';
+
 const HEADER_NAV_LINK_CLASS =
   'flex items-center border-b border-transparent px-2 py-[6.5px] text-[16px] font-semibold text-text-plain transition-colors hover:border-black hover:text-black';
 
-function NavMenu({ onNavigate }: { onNavigate?: () => void }) {
+function NavMenu({
+  onNavigate,
+  responsive = false,
+}: {
+  onNavigate?: () => void;
+  responsive?: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const { confirm } = useConfirm();
-  const isDirty = useEditorStore(state => state.isDirty);
+  const isDirty = useEditorDirtyStore(state => state.isDirty);
 
   const handleNavMenuClick = async (e: React.MouseEvent, href: string) => {
     // 홈에서 머리글 메뉴로 갤러리에 들어간 경우만 홈→갤러리 이동으로 센다.
@@ -64,11 +72,14 @@ function NavMenu({ onNavigate }: { onNavigate?: () => void }) {
         <Link
           key={`${menu.title}-${menu.href}`}
           href={menu.href}
+          aria-current={pathname === menu.href ? 'page' : undefined}
           className={HEADER_NAV_LINK_CLASS}
           onClick={event => handleNavMenuClick(event, menu.href)}
           onNavigate={onNavigate}
         >
-          {menu.title}
+          <DashboardNavLabel responsive={responsive} item={menu.href}>
+            {menu.title}
+          </DashboardNavLabel>
         </Link>
       ))}
     </Fragment>

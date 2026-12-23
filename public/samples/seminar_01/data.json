@@ -128,10 +128,10 @@
         "isSubTitle": true,
         "subTitle": "OUR SPONSORS",
         "images": [
-          "/samples/seminar_01/images/01_chatgpt_image_2026년_8월_12일_오후_07_36_16_1_1.png",
+          "https://cdn.invia.co.kr/images/07a04e245871bc0ceb2ddaab.png",
           "/samples/seminar_01/images/02_chatgpt_image_2026년_8월_12일_오후_07_36_16_2_1.png",
           "/samples/seminar_01/images/03_chatgpt_image_2026년_8월_12일_오후_07_36_16_3_1.png",
-          "/samples/seminar_01/images/04_chatgpt_image_2026년_8월_12일_오후_07_36_17_4_1.png",
+          "https://cdn.invia.co.kr/images/7c0a2e147feb024e10bf696d.png",
           "/samples/seminar_01/images/05_chatgpt_image_2026년_8월_12일_오후_07_36_17_5_1.png"
         ]
       }
@@ -545,7 +545,7 @@
         "messageJson": null,
         "messageHtml": null,
         "image": [
-          "/samples/seminar_01/images/09_주최사.png"
+          "https://cdn.invia.co.kr/images/aece02dcf22f2385259f6d2d.png"
         ]
       }
     },

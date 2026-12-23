@@ -6,6 +6,7 @@ import {
   type MotionValue,
   type Transition,
   useMotionValue,
+  useReducedMotion,
 } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Image from 'next/image';
@@ -66,7 +67,7 @@ type StackCardProps = {
   offset: StackOffset;
   nextOffset: StackOffset | null;
   topDragX: MotionValue<number>;
-  onSwipeStart: (instanceId: number) => void;
+  onSwipeStart: (instanceId: number, direction: 1 | -1) => void;
   onSwipeComplete: (instanceId: number) => void;
   onPreview: (id: string) => void;
 };
@@ -86,7 +87,7 @@ const FLY_OUT_TRANSITION: Transition = {
   ease: [0.22, 1, 0.36, 1],
 };
 const CARD_STACK_STYLE = {
-  // 히어로 카드·CTA 아래 둘러보기 링크(60px)만큼 카드 높이를 덜어, 짧은 화면에서도 잘리지 않게 한다.
+  // 표지 아래 이름과 만들기 버튼, 둘러보기 링크가 들어갈 공간을 남긴다.
   '--mobile-card-height':
     'clamp(220px, calc(var(--mobile-home-viewport-height, 100vh) - 353px), 397px)',
 } as CSSProperties;
@@ -121,6 +122,7 @@ function StackCard({
   const collectionTemplate = INVITATION_TEMPLATES.find(
     template => template.id === card.id
   );
+  const reduceMotion = useReducedMotion();
   const x = useMotionValue(offset.x);
   const y = useMotionValue(offset.y);
   const baseRotate = useMotionValue(offset.rotate);
@@ -232,6 +234,12 @@ function StackCard({
       return;
     }
 
+    if (reduceMotion) {
+      onSwipeStart(instanceId, direction);
+      onSwipeComplete(instanceId);
+      return;
+    }
+
     isFlyingOutRef.current = true;
     hasCompletedFlyOut.current = false;
 
@@ -249,7 +257,7 @@ function StackCard({
       FLY_OUT_TRANSITION
     );
 
-    onSwipeStart(instanceId);
+    onSwipeStart(instanceId, direction);
 
     flyOutTimeoutRef.current = window.setTimeout(() => {
       flyOutTimeoutRef.current = null;
@@ -365,13 +373,6 @@ function StackCard({
           priority={stackPosition === 0}
         />
       )}
-      {isTop && !isOutgoing && (
-        <span className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-          <span className="rounded-full border border-black/5 bg-white/95 px-4 py-2 text-[11px] font-semibold text-[#252522] shadow-lg backdrop-blur-sm">
-            미리보기 <span aria-hidden="true">↗</span>
-          </span>
-        </span>
-      )}
     </motion.div>
   );
 }
@@ -385,9 +386,11 @@ function createInitialDeck(length: number): DeckEntry[] {
 
 export function MobileShowcaseCardStack({
   cards,
+  onChange,
   onPreview,
 }: {
   cards: CardData[];
+  onChange: (index: number) => void;
   onPreview: (id: string) => void;
 }) {
   const [deckState, setDeckState] = useState<DeckState>(() => ({
@@ -424,13 +427,23 @@ export function MobileShowcaseCardStack({
     [deckState.outgoing, visibleOrder]
   );
 
+  const track = useRef<HTMLDivElement>(null);
+  const focusNext = useRef(false);
+  const topIndex = visibleOrder[0]?.cardIndex;
   useLayoutEffect(() => {
     topDragX.set(0);
-  }, [deckState.swipeCycle, topDragX]);
+    if (topIndex !== undefined) onChange(topIndex);
+    if (focusNext.current) {
+      track.current
+        ?.querySelector<HTMLElement>('[data-stack-position="0"]')
+        ?.focus({ preventScroll: true });
+      focusNext.current = false;
+    }
+  }, [deckState.swipeCycle, topDragX, topIndex, onChange]);
 
   if (cards.length === 0) return null;
 
-  const handleSwipeStart = (instanceId: number) => {
+  const handleSwipeStart = (instanceId: number, direction: 1 | -1) => {
     const recycledInstanceId = nextInstanceIdRef.current++;
 
     setDeckState(current => {
@@ -442,8 +455,17 @@ export function MobileShowcaseCardStack({
         instanceId: recycledInstanceId,
       };
 
+      // 오른쪽으로 밀면 이전 카드가 맨 앞에 오도록 화살표와 같은 순서로 넘긴다.
+      const activeOrder =
+        direction === 1 && remainingEntries.length
+          ? [
+              remainingEntries.at(-1)!,
+              recycledEntry,
+              ...remainingEntries.slice(0, -1),
+            ]
+          : [...remainingEntries, recycledEntry];
       return {
-        activeOrder: [...remainingEntries, recycledEntry],
+        activeOrder,
         outgoing: [...current.outgoing, { ...topEntry }],
         swipeCycle: current.swipeCycle + 1,
       };
@@ -483,6 +505,16 @@ export function MobileShowcaseCardStack({
       style={CARD_STACK_STYLE}
       role="group"
       aria-label="대표 초대장 디자인"
+      ref={track}
+      onKeyDown={event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        if (deckState.outgoing.length || cards.length < 2) return;
+        focusNext.current = (event.target as HTMLElement).hasAttribute(
+          'data-card-id'
+        );
+        moveCard(event.key === 'ArrowLeft' ? -1 : 1);
+      }}
     >
       <div className="absolute left-1/2 top-0 h-full max-w-[196px] -translate-x-1/2 aspect-[196/397]">
         {renderEntries.map(({ entry, isOutgoing, stackPosition, zIndex }) => {

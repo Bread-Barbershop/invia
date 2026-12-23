@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react';
 import { useState } from 'react';
 
+import { CompactEditorContext } from '@/features/editor/CompactEditorContext';
 import { hasPendingPhotoReplacement } from '@/shared/utils/pendingPhotoReplacement';
 
 import { applySquareCrop, mockCropBrowser } from './test-utils/cropControls';
@@ -28,6 +29,124 @@ beforeEach(() => {
 afterAll(() => {
   URL.createObjectURL = originalCreateObjectURL;
   URL.revokeObjectURL = originalRevokeObjectURL;
+});
+
+it('모바일 갤러리에서 버튼 이동 후 삭제를 취소하면 그 자리에 돌아온다', () => {
+  const first = new File(['a'], 'a.webp', { type: 'image/webp' });
+  const second = new File(['b'], 'b.webp', { type: 'image/webp' });
+  const update = jest.fn();
+  function Gallery() {
+    const [files, setFiles] = useState<(string | File)[]>([first, second]);
+    function change(value: (string | File)[] = []) {
+      update(value);
+      setFiles(value);
+    }
+    return (
+      <CompactEditorContext.Provider
+        value={{ tool: 'edit', open: jest.fn(), split: false }}
+      >
+        <Picture
+          multiple
+          label="사진"
+          value={files}
+          onUpdateFiles={change}
+          onDelete={change}
+        />
+      </CompactEditorContext.Provider>
+    );
+  }
+  render(<Gallery />);
+  const click = (name: string) =>
+    fireEvent.click(screen.getByRole('button', { name }));
+  click('1번 사진 선택');
+  click('뒤로');
+  expect(update).toHaveBeenLastCalledWith([second, first]);
+  click('삭제');
+  expect(update).toHaveBeenLastCalledWith([second]);
+  click('실행 취소');
+  expect(update).toHaveBeenLastCalledWith([second, first]);
+});
+
+describe('모바일 갤러리 사진 정리', () => {
+  const files = ['/a.jpg', '/b.jpg', '/c.jpg', '/d.jpg'];
+  function renderPhotos(initial: string[], loadingCount = 0) {
+    const update = jest.fn();
+    function Editor() {
+      const [value, setValue] = useState<Array<string | File>>(initial);
+      function change(next: Array<string | File> = []) {
+        update(next);
+        setValue(next);
+      }
+      return (
+        <CompactEditorContext.Provider
+          value={{ tool: 'edit', open: jest.fn(), split: false }}
+        >
+          <Picture
+            label="사진"
+            multiple
+            maxFiles={4}
+            value={value}
+            onChange={change}
+            onUpdateFiles={change}
+            onDelete={change}
+            loadingCount={loadingCount}
+          />
+        </CompactEditorContext.Provider>
+      );
+    }
+    render(<Editor />);
+    return update;
+  }
+  const button = (name: string) => screen.getByRole('button', { name });
+
+  it('맨 앞에 둔 사진을 계속 선택하고 다른 사진의 상대 순서를 유지한다', () => {
+    const update = renderPhotos(files);
+    fireEvent.click(button('4번 사진 선택'));
+    expect(button('뒤로')).toBeDisabled();
+    fireEvent.click(button('맨 앞'));
+    expect(update).toHaveBeenCalledWith([
+      '/d.jpg',
+      '/a.jpg',
+      '/b.jpg',
+      '/c.jpg',
+    ]);
+    expect(button('1번 사진 선택')).toHaveAttribute('aria-pressed', 'true');
+    expect(button('앞으로')).toBeDisabled();
+    expect(button('맨 앞')).toBeDisabled();
+    fireEvent.click(button('1번 사진 선택'));
+    expect(
+      screen.queryByRole('group', { name: '1번 사진 편집' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('사진이 가득 차면 추가를 막고 삭제를 취소한 뒤에도 제한을 지킨다', () => {
+    renderPhotos(files);
+    const input = screen.getByLabelText('사진 추가');
+    expect(input).toBeDisabled();
+    fireEvent.click(button('2번 사진 선택'));
+    fireEvent.click(button('삭제'));
+    expect(input).toBeEnabled();
+    fireEvent.click(button('실행 취소'));
+    expect(input).toBeDisabled();
+  });
+
+  it('빈 갤러리에서 한 번에 여러 장을 받고 같은 사진을 다시 고를 수 있게 한다', () => {
+    const update = renderPhotos([]);
+    const input = screen.getByLabelText('사진 추가');
+    expect(input).toHaveAttribute('multiple');
+    const picked = [new File(['a'], 'a.jpg'), new File(['b'], 'b.jpg')];
+    fireEvent.change(input, { target: { files: picked } });
+    expect(update).toHaveBeenCalledWith(picked);
+    expect(input).toHaveValue('');
+    expect(button('2번 사진 선택')).toBeEnabled();
+  });
+
+  it('파일 처리 중에는 선택과 순서 변경을 막는다', () => {
+    renderPhotos(['/a.jpg', '/b.jpg'], 1);
+    expect(button('1번 사진 선택')).toBeDisabled();
+    expect(button('추가')).toBeDisabled();
+    expect(screen.getByLabelText('이미지 처리 중')).toBeInTheDocument();
+  });
 });
 
 describe('사진 바꾸기', () => {
@@ -121,7 +240,9 @@ describe('사진 바꾸기', () => {
     );
     const replaceInputs = screen.getAllByLabelText('사진 바꾸기');
     fireEvent.change(replaceInputs[0], {
-      target: { files: [new File(['first'], 'first.jpg', { type: 'image/jpeg' })] },
+      target: {
+        files: [new File(['first'], 'first.jpg', { type: 'image/jpeg' })],
+      },
     });
     fireEvent.change(replaceInputs[1], {
       target: {
@@ -302,7 +423,9 @@ describe('사진 바꾸기', () => {
       );
     }
     render(<DuplicatePictures />);
-    const replacement = new File(['new'], 'pending.jpg', { type: 'image/jpeg' });
+    const replacement = new File(['new'], 'pending.jpg', {
+      type: 'image/jpeg',
+    });
     fireEvent.change(screen.getAllByLabelText('사진 바꾸기')[0], {
       target: { files: [replacement] },
     });
@@ -314,9 +437,9 @@ describe('사진 바꾸기', () => {
 
     expect(onUpdateFiles).not.toHaveBeenCalled();
     expect(screen.getAllByAltText('이미지 미리보기')).toHaveLength(1);
-    expect(screen.getByAltText('이미지 미리보기').getAttribute('src')).toContain(
-      'same.jpg'
-    );
+    expect(
+      screen.getByAltText('이미지 미리보기').getAttribute('src')
+    ).toContain('same.jpg');
   });
 
   it('사진을 처리하는 동안에는 교체할 수 없다', () => {
@@ -441,5 +564,4 @@ describe('일반 사진 자르기', () => {
       expect(onChange).toHaveBeenCalledWith([expect.any(File)])
     );
   });
-
 });

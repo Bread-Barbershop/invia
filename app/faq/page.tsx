@@ -2,7 +2,7 @@ import DashboardShell from '@/features/session/components/DashboardShell';
 import { buildPageMetadata } from '@/shared/config/pageMetadata';
 
 import FaqContent from './components/FaqContent';
-import { FAQ_ITEMS } from './data';
+import { FAQ_ITEMS, faqAnswerText } from './data';
 
 import type { Metadata } from 'next';
 
@@ -21,7 +21,7 @@ const faqJsonLd = {
     name: item.question,
     acceptedAnswer: {
       '@type': 'Answer',
-      text: item.answer,
+      text: faqAnswerText(item),
     },
   })),
 };

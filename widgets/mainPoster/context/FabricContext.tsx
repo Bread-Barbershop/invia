@@ -30,10 +30,15 @@ type FabricViewContextType = Pick<
   'canvas' | 'activeInfo' | 'canUndo' | 'canRedo' | 'clipboard' | 'initialData'
 >;
 
-type FabricActionsContextType = Omit<FabricContextType, keyof FabricViewContextType>;
+type FabricActionsContextType = Omit<
+  FabricContextType,
+  keyof FabricViewContextType
+>;
 
 const FabricViewContext = createContext<FabricViewContextType | null>(null);
-const FabricActionsContext = createContext<FabricActionsContextType | null>(null);
+const FabricActionsContext = createContext<FabricActionsContextType | null>(
+  null
+);
 
 export const FabricProvider = ({
   children,
@@ -45,6 +50,7 @@ export const FabricProvider = ({
   const fabricValues = useFabric();
 
   const fabricTextValues = useFabricText({
+    isUpdating: fabricValues.isUpdating,
     syncActiveObjectInfo: fabricValues.syncActiveObjectInfo,
     saveHistory: fabricValues.saveHistory,
   });
@@ -103,6 +109,7 @@ export const FabricProvider = ({
       handleDeleteEmptyShape: fabricValues.handleDeleteEmptyShape,
       copy: fabricValues.copy,
       paste: fabricValues.paste,
+      duplicate: fabricValues.duplicate,
       redo: fabricValues.redo,
       undo: fabricValues.undo,
       moveUp: fabricValues.moveUp,
@@ -133,6 +140,7 @@ export const FabricProvider = ({
       fabricValues.handleDeleteEmptyShape,
       fabricValues.copy,
       fabricValues.paste,
+      fabricValues.duplicate,
       fabricValues.redo,
       fabricValues.undo,
       fabricValues.moveUp,

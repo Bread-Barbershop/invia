@@ -64,9 +64,9 @@ export const wreathClassCollection: ShowcaseInvitation[] = [
         items: [
           {
             time: '18:40',
-            title: '문을 열고, 차를 따릅니다',
+            title: '앞치마를 두르고 차 한 잔',
             description:
-              '도착하시면 따뜻한 차부터 드립니다. 앞치마와 가위는 자리에 준비해 둡니다.',
+              '자리에 놓인 가위가 손에 맞는지 먼저 확인해 보세요.',
           },
           {
             time: '19:00',

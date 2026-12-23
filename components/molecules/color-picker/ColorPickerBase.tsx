@@ -6,8 +6,9 @@ import {
   rgbaStringToHsva,
   validHex,
 } from '@uiw/color-convert';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 
+import { ColorPreviewContext } from './ColorPreviewContext';
 import { ColorConverterSection } from './components/ColorConverterSection';
 import { ColorHistorySection } from './components/ColorHistorySection';
 import { ColorPaletteSection } from './components/ColorPaletteSection';
@@ -49,6 +50,7 @@ function ColorPickerBase({
   historyColumnCount = COLOR_HISTORY_COLUMN_COUNT,
   maxHistoryCount = MAX_COLOR_HISTORY_COUNT,
 }: ColorPickerBaseProps) {
+  const preview = useContext(ColorPreviewContext);
   const resolvedDefaultValue = resolveColorValue(defaultValue);
   const resolvedControlledValue = resolveColorValue(value);
   const initialHsva = resolvedControlledValue ??
@@ -71,10 +73,12 @@ function ColorPickerBase({
       setInternalHsva(nextHsva);
     }
 
-    onChange?.({
+    const color = {
       hsva: nextHsva,
       hex: hsvaToHex(nextHsva).toUpperCase(),
-    });
+    };
+    onChange?.(color);
+    preview?.show(color, Boolean(removePointerEndListenersRef.current));
   };
 
   const mergeHsva = (nextColor: Partial<PickerHsva>) => {
@@ -102,26 +106,55 @@ function ColorPickerBase({
     (event: ReactPointerEvent<HTMLDivElement>) => {
       event.stopPropagation();
 
-      if (typeof window === 'undefined') return;
+      if (typeof window === 'undefined' || event.isPrimary === false) return;
 
       clearPointerEndListeners();
 
-      const handlePointerEnd = () => {
+      const { currentTarget, pointerId } = event;
+      const bounds = preview && currentTarget.getBoundingClientRect();
+      const track = (move: PointerEvent) => {
+        if (!bounds || move.pointerId !== pointerId) return;
+        preview?.pointAt(
+          Math.max(bounds.left, Math.min(move.clientX, bounds.right)),
+          Math.max(bounds.top, Math.min(move.clientY, bounds.bottom))
+        );
+      };
+      if (preview) {
+        currentTarget.setAttribute('data-adjusting-color', '');
+        track(event.nativeEvent);
+        window.addEventListener('pointermove', track, true);
+      }
+      const handlePointerEnd = (end: PointerEvent | FocusEvent) => {
+        if ('pointerId' in end && end.pointerId !== pointerId) return;
+        if (end.type === 'pointerup') preview?.release();
+        else preview?.hide();
         commitColorHistory();
         clearPointerEndListeners();
       };
 
+      window.addEventListener('blur', handlePointerEnd);
       window.addEventListener('pointerup', handlePointerEnd);
       window.addEventListener('pointercancel', handlePointerEnd);
       removePointerEndListenersRef.current = () => {
+        if (preview) {
+          currentTarget.removeAttribute('data-adjusting-color');
+          window.removeEventListener('pointermove', track, true);
+        }
+        window.removeEventListener('blur', handlePointerEnd);
         window.removeEventListener('pointerup', handlePointerEnd);
         window.removeEventListener('pointercancel', handlePointerEnd);
       };
     },
-    [clearPointerEndListeners, commitColorHistory]
+    [clearPointerEndListeners, commitColorHistory, preview]
   );
 
-  useEffect(() => clearPointerEndListeners, [clearPointerEndListeners]);
+  useEffect(
+    () => () => {
+      clearPointerEndListeners();
+      preview?.hide();
+    },
+    [clearPointerEndListeners, preview]
+  );
 
   return (
     <>

@@ -248,7 +248,8 @@ export const useFabric = () => {
     // 템플릿 이름이나 장소를 직접 편집해도 다음 저장에서 비교할 수 있게 한다.
     const rememberField = ({ target }: { target: IText }) => {
       const field = posterFieldForText(target.text);
-      if (field && !target.get('posterReviewField')) target.set('posterReviewField', field);
+      if (field && !target.get('posterReviewField'))
+        target.set('posterReviewField', field);
     };
     canvas.on('text:editing:entered', rememberField);
     canvas.on('text:editing:exited', deleteEmptyShape);
@@ -273,73 +274,91 @@ export const useFabric = () => {
     setClipboard(cloned);
   }, [canvas]);
 
-  const paste = useCallback(async () => {
-    if (!clipboard || !canvas) return;
-    isUpdating.current = true;
+  const insertCopy = useCallback(
+    async (source: FabricObject | null) => {
+      if (!source || !canvas || isUpdating.current) return;
+      const cloned = await source.clone(['stickerId']);
+      if (!cloned || canvas.disposed || isUpdating.current) return;
+      isUpdating.current = true;
 
-    const cloned = await clipboard.clone(['stickerId']);
-    if (!cloned) return;
+      const dx = 10;
+      const dy = 10;
 
-    const dx = 10;
-    const dy = 10;
+      canvas.discardActiveObject();
 
-    canvas.discardActiveObject();
+      // 여러 객체일때만
+      if (cloned instanceof ActiveSelection) {
+        const pasted: FabricObject[] = [];
 
-    // 여러 객체일때만
-    if (cloned instanceof ActiveSelection) {
-      const pasted: FabricObject[] = [];
-
-      cloned.forEachObject(obj => {
-        if (isPosterSticker(obj)) {
-          obj.set('id', posterStickerInstanceId());
-          configurePosterSticker(obj);
-        }
-        obj.set({
-          left: (obj.left ?? 0) + dx,
-          top: (obj.top ?? 0) + dy,
-          evented: true,
+        cloned.forEachObject(obj => {
+          if (isPosterSticker(obj)) {
+            obj.set('id', posterStickerInstanceId());
+            configurePosterSticker(obj);
+          }
+          obj.set({
+            left: (obj.left ?? 0) + dx,
+            top: (obj.top ?? 0) + dy,
+            evented: true,
+          });
+          canvas.add(obj);
+          pasted.push(obj);
         });
-        canvas.add(obj);
-        pasted.push(obj);
+
+        const selection = new ActiveSelection(pasted, { canvas });
+        canvas.setActiveObject(selection);
+
+        pasted.forEach(o => {
+          canvas.bringObjectForward(o);
+        });
+
+        canvas.requestRenderAll();
+        isUpdating.current = false;
+        saveHistory();
+        return;
+      }
+
+      // 단일 객체
+      if (isPosterSticker(cloned)) {
+        cloned.set('id', posterStickerInstanceId());
+        configurePosterSticker(cloned);
+      }
+      cloned.set({
+        left: (cloned.left ?? 0) + dx,
+        top: (cloned.top ?? 0) + dy,
+        evented: true,
       });
 
-      const selection = new ActiveSelection(pasted, { canvas });
-      canvas.setActiveObject(selection);
-
-      pasted.forEach(o => {
-        canvas.bringObjectForward(o);
-      });
-
+      canvas.add(cloned);
+      canvas.setActiveObject(cloned);
+      canvas.bringObjectForward(cloned);
       canvas.requestRenderAll();
       isUpdating.current = false;
       saveHistory();
+    },
+    [canvas, saveHistory]
+  );
+  const paste = useCallback(
+    () => insertCopy(clipboard),
+    [insertCopy, clipboard]
+  );
+  const duplicate = useCallback(async () => {
+    const active = canvas?.getActiveObject();
+    if (
+      !canvas ||
+      !active ||
+      isFrameTarget(active) ||
+      containsFrameTarget(canvas.getActiveObjects())
+    )
       return;
-    }
-
-    // 단일 객체
-    if (isPosterSticker(cloned)) {
-      cloned.set('id', posterStickerInstanceId());
-      configurePosterSticker(cloned);
-    }
-    cloned.set({
-      left: (cloned.left ?? 0) + dx,
-      top: (cloned.top ?? 0) + dy,
-      evented: true,
-    });
-
-    canvas.add(cloned);
-    canvas.setActiveObject(cloned);
-    canvas.bringObjectForward(cloned);
-    canvas.requestRenderAll();
-    isUpdating.current = false;
-    saveHistory();
-  }, [canvas, clipboard, saveHistory]);
+    await insertCopy(active);
+  }, [canvas, insertCopy]);
 
   const moveUp = useCallback(
     (activeObject: FabricObject) => {
       if (!activeObject || !canvas) return;
       if (activeObject.get('id') === 'background-layer') return;
       canvas.bringObjectForward(activeObject);
+      canvas.fire('object:modified', { target: activeObject });
       canvas.requestRenderAll();
       saveHistory();
     },
@@ -364,6 +383,7 @@ export const useFabric = () => {
       }
 
       canvas.sendObjectBackwards(activeObject);
+      canvas.fire('object:modified', { target: activeObject });
       canvas.requestRenderAll();
       saveHistory();
     },
@@ -434,10 +454,8 @@ export const useFabric = () => {
       }
 
       canvas?.requestRenderAll();
-      if (isPosterSticker(activeObject)) {
-        setActiveInfo(info => ({ ...info, isLocked: true }));
-        canvas.fire('object:modified', { target: activeObject });
-      }
+      setActiveInfo(info => ({ ...info, isLocked: true }));
+      canvas.fire('object:modified', { target: activeObject });
       saveHistory();
     },
     [canvas, saveHistory]
@@ -476,10 +494,8 @@ export const useFabric = () => {
       }
 
       canvas?.requestRenderAll();
-      if (isPosterSticker(activeObject)) {
-        setActiveInfo(info => ({ ...info, isLocked: false }));
-        canvas.fire('object:modified', { target: activeObject });
-      }
+      setActiveInfo(info => ({ ...info, isLocked: false }));
+      canvas.fire('object:modified', { target: activeObject });
       saveHistory();
     },
     [canvas, saveHistory]
@@ -813,6 +829,7 @@ export const useFabric = () => {
     handleDeleteEmptyShape,
     copy,
     paste,
+    duplicate,
     redo,
     undo,
     moveUp,

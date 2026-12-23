@@ -4,8 +4,11 @@ import { join } from 'node:path';
 import { normalizeGuestBlock } from '@/app/guest/[id]/validation/normalizeGuestBlock';
 import { parseGuestPayload } from '@/app/guest/[id]/validation/parseGuestPayload';
 import { showcaseItems } from '@/app/(home)/components/showcaseItems';
+import { isTemplateImageUrl } from '@/shared/utils/media/templateMedia';
+import { usesDarkInvitationCards } from '@/shared/utils/invitationBackgroundColor';
 import { buildShowcaseInvitation } from '../buildShowcaseInvitation';
 import { buildShowcaseBgmData } from '../showcaseBgm';
+import { SHOWCASE_PHOTOS } from '../showcaseImages';
 import {
   getShowcaseInvitation,
   SHOWCASE_INVITATIONS,
@@ -102,6 +105,147 @@ afterAll(() => {
 });
 
 describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
+  it.each([
+    ['showcase-77', '2028. 12. 28   THU   19:30'],
+    ['showcase-78', '2028년 12월 28일 목요일 오전 11시 30분'],
+    ['showcase-81', '2028. 12. 28   THU   16:30'],
+    ['showcase-82', '2028. 12. 28   THU   15:00'],
+    ['showcase-83', '2028. 12. 28   THU   18:00'],
+    ['showcase-84', '2028. 12. 28 — 01. 06'],
+    ['showcase-85', '2028. 12. 28   THU   17:00'],
+    ['showcase-86', '2028. 12. 28   THU   13:00'],
+    ['showcase-87', '2028년 12월 28일 목요일 오후 1시'],
+    ['showcase-88', '2028. 12. 28   THU   18:30'],
+    ['showcase-89', '2028. 12. 28   THU   12:00'],
+    ['showcase-90', '2028. 12. 28   THU   19:30'],
+    ['showcase-91', '2028. 12. 28   THU   11:30'],
+    ['showcase-92', '2028년 12월 28일 목요일 오후 1시'],
+    ['showcase-93', '2028. 12. 28   THU   17:00'],
+    ['showcase-94', '2028. 12. 28   THU   15:00'],
+  ])(
+    '%s의 표지 그림을 교체할 수 있고 새 일정으로 본문과 함께 열린다',
+    async (id, dateText) => {
+      const { posterJson, blocks } = await createInvitationTemplate(
+        id,
+        '2028-12-28'
+      );
+      expect(posterJson.objects).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            type: 'Image',
+            slot: expect.objectContaining({ filled: true, replaceable: true }),
+          }),
+          expect.objectContaining({
+            type: 'Textbox',
+            editable: true,
+            text: dateText,
+          }),
+        ])
+      );
+      expect(
+        blocks.find(block => block.component === 'calendar')?.props
+      ).toMatchObject({ date: '2028-12-28' });
+    }
+  );
+
+  it.each(['showcase-89', 'showcase-92'])(
+    '%s의 돌잔치를 윤일에 열면 전년 2월 말일이 아기 생일로 표시된다',
+    async id => {
+      const { blocks } = await createInvitationTemplate(id, '2028-02-29');
+      expect(blocks.find(block => block.component === 'myChild')?.props)
+        .toMatchObject({ birthday: '2027.02.28' });
+    }
+  );
+
+  it('볼링 생일 공지에 레인 사진과 모임 나흘 전 회신 기한을 담는다', async () => {
+    const { blocks } = await createInvitationTemplate('showcase-93', '2028-03-02');
+    const notice = blocks.find(block => block.component === 'notice');
+    expect(notice?.props).toMatchObject({
+      noticeList: [
+        {
+          image: [SHOWCASE_PHOTOS.bowlLane],
+          content: { messageHtml: expect.stringContaining('2월 27일까지') },
+        },
+      ],
+    });
+  });
+
+  it.each(['showcase-85', 'showcase-86'])(
+    '%s의 편지와 가로 사진 사이에서 세로선을 따로 편집할 수 있다',
+    async id => {
+      const { blocks } = await createInvitationTemplate(id);
+      expect(blocks.slice(0, 3)).toMatchObject([
+        {
+          component: 'greeting',
+          props: {
+            checkedSubTitle: false,
+            messageHtml: expect.stringContaining('<br'),
+          },
+        },
+        {
+          component: 'divider',
+          props: { height: 96, thickness: 1, topSpacing: 8, bottomSpacing: 24 },
+        },
+        {
+          component: 'picture',
+          props: {
+            imageRatio: '4/3',
+            contentsHtml: expect.stringContaining('<br'),
+          },
+        },
+      ]);
+    }
+  );
+
+  it.each(['showcase-85', 'showcase-86', 'showcase-87', 'showcase-88'])(
+    '%s의 표지 선과 본문 구분선이 사진과 별도로 편집된다',
+    async id => {
+      const { blocks, posterJson } = await createInvitationTemplate(id);
+      expect(posterJson.objects).toContainEqual(
+        expect.objectContaining({
+          type: 'Rect',
+          width: 1,
+          selectable: true,
+          evented: true,
+        })
+      );
+      const heights = blocks.flatMap(({ component, props }) =>
+        component === 'divider' && 'height' in props ? [props.height] : []
+      );
+      expect(new Set(heights).size).toBeGreaterThan(1);
+    }
+  );
+
+  it('사진 인터뷰와 두 사람의 독사진을 편집기에 그대로 전달한다', async () => {
+    const sunset = await createInvitationTemplate('showcase-85');
+    const studio = await createInvitationTemplate('showcase-86');
+    expect(sunset.blocks.find(block => block.component === 'interview')?.props)
+      .toMatchObject({
+        questions: [
+          { image: [SHOWCASE_PHOTOS.veilBus] },
+          { image: [SHOWCASE_PHOTOS.veilCoffee] },
+        ],
+      });
+    expect(studio.blocks.find(block => block.component === 'coupleIntroduction')?.props)
+      .toMatchObject({
+        showProfileImage: true,
+        groomImage: {
+          id: expect.stringMatching(/\S/),
+          image: [SHOWCASE_PHOTOS.poppyGroom],
+        },
+        brideImage: {
+          id: expect.stringMatching(/\S/),
+          image: [SHOWCASE_PHOTOS.poppyBride],
+        },
+      });
+  });
+
+  it('흑백 웨딩은 어두운 배경에 맞춰 달력과 예식 정보를 밝게 표시한다', async () => {
+    const { backgroundColor, titleData, bodyData } =
+      await createInvitationTemplate('showcase-88');
+    expect(usesDarkInvitationCards(backgroundColor, titleData, bodyData)).toBe(true);
+  });
+
   it('그림엽서 마켓은 개막일과 그 이후에 사흘간의 운영 일정을 표시한다', async () => {
     const editor = await createInvitationTemplate('showcase-67', '2026-12-18');
     const schedule =
@@ -131,14 +275,14 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     expect(INVITATION_TEMPLATES.map(item => item.id)).toEqual(
       SHOWCASE_INVITATIONS.map(item => item.id)
     );
-    expect(getInvitationTemplates('all')).toHaveLength(75);
-    expect(getInvitationTemplates('wedding')).toHaveLength(17);
+    expect(getInvitationTemplates('all')).toHaveLength(89);
+    expect(getInvitationTemplates('wedding')).toHaveLength(22);
     expect(getInvitationTemplates('seminar')).toHaveLength(15);
-    expect(getInvitationTemplates('birthday')).toHaveLength(13);
-    expect(getInvitationTemplates('firstBirthday')).toHaveLength(12);
-    expect(getInvitationTemplates('bridalShower')).toHaveLength(6);
-    expect(getInvitationTemplates('homeParty')).toHaveLength(4);
-    expect(getInvitationTemplates('exhibition')).toHaveLength(5);
+    expect(getInvitationTemplates('birthday')).toHaveLength(16);
+    expect(getInvitationTemplates('firstBirthday')).toHaveLength(14);
+    expect(getInvitationTemplates('bridalShower')).toHaveLength(8);
+    expect(getInvitationTemplates('homeParty')).toHaveLength(5);
+    expect(getInvitationTemplates('exhibition')).toHaveLength(6);
     expect(getInvitationTemplates('yearEnd')).toHaveLength(3);
     expect(new Set(SHOWCASE_INVITATIONS.map(item => item.id)).size).toBe(
       SHOWCASE_INVITATIONS.length
@@ -154,6 +298,7 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     );
     expect(getInvitationTemplates('homeParty').map(item => item.id)).toEqual([
       'showcase-69',
+      'showcase-83',
       'showcase-52',
       'showcase-53',
       'showcase-54',
@@ -161,6 +306,8 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     expect(getInvitationTemplates('bridalShower').map(item => item.id)).toEqual(
       [
         'showcase-70',
+        'showcase-91',
+        'showcase-94',
         'showcase-45',
         'showcase-46',
         'showcase-47',
@@ -170,6 +317,7 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     );
     expect(getInvitationTemplates('exhibition').map(item => item.id)).toEqual([
       'showcase-67',
+      'showcase-84',
       'showcase-55',
       'showcase-56',
       'showcase-57',
@@ -239,16 +387,11 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
     const objects = posterJson.objects as Record<string, unknown>[];
     const slotImage = objects.find(object => object.type === 'Image');
     expect(slotImage).toMatchObject({
-      src: '/templates/artwork/wedding_10-photo.webp',
+      src: 'https://cdn.invia.co.kr/images/27b5e460198c5fc2a5e2bd2c.webp',
       slot: { replaceable: true, filled: true },
       slotFrameWidth: 334.8242,
       slotFrameHeight: 562.4384,
     });
-    expect(
-      existsSync(
-        join(process.cwd(), 'public/templates/artwork/wedding_10-photo.webp')
-      )
-    ).toBe(true);
   });
 
   it('원본 JSON 로드에 실패하면 문서 적용에 쓸 데이터를 만들지 않는다', async () => {
@@ -291,6 +434,10 @@ describe('홈과 편집기가 공유하는 초대장 컬렉션', () => {
       const eventDate = '2031-09-23';
       const original = SHOWCASE_ORIGINAL_TEMPLATES[design.id];
       const sourcePoster = readOriginal(original.jsonUrl);
+      JSON.stringify(sourcePoster, (key, value) => {
+        if (key === 'src') expect(isTemplateImageUrl(value)).toBe(true);
+        return value;
+      });
       const preview = buildShowcaseInvitation(design, eventDate);
       const editor = await createInvitationTemplate(design.id, eventDate);
       const template = INVITATION_TEMPLATES.find(

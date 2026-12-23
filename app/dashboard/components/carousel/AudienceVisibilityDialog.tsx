@@ -186,7 +186,7 @@ export default function AudienceVisibilityDialog({
         dismiss();
       }}
       {...backdrop}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(420px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white p-6 text-text-plain shadow-xl backdrop:bg-black/50 motion-safe:open:animate-[fade-in_180ms_ease-out]"
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(420px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white p-6 text-text-plain shadow-xl backdrop:bg-black/50 motion-safe:open:animate-fade-in"
     >
       <h2 id={titleId} className="text-lg font-semibold">
         공개 범위 설정

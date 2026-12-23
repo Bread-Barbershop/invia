@@ -3,6 +3,8 @@ import { ChangeEvent, useMemo, useRef } from 'react';
 
 import { Button } from '@/components/atoms/button';
 import { LeftEditorWrapper } from '@/components/organisms/wrapper/LeftEditorWrapper';
+import { useCompactEditor } from '@/features/editor/CompactEditorContext';
+import { useToast } from '@/shared/hooks/useToast';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 
 import { useImageUploadPreparation } from '../../hooks/useImageUploadPreparation';
@@ -27,7 +29,10 @@ export const ImagePanel = () => {
 };
 
 const DefaultImagePanel = () => {
-  const { canvas, addImage, startCrop, activeInfo } = useFabricContext();
+  const { canvas, addImage, startCrop, activeInfo, syncActiveObjectInfo } =
+    useFabricContext();
+  const compact = useCompactEditor();
+  const { warning } = useToast();
   const { preparing, error, prepare } = useImageUploadPreparation({
     maxDimension: 1600,
   });
@@ -38,6 +43,9 @@ const DefaultImagePanel = () => {
     getImagePanelMode(activeObject) === 'user-image'
       ? activeObject
       : null;
+  const canReplace = Boolean(
+    compact && activeUserImage && !activeUserImage.get('isLocked')
+  );
 
   const imageSrc = useMemo(() => {
     if (!activeUserImage) return '';
@@ -67,7 +75,48 @@ const DefaultImagePanel = () => {
     const prepared = await prepare(file);
     if (!prepared) return;
 
-    addImage(prepared.dataUrl, canvas);
+    if (!canReplace || !activeUserImage) {
+      addImage(prepared.dataUrl, canvas);
+      return;
+    }
+
+    const image = new Image();
+    image.src = prepared.dataUrl;
+    try {
+      await image.decode();
+    } catch {
+      warning('사진을 열 수 없어요. 다른 사진을 선택해주세요.');
+      return;
+    }
+    if (
+      !inputRef.current ||
+      canvas.disposed ||
+      canvas.getActiveObject() !== activeUserImage ||
+      activeUserImage.get('isLocked')
+    )
+      return;
+
+    // 기존 사진의 위치·크기·회전은 두고, 같은 비율로 새 사진의 중앙을 자른다.
+    const { width, height, scaleX, scaleY } = activeUserImage;
+    const ratio = Math.min(
+      image.naturalWidth / width,
+      image.naturalHeight / height
+    );
+    activeUserImage.setElement(image, {
+      width: width * ratio,
+      height: height * ratio,
+    });
+    activeUserImage.set({
+      cropX: (image.naturalWidth - width * ratio) / 2,
+      cropY: (image.naturalHeight - height * ratio) / 2,
+      scaleX: scaleX / ratio,
+      scaleY: scaleY / ratio,
+      dirty: true,
+    });
+    activeUserImage.setCoords();
+    canvas.requestRenderAll();
+    canvas.fire('object:modified', { target: activeUserImage });
+    syncActiveObjectInfo(canvas);
   };
 
   return (
@@ -79,6 +128,7 @@ const DefaultImagePanel = () => {
       <ImagePreview
         src={imageSrc}
         alt="이미지 미리보기"
+        replaceable={canReplace}
         inputRef={inputRef}
         onUploadClick={handleImageUpload}
         onInputChange={handleChangeImage}
@@ -87,7 +137,7 @@ const DefaultImagePanel = () => {
       <ImageUploadStatus preparing={preparing} error={error} />
       {activeUserImage && (
         <Button
-          className="w-fit shrink-0 whitespace-nowrap px-3 motion-safe:animate-[fade-in_180ms_ease-out]"
+          className="w-fit shrink-0 whitespace-nowrap px-3 motion-safe:animate-fade-in"
           disabled={Boolean(activeUserImage.get('isLocked'))}
           onClick={() => startCrop(activeUserImage)}
         >

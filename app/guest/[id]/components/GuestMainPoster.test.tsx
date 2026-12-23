@@ -80,6 +80,26 @@ describe('GuestMainPoster image loading and layout', () => {
     expect(onReady).toHaveBeenCalledTimes(1);
   });
 
+  it('대표 이미지 로딩 실패 시에도 포스터 준비 이벤트를 보낸다', () => {
+    const listener = jest.fn();
+    window.addEventListener('guest-main-poster-ready', listener);
+    try {
+      render(<GuestMainPoster thumbnailFileId="poster-file-id" />);
+      const imageProps = mockImage.mock.calls[0]?.[0] as Record<
+        string,
+        unknown
+      >;
+
+      act(() => {
+        (imageProps.onError as () => void)();
+      });
+
+      expect(listener).toHaveBeenCalledTimes(1);
+    } finally {
+      window.removeEventListener('guest-main-poster-ready', listener);
+    }
+  });
+
   it('대표 이미지 요청이 오래 멈추면 이미지를 유지한 채 재시도를 안내한다', () => {
     jest.useFakeTimers();
     const onReady = jest.fn();
