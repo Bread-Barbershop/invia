@@ -27,7 +27,6 @@ import InvitationChapter, {
   getBlockTitleColor,
 } from '@/components/organisms/invitation-chapter/InvitationChapter';
 import { AmbientParticles } from '@/components/organisms/visualEffects/ParticleLayer';
-import { InvitationVisualEffects } from '@/components/organisms/visualEffects/VisualEffectsPreview';
 import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 import {
   InvitationReadingBody,
@@ -49,6 +48,7 @@ import EmptyPosterGuide from '@/widgets/mainPoster/components/EmptyPosterGuide';
 import { MainPosterPreview } from '@/widgets/mainPoster/components/MainPosterPreview';
 
 import { EditorCanvasOpeningPreview } from './components/EditorCanvasOpeningPreview';
+import { EditorOpeningPreview } from './components/EditorOpeningPreview';
 import EmptyCanvasGuide from './components/EmptyCanvasGuide';
 import { SortablePreviewBlock } from './components/SortablePreviewBlock';
 import { useEditorHelpTour } from './hooks/useEditorHelpTour';
@@ -244,12 +244,12 @@ function Preview({
         />
       )}
       {invitationEffectsReplay > 0 && !playingAdvancedOpening && (
-        <InvitationVisualEffects
+        <EditorOpeningPreview
           key={invitationEffectsReplay}
           effects={effects}
           backgroundColor={backgroundColor}
           contentRef={previewScrollContainerRef}
-          scope="editor"
+          blocks={block}
         />
       )}
       <div
