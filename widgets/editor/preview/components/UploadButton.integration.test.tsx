@@ -19,7 +19,6 @@ jest.mock('@/shared/assets/logo/invia-simple-logo-3d.png', () => '/test-logo.png
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ replace: jest.fn() }),
 }));
-jest.mock('./SaveLottie', () => ({ SaveLottie: () => null }));
 jest.mock('@/shared/hooks/useConfirm', () => ({
   useConfirm: () => ({ confirm: async () => true }),
 }));
