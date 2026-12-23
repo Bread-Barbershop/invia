@@ -13,10 +13,12 @@ export default function PreviewFrame({
   id,
   name,
   iframeRef,
+  onOpen,
 }: {
   id: string;
   name: string;
   iframeRef: RefObject<HTMLIFrameElement | null>;
+  onOpen?: () => void;
 }) {
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -45,6 +47,7 @@ export default function PreviewFrame({
         onLoad={event => {
           syncPreviewPosterLayout(event.currentTarget);
           setIsLoaded(true);
+          onOpen?.();
         }}
         className={`h-full w-full border-0 transition-opacity duration-(--duration-fade) motion-reduce:transition-none ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
       />

@@ -112,10 +112,13 @@ export default function ShowcaseGalleryEffects({
   children,
   design,
   iframeRef,
+  ready,
 }: {
   children: ReactNode;
   design: ShowcaseInvitation;
   iframeRef: RefObject<HTMLIFrameElement | null>;
+  /** 초대장이 열렸는지. 열리기 전에는 도구를 자리만 남기고 숨긴다. */
+  ready: boolean;
 }) {
   const eventDate = showcaseEventDate();
   const sample = showcaseOpeningSample(design.id, eventDate);
@@ -224,10 +227,13 @@ export default function ShowcaseGalleryEffects({
   }
 
   return (
-    <div className="flex h-full w-full max-w-[430px] flex-col bg-[#F5F4F0] shadow-[0_4px_32px_#0000000d] min-[800px]:rounded-t-[18px]">
+    <div
+      className={`flex h-full w-full max-w-[430px] flex-col shadow-[0_4px_32px_#0000000d] min-[800px]:rounded-t-[18px] ${ready ? 'bg-[#F5F4F0]' : 'bg-[#FAF9F6]'}`}
+    >
       <div
         role="group"
         aria-label="초대장 효과 체험"
+        inert={!ready}
         className={`${styles.effects} relative z-10 flex shrink-0 items-center gap-1.5 border-b border-black/8 px-2 py-1 min-[800px]:px-3`}
       >
         <div className="flex min-w-0 flex-1 items-center rounded-lg bg-white text-text-plain ring-1 ring-inset ring-black/12">
