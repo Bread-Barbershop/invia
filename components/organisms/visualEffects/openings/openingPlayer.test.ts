@@ -99,6 +99,7 @@ describe('캔버스 오프닝 자동 재생', () => {
     };
     return {
       canvas,
+      setTransform,
       player,
       frames,
       onReady,
@@ -227,7 +228,7 @@ describe('캔버스 오프닝 자동 재생', () => {
     player.dispose();
   });
 
-  it('프레임이 축소되어도 페이드 시작 시 실제 첫 표지의 위치와 배율에 도착한다', async () => {
+  it('프레임이 축소되어도 캔버스를 옮기지 않고 그림을 실제 첫 표지 자리에 맞춘다', async () => {
     const content = document.createElement('div');
     const visiblePoster = document.createElement('canvas');
     visiblePoster.dataset.openingPoster = '';
@@ -241,7 +242,7 @@ describe('캔버스 오프닝 자동 재생', () => {
       naturalHeight: { value: 812 },
     });
     jest.spyOn(window, 'Image').mockImplementation(() => artwork);
-    const { canvas, ready, paintFrame, player } = setup(
+    const { canvas, setTransform, ready, paintFrame, player } = setup(
       false,
       'polaroid',
       { posterUrl: '/cover.webp' },
@@ -250,11 +251,23 @@ describe('캔버스 오프닝 자동 재생', () => {
     artwork.dispatchEvent(new Event('load'));
     await ready();
     paintFrame(2500);
-    expect(canvas.style.transform).toBe('');
     paintFrame(3650);
-    expect(canvas.style.transform).toBe(
-      'translate(20px, 30px) scale(1.25, 1.25)'
-    );
+
+    // 캔버스 자체를 옮기면 가장자리로 뒤쪽 페이지가 드러난다.
+    expect(canvas.style.transform).toBe('');
+    const pixelX = canvas.width / 375;
+    const pixelY = canvas.height / 812;
+    const [scaleX, , , scaleY, left, top] = setTransform.mock.lastCall ?? [];
+    expect(scaleX).toBeCloseTo(0.5 * 1.25 * pixelX);
+    expect(scaleY).toBeCloseTo(0.5 * 1.25 * pixelY);
+    expect(left).toBeCloseTo(20 * pixelX);
+    expect(top).toBeCloseTo(30 * pixelY);
+    // 장면은 화면 끝까지 칠할 수 있도록 실제로 보이는 범위를 받는다.
+    const { bounds } = mockPolaroidPaint.mock.lastCall?.[0] ?? {};
+    expect(bounds.x).toBeCloseTo(-32);
+    expect(bounds.y).toBeCloseTo(-48);
+    expect(bounds.width).toBeCloseTo(600);
+    expect(bounds.height).toBeCloseTo(1299.2);
     expect(Number(canvas.style.opacity)).toBeLessThan(1);
     player.dispose();
   });
