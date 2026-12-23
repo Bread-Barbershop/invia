@@ -91,6 +91,7 @@ const preparedImage = {
 const canvasHandlers = new Map<string, unknown>();
 
 const canvas = {
+  loadFromJSON: jest.fn(),
   width: 375,
   height: 812,
   isDrawingMode: false,
@@ -113,7 +114,7 @@ const canvas = {
 
 const replaceSlotImageBySlot = jest.fn();
 
-function mockFabricContext() {
+function mockFabricContext(initialData?: string) {
   jest.mocked(useFabricContext).mockReturnValue({
     canvas,
     setCanvas: jest.fn(),
@@ -121,7 +122,7 @@ function mockFabricContext() {
     setupEventListeners: jest.fn(),
     startCrop: jest.fn(),
     cropTarget: null,
-    initialData: undefined,
+    initialData,
     toggleDrawingMode: jest.fn(),
     replaceSlotImageBySlot,
     getSlotImagePositionBySlot: () => ({ x: 0, y: 0 }),
@@ -165,6 +166,30 @@ beforeEach(() => {
   canvasHandlers.clear();
   currentSlotTarget = { slotId };
   jest.mocked(prepareImageForCanvas).mockResolvedValue(preparedImage);
+});
+
+it('이전 표지를 열 때 Fabric이 처음부터 CDN 사진을 요청한다', async () => {
+  mockFabricContext(
+    JSON.stringify({
+      objects: [
+        {
+          type: 'Image',
+          src: 'https://lh3.googleusercontent.com/d/1st36u_ZSi8dTd750AbcK2XGNIPP2AKt4',
+          cropY: 17,
+        },
+      ],
+    })
+  );
+  render(<MainPosterPreview />);
+  await waitFor(() => expect(canvas.loadFromJSON).toHaveBeenCalledTimes(1));
+  expect(canvas.loadFromJSON.mock.calls[0][0].objects).toEqual([
+    {
+      type: 'Image',
+      src: 'https://cdn.invia.co.kr/images/e11822cfd64176e86ebcba51.webp',
+      crossOrigin: 'anonymous',
+      cropY: 17,
+    },
+  ]);
 });
 
 it('객체가 없어도 배경색을 정하고 편집 도구를 닫으면 빈 표지로 안내하지 않는다', () => {

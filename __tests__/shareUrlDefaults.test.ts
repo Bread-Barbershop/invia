@@ -44,6 +44,12 @@ describe('공유 제목 상속', () => {
 });
 
 describe('resolveShareImageUrl', () => {
+  it('이전 공개 사진과 CDN 주소는 동일한 공유 이미지로 해석한다', () => {
+    const cdn = 'https://cdn.invia.co.kr/images/e11822cfd64176e86ebcba51.webp';
+    expect(resolveShareImageUrl('1st36u_ZSi8dTd750AbcK2XGNIPP2AKt4')).toBe(cdn);
+    expect(resolveShareImageUrl(cdn)).toBe(cdn);
+  });
+
   it('returns default absolute url when imageFileId is missing', () => {
     expect(resolveShareImageUrl(undefined, 'http://localhost:3000')).toBe(
       `http://localhost:3000${DEFAULT_IMAGE_URL}`

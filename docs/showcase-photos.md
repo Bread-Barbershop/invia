@@ -15,7 +15,8 @@
 - 공통 이미지 컴포넌트는 CDN 사진을 직접 불러옵니다. 날짜와 글자를 합성한 미리보기 표지와 공유 카드는 앱 서버에서 생성하므로 Vercel 요청이 남습니다.
 - 내장곡은 `components/organisms/bgm/data/bgmList.ts`의 `BGM_LIST`에 CDN 음원 주소를 등록합니다. 저장된 초대장에 쓰이는 `id`를 유지하고 `/api/drive/guestBgm`은 개인 음원에만 사용합니다.
 - MP3는 브라우저에서 재생, 탐색과 반복을 확인합니다. [예시 음원](https://cdn.invia.co.kr/audio/9cdcf8d900c28668e29af06a.mp3)에 `Range: bytes=64000-64511` 요청을 보내면 상태 206, `audio/mpeg`, 해당 범위의 512바이트가 와야 합니다.
-- 이전 로컬 파일은 `infra/template-media/legacy-images.json`과 Next.js 리디렉션으로 연결합니다. 저장된 본문 속 공개 Drive 주소는 `shared/utils/media/legacyTemplatePhotos.json`의 목록에 있는 경우에만 CDN으로 변환합니다. 이 두 목록은 이전 버전 호환용입니다.
+- 이전 로컬 파일은 `infra/template-media/legacy-images.json`과 Next.js 리디렉션으로 연결합니다. 저장된 본문, 표지, 공유 이미지에서는 `shared/utils/media/legacyTemplatePhotos.json`에 등록된 공개 Drive 사진만 CDN으로 변환합니다. 이전 저장본을 계속 열 수 있도록 두 목록을 유지합니다.
+- 표지를 편집하거나 초대장을 복제할 때는 `readSavedPoster`가 Fabric 이미지의 `src`를 변환합니다. 원본 초대장은 다시 저장할 때만 변경됩니다. 개인 사진, 음원, 초대장별 표지 썸네일은 기존 Drive 저장 위치와 권한을 유지합니다.
 
 ## Cloudflare 설정
 

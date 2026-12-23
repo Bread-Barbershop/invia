@@ -101,7 +101,14 @@ const sourceData = {
   mainPoster: {
     version: '7.1.0',
     thumbnailFileId: THUMBNAIL,
-    objects: [{ src: `https://lh3.googleusercontent.com/d/${POSTER}?v=10` }],
+    objects: [
+      { src: `https://lh3.googleusercontent.com/d/${POSTER}?v=10` },
+      {
+        type: 'Image',
+        src: 'https://lh3.googleusercontent.com/d/1st36u_ZSi8dTd750AbcK2XGNIPP2AKt4',
+        cropX: 12,
+      },
+    ],
   },
   shareUrl: {
     title: '카카오 제목',
@@ -400,6 +407,12 @@ describe('초대장 복제 API', () => {
         objects: [
           {
             src: `https://lh3.googleusercontent.com/d/${copies.get(POSTER)?.id}?v=10`,
+          },
+          {
+            type: 'Image',
+            src: 'https://cdn.invia.co.kr/images/e11822cfd64176e86ebcba51.webp',
+            crossOrigin: 'anonymous',
+            cropX: 12,
           },
         ],
       },
