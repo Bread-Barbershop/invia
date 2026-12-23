@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { createCanvas, GlobalFonts, Image, type Canvas } from '@napi-rs/canvas';
+import { createCanvas, Image, type Canvas } from '@napi-rs/canvas';
 import {
   Canvas2dFilterBackend,
   StaticCanvas,
@@ -12,12 +12,13 @@ import {
 
 import { POSTER_CANVAS_HEIGHT, POSTER_CANVAS_WIDTH } from '@/shared/constants/posterCanvas';
 import { schedulePoster } from '@/shared/data/invitationTemplates/schedulePoster';
-import { getShowcaseFontAssetUrl } from '@/shared/data/showcaseFontAssets';
 import { getShowcaseInvitation } from '@/shared/data/showcaseInvitations';
 import { getShowcaseOriginalTemplate } from '@/shared/data/showcaseOriginalTemplates';
 import { showcaseEventDate } from '@/shared/data/showcaseSchedule';
 import { DAY_MS, startOfSeoulDay } from '@/shared/utils/dateValidation';
 import { isTemplateImageUrl } from '@/shared/utils/media/templateMedia';
+
+import { registerPosterFonts } from './registerPosterFonts';
 
 const IMAGE_TIMEOUT_MS = 5_000;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
@@ -27,7 +28,6 @@ const DEGRADED_CACHE_SECONDS = 60;
 const POSTER_WEBP_QUALITY = 80;
 const TRANSPARENT_PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=';
-const registeredFonts = new Set<string>();
 let fabricEnvironmentReady = false;
 
 type PosterJson = Record<string, unknown>;
@@ -82,31 +82,6 @@ function configureFabricEnvironment() {
   });
   setFilterBackend(new Canvas2dFilterBackend());
   fabricEnvironmentReady = true;
-}
-
-function registerFonts(families: Set<string>) {
-  let degraded = false;
-  for (const family of families) {
-    const fontUrl = getShowcaseFontAssetUrl(family);
-    const fallbackUrl = fontUrl ?? getShowcaseFontAssetUrl('Noto Sans KR');
-    const fontPath = fallbackUrl
-      ? path.join(process.cwd(), 'public', fallbackUrl.slice(1))
-      : null;
-    if (!fontPath) {
-      degraded = true;
-      continue;
-    }
-    degraded ||= !fontUrl;
-    const key = `${fontPath}\u0000${family}`;
-    if (registeredFonts.has(key)) continue;
-    try {
-      if (GlobalFonts.registerFromPath(fontPath, family)) registeredFonts.add(key);
-      else degraded = true;
-    } catch {
-      degraded = true;
-    }
-  }
-  return degraded;
 }
 
 function collectPosterResources(
@@ -245,9 +220,11 @@ export async function renderShowcasePoster(
   const fonts = new Set(template.fontFamilies);
   const images = new Set<string>();
   collectPosterResources(scheduled, fonts, images);
-  const prepared = await preparePosterImages(scheduled, images);
+  const [prepared, fontsDegraded] = await Promise.all([
+    preparePosterImages(scheduled, images),
+    registerPosterFonts(fonts),
+  ]);
   configureFabricEnvironment();
-  const fontsDegraded = registerFonts(fonts);
   const canvas = new StaticCanvas(undefined, {
     width: POSTER_CANVAS_WIDTH,
     height: POSTER_CANVAS_HEIGHT,
