@@ -215,6 +215,32 @@ describe('모바일 편집 메뉴', () => {
       'd',
     ]);
   });
+  it('축소된 분할 화면에서 아래로 잘린 검색 결과를 목록 가운데로 스크롤한다', () => {
+    const store = useEditorStore.getState();
+    for (const id of ['a', 'b', 'c', 'd'])
+      store.addBlock('wedding', 'gallery', id);
+    render(<MobileEditor split />);
+    press('페이지');
+    press('페이지 찾기');
+    const list = screen.getByRole('list', { name: '페이지 순서' });
+    const row = list.querySelectorAll('li')[4];
+    // 85%로 축소된 목록에서 다섯 번째 행의 마지막 10px이 가려져 있다.
+    Object.defineProperty(list, 'clientHeight', { value: 240 });
+    jest
+      .spyOn(list, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 100, 300, 204));
+    jest
+      .spyOn(row, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 270, 300, 42.5));
+    list.scrollBy = jest.fn();
+    fireEvent.change(screen.getByRole('textbox', { name: '페이지 찾기' }), {
+      target: { value: '05' },
+    });
+    expect(list.scrollBy).toHaveBeenCalledWith({
+      top: 105,
+      behavior: 'smooth',
+    });
+  });
   it('뒤로 가면 찾기부터 닫고 페이지 목록을 유지한다', async () => {
     const store = useEditorStore.getState();
     for (const id of ['a', 'b', 'c', 'd'])

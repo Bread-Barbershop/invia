@@ -151,10 +151,15 @@ export default function MobileBlockList({
             ?.closest('li')
         : ol.querySelector<HTMLElement>('[aria-current=true]');
     if (!row) return;
+    const bounds = ol.getBoundingClientRect();
+    if (!bounds.height || !ol.clientHeight) return;
     const r = row.getBoundingClientRect();
-    const y = r.top - ol.getBoundingClientRect().top;
-    if (y >= 0 && y + r.height <= ol.clientHeight) return;
-    const offset = y - Math.max(0, (ol.clientHeight - r.height) / 2);
+    const y = r.top - bounds.top;
+    if (y >= 0 && y + r.height <= bounds.height) return;
+    // CSS zoom이 적용된 화면 거리만 스크롤 좌표로 환산한다.
+    const offset =
+      (y - Math.max(0, (bounds.height - r.height) / 2)) *
+      (ol.clientHeight / bounds.height);
     if (
       !initial &&
       !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
