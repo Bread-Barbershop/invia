@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import DashboardNavigation from '@/features/session/components/DashboardNavigation';
 import HomeButton from '@/features/session/components/HomeButton';
 import { useShowcasePreview } from '@/features/showcase/components/ShowcasePreviewProvider';
-import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
+import homeBackgroundImage from '@/shared/assets/images/home/home-background.webp';
 import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog';
 import { getShowcaseCardLabel } from '@/shared/data/showcaseCardLabel';
 

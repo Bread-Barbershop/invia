@@ -8,7 +8,10 @@ const mockImage = jest.fn((props: Record<string, unknown>) => {
   return <div data-testid="mock-image" className={props.wrapperClassName as string} />;
 });
 
-jest.mock('@/widgets/mainPoster/libs/customImage-filter', () => ({}));
+// 하객은 표지 이미지 한 장만 본다. 편집기용 Fabric이 번들에 다시 들어오면 실패한다.
+jest.mock('fabric', () => {
+  throw new Error('하객 표지에서 Fabric을 불러오면 안 됩니다.');
+});
 jest.mock('@/shared/hooks/useResolvedImageSource', () => ({
   useResolvedImageSource: () => 'https://lh3.googleusercontent.com/d/poster-file-id',
 }));

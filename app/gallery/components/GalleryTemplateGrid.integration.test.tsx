@@ -48,6 +48,16 @@ describe('초대장 갤러리', () => {
     };
   });
 
+  it('첫 화면에 보이는 표지 네 장만 먼저 받고 나머지는 지연 로딩한다', () => {
+    renderGallery();
+
+    const loading = screen
+      .getAllByAltText(/포스터 미리보기/)
+      .map(poster => poster.getAttribute('loading'));
+    expect(loading.slice(0, 4)).toEqual(Array(4).fill('eager'));
+    expect(new Set(loading.slice(4))).toEqual(new Set(['lazy']));
+  });
+
   it('다른 표지를 기다리지 않고 로드된 표지와 오류 시 대체 문구를 각각 표시한다', async () => {
     renderGallery('seminar');
     const [first, second] = screen.getAllByAltText(/포스터 미리보기/);

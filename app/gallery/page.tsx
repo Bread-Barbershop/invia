@@ -1,7 +1,7 @@
 import { Suspense, type CSSProperties } from 'react';
 
 import DashboardShell from '@/features/session/components/DashboardShell';
-import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
+import homeBackgroundImage from '@/shared/assets/images/home/home-background.webp';
 import { buildPageMetadata } from '@/shared/config/pageMetadata';
 import { SERVICE_NAME } from '@/shared/config/seo';
 
