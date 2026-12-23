@@ -1,6 +1,5 @@
 'use client';
 
-import { ShieldCheck } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
 import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
@@ -19,7 +18,7 @@ const PrivacyNoticeModal = createEditorDynamic(
 const HEADER_PRIVACY_BUTTON_CLASS =
   'h-full px-2 flex shrink-0 items-center whitespace-nowrap text-[14px] font-semibold text-text-plain cursor-pointer';
 
-function HeaderPrivacyNoticeButton({ compact = false }: { compact?: boolean }) {
+function HeaderPrivacyNoticeButton() {
   const [isOpen, setIsOpen] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
   const handleClose = useCallback(() => {
@@ -37,18 +36,7 @@ function HeaderPrivacyNoticeButton({ compact = false }: { compact?: boolean }) {
         }}
         className={HEADER_PRIVACY_BUTTON_CLASS}
       >
-        {compact && (
-          <ShieldCheck
-            size={16}
-            strokeWidth={1.7}
-            className="mr-1.5 lg:hidden"
-            aria-hidden="true"
-          />
-        )}
-        개인정보
-        <span className={compact ? 'max-lg:sr-only' : undefined}>
-          &nbsp;걱정 없어요
-        </span>
+        개인정보 걱정 없어요
       </button>
       {hasOpened && (
         <PrivacyNoticeModal

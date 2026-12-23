@@ -88,7 +88,7 @@ export default async function DashboardShell({
               </Suspense>
             </EditorErrorBoundary>
           )}
-          <HeaderPrivacyNoticeButton compact={hasResponsiveHeader} />
+          <HeaderPrivacyNoticeButton />
         </div>
       </header>
 
