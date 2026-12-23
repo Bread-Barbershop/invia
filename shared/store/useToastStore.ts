@@ -45,14 +45,18 @@ export function createToastStore() {
         isVisible: true,
       });
 
-      // 3초 후 자동으로 숨김
+      // 여러 줄 안내는 읽을 시간을 늘리되 짧은 메시지는 기존 3초를 지킨다.
+      const duration = Math.min(
+        6000,
+        Math.max(3000, message.trim().length * 100)
+      );
       toastTimer = setTimeout(() => {
         set({ isVisible: false });
         toastTimer = setTimeout(
           () => set({ message: null }),
           REVEAL_DURATION_MS
         );
-      }, 3000);
+      }, duration);
     },
     hideToast: id => {
       if (id !== undefined && id !== get().options.id) return;
