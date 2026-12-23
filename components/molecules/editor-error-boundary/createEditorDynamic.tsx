@@ -8,10 +8,13 @@ import {
   type ReactNode,
 } from 'react';
 
+import { withParticle } from '@/shared/utils/koreanParticle';
+
 import {
   EditorErrorBoundary,
   type EditorErrorPresentation,
 } from './EditorErrorBoundary';
+import { loadRecoverably } from './recoverableChunks';
 
 type LoadedModule<P extends object> =
   | ComponentType<P>
@@ -55,6 +58,7 @@ function resolveComponent<P extends object>(
  * 실패한 lazy 캐시를 그대로 유지하며 로딩 UI에 retry를 전달하지 않는다.
  * 그래서 명시적 '다시 시도' 시 attempt를 올려 **새 React.lazy와 새 로더 호출**을
  * 만들고, 그 시도를 독립 Error Boundary로 감싸 편집기 전체를 지킨다.
+ * 로더를 새로 불러도 런타임이 실패를 기억하므로 loadRecoverably로 감싼다.
  *
  * 한 번 성공한 청크는 이 정의 안에 기억해 두어, 패널 전환이나 상위 경계의
  * 재마운트 때 다시 로딩 화면을 보이지 않고 이미 받은 컴포넌트를 바로 그린다.
@@ -72,7 +76,7 @@ export function createEditorDynamic<P extends object>(
       if (cachedComponent) return cachedComponent;
 
       return lazy(async () => {
-        const component = resolveComponent(await loader());
+        const component = resolveComponent(await loadRecoverably(loader));
         cachedComponent = component;
         return { default: component };
       });
@@ -100,7 +104,10 @@ export function createEditorDynamic<P extends object>(
     return (
       <EditorErrorBoundary
         label={options.label}
-        title={options.title ?? `${options.label}을 불러오지 못했어요.`}
+        title={
+          options.title ??
+          `${withParticle(options.label, '을', '를')} 불러오지 못했어요.`
+        }
         description={
           options.description ?? '인터넷 연결을 확인한 뒤 다시 시도해 주세요.'
         }
