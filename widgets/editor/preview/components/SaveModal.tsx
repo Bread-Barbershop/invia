@@ -252,7 +252,7 @@ const ModalFrame = forwardRef<
       <div
         data-editor-save-overlay="true"
         aria-hidden="true"
-        className="fixed inset-0 z-[100] bg-[rgb(0_0_0_/_8%)]"
+        className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm"
         {...backdropDismiss}
       />
       <div

@@ -147,7 +147,7 @@ export function LinkShareModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[110] flex items-center justify-center bg-black/10 p-4"
+      className="fixed inset-0 z-[110] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
       {...backdropDismiss}
     >
       <div
