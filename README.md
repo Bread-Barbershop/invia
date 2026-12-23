@@ -149,7 +149,6 @@ frontend/
 <div>
 <img src="https://img.shields.io/badge/Jest-30-c21325?logo=jest&style=flat" />
 <img src="https://img.shields.io/badge/Storybook-10-ff69b4?logo=storybook&style=flat" />
-<img src="https://img.shields.io/badge/Chromatic-13-2f2f5e?logo=chromatic&style=flat" />
 <img src="https://img.shields.io/badge/ESLint-9-4b32c3?logo=eslint&style=flat" />
 <img src="https://img.shields.io/badge/Prettier-3-f7b93e?logo=prettier&style=flat" />
 <img src="https://img.shields.io/badge/Husky-9-c6a648?logo=husky&style=flat" />
