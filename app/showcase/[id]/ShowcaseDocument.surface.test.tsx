@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 
-import { buildShowcaseInvitation } from '@/shared/data/buildShowcaseInvitation';
 import { SHOWCASE_INVITATIONS } from '@/shared/data/showcaseInvitations';
 
+import { buildShowcaseDocumentProps } from './buildShowcaseDocumentProps';
 import ShowcaseDocument from './ShowcaseDocument';
 
 jest.mock('@/app/guest/[id]/components/GuestRenderer', () => {
@@ -23,7 +23,7 @@ describe('ShowcaseDocument - 하객 표면', () => {
     const design = SHOWCASE_INVITATIONS[0];
 
     render(
-      <ShowcaseDocument design={design} {...buildShowcaseInvitation(design)} />
+      <ShowcaseDocument {...buildShowcaseDocumentProps(design)} />
     );
 
     expect(screen.getByText('하객 표면 본문')).toBeInTheDocument();
