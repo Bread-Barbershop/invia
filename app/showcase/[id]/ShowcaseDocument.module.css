@@ -10,12 +10,7 @@
   position: sticky;
   z-index: 50;
   top: var(--showcase-top, 0px);
-  display: flex;
-  align-items: center;
   min-height: var(--controls-height);
-  padding: var(--controls-top)
-    max(10px, calc(env(safe-area-inset-right, 0px) - 6px)) 10px
-    max(10px, calc(env(safe-area-inset-left, 0px) - 6px));
   background-color: inherit;
 }
 
