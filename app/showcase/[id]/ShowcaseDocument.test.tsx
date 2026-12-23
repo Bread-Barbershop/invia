@@ -8,12 +8,12 @@ import {
 
 import GuestRenderer from '@/app/guest/[id]/components/GuestRenderer';
 import { SHOWCASE_AMBIENT_ATTRIBUTE } from '@/features/showcase/components/showcaseAmbientPreview';
-import { buildShowcaseInvitation } from '@/shared/data/buildShowcaseInvitation';
 import { getShowcaseBgmItem } from '@/shared/data/showcaseBgm';
 import { SHOWCASE_INVITATIONS } from '@/shared/data/showcaseInvitations';
 
 import { SHOWCASE_ACTION_CLASS_NAME } from '@/features/showcase/components/showcaseActionStyles';
 
+import { buildShowcaseDocumentProps } from './buildShowcaseDocumentProps';
 import ShowcaseDocument from './ShowcaseDocument';
 import styles from './ShowcaseDocument.module.css';
 
@@ -51,10 +51,7 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
       mockEmbedded = embedded;
       const design = SHOWCASE_INVITATIONS.find(item => item.id === id)!;
       const { container } = render(
-        <ShowcaseDocument
-          design={design}
-          {...buildShowcaseInvitation(design)}
-        />
+        <ShowcaseDocument {...buildShowcaseDocumentProps(design)} />
       );
       const audio = container.querySelector('audio')!;
       expect(audio).not.toHaveAttribute('src');
@@ -85,7 +82,7 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
       item => item.name === '편지 쓰는 겨울'
     )!;
     render(
-      <ShowcaseDocument design={design} {...buildShowcaseInvitation(design)} />
+      <ShowcaseDocument {...buildShowcaseDocumentProps(design)} />
     );
     const poster = screen.getByRole('img', {
       name: '편지 쓰는 겨울 포스터 미리보기',
@@ -116,10 +113,7 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
     index => {
       const design = SHOWCASE_INVITATIONS[index];
       render(
-        <ShowcaseDocument
-          design={design}
-          {...buildShowcaseInvitation(design)}
-        />
+        <ShowcaseDocument {...buildShowcaseDocumentProps(design)} />
       );
       expect(
         screen.getByRole('img', { name: `${design.name} 포스터 미리보기` })
@@ -133,10 +127,7 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
 
   it('독립형 미리보기는 고정 글래스 제작 링크 하나만 제공한다', () => {
     const { container } = render(
-      <ShowcaseDocument
-        design={SHOWCASE_INVITATIONS[3]}
-        {...buildShowcaseInvitation(SHOWCASE_INVITATIONS[3])}
-      />
+      <ShowcaseDocument {...buildShowcaseDocumentProps(SHOWCASE_INVITATIONS[3])} />
     );
     const design = SHOWCASE_INVITATIONS[3];
     const action = screen.getByRole('link', { name: '이거 쓸래요' });
@@ -162,7 +153,7 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
   it('홈과 갤러리 링크는 고정 제작 바 밖의 디자인 예시 푸터에 둔다', () => {
     const design = SHOWCASE_INVITATIONS[3];
     render(
-      <ShowcaseDocument design={design} {...buildShowcaseInvitation(design)} />
+      <ShowcaseDocument {...buildShowcaseDocumentProps(design)} />
     );
     expect(screen.getByRole('link', { name: '홈' })).toHaveAttribute(
       'href',
@@ -182,7 +173,7 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
     mockEmbedded = true;
     const design = SHOWCASE_INVITATIONS[3];
     const { container } = render(
-      <ShowcaseDocument design={design} {...buildShowcaseInvitation(design)} />
+      <ShowcaseDocument {...buildShowcaseDocumentProps(design)} />
     );
     expect(
       screen.queryByRole('region', { name: '템플릿 제작' })
@@ -199,8 +190,8 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
   it('갤러리에서 고른 배경 효과를 바로 반영하고 기본 효과를 다시 적용한다', async () => {
     mockEmbedded = true;
     const design = SHOWCASE_INVITATIONS[0];
-    const invitation = buildShowcaseInvitation(design);
-    render(<ShowcaseDocument design={design} {...invitation} />);
+    const props = buildShowcaseDocumentProps(design);
+    render(<ShowcaseDocument {...props} />);
 
     document.documentElement.setAttribute(SHOWCASE_AMBIENT_ATTRIBUTE, 'snow');
     await waitFor(() => {
@@ -214,7 +205,7 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
     document.documentElement.removeAttribute(SHOWCASE_AMBIENT_ATTRIBUTE);
     await waitFor(() => {
       expect(jest.mocked(GuestRenderer).mock.lastCall![0].bulkData).toBe(
-        invitation.bulkData
+        props.bulkData
       );
     });
   });
@@ -222,7 +213,7 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
   it('사진 팝업에서 누른 Escape가 바깥 미리보기까지 닫지 않게 한다', () => {
     const design = SHOWCASE_INVITATIONS[0];
     render(
-      <ShowcaseDocument design={design} {...buildShowcaseInvitation(design)} />
+      <ShowcaseDocument {...buildShowcaseDocumentProps(design)} />
     );
     const popup = document.createElement('div');
     popup.setAttribute('role', 'dialog');
@@ -235,5 +226,21 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
     window.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
     popup.remove();
+  });
+
+  it('템플릿 전체 목록을 브라우저 코드로 가져오지 않는다', () => {
+    const catalogs = [
+      '@/shared/data/showcaseInvitations',
+      '@/shared/data/invitationTemplates/catalog',
+    ];
+    jest.isolateModules(() => {
+      for (const path of catalogs) {
+        jest.doMock(path, () => {
+          throw new Error(`${path}가 브라우저 번들에 포함된다`);
+        });
+      }
+      expect(() => jest.requireActual('./ShowcaseDocument')).not.toThrow();
+    });
+    for (const path of catalogs) jest.dontMock(path);
   });
 });

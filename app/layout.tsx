@@ -3,6 +3,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { ReactNode } from 'react';
+import { preload } from 'react-dom';
 
 import { ConfirmContainer } from '@/components/molecules/confirm/ConfirmContainer';
 import { ToastContainer } from '@/components/molecules/toast/ToastContainer';
@@ -19,12 +20,6 @@ import {
 
 import './styles/globals.css';
 
-const pretendard = localFont({
-  src: '../public/font/PretendardVariable.woff2',
-  display: 'swap',
-  weight: '100 900',
-  variable: '--pretendard',
-});
 const inter = localFont({
   src: '../public/font/InterVariable.woff2',
   display: 'swap',
@@ -100,10 +95,19 @@ export default function RootLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
+  // Pretendard는 2MB라서 next/font의 기본 선로딩(높은 순위)을 쓰면 첫 화면 사진과
+  // 스타일이 밀린다. 미리 받되 순위를 낮춘다. 글꼴 선언은 globals.css에 있다.
+  preload('/font/PretendardVariable.woff2', {
+    as: 'font',
+    type: 'font/woff2',
+    crossOrigin: 'anonymous',
+    fetchPriority: 'low',
+  });
+
   return (
     <html
       lang="ko"
-      className={`${pretendard.variable} ${inter.variable} ${lineSeedKr.variable}`}
+      className={`${inter.variable} ${lineSeedKr.variable}`}
       suppressHydrationWarning
     >
       <body className="antialiased font-pretendard" suppressHydrationWarning>

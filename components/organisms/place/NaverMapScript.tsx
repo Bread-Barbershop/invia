@@ -39,7 +39,9 @@ export function NaverMapScript({ onReady }: Props) {
   return (
     <Script
       id="naver-map-sdk"
-      strategy="afterInteractive"
+      // 지도는 초대장 아래쪽에 있다. 첫 화면의 표지와 회선을 나눠 쓰지 않도록
+      // 페이지 로딩이 끝난 뒤에 받는다.
+      strategy="lazyOnload"
       src={`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${process.env.NEXT_PUBLIC_MAP_KEY}&submodules=geocoder`}
       onReady={handleReady}
     />
