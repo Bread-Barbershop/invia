@@ -47,7 +47,9 @@
   box-shadow: 0 18px 60px #21150728;
 }
 .dialog::backdrop {
-  background: #20171066;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  background: rgb(0 0 0 / 40%);
 }
 .dialog header {
   display: flex;

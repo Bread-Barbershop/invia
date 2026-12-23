@@ -13,7 +13,7 @@ export const confirmVariants = cva(
   }
 );
 export const confirmPositionVariants = cva(
-  'fixed inset-0 z-[40000] flex bg-black/30',
+  'fixed inset-0 z-[40000] flex bg-black/40 backdrop-blur-sm',
   {
     variants: {
       xPosition: {

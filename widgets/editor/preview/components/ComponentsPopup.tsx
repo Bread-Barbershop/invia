@@ -196,14 +196,14 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[30000] pointer-events-none"
+          className={`fixed inset-0 z-[30000] pointer-events-none ${isPickerOpen ? 'bg-black/40 backdrop-blur-sm' : 'max-[1340px]:bg-black/20'}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: REVEAL_DURATION_SECONDS, ease: 'easeOut' }}
         >
           <div
-            className="absolute inset-0 pointer-events-auto max-[1340px]:bg-black/20"
+            className="absolute inset-0 pointer-events-auto"
             {...backdropDismiss}
           />
           <div
