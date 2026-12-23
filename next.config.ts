@@ -51,6 +51,20 @@ const nextConfig: NextConfig = {
     '/showcase/*/poster': showcasePosterExcludes,
     '/showcase/*/cover': showcasePosterExcludes,
   },
+  async headers() {
+    return [
+      {
+        // 모든 화면이 쓰는 2MB 글꼴을 다시 받지 않게 한다. 글꼴을 바꿀 때는 파일 이름도 바꾼다.
+        source: '/font/PretendardVariable.woff2',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       // 기존 초대장에 저장된 로컬 사진 경로를 보존한다.
