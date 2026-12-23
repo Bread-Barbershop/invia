@@ -15,7 +15,8 @@ test('폰트와 기존 공개 미디어의 경로, MIME, CORS, 캐시를 검증�
   });
   globalThis.caches = {
     default: {
-      match: request => cache.get(request.url)?.clone(),
+      match: request =>
+        cache.get(request.url + (request.headers.get('Origin') ?? ''))?.clone(),
       put: (url, response) => cache.set(url, response),
     },
   };
@@ -51,6 +52,18 @@ test('폰트와 기존 공개 미디어의 경로, MIME, CORS, 캐시를 검증�
     assert.equal(head.status, 200);
     assert.equal(head.body, null);
     assert.equal(head.headers.get('Content-Length'), String(key.length));
+    if (folder === 'fonts') {
+      // 두 번째 요청은 R2를 읽지 않고 캐시에서 받아야 한다.
+      const crossOrigin = await worker.fetch(
+        new Request(base + key, {
+          headers: { Origin: 'https://dev.invia.co.kr' },
+        }),
+        { MEDIA: {} },
+        ctx
+      );
+      assert.equal(crossOrigin.status, 200);
+      assert.equal(await crossOrigin.text(), key);
+    }
     assert.equal((await request(key, 'OPTIONS')).status, 204);
     assert.equal((await request(key, 'POST')).status, 405);
   }
