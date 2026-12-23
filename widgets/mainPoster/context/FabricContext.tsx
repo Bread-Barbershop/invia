@@ -50,6 +50,7 @@ export const FabricProvider = ({
   const fabricValues = useFabric();
 
   const fabricTextValues = useFabricText({
+    isUpdating: fabricValues.isUpdating,
     syncActiveObjectInfo: fabricValues.syncActiveObjectInfo,
     saveHistory: fabricValues.saveHistory,
   });
