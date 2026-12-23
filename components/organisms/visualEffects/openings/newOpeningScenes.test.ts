@@ -3,7 +3,7 @@ import { cinemaScenes } from './cinemaScenes';
 import { invitationScenes } from './invitationScenes';
 import { typography } from './openingArt';
 import { HEIGHT, WIDTH, type SceneFrame } from './scene';
-import { typographyScenes } from './typographyScenes';
+import { typographyScenes, verticalColumns } from './typographyScenes';
 
 const scenes = {
   ...typographyScenes,
@@ -100,6 +100,33 @@ describe('추가 오프닝 장면', () => {
       }).not.toThrow();
       expect(drawImage.mock.calls.some(([source]) => source === poster)).toBe(
         true
+      );
+    }
+  );
+
+  it('세로쓰기는 단어 중간에서 줄을 바꾸지 않는다', () => {
+    const columns = verticalColumns('책방 마당의 작은 결혼식에 초대합니다');
+
+    expect(columns.map(column => column.join(''))).toEqual([
+      '책방 마당의 작은',
+      '결혼식에 초대합니다',
+    ]);
+  });
+
+  it.each(['waxSeal', 'storybook', 'filmProjector', 'memoryCollage'] as const)(
+    '%s 장면은 사진을 표지에 인쇄된 사진 자리로 옮긴다',
+    kind => {
+      const { context, drawImage } = drawing();
+      const poster = image('public-cover');
+      const scene = scenes[kind];
+      scene.createScene(context, {
+        posterPhotoCrop: { x: 0.2, y: 0.25, width: 0.6, height: 0.5 },
+      })(frame(scene.duration - 0.02, poster));
+
+      const [source, , , , , ...slot] = drawImage.mock.lastCall ?? [];
+      expect(source).toBe(poster);
+      [150, 406, 450, 812].forEach((edge, index) =>
+        expect(slot[index]).toBeCloseTo(edge, 0)
       );
     }
   );

@@ -178,10 +178,17 @@ export const createPolaroidScene: OpeningSceneFactory = (context, options) => {
             y: cover.y + (crop.y + crop.height / 2) * cover.height,
           }
         : { x: PAPER_CENTER, y: 510.5 };
-    const endSize =
+    const slot =
       cover && crop
-        ? Math.min(crop.width * cover.width, crop.height * cover.height)
-        : PHOTO_SIZE;
+        ? {
+            width: crop.width * cover.width,
+            height: crop.height * cover.height,
+          }
+        : { width: PHOTO_SIZE, height: PHOTO_SIZE };
+    const endScale = Math.min(slot.width, slot.height) / PHOTO_SIZE;
+    // The square print opens up to the shape of the photo on the cover.
+    const photoWidth = mix(PHOTO_SIZE, slot.width / endScale, zoom);
+    const photoHeight = mix(PHOTO_SIZE, slot.height / endScale, zoom);
 
     frame(current, ({ x, y, width, height }) => {
       rect('#fff', x, y, width, height);
@@ -201,7 +208,7 @@ export const createPolaroidScene: OpeningSceneFactory = (context, options) => {
           mix(mix(1080, INITIAL_PHOTO_Y, rise), photoCenter.y, zoom)
         );
         context.rotate(mix(mix(0.095, -0.078, rise), 0, zoom));
-        const scale = mix(0.81, endSize / PHOTO_SIZE, zoom);
+        const scale = mix(0.81, endScale, zoom);
         context.scale(scale, scale);
         fade(edge, () => {
           const stock = () => rect(FILM_COLOR, -259, -260, 518, 609);
@@ -215,9 +222,22 @@ export const createPolaroidScene: OpeningSceneFactory = (context, options) => {
           }
         });
         const left = -PHOTO_SIZE / 2;
-        rect(WET_PAPER, left, left, PHOTO_SIZE, PHOTO_SIZE);
+        rect(
+          WET_PAPER,
+          -photoWidth / 2,
+          -photoHeight / 2,
+          photoWidth,
+          photoHeight
+        );
         if (artwork) {
-          drawPublicPhoto(context, artwork, left, left, PHOTO_SIZE, PHOTO_SIZE);
+          drawPublicPhoto(
+            context,
+            artwork,
+            -photoWidth / 2,
+            -photoHeight / 2,
+            photoWidth,
+            photoHeight
+          );
         } else {
           rect(
             grad(left, left, -left, -left, '#efebe3', '#d4cbbe'),

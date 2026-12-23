@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { createRef } from 'react';
 
 import { normalizeGuestBlock } from '@/app/guest/[id]/validation/normalizeGuestBlock';
@@ -204,12 +211,62 @@ describe('신규 블록의 추가·저장 데이터·공개 화면 연결', () =
       const dialog = screen.getByRole('dialog', { name: '봉투 오프닝' });
       expect(dialog).toHaveFocus();
       expect(within(dialog).queryByRole('button')).not.toBeInTheDocument();
-      act(() => jest.advanceTimersByTime(1_280));
+      act(() => jest.advanceTimersByTime(2_680));
 
       expect(dialog).not.toBeInTheDocument();
       expect(complete).toHaveBeenCalledTimes(1);
     } finally {
       jest.useRealTimers();
+    }
+  });
+
+  it('봉투에서 나온 편지지를 화면의 대표 이미지와 같은 자리에 놓는다', async () => {
+    jest
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockReturnValue(300);
+    jest
+      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+      .mockReturnValue(180);
+    jest.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(390);
+    jest.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(844);
+    jest
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 0, 390, 844));
+    jest
+      .spyOn(HTMLImageElement.prototype, 'complete', 'get')
+      .mockReturnValue(true);
+    for (const size of ['naturalWidth', 'naturalHeight'] as const)
+      jest
+        .spyOn(HTMLImageElement.prototype, size, 'get')
+        .mockReturnValue(size === 'naturalWidth' ? 390 : 844);
+    try {
+      render(
+        <>
+          <main data-invitation-document="">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img data-opening-poster="" src="/cover.webp" alt="대표 이미지" />
+          </main>
+          <InvitationVisualEffects
+            effects={resolveInvitationEffects({ opening: 'envelope' }, [])}
+          />
+        </>
+      );
+      const dialog = screen.getByRole('dialog', { name: '봉투 오프닝' });
+
+      await waitFor(() =>
+        expect(dialog.querySelector('.invia-intro-letter img')).toHaveAttribute(
+          'src',
+          expect.stringContaining('/cover.webp')
+        )
+      );
+      expect(dialog.querySelector('.invia-intro-card')).toHaveStyle({
+        '--letter-width': '390px',
+        '--letter-height': '844px',
+        '--letter-x': '0px',
+        '--letter-y': '0px',
+      });
+    } finally {
+      jest.restoreAllMocks();
     }
   });
 
@@ -278,7 +335,7 @@ describe('신규 블록의 추가·저장 데이터·공개 화면 연결', () =
     expect(layer.style.getPropertyValue('--motion-easing')).toBe('ease-in-out');
     expect(particle.textContent).toBe('');
     expect(screen.getByRole('dialog', { name: '봉투 오프닝' })).toHaveStyle({
-      '--intro-duration': '2.4s',
+      '--intro-duration': '5.2s',
     });
     view.rerender(
       <InvitationVisualEffects
@@ -294,7 +351,7 @@ describe('신규 블록의 추가·저장 데이터·공개 화면 연결', () =
       parseFloat(particle.style.getPropertyValue('--duration'))
     ).toBeCloseTo(slowDuration / 4);
     expect(screen.getByRole('dialog', { name: '봉투 오프닝' })).toHaveStyle({
-      '--intro-duration': '0.6s',
+      '--intro-duration': '1.3s',
     });
   });
 });

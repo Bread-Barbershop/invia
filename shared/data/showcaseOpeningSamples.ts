@@ -63,11 +63,13 @@ const samples: Partial<Record<string, OpeningSample>> = {
     posterNames: ['MinSung Park', 'AhHyun Kim'],
     posterOccasion: 'Wedding Day',
     posterDate: 'August 11, 2026 · 15:00',
+    posterPhotoCrop: coverCrop(67.5, 272, 240, 240.5),
   },
   'showcase-5': {
     opening: 'memoryCollage',
     posterNames: ['MINSUNG', 'AHHYUN'],
     posterDate: 'August 11, 2026 · 15:00',
+    posterPhotoCrop: coverCrop(0, 286, 375, 211.5),
   },
   'showcase-7': {
     opening: 'cinematic',
@@ -80,6 +82,7 @@ const samples: Partial<Record<string, OpeningSample>> = {
       templateImageUrl('5557a3ee28d45b06e40c3d15.webp'),
       templateImageUrl('b4838196c5468c517465a951.webp'),
     ],
+    posterPhotoCrop: coverCrop(1.5, 199.5, 373.5, 463),
   },
   'showcase-8': {
     opening: 'goldenLettering',

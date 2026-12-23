@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation';
 
-import { buildShowcaseInvitation } from '@/shared/data/buildShowcaseInvitation';
 import { getShowcaseInvitation } from '@/shared/data/showcaseInvitations';
 
+import { buildShowcaseDocumentProps } from './buildShowcaseDocumentProps';
 import ShowcaseDocument from './ShowcaseDocument';
 import { buildShowcaseMetadata } from './showcaseMetadata';
 
@@ -27,7 +27,6 @@ export default async function ShowcasePage({
   const { id } = await params;
   const source = getShowcaseInvitation(id);
   if (!source) notFound();
-  const invitation = buildShowcaseInvitation(source);
 
   return (
     <main
@@ -36,7 +35,7 @@ export default async function ShowcasePage({
       className="min-h-dvh"
     >
       <div className="mx-auto w-full max-w-[430px]">
-        <ShowcaseDocument {...invitation} design={source} />
+        <ShowcaseDocument {...buildShowcaseDocumentProps(source)} />
       </div>
     </main>
   );

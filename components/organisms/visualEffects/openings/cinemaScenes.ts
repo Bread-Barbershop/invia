@@ -11,10 +11,17 @@ import {
   type Artwork,
   type ArtScene,
 } from './openingArt';
-import { CENTER_X, clamp, getPublicPhoto, mix, smooth } from './scene';
+import {
+  CENTER_X,
+  clamp,
+  getPublicPhoto,
+  mix,
+  mixBounds,
+  smooth,
+} from './scene';
 
 const filmProjector: ArtScene = {
-  duration: 4.55,
+  duration: 4.85,
   createScene(context, options) {
     const art = createOpeningArt(context, options);
     const cream = openingInk(options, '#eee0c8');
@@ -72,8 +79,14 @@ const filmProjector: ArtScene = {
       );
       art.background(frame, ['#242124', '#111115'], 0.48);
       art.halo(529, 593, 570, '#b45b2f2b');
-      art.keep(() => {
+      const text = 1 - art.handoff(frame, 3.42, 3.82);
+      // The strip rushes past the lens while its picture stays in focus.
+      const rush = art.handoff(frame, 3.5, 4.3);
+      art.fade(1 - smooth(rush, 0.35, 0.95), () => {
         context.translate(0, mix(78, 0, smooth(time, 0.04, 0.77)));
+        context.translate(CENTER_X, 723);
+        context.scale(1 + rush * 0.85, 1 + rush * 0.85);
+        context.translate(-CENTER_X, -723);
         art.rect('#221c1d', 56, 318, 638, 811);
         art.border('#7a614d', 1.5, 62, 324, 626, 799);
         for (let y = 353; y < 1109; y += 68) {
@@ -85,21 +98,24 @@ const filmProjector: ArtScene = {
           art.fade(advance, () => {
             const photo = art.photo(frame);
             if (photo) {
-              art.image(photo, window);
-              art.rect(
-                art.grad(
-                  0,
-                  703,
-                  0,
-                  1078,
-                  '#1b121300',
-                  '#211825b5',
-                  '#1b1213ed'
-                ),
-                window.x,
-                740,
-                window.width,
-                363
+              // Once the strip moves off, the photo travels on its own.
+              if (!rush) art.image(photo, window);
+              art.fade(text, () =>
+                art.rect(
+                  art.grad(
+                    0,
+                    703,
+                    0,
+                    1078,
+                    '#1b121300',
+                    '#211825b5',
+                    '#1b1213ed'
+                  ),
+                  window.x,
+                  740,
+                  window.width,
+                  363
+                )
               );
             } else {
               art.rect(
@@ -110,12 +126,14 @@ const filmProjector: ArtScene = {
                 window.height
               );
             }
-            title.draw(CENTER_X, photo ? 931 : 725, cream, {
-              time,
-              start: countdown ? 2.02 : 1.02,
-              stagger: 0.17,
-            });
-            art.fade(smooth(time, 2.49, 3.24), () =>
+            art.fade(text, () =>
+              title.draw(CENTER_X, photo ? 931 : 725, cream, {
+                time,
+                start: countdown ? 2.02 : 1.02,
+                stagger: 0.17,
+              })
+            );
+            art.fade(text * smooth(time, 2.49, 3.24), () =>
               subtitle.draw(CENTER_X, photo ? 1041 : 884, '#f6e7d0')
             );
           });
@@ -143,19 +161,25 @@ const filmProjector: ArtScene = {
           window.height
         );
       });
-      art.fade(smooth(time, 2.4, 3.14), () =>
+      art.fade(text * smooth(time, 2.4, 3.1), () =>
         names.draw(CENTER_X, 1189, cream)
       );
-      art.fade(smooth(time, 2.78, 3.46), () =>
+      art.fade(text * smooth(time, 2.6, 3.3), () =>
         date.draw(CENTER_X, 1244, '#d8c5a9')
       );
-      art.reveal(frame, 3.74, 4.47);
+      art.settle(frame, {
+        sheet: window,
+        paper: '#1b1718',
+        photoFrame: window,
+        grow: art.handoff(frame, 3.5, 4.55),
+        ink: art.handoff(frame, 4.05, 4.75),
+      });
     };
   },
 };
 
 const cinematic: ArtScene = {
-  duration: 4.48,
+  duration: 4.8,
   createScene(context, options) {
     const art = createOpeningArt(context, options);
     const copy = openingCopy(options, '우리의 가장 아름다운 시작');
@@ -191,25 +215,49 @@ const cinematic: ArtScene = {
     const { names, date } = openingLabels(context, options, 553);
 
     return frame => {
-      const { time } = frame;
+      const { time, bounds } = frame;
       const image = art.photo(frame);
       art.background(frame, ['#302830', '#191c22'], 0.19);
       art.halo(361, 721, 640, '#8d685d51');
+      const text = 1 - art.handoff(frame, 3.3, 3.74);
+      // The photo fills the whole screen like a film still, so it never shows
+      // a cut edge, and it keeps drifting until it lands on the cover.
+      const still = mixBounds(
+        {
+          x: bounds.x - bounds.width * 0.05,
+          y: bounds.y - bounds.height * 0.05,
+          width: bounds.width * 1.1,
+          height: bounds.height * 1.1,
+        },
+        bounds,
+        smooth(time, 1.7, 3.9)
+      );
+      const grow = art.handoff(frame, 3.4, 4.55);
       if (image) {
-        art.fade(smooth(time, 2.35, 3.68) * 0.59, () => {
-          art.image(
-            image,
-            centered(750, mix(317, 260, smooth(time, 2.35, 4.1)), 1090)
-          );
-          art.rect(
-            art.grad(0, 228, 0, 1394, '#25232a55', '#1816217d', '#191c22'),
-            0,
-            200,
-            750,
-            1210
+        art.fade(smooth(time, 1.7, 3.0), () => {
+          // From here on the photo travels to the cover on its own.
+          if (!grow) art.image(image, still);
+          art.fade(mix(0.36, 1, text), () =>
+            art.rect(
+              art.grad(
+                0,
+                bounds.y,
+                0,
+                bounds.y + bounds.height,
+                '#211e25b0',
+                '#18162199',
+                '#191c22d9'
+              ),
+              bounds.x,
+              bounds.y,
+              bounds.width,
+              bounds.height
+            )
           );
         });
       }
+      context.save();
+      context.globalAlpha *= text;
       const rule = smooth(time, 0.13, 1.22);
       art.line(
         '#d8b998a1',
@@ -236,13 +284,37 @@ const cinematic: ArtScene = {
       art.fade(smooth(time, 2.19, 3.01), () =>
         date.draw(CENTER_X, footer + 110, '#dec8b3')
       );
-      art.reveal(frame, 3.62, 4.4);
+      context.restore();
+      art.settle(frame, {
+        sheet: bounds,
+        paper: '#1d1b21',
+        photoFrame: still,
+        grow,
+        ink: art.handoff(frame, 3.95, 4.7),
+      });
     };
   },
 };
 
+/** Close-ups of the only photo, so the collage never shrinks to one card. */
+function closeUps(artwork: Artwork | null): Artwork[] {
+  if (!artwork || artwork.height > artwork.width * 1.9) return [];
+  const width = artwork.width * 0.46;
+  const height = artwork.height * 0.46;
+  return [
+    { x: 0.08, y: 0.42 },
+    { x: 0.48, y: 0.1 },
+  ].map(({ x, y }) => ({
+    ...artwork,
+    x: artwork.x + artwork.width * x,
+    y: artwork.y + artwork.height * y,
+    width,
+    height,
+  }));
+}
+
 const memoryCollage: ArtScene = {
-  duration: 4.64,
+  duration: 4.9,
   createScene(context, options) {
     const art = createOpeningArt(context, options);
     const copy = openingCopy(options, '함께 쌓아온 순간들');
@@ -321,10 +393,14 @@ const memoryCollage: ArtScene = {
         seen.add(image.src);
         if (alternatives.length >= 3) break;
       }
-      const images = lead
-        ? [alternatives[0], alternatives[1], lead]
-        : [alternatives[1], alternatives[2], alternatives[0]];
-      const cover = smooth(time, 2.98, 4.15);
+      const hero = lead ?? alternatives.shift() ?? null;
+      const details = closeUps(hero);
+      const images = [
+        alternatives[0] ?? details[0],
+        alternatives[1] ?? details[1],
+        hero,
+      ];
+      const cover = smooth(time, 2.9, 3.7);
       tiles.forEach((tile, index) => {
         if (!images[index] && index !== 2) return;
         const progress = smooth(
@@ -335,7 +411,7 @@ const memoryCollage: ArtScene = {
         const width = index === 2 ? mix(tile.width, 454, cover) : tile.width;
         const height = index === 2 ? mix(tile.height, 570, cover) : tile.height;
         const opacity =
-          progress * (index === 2 ? 1 : 1 - smooth(time, 3.1, 3.98));
+          progress * (index === 2 ? 1 : 1 - smooth(time, 3.0, 3.6));
         art.fade(opacity, () => {
           context.translate(
             tile.x + (index - 1) * (1 - progress) * 62,
@@ -349,13 +425,20 @@ const memoryCollage: ArtScene = {
           card(images[index] ?? null, width, height, index);
         });
       });
-      art.fade(smooth(time, 1.79, 2.49) * (1 - smooth(time, 3.7, 4.3)), () => {
+      art.fade(smooth(time, 1.79, 2.49) * (1 - smooth(time, 3.4, 3.8)), () => {
         title.draw(CENTER_X, 363, ink);
         subtitle.draw(CENTER_X, 469, ink);
         names.draw(CENTER_X, 1112, ink);
         date.draw(CENTER_X, 1167, '#745c4e');
       });
-      art.reveal(frame, 3.8, 4.56);
+      // By now the last card lies flat at 454 x 570 around (376, 770).
+      art.settle(frame, {
+        sheet: { x: 149, y: 485, width: 454, height: 570 },
+        paper: '#fff8ec',
+        photoFrame: { x: 161, y: 497, width: 430, height: 517 },
+        grow: art.handoff(frame, 3.62, 4.66),
+        ink: art.handoff(frame, 4.1, 4.8),
+      });
     };
   },
 };

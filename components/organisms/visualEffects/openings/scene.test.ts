@@ -1,5 +1,6 @@
 import { paperDate } from './paperScene';
 import {
+  coverAround,
   createInscription,
   drawPoster,
   drawPublicPhoto,
@@ -125,6 +126,17 @@ describe('오프닝 이미지와 문구', () => {
       200,
       200
     );
+  });
+
+  it('움직이는 사진에 맞춰 표지 전체의 자리를 계산한다', () => {
+    const cover = { x: 0, y: 0, width: 750, height: 1624 };
+    const crop = { x: 0.2, y: 0.25, width: 0.6, height: 0.5 };
+    const slot = { x: 150, y: 406, width: 450, height: 812 };
+
+    expect(coverAround(slot, crop, cover)).toEqual(cover);
+    expect(
+      coverAround({ x: 0, y: 0, width: 225, height: 406 }, crop, cover)
+    ).toEqual({ x: -75, y: -203, width: 375, height: 812 });
   });
 
   it('봉투와 인화에 표시할 유효한 날짜를 원본 안내 문구에서 읽는다', () => {

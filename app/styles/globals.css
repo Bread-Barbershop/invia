@@ -5,6 +5,24 @@
 
 :root {
   --noto-kr: 'Noto Sans KR';
+  --pretendard: 'pretendard', 'pretendard Fallback';
+}
+
+@font-face {
+  font-family: 'pretendard';
+  src: url('/font/PretendardVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Pretendard가 도착하기 전후로 글줄이 밀리지 않도록 크기를 맞춘 대체 글꼴 */
+@font-face {
+  font-family: 'pretendard Fallback';
+  src: local('Arial');
+  ascent-override: 93.76%;
+  descent-override: 23.75%;
+  line-gap-override: 0%;
+  size-adjust: 101.55%;
 }
 
 @font-face {
