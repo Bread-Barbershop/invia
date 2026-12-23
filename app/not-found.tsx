@@ -4,7 +4,7 @@ import Link from 'next/link';
 import DashboardNavigation from '@/features/session/components/DashboardNavigation';
 import HeaderPrivacyNoticeButton from '@/features/session/components/HeaderPrivacyNoticeButton';
 import { PublicSessionProvider } from '@/features/session/components/PublicSessionProvider';
-import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
+import homeBackgroundImage from '@/shared/assets/images/home/home-background.webp';
 import InviaLogo from '@/shared/assets/logo/invia-logo.svg';
 
 const QUICK_LINKS = [

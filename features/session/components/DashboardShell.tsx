@@ -3,7 +3,7 @@ import { ReactNode, Suspense } from 'react';
 import { getAuthSession } from '@/app/api/auth/_lib/getAuthSession';
 import { EditorErrorBoundary } from '@/components/molecules/editor-error-boundary/EditorErrorBoundary';
 import EditorSaveStatusLazy from '@/features/editor/save-status/EditorSaveStatusLazy';
-import homeBackgroundImage from '@/shared/assets/images/home/home-background.png';
+import homeBackgroundImage from '@/shared/assets/images/home/home-background.webp';
 import { cn } from '@/shared/utils/cn';
 
 import DashboardNavigation from './DashboardNavigation';
