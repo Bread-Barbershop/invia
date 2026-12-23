@@ -33,6 +33,8 @@ describe('CDN 폰트 목록', () => {
 
   it.each([
     'app/styles/globals.css',
+    'components/organisms/calendar/components/calendarCard.module.css',
+    'components/organisms/mealMenu/MealMenuPreview.module.css',
     'widgets/editor/preview/components/invitationPosterFonts.css',
   ])('%s의 글꼴 주소가 목록과 일치한다', file => {
     const css = readFileSync(file, 'utf8');
