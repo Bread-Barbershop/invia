@@ -485,7 +485,12 @@ export default function InvitationAudiencesDialog({
         }
       }}
       {...backdropDismiss}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(560px,calc(100vw-32px))] overflow-y-auto rounded-2xl border border-border-neutral bg-bg-base p-0 font-pretendard text-text-primary shadow-edit backdrop:bg-black/50"
+      className={cn(
+        'fixed inset-0 m-auto max-h-[calc(100dvh-32px)] overflow-y-auto rounded-2xl border border-border-neutral bg-bg-base p-0 font-pretendard text-text-primary shadow-edit backdrop:bg-black/50',
+        folderId
+          ? 'w-[min(560px,calc(100vw-32px))]'
+          : 'w-[min(420px,calc(100vw-32px))]'
+      )}
     >
       <section className="grid gap-5 p-5 sm:p-6">
         <header className="flex items-center justify-between gap-3">
@@ -493,9 +498,9 @@ export default function InvitationAudiencesDialog({
             id={titleId}
             ref={titleRef}
             tabIndex={-1}
-            className="text-lg font-semibold focus:outline-none"
+            className="text-lg font-semibold break-keep focus:outline-none"
           >
-            하객별 구분
+            {folderId ? '하객별 구분' : '먼저 초대장을 저장해 주세요'}
           </h2>
           <button
             type="button"
@@ -509,19 +514,11 @@ export default function InvitationAudiencesDialog({
         </header>
 
         {!folderId && (
-          <div className="grid gap-3 rounded-xl border border-border-neutral bg-bg-sub p-4">
-            <p className="text-sm leading-6">
-              하객 그룹을 추가하려면 현재 초대장을 먼저 저장해 주세요. 첫 저장
-              시 기본 초대장이 공개돼요.
+          <div className="-mt-3 text-sm leading-6 break-keep">
+            <p className="text-neutral-600">
+              저장해야 하객 그룹을 추가할 수 있어요.
             </p>
-            <button
-              type="button"
-              className={cn(PRIMARY_BUTTON, 'justify-self-end')}
-              disabled={busy}
-              onClick={() => void continueAction({ type: 'firstSave' })}
-            >
-              저장 후 계속
-            </button>
+            <p className="font-medium">저장하면 기본 초대장이 공개돼요.</p>
           </div>
         )}
 
@@ -836,6 +833,26 @@ export default function InvitationAudiencesDialog({
           <p id={errorId} role="alert" className="text-sm text-red-700">
             {error.message}
           </p>
+        )}
+        {!folderId && (
+          <div className="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              className={SECONDARY_BUTTON}
+              disabled={busy}
+              onClick={closeDialog}
+            >
+              취소
+            </button>
+            <button
+              type="button"
+              className={PRIMARY_BUTTON}
+              disabled={busy}
+              onClick={() => void continueAction({ type: 'firstSave' })}
+            >
+              저장 후 계속
+            </button>
+          </div>
         )}
       </section>
       {reviewDialog}
