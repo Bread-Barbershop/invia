@@ -6,6 +6,7 @@ import {
   CENTER_Y,
   HEIGHT,
   WIDTH,
+  coverAround,
   createCanvasPainter,
   createInscription,
   createRandom,
@@ -13,9 +14,9 @@ import {
   drawPublicPhoto,
   fitImage,
   getPublicPhoto,
-  makeCanvas,
   mix,
   smooth,
+  softFocus,
   type OpeningSceneFactory,
   type SceneBounds,
 } from './scene';
@@ -31,19 +32,7 @@ export function loadDreamBlurFont() {
 }
 
 function createLenses(artwork: NonNullable<ReturnType<typeof getPublicPhoto>>) {
-  const ratio = artwork.width / artwork.height;
-  const lenses: HTMLCanvasElement[] = [];
-  for (const edge of [34, 68, 136]) {
-    const width = Math.max(1, Math.round(edge * Math.min(ratio, 1)));
-    const height = Math.max(1, Math.round(edge * Math.min(1 / ratio, 1)));
-    const lens = makeCanvas(width, height);
-    const paint = lens.getContext('2d');
-    if (!paint) break;
-    paint.imageSmoothingQuality = 'high';
-    drawPublicPhoto(paint, artwork, 0, 0, width, height);
-    lenses.push(lens);
-  }
-  return lenses;
+  return [34, 68, 136].flatMap(detail => softFocus(artwork, detail) ?? []);
 }
 
 function samplePosterStrip(
@@ -149,25 +138,38 @@ export const createDreamBlurScene: OpeningSceneFactory = (context, options) => {
       Math.abs(crop.width * WIDTH - GALLERY_PHOTO.width) < 2 &&
       Math.abs(crop.height * HEIGHT - GALLERY_PHOTO.height) < 2;
     const reframe = smooth(time, printedTitle ? 2.56 : 2.1, 4.06);
-    const safeHeight = printedTitle ? bounds.height / 0.86 + 40 : HEIGHT;
+    const safeHeight = printedTitle
+      ? bounds.height / 0.86 + 40
+      : Math.max(HEIGHT, bounds.height);
     const startWidth =
       Math.max(
         (destination.width * 1244) / GALLERY_PHOTO.width,
         (safeHeight * destination.width) / destination.height + 20,
-        WIDTH * 1.25
+        WIDTH * 1.25,
+        bounds.width * 1.1
       ) +
       43 * (1 - focus);
     const width = mix(startWidth, destination.width, reframe);
     const height = (width * destination.height) / destination.width;
     const x = mix(392 - width * 0.53, destination.x, reframe);
-    const y = mix(
+    let y = mix(
       printedTitle ? bounds.y : CENTER_Y - height / 2,
       destination.y,
       reframe
     );
+    if (crop && artwork) {
+      // Keep the cover's top edge out of sight until it reaches its place.
+      const above = (destination.y - cover.y) * (width / destination.width);
+      y = Math.min(y, mix(bounds.y, cover.y, reframe) + above);
+    }
     const region = { x, y, width, height };
 
     rect('#fff', bounds.x, bounds.y, bounds.width, bounds.height);
+    // The rest of the cover lies around the photo while the camera pulls back.
+    if (poster && crop && artwork)
+      fade(smooth(time, 2.1, 2.5), () =>
+        drawPoster(context, poster, coverAround(region, crop, cover))
+      );
     if (artwork) {
       const phase = focus * lenses.length;
       const index = Math.floor(phase);

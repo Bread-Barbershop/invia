@@ -1,10 +1,6 @@
 import { fitImage, type SceneBounds } from './scene';
 
-/** 실제로 그려진 표지를 오프닝 스테이지의 CSS 좌표로 환산한다. */
-export function openingPosterBounds(
-  stage: HTMLElement,
-  content?: HTMLElement | null
-): SceneBounds | null {
+function findPoster(stage: HTMLElement, content?: HTMLElement | null) {
   const root =
     content ?? stage.ownerDocument.querySelector('[data-invitation-document]');
   const frame = root?.querySelector<HTMLIFrameElement>(
@@ -13,11 +9,32 @@ export function openingPosterBounds(
   const scope = frame ? frame.contentDocument : root;
   const marker = scope?.querySelector<HTMLElement>('[data-opening-poster]');
   if (!marker) return null;
-
   const image =
     marker.tagName === 'IMG'
       ? (marker as HTMLImageElement)
       : marker.querySelector('img');
+  return { frame, marker, image };
+}
+
+/** 화면에 이미 그려진 표지 이미지의 주소. */
+export function openingPosterSource(
+  stage: HTMLElement,
+  content?: HTMLElement | null
+) {
+  const image = findPoster(stage, content)?.image;
+  return image?.complete && image.naturalWidth
+    ? image.currentSrc || image.src
+    : undefined;
+}
+
+/** 실제로 그려진 표지를 오프닝 스테이지의 CSS 좌표로 환산한다. */
+export function openingPosterBounds(
+  stage: HTMLElement,
+  content?: HTMLElement | null
+): SceneBounds | null {
+  const poster = findPoster(stage, content);
+  if (!poster) return null;
+  const { frame, marker, image } = poster;
   if (image && (!image.complete || !image.naturalWidth || !image.naturalHeight))
     return null;
 

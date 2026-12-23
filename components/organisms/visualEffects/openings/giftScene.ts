@@ -5,8 +5,12 @@ import {
   createInscription,
   createRandom,
   drawPoster,
+  drawPublicPhoto,
   dyeShade,
+  fitImage,
+  getPublicPhoto,
   mix,
+  mixBounds,
   parseHex,
   smooth,
   type OpeningScene,
@@ -289,12 +293,22 @@ export function createGiftScene(
     });
   }
 
-  return ({ time: t, sidePull, rasterScale, bounds, poster, photo }) => {
+  return ({
+    time: t,
+    sidePull,
+    rasterScale,
+    bounds,
+    cover = bounds,
+    poster,
+    photo,
+  }) => {
     const tug = smooth(t, 2.34, 3.24);
     const lift = smooth(t, 2.87, 4.04);
     const sheen = smooth(t, 2.82, 3.57);
     const resolve = smooth(t, 3.85, 5);
     const edges = 1 - smooth(t, 3.95, 4.6);
+    const crop = options.posterPhotoCrop ?? { x: 0, y: 0, width: 1, height: 1 };
+    const artwork = getPublicPhoto(poster, photo, crop, options.photoCrop);
     table(bounds, rasterScale);
     fade(resolve, () =>
       rect('#faf2e9', bounds.x, bounds.y, bounds.width, bounds.height)
@@ -319,21 +333,36 @@ export function createGiftScene(
         );
         texture(-320, -341, 640, 707);
         shadow(11, 3, 5, 0.3, () => rect('#fcf1e0', -294, -321, 588, 643));
-        const crop = poster ? options.posterPhotoCrop : undefined;
-        const insert = photo ?? poster;
-        if (insert) {
-          drawPoster(
-            context,
-            insert,
-            { x: -292, y: -320, width: 584, height: 642 },
-            photo ? options.photoCrop : crop
-          );
-        } else {
+        if (!artwork) {
           border('#e0caad', 2, -261, -288, 522, 576);
           childName.draw(0, -104);
           celebration.draw(0, hasName ? -104 + inscriptionGap : -16);
         }
       });
+      if (artwork) {
+        const boxed = fitImage(artwork.width, artwork.height, {
+          x: -292,
+          y: -320,
+          width: 584,
+          height: 642,
+        });
+        // The photo leaves the box and lands on its place in the cover.
+        const printed =
+          poster && fitImage(poster.naturalWidth, poster.naturalHeight, cover);
+        const slot = printed &&
+          crop && {
+            x: printed.x + crop.x * printed.width - CENTER_X,
+            y: printed.y + crop.y * printed.height - 782,
+            width: crop.width * printed.width,
+            height: crop.height * printed.height,
+          };
+        const { x, y, width, height } = slot
+          ? mixBounds(boxed, slot, smooth(t, 3.62, 4.5))
+          : boxed;
+        fade(slot ? 1 : edges, () =>
+          drawPublicPhoto(context, artwork, x, y, width, height)
+        );
+      }
       if (lift < 0.999)
         keep(() => {
           context.translate(-396 * lift, -1490 * lift);
@@ -415,6 +444,6 @@ export function createGiftScene(
     }
 
     if (poster)
-      fade(smooth(t, 4.31, 5), () => drawPoster(context, poster, bounds));
+      fade(smooth(t, 4.31, 5), () => drawPoster(context, poster, cover));
   };
 }
