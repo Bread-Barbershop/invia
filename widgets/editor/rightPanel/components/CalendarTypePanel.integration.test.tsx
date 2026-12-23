@@ -36,11 +36,11 @@ describe('달력 디자인 선택과 표시', () => {
   beforeEach(() => useEditorStore.getState().reset());
 
   it.each<[InvitationType, string, string]>([
-    ['wedding', 'calendarType1', 'calendarType1 이미지'],
-    ['birthday', 'calendarType2', 'calendarType2 이미지'],
-    ['firstBirthday', 'calendarType3', 'calendarType3 이미지'],
-    ['seminar', 'calendarType4', 'calendarType4 이미지'],
-    ['etc', 'calendarType5', 'calendarType5 이미지'],
+    ['wedding', 'calendarType1', '기본 월력'],
+    ['birthday', 'calendarType2', '한 주 달력'],
+    ['firstBirthday', 'calendarType3', '카드 월력'],
+    ['seminar', 'calendarType4', '손그림 동그라미'],
+    ['etc', 'calendarType5', '세로 일정'],
     ['wedding', 'calendarType6', '영문 서명 월력'],
     ['birthday', 'calendarType7', '한지 책력'],
     ['seminar', 'calendarType8', '주간 티켓'],

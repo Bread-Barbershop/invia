@@ -34,6 +34,13 @@ describe('TypePanel', () => {
   });
 
   it.each([
+    ['galleryType1', '가운데 확대'],
+    ['galleryType2', '부채꼴 카드'],
+    ['galleryType3', '아코디언'],
+    ['galleryType4', '기본 슬라이드'],
+    ['galleryType5', '폴라로이드'],
+    ['galleryType6', '3열 모아보기'],
+    ['galleryType7', '2열 모아보기'],
     ['galleryType8', '기본 3×3'],
     ['galleryType9', '빛의 잔상'],
     ['galleryType10', '비단 커튼'],
@@ -53,10 +60,10 @@ describe('TypePanel', () => {
     );
 
     const selectedButton = screen.getByRole('button', {
-      name: /galleryType2/i,
+      name: '부채꼴 카드',
     });
     const unselectedButton = screen.getByRole('button', {
-      name: /galleryType1/i,
+      name: '가운데 확대',
     });
 
     expect(selectedButton).toHaveAttribute('aria-pressed', 'true');
@@ -74,7 +81,7 @@ describe('TypePanel', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /galleryType1/i }));
+    fireEvent.click(screen.getByRole('button', { name: '가운데 확대' }));
 
     expect(updateBlock).toHaveBeenCalledWith('selected-block', {
       template: 'galleryType1',
