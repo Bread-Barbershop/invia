@@ -103,6 +103,28 @@ describe('초대장 카드 미리보기', () => {
     ).toHaveAttribute('inert');
   });
 
+  it('넘긴 초대장이 열리기 전에 되돌아와도 다시 열릴 때까지 도구를 숨긴다', async () => {
+    const user = userEvent.setup();
+    render(
+      <ShowcasePreviewProvider>
+        <SampleCard />
+      </ShowcasePreviewProvider>
+    );
+    await user.click(
+      screen.getByRole('button', { name: '민준이의 첫 초대 미리보기' })
+    );
+    const controls = () =>
+      screen.getByRole('group', { name: '초대장 효과 체험' });
+    fireEvent.load(screen.getByTitle('민준이의 첫 초대 초대장 내용'));
+
+    await user.click(screen.getByRole('button', { name: '다음 초대장' }));
+    await user.click(screen.getByRole('button', { name: '이전 초대장' }));
+    expect(controls()).toHaveAttribute('inert');
+
+    fireEvent.load(screen.getByTitle('민준이의 첫 초대 초대장 내용'));
+    expect(controls()).not.toHaveAttribute('inert');
+  });
+
   it('오프닝과 배경을 공용 드롭다운에서 변경하고 선택 표시를 유지한다', async () => {
     const user = userEvent.setup();
     render(

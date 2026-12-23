@@ -112,13 +112,10 @@ export default function ShowcaseGalleryEffects({
   children,
   design,
   iframeRef,
-  ready,
 }: {
-  children: ReactNode;
+  children: (onOpen: () => void) => ReactNode;
   design: ShowcaseInvitation;
   iframeRef: RefObject<HTMLIFrameElement | null>;
-  /** 초대장이 열렸는지. 열리기 전에는 도구를 자리만 남기고 숨긴다. */
-  ready: boolean;
 }) {
   const eventDate = showcaseEventDate();
   const sample = showcaseOpeningSample(design.id, eventDate);
@@ -128,6 +125,8 @@ export default function ShowcaseGalleryEffects({
   );
   const [playedOpening, setPlayedOpening] = useState<InvitationOpening>();
   const [previewing, setPreviewing] = useState(false);
+  // 초대장이 열리기 전에는 도구를 자리만 남기고 숨긴다.
+  const [ready, setReady] = useState(false);
   const [ambient, setAmbient] = useState<AmbientEffect | ''>('');
   const stageRef = useRef<HTMLDivElement>(null);
   useShowcaseScroll(iframeRef, stageRef);
@@ -272,7 +271,7 @@ export default function ShowcaseGalleryEffects({
           ref={contentRef}
           className={`${styles.content} min-[800px]:h-full`}
         >
-          {children}
+          {children(() => setReady(true))}
         </div>
         {previewing && (
           <InvitationVisualEffects

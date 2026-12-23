@@ -93,7 +93,6 @@ function ShowcasePreviewModal({
   const pageRef = useRef<HTMLDivElement>(null);
   const backdropDismiss = useBackdropDismiss<HTMLDialogElement>(onClose);
   const design = invitations[index];
-  const [openedId, setOpenedId] = useState<string>();
   const previous =
     invitations[(index - 1 + invitations.length) % invitations.length];
   const next = invitations[(index + 1) % invitations.length];
@@ -136,7 +135,7 @@ function ShowcasePreviewModal({
     };
   }, [onClose]);
 
-  const frame = (
+  const renderFrame = (onOpen: () => void) => (
     <div
       ref={pageRef}
       className="relative h-full w-full max-w-[430px] overflow-hidden bg-white"
@@ -146,7 +145,7 @@ function ShowcasePreviewModal({
         id={design.id}
         name={design.name}
         iframeRef={iframeRef}
-        onOpen={() => setOpenedId(design.id)}
+        onOpen={onOpen}
       />
     </div>
   );
@@ -260,9 +259,8 @@ function ShowcasePreviewModal({
               key={design.id}
               design={design}
               iframeRef={iframeRef}
-              ready={openedId === design.id}
             >
-              {frame}
+              {renderFrame}
             </ShowcaseGalleryEffects>
           </div>
         </div>
