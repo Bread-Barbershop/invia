@@ -3,7 +3,7 @@ import Image, { type ImageProps } from 'next/image';
 import type { InvitationTemplate } from '@/shared/data/invitationTemplates';
 
 interface Props extends Pick<ImageProps, 'onLoad' | 'onError'> {
-  template: InvitationTemplate;
+  template: Pick<InvitationTemplate, 'name' | 'posterImage' | 'poster'>;
   sizes?: string;
   /** 첫 화면에 바로 보이는 표지는 지연 로딩하지 않고 먼저 받는다. */
   priority?: boolean;

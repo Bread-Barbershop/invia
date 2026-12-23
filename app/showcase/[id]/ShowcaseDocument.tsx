@@ -10,27 +10,25 @@ import { ReadingModeToggle } from '@/features/invitation/reading/InvitationReadi
 import { useReadingMode } from '@/features/invitation/reading/useReadingMode';
 import { SHOWCASE_ACTION_CLASS_NAME } from '@/features/showcase/components/showcaseActionStyles';
 import { useShowcaseAmbientOverride } from '@/features/showcase/components/showcaseAmbientPreview';
-import type { buildShowcaseInvitation } from '@/shared/data/buildShowcaseInvitation';
-import { INVITATION_TEMPLATES } from '@/shared/data/invitationTemplates/catalog';
-import { buildShowcaseBgmData } from '@/shared/data/showcaseBgm';
-import type { ShowcaseInvitation } from '@/shared/data/showcaseInvitations';
 import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
 
 import { useEmbeddedShowcasePreview } from './isEmbeddedShowcasePreview';
 import styles from './ShowcaseDocument.module.css';
 
+import type { ShowcaseDocumentProps } from './buildShowcaseDocumentProps';
 import type { CSSProperties } from 'react';
 
-type Props = ReturnType<typeof buildShowcaseInvitation> & {
-  design: ShowcaseInvitation;
-};
-
-export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
+export default function ShowcaseDocument({
+  design,
+  template,
+  bgm,
+  blocks,
+  bulkData,
+}: ShowcaseDocumentProps) {
   const { largeText, toggleReadingMode, bodyRef } = useReadingMode(
     true,
     `showcase:${design.id}`
   );
-  const template = INVITATION_TEMPLATES.find(item => item.id === design.id)!;
   // 갤러리·홈 미리보기 모달(iframe)에는 바깥에 이미 제작 링크가 있으므로
   // 안쪽 초대장에는 제작 CTA를 두지 않는다.
   const embedded = useEmbeddedShowcasePreview();
@@ -81,7 +79,7 @@ export default function ShowcaseDocument({ design, blocks, bulkData }: Props) {
         <GuestBgm
           key={design.id}
           mode="showcase"
-          bgm={buildShowcaseBgmData(design.id)}
+          bgm={bgm}
           readingToggle={
             <ReadingModeToggle large={largeText} onToggle={toggleReadingMode} />
           }

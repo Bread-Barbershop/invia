@@ -23,6 +23,8 @@ const IMAGE_TIMEOUT_MS = 5_000;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_TOTAL_IMAGE_BYTES = 16 * 1024 * 1024;
 const DEGRADED_CACHE_SECONDS = 60;
+/** 확대해도 90과 구분되지 않으면서 용량은 약 3분의 1 작다. */
+const POSTER_WEBP_QUALITY = 80;
 const TRANSPARENT_PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=';
 const registeredFonts = new Set<string>();
@@ -259,7 +261,7 @@ export async function renderShowcasePoster(
       toBuffer: (type: 'image/webp', quality: number) => Buffer;
     };
     return {
-      image: output.toBuffer('image/webp', 90),
+      image: output.toBuffer('image/webp', POSTER_WEBP_QUALITY),
       degraded: prepared.degraded || fontsDegraded,
     };
   } finally {
