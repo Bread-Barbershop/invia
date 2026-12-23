@@ -29,7 +29,8 @@ function HeaderPrivacyNoticeButton() {
     <>
       <button
         type="button"
-        onClick={() => {
+        onClick={event => {
+          event.currentTarget.focus({ preventScroll: true });
           setHasOpened(true);
           setIsOpen(true);
         }}

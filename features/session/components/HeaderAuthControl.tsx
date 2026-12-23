@@ -9,6 +9,7 @@ import { useAuthGate } from '@/features/session/hooks/useAuthGate';
 import { useConfirm } from '@/shared/hooks/useConfirm';
 import { useEditorDirtyStore } from '@/shared/store/useEditorDirtyStore';
 
+import DashboardNavLabel from './DashboardNavLabel';
 import DrivePermissionRequiredModal from './DrivePermissionRequiredModal';
 import LoginModal from './LoginModal';
 
@@ -27,12 +28,18 @@ import type { MouseEvent } from 'react';
 
 type HeaderAuthControlProps = {
   initialIsLoggedIn?: boolean;
+  responsive?: boolean;
+  onAction?: () => void;
 };
 
 const HEADER_ACTION_CLASS =
   'flex items-center border-b border-transparent px-2 py-[6.5px] text-[16px] font-semibold text-text-plain transition-colors enabled:hover:border-black enabled:hover:text-black disabled:opacity-50 cursor-pointer';
 
-function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
+function HeaderAuthControl({
+  initialIsLoggedIn,
+  responsive = false,
+  onAction,
+}: HeaderAuthControlProps) {
   const router = useRouter();
   const publicSession = usePublicSession();
   const {
@@ -87,6 +94,7 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
   );
 
   const handleDashboardClick = async (e: MouseEvent) => {
+    onAction?.();
     if (pathname.startsWith('/editor') && isDirty) {
       const isConfirm = await confirm({
         message:
@@ -116,6 +124,7 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
       if (!isConfirm) return;
     }
 
+    onAction?.();
     await logout();
   };
 
@@ -140,10 +149,12 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
           type="button"
           onClick={handleDashboardClick}
           disabled={isBusy}
-          aria-label="My Page (마이페이지로 이동)"
+          aria-current={pathname === '/dashboard' ? 'page' : undefined}
           className={HEADER_ACTION_CLASS}
         >
-          My Page
+          <DashboardNavLabel item="/dashboard" responsive={responsive}>
+            My Page<span className="sr-only"> (마이페이지로 이동)</span>
+          </DashboardNavLabel>
         </button>
         <button
           type="button"
@@ -151,7 +162,9 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
           disabled={isBusy}
           className={HEADER_ACTION_CLASS}
         >
-          Logout
+          <DashboardNavLabel item="logout" responsive={responsive}>
+            Logout
+          </DashboardNavLabel>
         </button>
         {modals}
       </>
@@ -162,11 +175,16 @@ function HeaderAuthControl({ initialIsLoggedIn }: HeaderAuthControlProps) {
     <>
       <button
         type="button"
-        onClick={login}
+        onClick={() => {
+          onAction?.();
+          login();
+        }}
         disabled={isBusy}
         className={HEADER_ACTION_CLASS}
       >
-        Login
+        <DashboardNavLabel item="login" responsive={responsive}>
+          Login
+        </DashboardNavLabel>
       </button>
       {modals}
     </>
