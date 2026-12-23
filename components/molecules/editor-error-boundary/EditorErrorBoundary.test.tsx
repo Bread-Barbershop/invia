@@ -100,6 +100,24 @@ describe('EditorErrorBoundary', () => {
     fireEvent.click(screen.getByRole('button', { name: '닫기' }));
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
+
+  it('하단 시트 안에서 난 모달 오류도 화면 전체를 덮도록 body에 바로 그린다', () => {
+    render(
+      <div data-testid="bottom-sheet">
+        <EditorErrorBoundary label="하객별 구분" presentation="modal">
+          <ThrowingChild shouldThrow />
+        </EditorErrorBoundary>
+      </div>
+    );
+
+    const notice = document.querySelector(
+      '[data-editor-error-boundary="하객별 구분"]'
+    );
+    expect(screen.getByTestId('bottom-sheet')).not.toContainElement(
+      notice as HTMLElement
+    );
+    expect(notice?.parentElement).toBe(document.body);
+  });
 });
 
 describe('EditorDynamicLoading', () => {

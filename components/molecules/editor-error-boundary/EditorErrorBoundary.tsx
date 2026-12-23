@@ -1,6 +1,7 @@
 'use client';
 
 import { Component, Fragment, type ErrorInfo, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 import { cn } from '@/shared/utils/cn';
 
@@ -196,7 +197,8 @@ export class EditorErrorBoundary extends Component<
     );
 
     if (presentation === 'modal') {
-      return (
+      // 하단 시트나 편집 화면 안에 그리면 그 영역만 덮거나 다른 버튼 아래에 깔린다.
+      return createPortal(
         <div
           data-editor-error-boundary={label}
           className="fixed inset-0 z-[100] grid place-items-center bg-black/40 p-4 backdrop-blur-sm"
@@ -209,7 +211,8 @@ export class EditorErrorBoundary extends Component<
           >
             {notice}
           </div>
-        </div>
+        </div>,
+        document.body
       );
     }
 
