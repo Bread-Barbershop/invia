@@ -4,6 +4,25 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Calendar Hand';
+  src: url('https://cdn.invia.co.kr/fonts/195c83a259905796466d827d.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Calendar Rosarivo';
+  src: url('https://cdn.invia.co.kr/fonts/b0bffa86f2ff96d61b08a78b.ttf') format('truetype');
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Calendar Prata';
+  src: url('https://cdn.invia.co.kr/fonts/574345a3423feeb31f801fef.ttf') format('truetype');
+  font-display: swap;
+}
+
 .card {
   --ink: #1a2a3e;
   --paper: #fff;
@@ -310,20 +329,246 @@
   font-size: 18px;
 }
 
-:global([data-invitation-dark]) .calendarType6 {
-  --paper: #1c2633;
-  --ink: #e5e8ee;
+/* 분위기 달력: 종이와 하늘을 코드로 그려 그림 파일을 받지 않는다. */
+.moodFooter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 12px;
+  margin-top: 16px;
+  font-size: 15px;
+  text-align: center;
 }
-:global([data-invitation-dark]) .calendarType7 {
-  --paper: #322e26;
-  --ink: #f1e6d6;
-  --seal: #f1b7a0;
+.selected > svg {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  overflow: visible;
 }
-:global([data-invitation-dark]) .calendarType8 {
-  --paper: #253a32;
-  --ink: #e0ebdf;
+:is(.calendarType11, .calendarType13) .monthGrid .selected {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
 }
-:global([data-invitation-dark]) .calendarType9 {
-  --paper: #202a35;
-  --ink: #faf9f6;
+:is(.calendarType10, .calendarType11, .calendarType12, .calendarType13) {
+  --serif: 'MaruBuri', Georgia, Batang, AppleMyungjo, serif;
+}
+.calendarType10 .monthGrid th,
+.calendarType12 .monthGrid th,
+.calendarType13 .monthGrid th {
+  font: 400 13px/1.2 var(--serif);
+}
+
+.calendarType10 {
+  --paper: #1a2143;
+  --ink: #f5edd9;
+  --moon: #f7e2ad;
+  overflow: hidden;
+  isolation: isolate;
+  border: 0;
+  border-radius: 12px;
+  padding: 30px 6% 26px;
+  background-image: linear-gradient(#141a35, #262b56 58%, #4a4274);
+}
+.sky {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  width: 100%;
+  color: var(--moon);
+}
+.card .nightHeader {
+  display: block;
+  padding: 4px 26% 22px 4%;
+}
+.nightHeader h3 {
+  color: var(--moon);
+  font:
+    italic 400 clamp(32px, 10.5cqi, 44px)/1.15 'Calendar Rosarivo',
+    Georgia,
+    serif;
+}
+.nightHeader span {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  letter-spacing: 0.22em;
+}
+.calendarType10 .selected {
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #fffaf0, var(--moon) 72%);
+  box-shadow: 0 0 16px 3px rgb(247 226 173 / 55%);
+  color: #2a2547;
+  font-weight: 600;
+}
+
+.calendarType11 {
+  --paper: #fffcf3;
+  --ink: #37322d;
+  --pen: #b8463f;
+  --edge-a: #d58d83;
+  --edge-b: #8fa6bf;
+  --ornament-paper: var(--paper);
+  border: 9px solid;
+  border-image: repeating-linear-gradient(
+      -45deg,
+      var(--edge-a) 0 11px,
+      transparent 11px 22px,
+      var(--edge-b) 22px 33px,
+      transparent 33px 44px
+    )
+    9;
+  padding: 20px 5% 18px;
+  font-family: 'Calendar Hand', 'Nanum Pen Script', cursive;
+}
+.card .letterHeader {
+  align-items: flex-start;
+  margin-bottom: 12px;
+  padding-left: 2%;
+}
+.letterHeader small {
+  font-size: 21px;
+  line-height: 1.1;
+}
+.letterHeader h3 {
+  font-size: clamp(38px, 12cqi, 50px);
+  line-height: 1.1;
+}
+.letterHeader p {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.stamp {
+  flex: none;
+  width: min(36%, 118px);
+}
+.calendarType11 .monthGrid th {
+  border-bottom: 1px solid var(--line);
+  font: inherit;
+  font-size: 19px;
+}
+.calendarType11 .monthGrid td {
+  height: 38px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  font-size: 23px;
+}
+.calendarType11 .selected {
+  color: var(--pen);
+}
+.calendarType11 .selected > svg {
+  width: 40px;
+}
+.calendarType11 footer {
+  margin-top: 12px;
+  color: var(--pen);
+  font-size: 24px;
+  text-align: center;
+}
+
+:global([data-invia-large-text])
+  .calendarType11
+  :is(.letterHeader p, .monthGrid td, footer) {
+  font-size: 1.65rem;
+}
+:global([data-invia-large-text]) .calendarType11 .monthGrid th {
+  font-size: 1.4rem;
+}
+
+.calendarType12 {
+  --paper: #f6c3ae;
+  --ink: #4b2a40;
+  --sun: #b23f58;
+  --haze: rgb(255 250 246 / 52%);
+  border: 0;
+  border-radius: 20px;
+  padding: 30px 5.5% 24px;
+  background-image:
+    radial-gradient(circle at 50% 21%, #fff3cf 0, rgb(255 236 189 / 0%) 34%),
+    linear-gradient(#f7d6b4, #f5b9a8 38%, #e2a7bb 68%, #b7a3d0);
+  text-align: center;
+}
+.card .sunsetHeader {
+  display: block;
+  margin-bottom: 20px;
+}
+.sunsetHeader > span {
+  font:
+    italic 400 19px/1.3 'Calendar Rosarivo',
+    Georgia,
+    serif;
+}
+.sunsetHeader h3 {
+  margin: 2px 0 4px;
+  font:
+    400 clamp(60px, 21cqi, 86px)/1.1 'Calendar Prata',
+    Georgia,
+    serif;
+  letter-spacing: -0.02em;
+}
+.sunsetHeader p {
+  font-size: 17px;
+}
+.haze {
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 16px;
+  padding: 6px 10px 12px;
+  background: var(--haze);
+}
+.calendarType12 .selected {
+  border-radius: 50%;
+  background: var(--sun);
+  color: #fff;
+}
+.calendarType12 footer {
+  margin-top: 14px;
+  font-size: 18px;
+}
+
+.calendarType13 {
+  --paper: #fcfaf2;
+  --ink: #46513c;
+  --petal: #f2bcb3;
+  overflow: hidden;
+  border-radius: 8px;
+  padding: 26px 6% 0;
+}
+.card .meadowHeader {
+  align-items: center;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: 8px;
+}
+.meadowHeader h3 {
+  font:
+    400 clamp(40px, 13cqi, 54px)/1.25 'Calendar Allura',
+    cursive;
+}
+.meadowHeader span {
+  font-size: 14px;
+  letter-spacing: 0.2em;
+}
+.calendarType13 .selected {
+  color: #5c2f2c;
+  font-weight: 700;
+}
+.calendarType13 .selected > svg {
+  width: 39px;
+  color: var(--petal);
+}
+.meadow {
+  display: block;
+  width: 113.7%;
+  margin: 10px 0 0 -6.85%;
+}
+
+:global([data-invitation-dark]) .calendarType11 {
+  --paper: #35302b;
+  --ink: #f5ecdc;
+  --pen: #f3aa9b;
+}
+:global([data-invitation-dark]) .calendarType13 {
+  --paper: #2b332a;
+  --ink: #eaf0df;
 }

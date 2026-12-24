@@ -5,6 +5,39 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Meal Menu Hand';
+  src: url('https://cdn.invia.co.kr/fonts/195c83a259905796466d827d.woff') format('woff');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Meal Menu Round';
+  src: url('https://cdn.invia.co.kr/fonts/c49ea77ba81b80df1133a3b3.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Meal Menu Round';
+  src: url('https://cdn.invia.co.kr/fonts/0889301091a5bc381bebe07e.woff') format('woff');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Meal Menu Rosarivo';
+  src: url('https://cdn.invia.co.kr/fonts/b0bffa86f2ff96d61b08a78b.ttf') format('truetype');
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Meal Menu Allura';
+  src: url('https://cdn.invia.co.kr/fonts/2ae11ac492a9421060a84bbc.ttf') format('truetype');
+  font-display: swap;
+}
+
 .wrapper {
   container-type: inline-size;
   display: grid;
@@ -22,6 +55,7 @@
   --menu-dish-size: 16px;
   --menu-detail-size: 13px;
   --menu-course-gap: 24px;
+  --menu-font-scale: 1;
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -44,7 +78,7 @@
 }
 
 .title {
-  font-size: var(--menu-title-size);
+  font-size: calc(var(--menu-title-size) * var(--menu-font-scale));
   font-weight: 600;
   line-height: 1.45;
   letter-spacing: -0.05em;
@@ -53,7 +87,7 @@
 
 .subtitle {
   color: var(--menu-accent);
-  font-size: var(--menu-detail-size);
+  font-size: calc(var(--menu-detail-size) * var(--menu-font-scale));
   font-weight: 600;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -67,7 +101,7 @@
 .courseTitle {
   margin-bottom: 7px;
   color: var(--menu-accent);
-  font-size: var(--menu-detail-size);
+  font-size: calc(var(--menu-detail-size) * var(--menu-font-scale));
   font-weight: 650;
 }
 
@@ -80,14 +114,14 @@
 }
 
 .dishName {
-  font-size: var(--menu-dish-size);
+  font-size: calc(var(--menu-dish-size) * var(--menu-font-scale));
   line-height: 1.45;
 }
 
 .description,
 .note {
   color: var(--menu-muted);
-  font-size: var(--menu-detail-size);
+  font-size: calc(var(--menu-detail-size) * var(--menu-font-scale));
   line-height: 1.6;
   white-space: pre-wrap;
 }
@@ -302,6 +336,353 @@
   pointer-events: none;
 }
 
+/* 분위기 메뉴판: 종이·하늘·천을 코드로 그려 그림 파일을 받지 않는다. */
+:is(.starlight, .olive, .picnic, .sunset, .bouquet) {
+  text-align: center;
+}
+
+:is(.starlight, .olive, .hanji, .sunset, .bouquet) {
+  font-family: 'MaruBuri', Georgia, serif;
+}
+
+:is(.starlight, .olive, .sunset) .subtitle {
+  font:
+    italic 400 calc(var(--menu-detail-size) * 1.25) / 1.4 'Meal Menu Rosarivo',
+    Georgia,
+    serif;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.notebook {
+  --menu-paper:
+    linear-gradient(rgb(112 138 158 / 11%) 1px, transparent 1px) 0 -1px / 20px
+      20px,
+    linear-gradient(90deg, rgb(112 138 158 / 11%) 1px, transparent 1px) -1px 0 /
+      20px 20px,
+    #fffdf6;
+  --menu-ink: #37322d;
+  --menu-accent: #ab423b;
+  --menu-muted: #5f564d;
+  --menu-border: #e2ddd0;
+  --menu-font-scale: 1.5;
+  border-radius: 3px;
+  padding-block: calc(var(--menu-gutter) + 12px);
+  font-family: 'Meal Menu Hand', 'Nanum Pen Script', cursive;
+  text-align: left;
+}
+
+/* 종이를 붙인 마스킹 테이프 */
+.notebook::before {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 27cqw;
+  height: 20px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(233 178 160 / 72%) 0 7px,
+    rgb(240 197 181 / 72%) 7px 14px
+  );
+  translate: -50% 0;
+  rotate: -2deg;
+  content: '';
+}
+
+.notebook[data-corner-art='true'] {
+  padding-bottom: 27cqw;
+}
+
+.notebook .title {
+  font-size: calc(var(--menu-title-size) * 1.3);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+.notebook .subtitle {
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
+
+.notebook .courseTitle {
+  margin-bottom: 2px;
+  font-weight: 400;
+}
+
+.notebook .dish {
+  border-bottom: 1px solid rgb(55 50 45 / 16%);
+  padding-bottom: 7px;
+}
+
+.notebook :is(.dishName, .description, .note) {
+  line-height: 1.25;
+}
+
+:global([data-invia-large-text])
+  .notebook
+  :is(.dishName, .description, .note, .subtitle) {
+  font-size: calc(var(--menu-detail-size) * var(--menu-font-scale));
+}
+
+.seal {
+  position: absolute;
+  right: var(--menu-gutter);
+  bottom: 5cqw;
+  width: 20cqw;
+  color: var(--menu-accent);
+  opacity: 0.72;
+  rotate: -11deg;
+}
+
+.starlight {
+  --menu-paper: linear-gradient(#141a35, #262b56 58%, #4a4274);
+  --menu-ink: #f7f0df;
+  --menu-accent: #f7e2ad;
+  --menu-muted: #d8d1dd;
+  border: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  padding-block: calc(var(--menu-gutter) + 20px);
+}
+
+.starlight[data-corner-art='true'] {
+  padding-block: 37cqw 23cqw;
+}
+
+.stars {
+  position: absolute;
+  z-index: -1;
+  inset: 3cqw 0 auto;
+  width: 100%;
+  color: var(--menu-accent);
+}
+
+.stars + .stars {
+  inset: auto 0 2cqw;
+}
+
+.starlight .courseTitle::after {
+  display: block;
+  width: 18px;
+  margin: 5px auto 0;
+  border-top: 1px solid;
+  opacity: 0.55;
+  content: '';
+}
+
+.olive {
+  --menu-paper: #fbfaf4;
+  --menu-ink: #34382a;
+  --menu-accent: #5d6a41;
+  --menu-muted: #5e6253;
+  --menu-border: #dcdccb;
+}
+
+.olive[data-corner-art='true'] {
+  padding-block: 29cqw;
+}
+
+.garland {
+  position: absolute;
+  top: 6cqw;
+  left: 50%;
+  width: 72cqw;
+  translate: -50% 0;
+}
+
+.garland + .garland {
+  top: auto;
+  bottom: 6cqw;
+  rotate: 180deg;
+}
+
+.hanji {
+  --menu-paper:
+    repeating-linear-gradient(
+      93deg,
+      transparent 0 5px,
+      rgb(96 74 44 / 3%) 5px 6px
+    ),
+    #f7efdf;
+  --menu-ink: #3d342a;
+  --menu-accent: #8e3f31;
+  --menu-muted: #64584a;
+  --menu-border: #d9c8a8;
+  text-align: left;
+}
+
+.hanji .heading {
+  padding-bottom: calc(var(--menu-gutter) * 0.6);
+  border-bottom: 1px solid var(--menu-border);
+}
+
+.hanji .heading::after {
+  width: fit-content;
+  padding: 4px 6px;
+  border: 1.5px solid var(--menu-accent);
+  border-radius: 4px 3px 5px 2px;
+  color: var(--menu-accent);
+  font-size: var(--menu-detail-size);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  content: '차림' / '';
+}
+
+/* 제목이 짧을 때만 오른쪽에 세로로 쓴다. 길거나 큰 글씨면 요리 칸이 좁아진다. */
+.paper[data-vertical-title='true'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--menu-gutter);
+}
+
+[data-vertical-title='true'] .heading {
+  display: flex;
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 0 0 0 calc(var(--menu-gutter) * 0.7);
+  border-bottom: 0;
+  border-left: 1px solid var(--menu-border);
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+[data-vertical-title='true'] .title {
+  letter-spacing: 0.12em;
+}
+
+[data-vertical-title='true'] .heading::after {
+  padding: 6px 4px;
+}
+
+[data-vertical-title='true'] :is(.courses, .note) {
+  grid-column: 1;
+}
+
+.hanji .courseTitle::before {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 7px;
+  background: currentcolor;
+  rotate: 45deg;
+  vertical-align: 0.15em;
+  content: '';
+}
+
+.picnic {
+  --menu-paper: #fffdf8;
+  --menu-ink: #4b332d;
+  --menu-accent: #b4483b;
+  --menu-muted: #6d554d;
+  --picnic-check: rgb(214 104 88 / 42%);
+  border: 24px solid transparent;
+  border-radius: 14px;
+  background:
+    linear-gradient(var(--menu-paper), var(--menu-paper)) padding-box,
+    repeating-linear-gradient(90deg, var(--picnic-check) 0 12px, transparent 12px 24px)
+      border-box,
+    repeating-linear-gradient(var(--picnic-check) 0 12px, transparent 12px 24px)
+      border-box,
+    #fffaf3 border-box;
+  padding: calc(var(--menu-gutter) + 6px) max(20px, calc(var(--menu-gutter) - 10px));
+  font-family: 'Meal Menu Round', 'NanumSquareRound', sans-serif;
+}
+
+.picnic::before {
+  position: absolute;
+  inset: 7px;
+  border: 1.5px dashed rgb(180 72 59 / 55%);
+  border-radius: 6px;
+  content: '';
+  pointer-events: none;
+}
+
+.picnic .title {
+  font-weight: 700;
+}
+
+.picnic .courseTitle {
+  display: inline-block;
+  padding: 3px 13px 4px;
+  border-radius: 99px;
+  background: #fbe3da;
+  color: #9a392e;
+  font-weight: 700;
+}
+
+.sunset {
+  --menu-paper:
+    radial-gradient(
+      95% 34% at 50% 0,
+      #ffe7b0,
+      rgb(255 231 176 / 45%) 45%,
+      rgb(255 231 176 / 10%) 76%,
+      rgb(255 231 176 / 0%)
+    ),
+    radial-gradient(
+      90% 48% at 0 0,
+      #f7b69c,
+      rgb(247 182 156 / 34%) 48%,
+      rgb(247 182 156 / 10%) 76%,
+      rgb(247 182 156 / 0%)
+    ),
+    radial-gradient(
+      90% 48% at 100% 0,
+      #dfabc6,
+      rgb(223 171 198 / 34%) 48%,
+      rgb(223 171 198 / 10%) 76%,
+      rgb(223 171 198 / 0%)
+    ),
+    #fffaf2;
+  --menu-ink: #4b2a40;
+  --menu-accent: #a04450;
+  --menu-muted: #6b4b57;
+  border: 0;
+  border-radius: 20px;
+  padding-block: calc(var(--menu-gutter) + 26px);
+}
+
+.sunset::before {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgb(208 146 122 / 38%);
+  border-radius: 12px;
+  content: '';
+  pointer-events: none;
+}
+
+.bouquet {
+  --menu-paper: #fcfaf2;
+  --menu-ink: #3c4434;
+  --menu-accent: #9a4d49;
+  --menu-muted: #5c6152;
+  --menu-border: #e0dfcd;
+}
+
+.bouquet .subtitle {
+  font:
+    400 calc(var(--menu-detail-size) * 2.1) / 1.2 'Meal Menu Allura',
+    cursive;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.bouquet[data-corner-art='true'] {
+  padding-top: calc(var(--menu-gutter) * 0.8);
+}
+
+.flowers {
+  display: block;
+  width: 44cqw;
+  margin: 0 auto 10px;
+}
+
 .compact {
   height: 100%;
   padding: 0;
@@ -317,6 +698,11 @@
 
 .compact :is(.ivy, .garden, .ribbon, .artDeco)[data-corner-art='true'] {
   padding-block: 42px;
+}
+
+/* 디자인 목록의 선택 표시가 오른쪽 위의 세로 글자를 가리지 않게 내린다. */
+.compact .hanji[data-vertical-title] .heading {
+  padding-top: 18px;
 }
 
 .compact .minimal .course {

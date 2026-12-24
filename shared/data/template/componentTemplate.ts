@@ -29,6 +29,10 @@ export const calendarCardNames = {
   calendarType7: '한지 책력',
   calendarType8: '주간 티켓',
   calendarType9: '큰 글씨 달력',
+  calendarType10: '달빛 밤하늘',
+  calendarType11: '손편지',
+  calendarType12: '노을 하늘',
+  calendarType13: '들꽃 정원',
 } as const;
 
 export type CalendarCardType = keyof typeof calendarCardNames;

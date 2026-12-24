@@ -1,4 +1,11 @@
 import {
+  FlowerMark,
+  HeartMark,
+  Meadow,
+  NightSky,
+  PostageStamp,
+} from '@/components/atoms/paper-ornament/PaperOrnament';
+import {
   calendarCardNames,
   type CalendarCardType,
 } from '@/shared/data/template/componentTemplate';
@@ -8,8 +15,10 @@ import { getFormattedTimeStr, parseCalendarClock } from '../utils/utils';
 
 import styles from './calendarCard.module.css';
 import { CalendarDayOffset, useCalendarDayOffset } from './CalendarDayOffset';
+import { CalendarMonthGrid } from './CalendarMonthGrid';
 
 import type { CalendarDayInfo } from '../types/calendar';
+import type { ReactNode } from 'react';
 
 const koreanMonths = [
   '일월',
@@ -25,6 +34,11 @@ const koreanMonths = [
   '십일월',
   '십이월',
 ];
+/** 선택한 날짜 숫자 뒤에 놓는 그림 */
+const DATE_MARKS: Partial<Record<CalendarCardType, ReactNode>> = {
+  calendarType11: <HeartMark />,
+  calendarType13: <FlowerMark />,
+};
 const pad = (n: number) => String(n).padStart(2, '0');
 
 interface Props {
@@ -38,57 +52,6 @@ interface Props {
   showStringDate: boolean;
   showDday: boolean;
   monthGridLabel?: string;
-}
-
-function MonthGrid({
-  days,
-  headings,
-  label,
-  selectedLabel,
-}: {
-  days: CalendarDayInfo[];
-  headings: string[];
-  label: string;
-  selectedLabel: string;
-}) {
-  const weeks = [];
-  for (let i = 0; i < days.length; i += 7) {
-    const week = days.slice(i, i + 7);
-    if (week.some(day => day.isCurrentMonth)) weeks.push(week);
-  }
-  return (
-    <table className={styles.monthGrid} aria-label={label}>
-      <thead>
-        <tr>
-          {headings.map(day => (
-            <th key={day} scope="col">
-              {day}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {weeks.map(week => (
-          <tr key={week[0].originalDate.getTime()}>
-            {week.map(day => (
-              <td key={day.num}>
-                {day.isCurrentMonth && (
-                  <span
-                    className={day.isTargetDate ? styles.selected : undefined}
-                  >
-                    {day.num}
-                    {day.isTargetDate && (
-                      <span className="sr-only"> {selectedLabel}</span>
-                    )}
-                  </span>
-                )}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
 }
 
 export function CalendarCard({
@@ -133,11 +96,12 @@ export function CalendarCard({
     : [weekday, englishTime].filter(Boolean).join(' · ');
   const gridLabel = monthGridLabel ?? monthLabel;
   const grid = (
-    <MonthGrid
+    <CalendarMonthGrid
       days={calendarDays}
       headings={headerDays}
       label={gridLabel}
       selectedLabel={dayName}
+      mark={DATE_MARKS[template]}
     />
   );
   const offset = showOffset && (
@@ -147,6 +111,18 @@ export function CalendarCard({
       language={language}
       expanded={template === 'calendarType9'}
     />
+  );
+  const dateTitle = isKorean ? `${month}월 ${day}일` : `${englishMonth} ${day}`;
+  const monthTitle = isKorean ? `${month}월` : englishMonth;
+  const moodFooter = (showStringDate || showOffset) && (
+    <footer className={styles.moodFooter}>
+      {showStringDate && (
+        <span>
+          {dateTitle} {when}
+        </span>
+      )}
+      {offset}
+    </footer>
   );
   let content;
   switch (template) {
@@ -283,6 +259,63 @@ export function CalendarCard({
           </header>
           {grid}
           {showOffset && <footer>{offset}</footer>}
+        </>
+      );
+      break;
+    case 'calendarType10':
+      content = (
+        <>
+          <NightSky className={styles.sky} />
+          <header className={styles.nightHeader}>
+            <h3 lang="en">{englishMonth}</h3>
+            <span>{year}</span>
+          </header>
+          {grid}
+          {moodFooter}
+        </>
+      );
+      break;
+    case 'calendarType11':
+      content = (
+        <>
+          <header className={styles.letterHeader}>
+            <div>
+              <small>{isKorean ? `${year}년` : year}</small>
+              <h3>{showStringDate ? dateTitle : monthTitle}</h3>
+              {showStringDate && <p>{when}</p>}
+            </div>
+            <PostageStamp className={styles.stamp} />
+          </header>
+          {grid}
+          {showOffset && <footer>{offset}</footer>}
+        </>
+      );
+      break;
+    case 'calendarType12':
+      content = (
+        <>
+          <header className={styles.sunsetHeader}>
+            <span lang="en">
+              {englishMonth} {year}
+            </span>
+            <h3>{showStringDate ? `${month}.${pad(day)}` : pad(month)}</h3>
+            {showStringDate && <p>{when}</p>}
+          </header>
+          <div className={styles.haze}>{grid}</div>
+          {showOffset && <footer>{offset}</footer>}
+        </>
+      );
+      break;
+    case 'calendarType13':
+      content = (
+        <>
+          <header className={styles.meadowHeader}>
+            <h3 lang="en">{englishMonth}</h3>
+            <span>{year}</span>
+          </header>
+          {grid}
+          {moodFooter}
+          <Meadow className={styles.meadow} />
         </>
       );
       break;
