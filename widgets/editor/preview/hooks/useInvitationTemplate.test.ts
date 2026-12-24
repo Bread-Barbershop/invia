@@ -3,11 +3,17 @@ import { act, renderHook } from '@testing-library/react';
 import { DEFAULT_SCROLL_ANIMATION } from '@/components/molecules/scroll-fade-in/animationConfig';
 import { useBgmStore } from '@/components/organisms/bgm/store/useBgmStore';
 import { createInvitationTemplate } from '@/shared/data/invitationTemplates';
+import { DEFAULT_BACKGROUND_TEXTURE } from '@/shared/data/backgroundTextures';
+import {
+  BODY_BULK_DATA,
+  TITLE_BULK_DATA,
+} from '@/shared/data/sample/bulkData';
 import { CUSTOM_FONTS } from '@/shared/fonts/fonts';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { preloadFonts } from '@/widgets/mainPoster/hooks/useTemplate';
 
 import {
+  canMatchBodyStyleToCover,
   collectInvitationTemplateImageIds,
   useInvitationTemplate,
 } from './useInvitationTemplate';
@@ -219,6 +225,108 @@ describe('useInvitationTemplate', () => {
     expect(after.selectedId).toBe('mainPoster');
     expect(after.isDirty).toBe(true);
     expect(mockConfirm.mock.calls[0][0].message).toContain('현재 표지만 교체');
+    expect(mockSuccess).toHaveBeenCalledWith(
+      '테스트 템플릿 표지를 적용했습니다.'
+    );
+  });
+
+  describe('표지와 본문 분위기 맞추기', () => {
+    const freshStyle = {
+      block: [],
+      stylePresetId: undefined,
+      sectionStyle: undefined,
+      backgroundColor: '#FFFFFF',
+      backgroundTexture: DEFAULT_BACKGROUND_TEXTURE,
+      titleData: TITLE_BULK_DATA,
+      bodyData: BODY_BULK_DATA,
+    };
+
+    it('페이지를 아직 추가하지 않은 새 초대장은 표지를 고르면 본문 글꼴·색·배경도 표지에 맞춘다', async () => {
+      useEditorStore.setState(freshStyle);
+      const before = useEditorStore.getState();
+      const { result } = renderHook(() => useInvitationTemplate());
+
+      await act(async () => {
+        expect(
+          await result.current.applyTemplate('test-template', {
+            posterOnly: true,
+          })
+        ).toBe(true);
+      });
+
+      const after = useEditorStore.getState();
+      expect(after.backgroundColor).toBe('#FAF8F2');
+      expect(after.titleData).toMatchObject({
+        font: 'Hahmlet',
+        color: '#98765A',
+      });
+      expect(after.bodyData).toMatchObject({ font: 'SUIT', color: '#463B35' });
+      // 표지 외에 사용자가 넣은 것은 그대로 둔다.
+      expect(after.block).toBe(before.block);
+      expect(after.images).toBe(before.images);
+      expect(after.scrollAnimation).toEqual(before.scrollAnimation);
+      expect(after.invitationEffects).toEqual(before.invitationEffects);
+      expect(mockSuccess).toHaveBeenCalledWith(
+        '테스트 템플릿 표지를 적용하고 본문 글꼴과 색을 표지에 맞췄습니다.'
+      );
+      // 본문에 쓸 글꼴도 표지와 함께 준비한다.
+      const preloaded = mockPreloadFonts.mock.calls.flatMap(
+        ([json]) =>
+          (json as { objects: Array<{ fontFamily?: string }> }).objects
+      );
+      expect(preloaded.map(object => object.fontFamily)).toEqual(
+        expect.arrayContaining(['Hahmlet', 'SUIT'])
+      );
+    });
+
+    it.each([
+      { case: '페이지를 이미 추가한', patch: { block: [makeOldBlock()] } },
+      { case: '배경색을 바꾼', patch: { backgroundColor: '#FBEDEA' } },
+      { case: '분위기 프리셋을 고른', patch: { stylePresetId: 'rose' } },
+      { case: '카드 스타일을 고른', patch: { sectionStyle: 'paper' } },
+      {
+        case: '배경 질감을 넣은',
+        patch: { backgroundTexture: { material: 'linen', strength: 35 } },
+      },
+      {
+        case: '제목 색을 바꾼',
+        patch: { titleData: { ...TITLE_BULK_DATA, color: '#123456' } },
+      },
+      {
+        case: '본문 글꼴을 바꾼',
+        patch: { bodyData: { ...BODY_BULK_DATA, font: 'SUIT' } },
+      },
+    ])('$case 초대장은 표지만 바꾼다', async ({ patch }) => {
+      useEditorStore.setState({ ...freshStyle, ...patch } as never);
+      const before = useEditorStore.getState();
+      expect(canMatchBodyStyleToCover(before)).toBe(false);
+      const { result } = renderHook(() => useInvitationTemplate());
+
+      await act(async () => {
+        await result.current.applyTemplate('test-template', {
+          posterOnly: true,
+        });
+      });
+
+      const after = useEditorStore.getState();
+      expect(after.backgroundColor).toBe(before.backgroundColor);
+      expect(after.sectionStyle).toBe(before.sectionStyle);
+      expect(after.titleData).toBe(before.titleData);
+      expect(after.bodyData).toBe(before.bodyData);
+      expect(mockSuccess).toHaveBeenCalledWith(
+        '테스트 템플릿 표지를 적용했습니다.'
+      );
+    });
+
+    it('글꼴을 따로 고르지 않은 예전 저장 형식(isDefault)도 처음 그대로로 본다', () => {
+      expect(
+        canMatchBodyStyleToCover({
+          ...freshStyle,
+          titleData: { ...TITLE_BULK_DATA, font: '', isDefault: true },
+          bodyData: { ...BODY_BULK_DATA, font: '', isDefault: true },
+        })
+      ).toBe(true);
+    });
   });
 
   it.each([false, true])(

@@ -2,7 +2,9 @@ import { Search } from 'lucide-react';
 import { useLayoutEffect, useRef } from 'react';
 
 import type { InvitationTemplate } from '@/shared/data/invitationTemplates/types';
+import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import InvitationTemplatePoster from '@/widgets/editor/preview/components/InvitationTemplatePoster';
+import { canMatchBodyStyleToCover } from '@/widgets/editor/preview/hooks/useInvitationTemplate';
 
 import { PosterRecommendationStrip } from './PosterRecommendationStrip';
 
@@ -24,6 +26,8 @@ export function PosterPanelView({
   onResetSearch?: () => void;
 }) {
   const list = useRef<HTMLDivElement>(null);
+  // 아직 페이지가 없는 새 초대장은 표지를 고르면 본문 기본 스타일도 함께 맞춘다.
+  const matchesBodyStyle = useEditorStore(canMatchBodyStyleToCover);
   useLayoutEffect(() => {
     if (list.current) list.current.scrollTop = 0;
   }, [templates, showRecommendations]);
@@ -41,7 +45,11 @@ export function PosterPanelView({
         />
       )}
       <div className="flex shrink-0 items-center justify-between gap-2 text-[11px] text-text-secondary">
-        <p>표지만 바꿔요. 본문은 그대로 유지돼요.</p>
+        <p>
+          {matchesBodyStyle
+            ? '본문 글꼴과 색도 표지에 맞춰져요.'
+            : '표지만 바꿔요. 본문은 그대로 유지돼요.'}
+        </p>
         <span role="status" className="shrink-0 tabular-nums">
           {searchLabel ?? '총'} {templates.length}개
         </span>
