@@ -16,6 +16,7 @@ export const ConfirmContainer = () => {
     variant,
     xPosition,
     yPosition,
+    tone,
     handleConfirm,
     handleCancel,
     handleClose,
@@ -35,6 +36,7 @@ export const ConfirmContainer = () => {
       variant={variant}
       xPosition={xPosition}
       yPosition={yPosition}
+      confirmTone={tone}
     />
   );
 };

@@ -7,6 +7,8 @@ export interface ConfirmOptions {
   variant?: 'white' | 'glass';
   xPosition?: 'left' | 'center' | 'right';
   yPosition?: 'top' | 'center' | 'bottom';
+  /** 삭제·나가기처럼 되돌릴 수 없는 동작일 때만 'danger'를 준다. */
+  tone?: 'danger' | 'neutral';
 }
 
 interface ConfirmState {
@@ -17,6 +19,7 @@ interface ConfirmState {
   variant: 'white' | 'glass';
   xPosition: 'left' | 'center' | 'right';
   yPosition: 'top' | 'center' | 'bottom';
+  tone: 'danger' | 'neutral';
   resolveRef: ((value: boolean) => void) | null;
   
   openConfirm: (options: ConfirmOptions) => Promise<boolean>;
@@ -33,6 +36,7 @@ export const useConfirmStore = create<ConfirmState>((set, get) => ({
   variant: 'glass',
   xPosition: 'center',
   yPosition: 'top',
+  tone: 'neutral',
   resolveRef: null,
 
   openConfirm: (options) => {
@@ -45,6 +49,7 @@ export const useConfirmStore = create<ConfirmState>((set, get) => ({
         variant: options.variant ?? 'glass',
         xPosition: options.xPosition ?? 'center',
         yPosition: options.yPosition ?? 'top',
+        tone: options.tone ?? 'neutral',
         resolveRef: resolve,
       });
     });

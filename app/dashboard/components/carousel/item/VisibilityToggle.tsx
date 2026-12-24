@@ -107,6 +107,7 @@ function VisibilityToggle({
           description="기본 초대장과 모든 하객 그룹이 함께 비공개로 바뀌어요. 다시 공개할 때까지 이미 보낸 링크로도 초대장을 볼 수 없어요."
           confirmText="전체 비공개로 전환"
           cancelText="취소"
+          confirmTone="danger"
           initialFocus="cancel"
           variant="white"
           yPosition="center"

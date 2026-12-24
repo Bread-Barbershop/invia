@@ -101,6 +101,7 @@ function HeaderAuthControl({
           '수정된 내용이 저장되지 않을 수 있습니다.\n정말 나가시겠습니까?',
         variant: 'white',
         yPosition: 'center',
+        tone: 'danger',
       });
       if (!isConfirm) {
         e.preventDefault();
@@ -119,6 +120,7 @@ function HeaderAuthControl({
           '수정된 내용이 저장되지 않을 수 있습니다.\n정말 나가시겠습니까?',
         variant: 'white',
         yPosition: 'center',
+        tone: 'danger',
       });
 
       if (!isConfirm) return;

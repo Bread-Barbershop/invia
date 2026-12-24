@@ -216,6 +216,7 @@ export const useFabric = () => {
           variant: 'white',
           xPosition: 'center',
           yPosition: 'center',
+          tone: 'danger',
         });
         if (!isConfirm) {
           e.preventDefault();

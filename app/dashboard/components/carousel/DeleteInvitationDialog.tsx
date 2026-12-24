@@ -328,6 +328,7 @@ export default function DeleteInvitationDialog({
         description={`이미 보낸 ‘${selectedGroup.name}’ 링크로는 초대장을 열 수 없어요.`}
         confirmText="그룹 삭제"
         cancelText="뒤로"
+        confirmTone="danger"
         onConfirm={() => void confirmGroupDelete()}
         onCancel={backToChooser}
         onClose={backToChooser}
@@ -349,6 +350,7 @@ export default function DeleteInvitationDialog({
       confirmText={busy ? '삭제 중…' : prompt.confirmText}
       confirmDisabled={scope === 'loading' || busy}
       cancelText="취소"
+      confirmTone="danger"
       onConfirm={() => void confirmFullDelete()}
       onCancel={cancelFullDelete}
       onClose={cancelFullDelete}
