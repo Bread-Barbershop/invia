@@ -1,6 +1,8 @@
+import { useInvitationStyleContext } from '@/shared/hooks/InvitationStyleContext';
 import type { EditorBlock } from '@/shared/types/block';
 import { cn } from '@/shared/utils/cn';
 
+import { MealMenuArt } from './MealMenuArt';
 import {
   MENU_TEXT_LIMITS,
   menuText,
@@ -23,6 +25,7 @@ export function MealMenuPreview({
   compact = false,
 }: Props) {
   const { props } = blockInfo;
+  const largeText = useInvitationStyleContext()?.largeText === true;
   const { id: menuStyle, hasArtwork } = resolveMealMenuStyle(props.menuStyle);
   const title =
     menuText(props.title, MENU_TEXT_LIMITS.title).trim() || '식사 메뉴';
@@ -35,6 +38,13 @@ export function MealMenuPreview({
     }))
     .filter(course => course.dishes.length > 0);
 
+  const verticalTitle =
+    menuStyle === 'hanji' &&
+    !largeText &&
+    title.length <= 8 &&
+    subtitle.length <= 16;
+  const showArtwork = hasArtwork && props.showCornerArt !== false;
+
   if (isGuestPage && courses.length === 0) return null;
 
   return (
@@ -43,8 +53,10 @@ export function MealMenuPreview({
         aria-label={title}
         className={cn(styles.paper, styles[menuStyle])}
         data-menu-style={menuStyle}
-        data-corner-art={hasArtwork && props.showCornerArt !== false}
+        data-corner-art={showArtwork}
+        data-vertical-title={verticalTitle || undefined}
       >
+        {showArtwork && <MealMenuArt menuStyle={menuStyle} />}
         <header className={styles.heading}>
           {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
           <h2 className={styles.title}>{title}</h2>

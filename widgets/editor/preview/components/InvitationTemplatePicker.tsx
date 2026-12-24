@@ -254,7 +254,7 @@ function InvitationTemplatePicker({
       {selectedTemplate && <TemplateDetails template={selectedTemplate} />}
 
       <footer className="flex shrink-0 flex-col gap-2 sm:flex-row items-center justify-between border-t border-neutral-200 px-4 sm:px-7 py-4">
-        <p className="sm:max-w-[66%] text-sm leading-5 text-neutral-500">
+        <p className="break-keep sm:max-w-[66%] text-sm leading-5 text-neutral-500">
           적용하면 현재 포스터와 페이지 구성이 선택한 템플릿으로 교체됩니다.
         </p>
         <UtilityButton
