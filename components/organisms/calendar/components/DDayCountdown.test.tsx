@@ -17,7 +17,7 @@ describe('일정 카운트다운', () => {
     jest.useRealTimers();
   });
 
-  it('이미 종료된 일정은 카운트다운과 남은 일수 대신 종료 문구만 표시한다', () => {
+  it('이미 종료된 일정은 카운트다운과 남은 일수 대신 감사 문구만 표시한다', () => {
     jest.setSystemTime(new Date('2028-03-01T00:00:00+09:00'));
     render(
       <DDayCountdown
@@ -36,6 +36,7 @@ describe('일정 카운트다운', () => {
     expect(screen.queryByText('종료된 일정이에요')).toBeNull();
     expect(screen.queryByText('DAYS')).not.toBeInTheDocument();
     expect(screen.queryByText(/남았습니다/)).not.toBeInTheDocument();
+    expect(screen.getByText('함께해 주셔서 감사합니다')).toBeVisible();
   });
 
   it.each<[string | undefined, number]>([
@@ -149,7 +150,7 @@ describe('일정 카운트다운', () => {
     }
   });
 
-  it('예식이 시작된 뒤 열어 둔 달력도 다음 날 한국 자정에 카운트다운 그룹을 숨긴다', () => {
+  it('예식이 시작된 뒤 열어 둔 달력도 다음 날 한국 자정에 감사 문구로 바뀐다', () => {
     jest.setSystemTime(new Date('2026-12-17T13:01:00+09:00'));
     render(
       <DDayCountdown
@@ -167,7 +168,9 @@ describe('일정 카운트다운', () => {
     expect(
       screen.getByRole('group', { name: '디데이 카운트다운' })
     ).toBeVisible();
+    expect(screen.queryByText('함께해 주셔서 감사합니다')).toBeNull();
     advance(1);
+    expect(screen.getByText('함께해 주셔서 감사합니다')).toBeVisible();
     expect(
       screen.queryByRole('group', { name: '디데이 카운트다운' })
     ).toBeNull();
@@ -225,7 +228,37 @@ describe('일정 카운트다운', () => {
     expect(screen.getByText('다음 만남도 기다릴게요')).toBeVisible();
   });
 
-  it('카운트다운을 끈 직접 문구의 D-Day 토큰은 기존처럼 날짜 수로 바꾼다', () => {
+  it('카운트다운을 꺼도 토큰 문구는 당일 문구로, 다음 날에는 감사 문구로 바뀐다', () => {
+    jest.setSystemTime(new Date('2026-12-16T23:59:59+09:00'));
+    render(
+      <DDayCountdown
+        date="2026-12-17"
+        time="오후 01:00"
+        showCountdown={false}
+        isDefaultMessage={false}
+        todayMessage="오늘, 저희 결혼합니다"
+        messageHtml="<p>다음 만남까지 (D-Day)일</p>"
+      />
+    );
+    advance();
+    expect(screen.getByText('다음 만남까지 1일')).toBeVisible();
+    expect(screen.queryByText('오늘, 저희 결혼합니다')).toBeNull();
+
+    advance(1000);
+    expect(screen.getByText('오늘, 저희 결혼합니다')).toBeVisible();
+    expect(screen.queryByText(/다음 만남까지/)).toBeNull();
+    expect(screen.queryByText('DAYS')).toBeNull();
+    expect(
+      screen.queryByRole('group', { name: '디데이 카운트다운' })
+    ).toBeNull();
+
+    advance(24 * 60 * 60 * 1000);
+    expect(screen.getByText('함께해 주셔서 감사합니다')).toBeVisible();
+    expect(screen.queryByText('오늘, 저희 결혼합니다')).toBeNull();
+    expect(screen.queryByText(/다음 만남까지/)).toBeNull();
+  });
+
+  it('날짜 토큰이 없는 직접 작성 문구는 행사가 지나도 감사 문구를 덧붙이지 않는다', () => {
     jest.setSystemTime(new Date('2026-12-18T09:00:00+09:00'));
     render(
       <DDayCountdown
@@ -233,15 +266,15 @@ describe('일정 카운트다운', () => {
         time="오후 01:00"
         showCountdown={false}
         isDefaultMessage={false}
-        messageHtml="<p>다음 만남까지 (D-Day)일</p>"
+        todayMessage="오늘, 저희 결혼합니다"
+        messageHtml="<p>사진은 곧 보내 드릴게요</p>"
       />
     );
     advance();
 
-    expect(screen.getByText('다음 만남까지 0일')).toBeVisible();
-    expect(
-      screen.queryByRole('group', { name: '디데이 카운트다운' })
-    ).toBeNull();
+    expect(screen.getByText('사진은 곧 보내 드릴게요')).toBeVisible();
+    expect(screen.queryByText('오늘, 저희 결혼합니다')).toBeNull();
+    expect(screen.queryByText('함께해 주셔서 감사합니다')).toBeNull();
   });
 
   it('화면 낭독기에는 카운트다운 숫자 한 벌만 문장으로 읽힌다', () => {

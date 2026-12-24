@@ -16,6 +16,7 @@ interface Props {
   showCountdown: boolean;
   isDefaultMessage: boolean;
   todayMessage?: string;
+  afterMessage?: string;
   time?: string;
 }
 
@@ -37,10 +38,12 @@ export function DDayCountdown({
   showCountdown,
   isDefaultMessage,
   todayMessage = '기다려온 오늘이 왔어요',
+  afterMessage = '함께해 주셔서 감사합니다',
 }: Props) {
   const targetTime = useMemo(() => getTargetTime(date, time), [date, time]);
   const [clock, setClock] = useState<{ now: number; target: number }>();
-  const needsClock = showCountdown || messageHtml.includes('(D-Day)');
+  const hasDdayToken = messageHtml.includes('(D-Day)');
+  const needsClock = showCountdown || hasDdayToken;
 
   useEffect(() => {
     if (!needsClock || targetTime === undefined) return;
@@ -76,10 +79,15 @@ export function DDayCountdown({
   const countdown = getCountdownFromTarget(clock.target, clock.now);
   const isToday = countdown.status === 'today';
   const isPast = countdown.status === 'after';
-  const hideCountdownMessage =
-    showCountdown &&
-    messageHtml.includes('(D-Day)') &&
-    countdown.status !== 'before';
+  // 남은 날짜를 세는 문구는 전날까지만 보여 주고, 그 뒤에는 당일 문구와 감사 문구로 바꾼다.
+  const showMessage =
+    hasText &&
+    (countdown.status === 'before' || (!isDefaultMessage && !hasDdayToken));
+  let replacementMessage: string | undefined;
+  if (hasDdayToken && isPast) replacementMessage = afterMessage;
+  // 카운트다운을 켰으면 당일 문구는 타이머와 함께 위에서 보여 준다.
+  if (hasDdayToken && isToday && !showCountdown)
+    replacementMessage = todayMessage;
   const segments = [
     ['DAYS', countdown.days],
     ['HOUR', countdown.hours],
@@ -122,16 +130,19 @@ export function DDayCountdown({
           )}
         </div>
       )}
-      {hasText &&
-        (countdown.status === 'before' || !isDefaultMessage) &&
-        !hideCountdownMessage && (
-          <PreviewBody
-            html={messageHtml.replace(
-              /\(D-Day\)/g,
-              String(countdown.calendarDays)
-            )}
-          />
-        )}
+      {replacementMessage && (
+        <PreviewBody
+          html={`<p style="text-align: center;">${replacementMessage}</p>`}
+        />
+      )}
+      {showMessage && (
+        <PreviewBody
+          html={messageHtml.replace(
+            /\(D-Day\)/g,
+            String(countdown.calendarDays)
+          )}
+        />
+      )}
     </>
   );
 }
