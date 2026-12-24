@@ -90,7 +90,7 @@ function EditorUpdate({ folderId, uuid }: Props) {
 
 function EditorLoading() {
   return (
-    <div className="w-full h-full flex justify-center items-center bg-[#E7E9EB]">
+    <div className="w-full h-full flex justify-center items-center bg-bg-workspace">
       <div className="flex flex-col items-center gap-4 text-text-primary">
         <LoadingSpinner className="w-20 h-20 animate-spin" />
         <p className="text-sm">편집기를 준비하는 중...</p>

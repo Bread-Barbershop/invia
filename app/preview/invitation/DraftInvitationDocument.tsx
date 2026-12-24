@@ -109,7 +109,7 @@ export default function DraftInvitationDocument() {
           fitPosterToViewport
         />
       ) : (
-        <main className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-[#F5F4F0] px-6 text-center text-sm text-text-secondary">
+        <main className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-bg-warm px-6 text-center text-sm text-text-secondary">
           <p className="break-keep">편집 화면에서 미리보기를 열어주세요.</p>
           <Link
             href="/editor"
