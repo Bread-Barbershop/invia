@@ -101,9 +101,9 @@ function DrivePermissionRequiredModal({
         <Image
           src={InviaSimpleLogo3d}
           alt="Invia"
-          width={92}
-          height={92}
-          className="block h-[92px] w-[92px] shrink-0"
+          width={88}
+          height={88}
+          className="block h-[88px] w-[88px] shrink-0"
           priority
         />
 

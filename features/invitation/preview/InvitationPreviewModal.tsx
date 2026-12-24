@@ -4,6 +4,7 @@ import { RotateCcw, X } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import InviaLogo from '@/shared/assets/logo/invia-logo.svg';
 import { componentCls } from '@/shared/data/componentsInfo/componentInfo';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 import { useBackdropHandoff } from '@/shared/hooks/useBackdropHandoff';
@@ -121,10 +122,12 @@ export default function InvitationPreviewModal({
                 : 'flex shrink-0 items-center gap-3'
             }
           >
-            <span
-              className={`${styles.brand} text-[17px] font-black tracking-[-0.06em]`}
-            >
-              invia
+            <span className={styles.brand}>
+              <InviaLogo
+                className="block h-[13px] w-auto shrink-0"
+                aria-label="Invia"
+                role="img"
+              />
             </span>
             <span
               className={`${styles.brand} h-4 w-px bg-black/15`}

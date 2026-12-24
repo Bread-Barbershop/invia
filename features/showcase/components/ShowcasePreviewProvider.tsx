@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 
+import InviaLogo from '@/shared/assets/logo/invia-logo.svg';
 import {
   SHOWCASE_CATEGORY_LABELS,
   SHOWCASE_INVITATIONS,
@@ -165,10 +166,12 @@ function ShowcasePreviewModal({
     >
       <section className="relative flex h-full w-full flex-col overflow-hidden bg-[#F5F4F0] min-[800px]:max-h-[920px] min-[800px]:max-w-[1050px] min-[800px]:rounded-[24px] min-[800px]:shadow-2xl">
         <header className="flex shrink-0 items-center justify-between gap-2 border-b border-black/8 pt-[max(3.5px,env(safe-area-inset-top))] pr-2.5 pb-[3.5px] pl-3.5 max-[359px]:gap-1 max-[359px]:pr-1 max-[359px]:pl-2.5 min-[800px]:px-7 min-[800px]:py-4">
-          <div className="flex min-w-0 items-center gap-2 max-[359px]:gap-1.5 min-[800px]:gap-3">
-            <span className="shrink-0 text-[15px] font-black tracking-[-0.06em]">
-              invia
-            </span>
+          <div className="flex min-w-0 items-center gap-1.5 min-[800px]:gap-3">
+            <InviaLogo
+              className="block h-[9px] w-auto shrink-0 min-[800px]:h-[12px]"
+              aria-label="Invia"
+              role="img"
+            />
             <span
               aria-hidden="true"
               className="h-3 w-px shrink-0 bg-black/15"
