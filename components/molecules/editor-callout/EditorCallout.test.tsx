@@ -76,6 +76,82 @@ describe('미리보기 도움말 위치', () => {
   });
 });
 
+describe('위아래에 자리가 없는 도움말', () => {
+  const originalInnerWidth = window.innerWidth;
+  const originalInnerHeight = window.innerHeight;
+  const originalResizeObserver = global.ResizeObserver;
+  const bubbleWidth = 320;
+  const bubbleHeight = 70;
+
+  beforeEach(() => {
+    window.innerWidth = 1440;
+    window.innerHeight = 900;
+    global.ResizeObserver = jest.fn(() => ({
+      observe: jest.fn(),
+      unobserve: jest.fn(),
+      disconnect: jest.fn(),
+    }));
+    jest
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 0, bubbleWidth, bubbleHeight));
+  });
+
+  afterEach(() => {
+    window.innerWidth = originalInnerWidth;
+    window.innerHeight = originalInnerHeight;
+    global.ResizeObserver = originalResizeObserver;
+    jest.restoreAllMocks();
+  });
+
+  const renderAbove = (targetRect: DOMRect) => {
+    const target = document.createElement('div');
+    target.getBoundingClientRect = () => targetRect;
+
+    render(
+      <EditorCallout
+        targetRef={{ current: target }}
+        arrowSide="bottom"
+        targetAnchor={{ x: 0.5, y: 0 }}
+        offset={0}
+        text="순서를 바꿀 수 있어요."
+      />
+    );
+
+    const bubble = screen.getByRole('status');
+    return {
+      left: parseFloat(bubble.style.left),
+      top: parseFloat(bubble.style.top),
+    };
+  };
+
+  it('대상 위에 자리가 있으면 원래대로 위에 둔다', () => {
+    const target = new DOMRect(872, 300, 112, 440);
+
+    const { top } = renderAbove(target);
+
+    expect(top + bubbleHeight).toBeLessThan(target.top);
+  });
+
+  it('화면 맨 위에 붙은 대상은 덮지 않고 오른쪽 옆에 둔다', () => {
+    // 순서 목록처럼 머리글 바로 아래에서 시작하는 긴 패널
+    const target = new DOMRect(872, 56, 112, 440);
+
+    const { left, top } = renderAbove(target);
+
+    expect(left).toBeGreaterThan(target.right);
+    // 머리글(56px)과 대상의 제목 줄을 가리지 않는다.
+    expect(top).toBeGreaterThanOrEqual(target.top);
+  });
+
+  it('오른쪽에 자리가 없으면 왼쪽 옆에 둔다', () => {
+    const target = new DOMRect(1300, 56, 112, 440);
+
+    const { left } = renderAbove(target);
+
+    expect(left + bubbleWidth).toBeLessThan(target.left);
+  });
+});
+
 describe('도움말 말풍선 상호작용', () => {
   const originalInnerWidth = window.innerWidth;
   const originalResizeObserver = global.ResizeObserver;

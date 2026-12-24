@@ -115,123 +115,115 @@ function PrivacyNoticeModal({
             onClick={event => event.stopPropagation()}
           >
             <div
-              className={`flex max-h-[calc(100dvh-40px)] flex-col items-center gap-1.5 overflow-hidden rounded-xl border border-black/5 bg-white ${
-                isMobileHome ? 'px-5 pb-2.5 pt-[24px]' : 'p-5'
+              className={`flex max-h-[calc(100dvh-40px)] w-[min(460px,calc(100vw-40px))] flex-col gap-5 overflow-hidden rounded-xl border border-black/5 bg-white ${
+                isMobileHome ? 'px-5 pb-5 pt-6' : 'p-6 sm:p-7'
               }`}
             >
               <div
                 role="region"
                 aria-label="개인정보 안내 내용"
                 tabIndex={0}
-                className={`min-h-0 w-fit max-w-full flex-1 overflow-y-auto overscroll-contain font-pretendard font-medium text-text-plain focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                className={`min-h-0 flex-1 overflow-y-auto overscroll-contain break-keep font-pretendard font-medium text-text-plain focus-visible:outline-2 focus-visible:outline-offset-2 ${
                   isMobileHome
-                    ? 'px-0 py-0 text-[13px] leading-[18px]'
-                    : 'px-0 py-5 text-[14px] leading-5 sm:px-10'
+                    ? 'text-[13px] leading-[20px]'
+                    : 'text-[14px] leading-[22px]'
                 }`}
               >
                 <h2
                   id={titleId}
                   className={
                     isMobileHome
-                      ? 'mb-5 text-center text-[20px] font-bold leading-7'
-                      : 'mb-5 break-keep text-[20px] font-bold leading-7 sm:text-[32px] sm:leading-10'
+                      ? 'mb-3 text-center text-[20px] font-bold leading-7'
+                      : 'mb-3 text-[20px] font-bold leading-7 sm:text-[24px] sm:leading-8'
                   }
                 >
-                  {isMobileHome ? '안심하고 이용하세요.' : '안심하고 이용하세요'}
+                  {isMobileHome
+                    ? '안심하고 이용하세요.'
+                    : '안심하고 이용하세요'}
                 </h2>
                 {/* 강조 구간 경계의 띄어쓰기가 공백 전용 노드로 들어가면
                     화면 낭독기·접근성 트리에서 사라져 "있도록무료로" 로 붙어
                     읽힌다. 화면 문구는 그대로 두고 숨긴 사본 대신 완전한
                     문장을 따로 준다. (PR #734 D-6·D-7 과 같은 방식) */}
-                <p id={descriptionId} className="mb-5">
+                <p id={descriptionId} className="mb-4 text-text-secondary">
                   <span aria-hidden="true">
-                    이 모바일 청첩장 프로젝트는 누구나 쉽게 사용할 수 있도록{' '}
-                    <span className="text-[#1F72EF]">무료로 제공</span>되고
+                    Invia는 누구나 쉽게 쓸 수 있도록{' '}
+                    <span className="text-primary">무료로 제공</span>되고
                     있어요.
                   </span>
                   <span className="sr-only select-none">
-                    {
-                      '이 모바일 청첩장 프로젝트는 누구나 쉽게 사용할 수 있도록 무료로 제공되고 있어요.'
-                    }
+                    {'Invia는 누구나 쉽게 쓸 수 있도록 무료로 제공되고 있어요.'}
                   </span>
                 </p>
-                <ol className="mb-5 list-decimal space-y-1 pl-5">
+                <ol className="list-decimal space-y-2 pl-5">
                   <li>
-                    초대장을 확인하기 위해 회원가입을 하거나 개인정보를 입력할
-                    필요가 없어요.
+                    초대장을 보려고 회원가입을 하거나 개인정보를 입력할 필요가
+                    없어요.
                   </li>
                   <li>
                     <span aria-hidden="true">
-                      이용자님의 이름, 연락처, 이메일 등의{' '}
-                      <span className="text-[#1F72EF]">
+                      이름, 연락처, 이메일 등의{' '}
+                      <span className="text-primary">
                         개인정보를 별도로 수집하거나 저장하지 않아요.
                       </span>
                     </span>
                     <span className="sr-only select-none">
                       {
-                        '이용자님의 이름, 연락처, 이메일 등의 개인정보를 별도로 수집하거나 저장하지 않아요.'
+                        '이름, 연락처, 이메일 등의 개인정보를 별도로 수집하거나 저장하지 않아요.'
                       }
                     </span>
                   </li>
                   <li>
                     <span aria-hidden="true">
-                      청첩장에 사용되는 사진과 자료는 이용자님의{' '}
-                      <span className="text-[#1F72EF]">
+                      사진과 자료는 이용자님의{' '}
+                      <span className="text-primary">
                         Google Drive 계정에 직접 업로드
                       </span>
                       되며, 직접 보관하고 관리할 수 있어요.
                     </span>
                     <span className="sr-only select-none">
                       {
-                        '청첩장에 사용되는 사진과 자료는 이용자님의 Google Drive 계정에 직접 업로드되며, 직접 보관하고 관리할 수 있어요.'
+                        '사진과 자료는 이용자님의 Google Drive 계정에 직접 업로드되며, 직접 보관하고 관리할 수 있어요.'
                       }
                     </span>
-                    <div className="mt-2.5 rounded-lg border border-black/5 bg-[#F8F9FA] p-3 text-[12px] sm:text-[13px] leading-[18px] sm:leading-[19px] text-[#4B5563]">
-                      <div className="flex items-start gap-2">
-                        <span
-                          className="shrink-0 text-[14px] pt-0.5"
-                          aria-hidden="true"
+                    <div className="mt-2.5 rounded-lg border border-black/5 bg-[#F8F9FA] p-3 text-[12px] leading-[18px] text-[#4B5563] sm:text-[13px] sm:leading-[19px]">
+                      <div className="flex-1 space-y-1.5">
+                        <p>
+                          <span aria-hidden="true">
+                            현재 로그인된 Google Drive의{' '}
+                            <strong className="font-semibold text-text-primary">
+                              ‘모바일 초대장 invia’
+                            </strong>{' '}
+                            폴더에 초대장이 안전하게 저장돼요.
+                          </span>
+                          <span className="sr-only select-none">
+                            {
+                              '현재 로그인된 Google Drive의 ‘모바일 초대장 invia’ 폴더에 초대장이 안전하게 저장돼요.'
+                            }
+                          </span>
+                        </p>
+                        <a
+                          href="https://drive.google.com/drive/my-drive"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex cursor-pointer items-center gap-1 font-semibold text-primary underline underline-offset-2 transition-colors hover:text-[#185bc0]"
                         >
-                          💡
-                        </span>
-                        <div className="flex-1 space-y-1.5">
-                          <p>
-                            <span aria-hidden="true">
-                              현재 로그인된 Google Drive의{' '}
-                              <strong className="font-semibold text-text-primary">
-                                ‘모바일 초대장 invia’
-                              </strong>{' '}
-                              폴더에 우리 청첩장이 안전하게 저장돼요.
-                            </span>
-                            <span className="sr-only select-none">
-                              {
-                                '현재 로그인된 Google Drive의 ‘모바일 초대장 invia’ 폴더에 우리 청첩장이 안전하게 저장돼요.'
-                              }
-                            </span>
-                          </p>
-                          <a
-                            href="https://drive.google.com/drive/my-drive"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-semibold text-[#1F72EF] underline underline-offset-2 transition-colors hover:text-[#185bc0] cursor-pointer"
-                          >
-                            <span>Google Drive(내 드라이브) 바로가기</span>
-                            <ExternalLink
-                              className="h-3.5 w-3.5 shrink-0"
-                              aria-hidden="true"
-                            />
-                          </a>
-                        </div>
+                          <span>Google Drive(내 드라이브) 바로가기</span>
+                          <ExternalLink
+                            className="h-3.5 w-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                        </a>
                       </div>
                     </div>
                   </li>
                 </ol>
-                <p>
-                  앞으로도 소중한 순간을 더욱 간편하고 안전하게 공유할 수
-                  있도록 노력할게요.
-                </p>
               </div>
-              <NoticeConfirmButton onClick={onConfirm} />
+              {/* 누를 곳이 한눈에 보이도록 면이 있는 버튼으로 둔다. */}
+              <NoticeConfirmButton
+                className="h-11 w-full bg-bg-plain py-0 text-white enabled:hover:bg-black enabled:active:bg-black"
+                onClick={onConfirm}
+              />
             </div>
           </motion.div>
         </motion.div>

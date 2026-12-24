@@ -55,6 +55,8 @@ const DEFAULT_MAIN_AXIS_OFFSET = 10;
 const ARROW_LENGTH = 10;
 const ARROW_BASE = 10;
 const ARROW_OVERLAP = 1;
+// 위·아래에 자리가 없어 옆으로 옮길 때, 대상의 위쪽 모서리에서 이만큼 내려온 곳을 가리킨다.
+const SIDE_FALLBACK_ANCHOR_Y = 28;
 
 const getOffset = (offset: EditorCalloutProps['offset']) => {
   if (typeof offset === 'number') {
@@ -149,68 +151,112 @@ function EditorCallout({
       const bubbleRect = bubble.getBoundingClientRect();
       const { mainAxis, crossAxis } = getOffset(offset);
       const defaultAnchor = defaultAnchorBySide[arrowSide];
-      const anchorX = targetAnchor?.x ?? defaultAnchor.x;
-      const anchorY = targetAnchor?.y ?? defaultAnchor.y;
-      const targetX = targetRect.left + targetRect.width * anchorX;
-      const targetY = targetRect.top + targetRect.height * anchorY;
       const gap = mainAxis + ARROW_LENGTH - ARROW_OVERLAP;
-
-      let nextLeft = 0;
-      let nextTop = 0;
-      let nextArrowStyle: CSSProperties = {};
-
-      if (arrowSide === 'top' || arrowSide === 'bottom') {
-        const arrowX = resolveArrowOffset(bubbleRect.width, arrowOffset);
-        nextLeft = targetX - arrowX + crossAxis;
-        nextTop =
-          arrowSide === 'top'
-            ? targetY + gap
-            : targetY - bubbleRect.height - gap;
-        nextArrowStyle = {
-          width: ARROW_BASE,
-          height: ARROW_LENGTH,
-          border: 'none',
-          outline: 'none',
-          backgroundColor: '#1F2937',
-          clipPath:
-            arrowSide === 'top'
-              ? 'polygon(0 0, 0 100%, 100% 100%)'
-              : 'polygon(0 0, 100% 0, 0 100%)',
-          left: arrowX,
-          [arrowSide]: 0,
-          transform:
-            arrowSide === 'top'
-              ? `translateY(calc(-100% + ${ARROW_OVERLAP}px))`
-              : `translateY(calc(100% - ${ARROW_OVERLAP}px))`,
-        };
-      } else {
-        const arrowY = resolveArrowOffset(bubbleRect.height, arrowOffset);
-        nextLeft =
-          arrowSide === 'left'
-            ? targetX + gap
-            : targetX - bubbleRect.width - gap;
-        nextTop = targetY - arrowY + crossAxis;
-        nextArrowStyle = {
-          width: ARROW_LENGTH,
-          height: ARROW_BASE,
-          border: 'none',
-          outline: 'none',
-          backgroundColor: '#1F2937',
-          clipPath:
-            arrowSide === 'left'
-              ? 'polygon(0 0, 100% 0, 100% 100%)'
-              : 'polygon(0 0, 100% 0, 0 100%)',
-          top: arrowY,
-          [arrowSide]: 0,
-          transform:
-            arrowSide === 'left'
-              ? `translateX(calc(-100% + ${ARROW_OVERLAP}px))`
-              : `translateX(calc(100% - ${ARROW_OVERLAP}px))`,
-        };
-      }
-
       const maxLeft = window.innerWidth - bubbleRect.width - VIEWPORT_GAP;
       const maxTop = window.innerHeight - bubbleRect.height - VIEWPORT_GAP;
+
+      const place = (
+        side: EditorCalloutArrowSide,
+        anchor: Required<EditorCalloutAnchor>,
+        sideArrowOffset: EditorCalloutArrowOffset
+      ): { left: number; top: number; arrow: CSSProperties } => {
+        const targetX = targetRect.left + targetRect.width * anchor.x;
+        const targetY = targetRect.top + targetRect.height * anchor.y;
+
+        if (side === 'top' || side === 'bottom') {
+          const arrowX = resolveArrowOffset(bubbleRect.width, sideArrowOffset);
+          return {
+            left: targetX - arrowX + crossAxis,
+            top:
+              side === 'top'
+                ? targetY + gap
+                : targetY - bubbleRect.height - gap,
+            arrow: {
+              width: ARROW_BASE,
+              height: ARROW_LENGTH,
+              border: 'none',
+              outline: 'none',
+              backgroundColor: '#1F2937',
+              clipPath:
+                side === 'top'
+                  ? 'polygon(0 0, 0 100%, 100% 100%)'
+                  : 'polygon(0 0, 100% 0, 0 100%)',
+              left: arrowX,
+              [side]: 0,
+              transform:
+                side === 'top'
+                  ? `translateY(calc(-100% + ${ARROW_OVERLAP}px))`
+                  : `translateY(calc(100% - ${ARROW_OVERLAP}px))`,
+            },
+          };
+        }
+
+        const arrowY = resolveArrowOffset(bubbleRect.height, sideArrowOffset);
+        return {
+          left:
+            side === 'left' ? targetX + gap : targetX - bubbleRect.width - gap,
+          top: targetY - arrowY + crossAxis,
+          arrow: {
+            width: ARROW_LENGTH,
+            height: ARROW_BASE,
+            border: 'none',
+            outline: 'none',
+            backgroundColor: '#1F2937',
+            clipPath:
+              side === 'left'
+                ? 'polygon(0 0, 100% 0, 100% 100%)'
+                : 'polygon(0 0, 100% 0, 0 100%)',
+            top: arrowY,
+            [side]: 0,
+            transform:
+              side === 'left'
+                ? `translateX(calc(-100% + ${ARROW_OVERLAP}px))`
+                : `translateX(calc(100% - ${ARROW_OVERLAP}px))`,
+          },
+        };
+      };
+
+      let placement = place(
+        arrowSide,
+        {
+          x: targetAnchor?.x ?? defaultAnchor.x,
+          y: targetAnchor?.y ?? defaultAnchor.y,
+        },
+        arrowOffset
+      );
+
+      // 위·아래에 둘 자리가 없으면 화면 안으로 밀려 들어와 대상의 제목이나
+      // 머리글을 덮는다. 그럴 때는 대상 옆, 자리가 있는 쪽으로 옮긴다.
+      const isVertical = arrowSide === 'top' || arrowSide === 'bottom';
+      if (
+        isVertical &&
+        (placement.top < VIEWPORT_GAP || placement.top > maxTop)
+      ) {
+        const needed = bubbleRect.width + gap + VIEWPORT_GAP;
+        const fallbackSide: EditorCalloutArrowSide | null =
+          window.innerWidth - targetRect.right >= needed
+            ? 'left'
+            : targetRect.left >= needed
+              ? 'right'
+              : null;
+        if (fallbackSide && targetRect.height > 0) {
+          placement = place(
+            fallbackSide,
+            {
+              x: fallbackSide === 'left' ? 1 : 0,
+              y:
+                Math.min(targetRect.height / 2, SIDE_FALLBACK_ANCHOR_Y) /
+                targetRect.height,
+            },
+            'start'
+          );
+        }
+      }
+
+      const nextLeft = placement.left;
+      const nextTop = placement.top;
+      const nextArrowStyle = placement.arrow;
+
       let left = clamp(nextLeft, VIEWPORT_GAP, maxLeft);
       let top = clamp(nextTop, VIEWPORT_GAP, maxTop);
       const avoidRect = avoidRef?.current?.getBoundingClientRect();
