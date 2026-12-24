@@ -4,6 +4,7 @@ import { forwardRef, useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
+import { useBackdropHandoff } from '@/shared/hooks/useBackdropHandoff';
 import { cn } from '@/shared/utils/cn';
 import {
   trapFocus,
@@ -60,6 +61,8 @@ const Confirm = forwardRef<HTMLDivElement, ConfirmProps>(
     const backdropDismiss = useBackdropDismiss<HTMLDivElement>(
       isBusy ? undefined : onClose
     );
+    const overlayRef = useRef<HTMLDivElement>(null);
+    useBackdropHandoff(overlayRef);
     const messageId = useId();
     const descriptionId = useId();
     const errorId = useId();
@@ -115,6 +118,7 @@ const Confirm = forwardRef<HTMLDivElement, ConfirmProps>(
 
     return createPortal(
       <div
+        ref={overlayRef}
         className={confirmPositionVariants({ xPosition, yPosition })}
         {...backdropDismiss}
       >

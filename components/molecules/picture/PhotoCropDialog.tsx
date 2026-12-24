@@ -144,7 +144,7 @@ export function PhotoCropDialog({
       ref={dialog}
       aria-labelledby={titleId}
       data-crop-controls="true"
-      className="fixed inset-0 m-auto max-h-[90dvh] w-[min(92vw,640px)] overflow-auto rounded-2xl bg-white p-4 text-left text-text-primary shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:p-6"
+      className="modal-reveal fixed inset-0 m-auto max-h-[90dvh] w-[min(92vw,640px)] overflow-auto rounded-2xl bg-white p-4 text-left text-text-primary shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:p-6"
       onClick={e => e.stopPropagation()}
       onKeyDown={e => e.stopPropagation()}
       onCancel={e => {

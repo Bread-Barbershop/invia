@@ -195,6 +195,26 @@ describe('SaveModal', () => {
     expect(commonProps.onClose).not.toHaveBeenCalled();
   });
 
+  it('저장 완료와 공유 창을 오갈 때 배경을 끊지 않고 이어서 보여 준다', async () => {
+    const user = userEvent.setup();
+    render(
+      <SaveModal {...commonProps} pendingInvitation={savedBasicInvitation} />
+    );
+    const saveOverlay = () =>
+      document.querySelector('[data-editor-save-overlay]');
+    expect(saveOverlay()).toHaveClass('modal-reveal');
+
+    await user.click(screen.getByRole('button', { name: '링크 공유하기' }));
+    const share = await screen.findByRole('dialog', {
+      name: '링크와 QR로 공유하기',
+    });
+    expect(share.parentElement).toHaveClass('modal-reveal');
+    expect(share.parentElement).toHaveAttribute('data-backdrop-kept');
+
+    await user.click(screen.getByRole('button', { name: '닫기' }));
+    expect(saveOverlay()).toHaveAttribute('data-backdrop-kept');
+  });
+
   it.each([
     {
       state: '공개 준비 중',

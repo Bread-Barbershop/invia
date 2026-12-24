@@ -201,7 +201,7 @@ export class EditorErrorBoundary extends Component<
       return createPortal(
         <div
           data-editor-error-boundary={label}
-          className="fixed inset-0 z-[100] grid place-items-center bg-black/40 p-4 backdrop-blur-sm"
+          className="modal-reveal fixed inset-0 z-[100] grid place-items-center bg-black/40 p-4 backdrop-blur-sm"
         >
           <div
             className={cn(

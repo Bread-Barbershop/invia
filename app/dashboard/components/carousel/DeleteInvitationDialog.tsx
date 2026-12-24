@@ -8,6 +8,7 @@ import {
 } from '@/app/dashboard/utils/invitationCardA11y';
 import type { InvitationCardTitleParts } from '@/app/dashboard/utils/invitationCardA11y';
 import Confirm from '@/components/molecules/confirm/Confirm';
+import { useBackdropHandoff } from '@/shared/hooks/useBackdropHandoff';
 
 type AudienceRow = { folderId: string; name: string };
 type Scope = 'loading' | 'unknown' | AudienceRow[];
@@ -146,6 +147,8 @@ export default function DeleteInvitationDialog({
     };
   }, [mode]);
 
+  useBackdropHandoff(chooserRef, mode === 'choose');
+
   const titleParts = getInvitationCardTitleParts(
     invite.displayTitle ?? invite.name,
     {
@@ -241,7 +244,7 @@ export default function DeleteInvitationDialog({
         onClick={event => {
           if (event.target === event.currentTarget) onClose();
         }}
-        className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(480px,calc(100vw-32px))] overflow-y-auto rounded-2xl border border-[#deddd6] bg-white p-0 text-text-primary shadow-edit backdrop:bg-black/40 backdrop:backdrop-blur-sm"
+        className="modal-reveal fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(480px,calc(100vw-32px))] overflow-y-auto rounded-2xl border border-[#deddd6] bg-white p-0 text-text-primary shadow-edit backdrop:bg-black/40 backdrop:backdrop-blur-sm"
       >
         <section className="grid gap-4 p-5 sm:p-6">
           <header className="grid gap-1">

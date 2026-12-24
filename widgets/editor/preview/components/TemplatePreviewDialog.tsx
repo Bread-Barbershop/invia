@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import PreviewFrame from '@/features/showcase/components/PreviewFrame';
 import type { InvitationTemplate } from '@/shared/data/invitationTemplates/types';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
+import { useBackdropHandoff } from '@/shared/hooks/useBackdropHandoff';
 import { disableBodyScroll } from '@/shared/utils/focusTrap';
 
 import InvitationTemplatePoster from './InvitationTemplatePoster';
@@ -116,6 +117,7 @@ export default function TemplatePreviewDialog({
     onClose,
     'outside-dialog'
   );
+  useBackdropHandoff(dialog);
   const index = templates.findIndex(item => item.id === selectedId);
   const template = templates[index];
   const kind = posterOnly ? '표지' : '템플릿';
@@ -143,7 +145,7 @@ export default function TemplatePreviewDialog({
   return createPortal(
     <dialog
       ref={dialog}
-      className={styles.dialog}
+      className={`${styles.dialog} modal-reveal`}
       aria-labelledby={title}
       aria-modal="true"
       onCancel={event => {
