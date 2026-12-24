@@ -211,7 +211,7 @@ describe('일괄 편집 즉시 반영', () => {
 
     fireEvent.click(ambient.getByRole('button', { name: '종이 컨페티' }));
     const scope = ambient.getByRole('combobox', { name: '표시 범위' });
-    expect(scope).toHaveTextContent('메인 포스터에만');
+    expect(scope).toHaveTextContent('표지에만');
     fireEvent.click(scope);
     fireEvent.click(screen.getByRole('option', { name: '화면 전체에' }));
 

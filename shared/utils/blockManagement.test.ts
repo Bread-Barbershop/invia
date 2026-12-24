@@ -140,7 +140,7 @@ describe('블록 관리 유틸', () => {
     });
 
     it('알 수 없는 컴포넌트는 일반 명칭으로 돌려준다', () => {
-      expect(getBlockDisplayName('not-a-block')).toBe('블록');
+      expect(getBlockDisplayName('not-a-block')).toBe('페이지');
     });
   });
 });

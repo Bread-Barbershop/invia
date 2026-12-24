@@ -77,7 +77,7 @@ export function formatBlockMovedAnnouncement(
   name: string,
   position: number
 ): string {
-  return `${name} 블록을 ${position}번째로 옮겼어요.`;
+  return `${name} 페이지를 ${position}번째로 옮겼어요.`;
 }
 
 /**
@@ -119,7 +119,7 @@ export function getBlockDisplayName(
       .flatMap(category => category.list)
       .find(item => item.component === component);
 
-  const label = matched?.contents ?? '블록';
+  const label = matched?.contents ?? '페이지';
   blockLabelCache.set(cacheKey, label);
   return label;
 }

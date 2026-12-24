@@ -43,7 +43,7 @@ describe('페이지 추가 단축키', () => {
       .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
       .mockReturnValue(656);
     fireEvent.click(button);
-    const dialog = await screen.findByRole('dialog', { name: '블록 추가' });
+    const dialog = await screen.findByRole('dialog', { name: '페이지 추가' });
     expect(dialog).toHaveStyle({ top: '212px', left: '356px' });
 
     bounds.mockReturnValue(new DOMRect(450, 220, 112, 44));
@@ -57,21 +57,21 @@ describe('페이지 추가 단축키', () => {
     fireEvent.keyDown(window, { key: '/' });
 
     expect(
-      await screen.findByRole('dialog', { name: '블록 추가' })
+      await screen.findByRole('dialog', { name: '페이지 추가' })
     ).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('블록 검색')).toHaveFocus();
+    expect(screen.getByPlaceholderText('페이지 검색')).toHaveFocus();
   });
 
   it('Escape로 닫은 뒤 다시 열면 검색창에 포커스하고 전체 분류를 선택한다', async () => {
     render(<AddPageButton />);
     const button = screen.getByRole('button', { name: '+페이지 추가' });
     fireEvent.click(button);
-    fireEvent.change(await screen.findByPlaceholderText('블록 검색'), {
+    fireEvent.change(await screen.findByPlaceholderText('페이지 검색'), {
       target: { value: '사진' },
     });
     fireEvent.keyDown(window, { key: 'Escape' });
     fireEvent.click(button);
-    const search = await screen.findByPlaceholderText('블록 검색');
+    const search = await screen.findByPlaceholderText('페이지 검색');
     expect(search).toHaveFocus();
     expect(search).toHaveValue('');
     expect(
@@ -86,7 +86,7 @@ describe('페이지 추가 단축키', () => {
     document.body.append(input);
     fireEvent.keyDown(input, { key: '/' });
     expect(
-      screen.queryByRole('dialog', { name: '블록 추가' })
+      screen.queryByRole('dialog', { name: '페이지 추가' })
     ).not.toBeInTheDocument();
     input.remove();
 
@@ -95,14 +95,14 @@ describe('페이지 추가 단축키', () => {
     document.body.append(activeDialog);
     fireEvent.keyDown(window, { key: '/' });
     expect(
-      screen.queryByRole('dialog', { name: '블록 추가' })
+      screen.queryByRole('dialog', { name: '페이지 추가' })
     ).not.toBeInTheDocument();
     activeDialog.remove();
 
     window.innerWidth = 1280;
     fireEvent.keyDown(window, { key: '/' });
     expect(
-      screen.queryByRole('dialog', { name: '블록 추가' })
+      screen.queryByRole('dialog', { name: '페이지 추가' })
     ).not.toBeInTheDocument();
   });
 });

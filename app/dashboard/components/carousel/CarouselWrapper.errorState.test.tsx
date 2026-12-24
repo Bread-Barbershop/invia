@@ -197,7 +197,7 @@ describe('대시보드 목록 불러오기 실패 안내', () => {
     render(<CarouselWrapper initialInvites={[]} loadOnMount={false} />);
 
     expect(screen.getByText(EMPTY_COPY)).toBeVisible();
-    expect(screen.getByRole('link', { name: '무료로 제작하기' })).toBeVisible();
+    expect(screen.getByRole('link', { name: '무료로 만들기' })).toBeVisible();
     expect(screen.queryByText(ERROR_TITLE)).not.toBeInTheDocument();
   });
 });

@@ -97,9 +97,9 @@ describe('미리보기 블록 클릭 선택', () => {
         <Preview />
       </>
     );
-    expect(screen.getByText('가운데에서 포스터를 선택해 주세요')).toBeVisible();
+    expect(screen.getByText('가운데에서 표지를 선택해 주세요')).toBeVisible();
     const choosePoster = screen.getByRole('button', {
-      name: '포스터 선택하기',
+      name: '표지 고르기',
     });
 
     await user.tab();
@@ -188,7 +188,7 @@ describe('미리보기 블록 클릭 선택', () => {
 
     expect(screen.getByText('페이지를 추가해주세요')).toBeVisible();
     expect(
-      screen.queryByRole('button', { name: '포스터 선택하기' })
+      screen.queryByRole('button', { name: '표지 고르기' })
     ).toBeNull();
   });
 
@@ -326,7 +326,7 @@ describe('미리보기 블록 클릭 선택', () => {
 
       await user.click(preview);
       await user.click(
-        await screen.findByRole('combobox', { name: '블록 카드 스타일' })
+        await screen.findByRole('combobox', { name: '페이지 카드 스타일' })
       );
       await user.click(
         await screen.findByRole('option', { name: '테두리 카드' })

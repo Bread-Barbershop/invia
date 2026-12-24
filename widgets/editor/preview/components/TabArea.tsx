@@ -34,7 +34,7 @@ function TabArea({
   return (
     <div className="flex min-w-0 items-center gap-2 px-3">
       <CategoryRail revealOnClick>
-        <ul aria-label="블록 분류" className="flex items-center gap-x-1">
+        <ul aria-label="페이지 분류" className="flex items-center gap-x-1">
           <li className="shrink-0">
             <button
               type="button"
@@ -78,7 +78,7 @@ function TabArea({
             type="text"
             value={searchQuery}
             onChange={e => onSearchChange?.(e.target.value)}
-            placeholder="블록 검색"
+            placeholder="페이지 검색"
             autoFocus={!compact}
             className="h-8 max-[1340px]:h-11 max-[1340px]:text-base w-full rounded-md border border-neutral-200 bg-neutral-50 pl-8 pr-7 text-xs text-text-primary placeholder:text-text-tertiary focus:border-primary focus:bg-white focus:outline-none transition-colors"
           />

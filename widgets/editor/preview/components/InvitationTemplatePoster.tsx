@@ -19,7 +19,7 @@ export default function InvitationTemplatePoster({
   return (
     <Image
       src={template.posterImage}
-      alt={`${template.name} 포스터 미리보기`}
+      alt={`${template.name} 표지 미리보기`}
       width={template.poster.width}
       height={template.poster.height}
       sizes={sizes}

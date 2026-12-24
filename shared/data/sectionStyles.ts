@@ -49,7 +49,7 @@ export const SECTION_STYLE_OPTIONS = [
 const LEGACY_STYLE_OPTION = {
   value: undefined,
   label: '현재 스타일',
-  description: '저장된 블록의 카드 모양을 유지해요.',
+  description: '저장된 페이지의 카드 모양을 유지해요.',
 } as const;
 
 export type SectionStyle = (typeof SECTION_STYLE_OPTIONS)[number]['value'];

@@ -115,7 +115,7 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     const choices = within(screen.getByRole('group', { name: '카드 스타일' }));
 
     expect(
-      screen.getByText('저장된 블록의 카드 모양을 유지해요.', { exact: false })
+      screen.getByText('저장된 페이지의 카드 모양을 유지해요.', { exact: false })
     ).toBeVisible();
     expect(choices.getByRole('button', { name: '기본' })).toBeDisabled();
     expect(choices.getByRole('button', { name: '티켓 카드' })).toHaveAttribute(
@@ -149,9 +149,9 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
       name: '공지사항 편집 페이지',
     });
     const addItem = detail.getByRole('button', { name: '항목추가' });
-    const card = detail.getByRole('combobox', { name: '블록 카드 스타일' });
-    const effect = detail.getByRole('combobox', { name: '블록 등장 효과' });
-    const color = detail.getByRole('button', { name: '블록 제목 색상 선택' });
+    const card = detail.getByRole('combobox', { name: '페이지 카드 스타일' });
+    const effect = detail.getByRole('combobox', { name: '페이지 등장 효과' });
+    const color = detail.getByRole('button', { name: '페이지 제목 색상 선택' });
     const reset = detail.getByRole('button', { name: '초기화' });
     const title = detail.getByRole('textbox', { name: '제목' });
 
@@ -164,10 +164,10 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     expect(color).toBeVisible();
     expect(reset).toBeVisible();
     expect(
-      detail.getByText('블록 카드 스타일', { selector: 'label' })
+      detail.getByText('페이지 카드 스타일', { selector: 'label' })
     ).toHaveClass('text-sm font-normal text-text-secondary');
     expect(
-      detail.getByText('블록 등장 효과', { selector: 'label' })
+      detail.getByText('페이지 등장 효과', { selector: 'label' })
     ).toHaveClass('text-sm font-normal text-text-secondary');
     expect(
       screen.queryByRole('button', { name: '카드 디자인 · 등장 효과' })
@@ -196,7 +196,7 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     editor.selectedBlock('notice');
     render(<Edit />);
     expect(
-      await screen.findByRole('combobox', { name: '블록 카드 스타일' })
+      await screen.findByRole('combobox', { name: '페이지 카드 스타일' })
     ).toHaveTextContent('종이 카드');
 
     act(() => editor.selectedBlock('place'));
@@ -207,8 +207,8 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     const heading = detail.getByRole('heading', {
       name: '예식 장소 편집 페이지',
     });
-    const card = detail.getByRole('combobox', { name: '블록 카드 스타일' });
-    const effect = detail.getByRole('combobox', { name: '블록 등장 효과' });
+    const card = detail.getByRole('combobox', { name: '페이지 카드 스타일' });
+    const effect = detail.getByRole('combobox', { name: '페이지 등장 효과' });
     const title = detail.getByRole('textbox', { name: '제목' });
     expect(heading.compareDocumentPosition(card)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
@@ -219,7 +219,7 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     expect(card).toHaveTextContent('라운드 카드');
     expect(effect).toHaveTextContent('왼쪽에서 등장');
     expect(
-      screen.getAllByRole('combobox', { name: '블록 카드 스타일' })
+      screen.getAllByRole('combobox', { name: '페이지 카드 스타일' })
     ).toHaveLength(1);
   });
 
@@ -240,10 +240,10 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
 
       expect(await screen.findByText(copy)).toBeVisible();
       expect(
-        screen.queryByRole('combobox', { name: '블록 카드 스타일' })
+        screen.queryByRole('combobox', { name: '페이지 카드 스타일' })
       ).toBeNull();
       expect(
-        screen.queryByRole('combobox', { name: '블록 등장 효과' })
+        screen.queryByRole('combobox', { name: '페이지 등장 효과' })
       ).toBeNull();
     }
   });
@@ -257,7 +257,7 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
     });
     render(<Edit />);
 
-    expect(screen.getByText('가운데에서 포스터를 선택해 주세요')).toBeVisible();
+    expect(screen.getByText('가운데에서 표지를 선택해 주세요')).toBeVisible();
     expect(screen.queryByRole('region', { name: '배경 음악' })).toBeNull();
   });
 
@@ -293,7 +293,7 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
       screen.getByRole('group', { name: '카드 스타일' })
     );
     const blockStyle = await screen.findByRole('combobox', {
-      name: '블록 카드 스타일',
+      name: '페이지 카드 스타일',
     });
     expect(
       defaultStyle.getByRole('button', { name: '종이 카드' })
@@ -352,10 +352,10 @@ describe('템플릿과 추가 블록의 공통 카드 디자인', () => {
       render(<Edit />);
 
       const card = await screen.findByRole('combobox', {
-        name: '블록 카드 스타일',
+        name: '페이지 카드 스타일',
       });
       const effect = screen.getByRole('combobox', {
-        name: '블록 등장 효과',
+        name: '페이지 등장 효과',
       });
       expect(card).toHaveTextContent(defaultLabel);
 

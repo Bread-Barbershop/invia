@@ -4,7 +4,7 @@ import { FormSelector } from '@/components/molecules/selector/FormSelector';
 import type { AmbientScope } from '@/shared/utils/invitationEffects';
 
 const SCOPE_OPTIONS = [
-  { value: 'poster', label: '메인 포스터에만' },
+  { value: 'poster', label: '표지에만' },
   { value: 'screen', label: '화면 전체에' },
 ] as const;
 

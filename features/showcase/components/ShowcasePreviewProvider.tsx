@@ -289,7 +289,7 @@ function ShowcasePreviewModal({
             href={`/editor?template=${encodeURIComponent(design.id)}`}
             className={`${SHOWCASE_ACTION_CLASS_NAME} max-w-full justify-self-center min-[800px]:hidden`}
           >
-            이거 쓸래요
+            이 디자인으로 만들기
           </Link>
           <button
             type="button"

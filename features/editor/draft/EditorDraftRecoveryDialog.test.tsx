@@ -129,7 +129,7 @@ describe('EditorDraftRecoveryDialog', () => {
       '표지 아직 없음'
     );
     expect(screen.getByTestId('editor-draft-recovery-facts')).toHaveTextContent(
-      '블록·사진 없음'
+      '페이지·사진 없음'
     );
     expect(
       screen.getByTestId('editor-draft-recovery-saved-at')
@@ -167,7 +167,7 @@ describe('EditorDraftRecoveryDialog', () => {
     ).toHaveTextContent('민수와 서연의 결혼식');
     const facts = screen.getByTestId('editor-draft-recovery-facts');
     expect(facts).toHaveTextContent('표지 선택함');
-    expect(facts).toHaveTextContent('블록 3개');
+    expect(facts).toHaveTextContent('페이지 3개');
     expect(facts).toHaveTextContent('사진 1장');
     expect(
       screen.queryByTestId('editor-draft-recovery-poster-hint')

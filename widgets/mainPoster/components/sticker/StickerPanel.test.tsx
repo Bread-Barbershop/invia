@@ -135,7 +135,7 @@ describe('포스터 스티커 패널', () => {
     await user.click(tab);
     await waitFor(() =>
       expect(
-        screen.getByRole('region', { name: '포스터 스티커' })
+        screen.getByRole('region', { name: '표지 스티커' })
       ).toBeVisible()
     );
     expect(tab).toHaveAttribute('aria-pressed', 'true');
@@ -144,7 +144,7 @@ describe('포스터 스티커 패널', () => {
     await user.click(screen.getByRole('button', { name: '배경색' }));
     await waitFor(() =>
       expect(
-        screen.queryByRole('region', { name: '포스터 스티커' })
+        screen.queryByRole('region', { name: '표지 스티커' })
       ).not.toBeInTheDocument()
     );
   });

@@ -43,7 +43,7 @@ beforeEach(() => {
 
 it('changes only one section heading and resets it to the current overall color', () => {
   render(<Example />);
-  fireEvent.click(screen.getByRole('button', { name: '블록 제목 색상 선택' }));
+  fireEvent.click(screen.getByRole('button', { name: '페이지 제목 색상 선택' }));
   fireEvent.change(screen.getByRole('textbox', { name: '색상 코드(HEX)' }), {
     target: { value: '#EA5D8E' },
   });
@@ -69,7 +69,7 @@ it('does not offer a title color for a spacer', () => {
   const spacer = useEditorStore.getState().block[2];
   render(<SectionStyleControls block={spacer} />);
   expect(
-    screen.queryByRole('button', { name: '블록 제목 색상 선택' })
+    screen.queryByRole('button', { name: '페이지 제목 색상 선택' })
   ).not.toBeInTheDocument();
 });
 
@@ -80,7 +80,7 @@ it('preserves an explicit section color through preset changes and removal', () 
       <Example />
     </>
   );
-  fireEvent.click(screen.getByRole('button', { name: '블록 제목 색상 선택' }));
+  fireEvent.click(screen.getByRole('button', { name: '페이지 제목 색상 선택' }));
   fireEvent.change(screen.getByRole('textbox', { name: '색상 코드(HEX)' }), {
     target: { value: '#EA5D8E' },
   });
@@ -90,7 +90,7 @@ it('preserves an explicit section color through preset changes and removal', () 
   expect(screen.getByText('둘째 인사말')).toHaveStyle({ color: '#FFFAF2' });
   fireEvent.click(screen.getByRole('button', { name: '초기화' }));
   expect(screen.getByText('첫 인사말')).toHaveStyle({ color: '#FFFAF2' });
-  fireEvent.click(screen.getByRole('button', { name: '블록 제목 색상 선택' }));
+  fireEvent.click(screen.getByRole('button', { name: '페이지 제목 색상 선택' }));
   fireEvent.change(screen.getByRole('textbox', { name: '색상 코드(HEX)' }), {
     target: { value: '#EA5D8E' },
   });

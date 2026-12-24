@@ -134,7 +134,7 @@ function RightPanel() {
       <div className="w-93.75 min-h-0 h-full flex-1 bg-white rounded-lg shadow-edit flex-center flex-col px-5">
         <div className="w-full flex-1 min-h-0 flex flex-col">
           <EditorErrorBoundary
-            label="블록 설정 패널"
+            label="페이지 설정 패널"
             title="설정 패널을 불러오지 못했어요."
             resetKey={`${selectedId}:${isPosterSelected}:${hasBlockDesign}`}
             className="w-full"

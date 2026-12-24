@@ -69,13 +69,13 @@ describe('InvitationTemplatePicker', () => {
     expect(selectedCard).toHaveAttribute('data-template-id', templates[0].id);
     expect(selectedCard).toHaveAttribute('aria-pressed', 'true');
     const poster = screen.getByRole('img', {
-      name: `${templates[0].name} 포스터 미리보기`,
+      name: `${templates[0].name} 표지 미리보기`,
     });
     expect(poster).toBeInTheDocument();
     expect(poster).toHaveAttribute('draggable', 'false');
     expect(screen.getByText('포함 페이지')).toBeInTheDocument();
     expect(screen.getByText('색상 팔레트')).toBeInTheDocument();
-    expect(screen.getByText('포스터 글꼴')).toBeInTheDocument();
+    expect(screen.getByText('표지 글꼴')).toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole('button', {
@@ -186,7 +186,7 @@ describe('InvitationTemplatePicker', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '돌잔치' }));
     fireEvent.click(
-      screen.getByRole('button', { name: '블록 추가로 돌아가기' })
+      screen.getByRole('button', { name: '페이지 추가로 돌아가기' })
     );
     fireEvent.click(screen.getByRole('button', { name: '템플릿 선택 닫기' }));
     fireEvent.click(

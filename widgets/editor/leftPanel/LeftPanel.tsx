@@ -26,14 +26,14 @@ function getEditToggleLabel(
   selectedId: string | null,
   selectedBlock?: EditorBlock
 ): string {
-  if (selectedId === 'mainPoster') return '포스터 편집';
+  if (selectedId === 'mainPoster') return '표지 편집';
   if (selectedId === 'shareUrl') return '공유 썸네일 편집';
 
   if (selectedBlock && isBlockEnabled(selectedBlock.component)) {
     return `${getBlockDisplayName(selectedBlock.component, selectedBlock.type)} 편집`;
   }
 
-  return '블록 편집';
+  return '페이지 편집';
 }
 
 function LeftPanel() {

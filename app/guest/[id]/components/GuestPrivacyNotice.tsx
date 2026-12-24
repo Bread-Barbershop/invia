@@ -3,7 +3,7 @@ import { LockKeyhole } from 'lucide-react';
 const labels = {
   photo: '사진',
   video: '영상',
-  poster: '메인 포스터',
+  poster: '표지',
   location: '장소 정보',
 };
 

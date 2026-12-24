@@ -57,7 +57,7 @@ function EmptyInvitationCard() {
               href="/editor"
               className="mt-1.5 flex h-8 w-[217px] items-center justify-center rounded-lg bg-bg-plain font-pretendard text-[14px] font-semibold leading-5 text-white transition-colors hover:bg-[#202020] active:bg-[#0D0D0D]"
             >
-              무료로 제작하기
+              무료로 만들기
             </Link>
           </div>
         </div>

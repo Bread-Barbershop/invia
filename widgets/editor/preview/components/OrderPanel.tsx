@@ -41,9 +41,9 @@ import DeleteModal from './DeleteModal';
 import SortableItems from './SortableItems';
 
 const reorderHint =
-  '블록을 꾹 누른 채로 끌거나 Alt+↑/↓ 로 순서를 바꿀 수 있어요.';
+  '페이지를 꾹 누른 채로 끌거나 Alt+↑/↓ 로 순서를 바꿀 수 있어요.';
 const deleteHint =
-  'Delete 키로 선택한 블록의 삭제를 확인하거나 Ctrl+D(⌘+D)로 복제할 수 있어요.';
+  'Delete 키로 선택한 페이지의 삭제를 확인하거나 Ctrl+D(⌘+D)로 복제할 수 있어요.';
 
 const CONTEXT_MENU_WIDTH = 140;
 const CONTEXT_MENU_HEIGHT = 132;
@@ -225,7 +225,7 @@ function OrderPanel() {
       state.selectedBlock('mainPoster');
       state.setIsEdit(false);
     }
-    announce(`${getBlockDisplayName(target.component)} 블록을 삭제했어요.`);
+    announce(`${getBlockDisplayName(target.component)} 페이지를 삭제했어요.`);
   };
 
   const restoreDeleteFocus = useCallback(() => {
@@ -250,8 +250,8 @@ function OrderPanel() {
 
       selectedBlock(newId);
       setIsEdit(false);
-      announce(`${getBlockDisplayName(sourceBlock.component)} 블록을 복제했어요.`);
-      successToast('블록을 복제했어요');
+      announce(`${getBlockDisplayName(sourceBlock.component)} 페이지를 복제했어요.`);
+      successToast('페이지를 복제했어요');
       focusSelectedBlock(newId);
     },
     [
@@ -274,7 +274,7 @@ function OrderPanel() {
 
       const movedBlock = block.find(item => item.id === id);
       announce(
-        `${movedBlock ? getBlockDisplayName(movedBlock.component) : '블록'} ${
+        `${movedBlock ? getBlockDisplayName(movedBlock.component) : '페이지'} ${
           direction === 'up' ? '위' : '아래'
         }로 옮겼어요.`
       );
@@ -513,7 +513,7 @@ function OrderPanel() {
               className={`flex-center px-3 py-2 w-24 cursor-pointer select-none rounded-sm ${selectedId === 'mainPoster' ? 'bg-[#DBE8FC]' : ''}`}
               onClick={() => handleSelect('mainPoster')}
             >
-              포스터
+              표지
             </button>
             <SortableContext
               items={visibleBlocks.map(b => b.id)}

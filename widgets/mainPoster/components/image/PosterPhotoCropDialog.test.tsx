@@ -123,7 +123,7 @@ describe('포스터 사진 자르기', () => {
       expect(dialog.getByRole('button', { name: '적용' })).toBeVisible();
       expect(dialog.queryByRole('button', { name: '자르기만 적용' })).toBeNull();
       expect(dialog.queryByRole('button', { name: '배경으로 적용' })).toBeNull();
-      expect(dialog.queryByRole('button', { name: '포스터 비율' })).toBeNull();
+      expect(dialog.queryByRole('button', { name: '표지 비율' })).toBeNull();
       expect(dialog.queryByText('배경 미리보기')).toBeNull();
     }
   );
@@ -183,7 +183,7 @@ describe('포스터 사진 자르기', () => {
       isBackground: true,
     });
     const dialog = within(screen.getByRole('dialog', { name: '사진 자르기' }));
-    expect(dialog.getByRole('button', { name: '포스터 비율' })).toBeVisible();
+    expect(dialog.getByRole('button', { name: '표지 비율' })).toBeVisible();
     expect(dialog.getByText('배경 미리보기')).toBeVisible();
     expect(dialog.queryByRole('button', { name: '자르기만 적용' })).toBeNull();
     expect(dialog.queryByRole('button', { name: '배경으로 적용' })).toBeNull();

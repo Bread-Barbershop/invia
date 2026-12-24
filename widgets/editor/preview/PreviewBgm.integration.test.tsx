@@ -91,7 +91,7 @@ describe('편집기 전역 배경음악 미리보기', () => {
       container.querySelector('[data-preview-block-id="legacy-bgm"]')
     ).toBeNull();
     expect(
-      screen.getByRole('button', { name: '포스터 선택하기' })
+      screen.getByRole('button', { name: '표지 고르기' })
     ).toBeVisible();
   });
 });

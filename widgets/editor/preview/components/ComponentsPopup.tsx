@@ -74,7 +74,7 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
     ? '식사 메뉴 디자인 선택'
     : templatePickerType
       ? '초대장 템플릿 선택'
-      : '블록 추가';
+      : '페이지 추가';
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const [menuPosition, setMenuPosition] = useState<{
@@ -239,12 +239,12 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
                  */}
                 <div className="flex items-center justify-between gap-2 pl-4 pr-2 pt-2">
                   <p className="select-none text-sm font-semibold text-text-primary">
-                    블록 추가
+                    페이지 추가
                   </p>
                   <button
                     type="button"
                     autoFocus={Boolean(compact)}
-                    aria-label="블록 추가 닫기"
+                    aria-label="페이지 추가 닫기"
                     title="닫기 (Esc)"
                     onClick={handleClose}
                     disabled={isApplying}

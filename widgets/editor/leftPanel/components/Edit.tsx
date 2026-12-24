@@ -74,7 +74,7 @@ function Edit() {
     return (
       <div className="h-203 flex-center font-semibold text-sm">
         {isEmpty && (!selectedId || isLegacyMusicSelected)
-          ? '가운데에서 포스터를 선택해 주세요'
+          ? '가운데에서 표지를 선택해 주세요'
           : '페이지를 추가해주세요'}
       </div>
     );
@@ -95,7 +95,7 @@ function Edit() {
           compact ? (
             <details className="w-full group rounded-xl bg-neutral-50 px-2 mb-1">
               <summary className="flex h-10 cursor-pointer list-none items-center justify-between px-1 text-[13px] font-semibold text-text-secondary [&::-webkit-details-marker]:hidden">
-                블록 스타일 · 효과 · 색상
+                페이지 스타일 · 효과 · 색상
                 <span
                   aria-hidden="true"
                   className="text-lg motion-safe:transition-transform duration-300 group-open:rotate-45"
@@ -114,7 +114,7 @@ function Edit() {
       }
     >
       <EditorErrorBoundary
-        label="블록 편집 도구"
+        label="페이지 편집 도구"
         title="편집 도구를 불러오지 못했어요."
         resetKey={selectedId}
         className="w-full"

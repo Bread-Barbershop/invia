@@ -340,7 +340,7 @@ function Preview({
               accessibility={{
                 screenReaderInstructions: {
                   draggable:
-                    '스페이스 키로 블록을 잡고 위아래 방향키로 이동한 뒤, 스페이스 키로 놓으세요. Escape 키로 취소할 수 있어요.',
+                    '스페이스 키로 페이지를 잡고 위아래 방향키로 이동한 뒤, 스페이스 키로 놓으세요. Escape 키로 취소할 수 있어요.',
                 },
               }}
             >
@@ -374,7 +374,7 @@ function Preview({
                       <SortablePreviewBlock
                         key={comp.id}
                         id={comp.id}
-                        label={blockLabels.get(comp.component) ?? '블록'}
+                        label={blockLabels.get(comp.component) ?? '페이지'}
                         selected={selected}
                         backgroundColor={backgroundColor}
                         registerNode={el => {

@@ -304,7 +304,7 @@ describe('장소 블록 저장 전 검토', () => {
 
     expect(notices).toEqual([
       expect.objectContaining({
-        text: '행사장 주소가 입력되지 않았어요. 장소 블록에서 주소를 추가해 주세요.',
+        text: '행사장 주소가 입력되지 않았어요. 장소 페이지에서 주소를 추가해 주세요.',
         target: id,
         action: '주소 입력',
       }),
@@ -329,7 +329,7 @@ describe('장소 블록 저장 전 검토', () => {
 
     expect(notices).toEqual([
       expect.objectContaining({
-        text: '행사장 주소가 입력되지 않았어요. 장소 블록에서 주소를 추가해 주세요.',
+        text: '행사장 주소가 입력되지 않았어요. 장소 페이지에서 주소를 추가해 주세요.',
         target: id,
         action: '주소 입력',
       }),

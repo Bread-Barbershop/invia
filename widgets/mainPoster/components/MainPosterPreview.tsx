@@ -745,7 +745,7 @@ export const MainPosterPreview = ({
             <LoadingSpinner className="h-7 w-7 animate-spin text-text-primary" />
             <p className="text-sm text-text-primary">
               {isCanvasLoading
-                ? '저장된 포스터를 불러오는 중...'
+                ? '저장된 표지를 불러오는 중...'
                 : '표지를 적용하는 중...'}
             </p>
           </div>

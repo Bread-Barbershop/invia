@@ -91,7 +91,7 @@ export default function EmptyCanvasGuide({
           </div>
         ) : (
           <button type="button" onClick={onChoosePoster}>
-            포스터 선택하기
+            표지 고르기
           </button>
         )}
         {!inline && <Link href="/gallery">갤러리에서 먼저 둘러보기</Link>}

@@ -201,15 +201,15 @@ export function SaveReviewDialog({
             </section>
           )}
           {hiddenBlocks.length > 0 && (
-            <section aria-label="내용이 비어 있는 블록">
+            <section aria-label="내용이 비어 있는 페이지">
               <h3 className="font-semibold">
-                내용이 비어 있는 블록{' '}
+                내용이 비어 있는 페이지{' '}
                 <span className="ml-1 text-text-secondary">
                   {hiddenBlocks.length}개
                 </span>
               </h3>
               <p className="mt-1 mb-2 text-xs leading-5 text-neutral-600">
-                그대로 저장하면 아래 블록은 하객에게 보이지 않아요.
+                그대로 저장하면 아래 페이지는 하객에게 보이지 않아요.
               </p>
               <ul className="divide-y divide-border-neutral rounded-xl border border-border-neutral px-3.5">
                 {hiddenBlocks.map(({ label, target, action }) => (

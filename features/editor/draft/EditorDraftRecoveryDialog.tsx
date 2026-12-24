@@ -64,11 +64,11 @@ export default function EditorDraftRecoveryDialog({
   // 제목만으로는 알 수 없는 표지 상태와 분량을 함께 보여 준다.
   const facts = [
     summary.hasPoster ? '표지 선택함' : '표지 아직 없음',
-    summary.blockCount > 0 ? `블록 ${summary.blockCount}개` : '',
+    summary.blockCount > 0 ? `페이지 ${summary.blockCount}개` : '',
     summary.photoCount > 0 ? `사진 ${summary.photoCount}장` : '',
   ].filter(Boolean);
   if (summary.blockCount === 0 && summary.photoCount === 0) {
-    facts.push('블록·사진 없음');
+    facts.push('페이지·사진 없음');
   }
 
   const handleKeyDown = useCallback((event: KeyboardEvent) => {

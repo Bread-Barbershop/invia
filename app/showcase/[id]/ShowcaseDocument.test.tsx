@@ -85,7 +85,7 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
       <ShowcaseDocument {...buildShowcaseDocumentProps(design)} />
     );
     const poster = screen.getByRole('img', {
-      name: '편지 쓰는 겨울 포스터 미리보기',
+      name: '편지 쓰는 겨울 표지 미리보기',
     });
     const toggle = screen.getByRole('button', { name: '큰 글씨로 보기' });
 
@@ -116,7 +116,7 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
         <ShowcaseDocument {...buildShowcaseDocumentProps(design)} />
       );
       expect(
-        screen.getByRole('img', { name: `${design.name} 포스터 미리보기` })
+        screen.getByRole('img', { name: `${design.name} 표지 미리보기` })
       ).toBeVisible();
       expect(screen.getByText('편집 가능한 초대장 본문')).toBeVisible();
       expect(
@@ -130,7 +130,7 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
       <ShowcaseDocument {...buildShowcaseDocumentProps(SHOWCASE_INVITATIONS[3])} />
     );
     const design = SHOWCASE_INVITATIONS[3];
-    const action = screen.getByRole('link', { name: '이거 쓸래요' });
+    const action = screen.getByRole('link', { name: '이 디자인으로 만들기' });
     const dock = screen.getByRole('region', { name: '템플릿 제작' });
 
     expect(action).toHaveAttribute(
@@ -138,10 +138,10 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
       `/editor?template=${encodeURIComponent(design.id)}`
     );
     expect(action).toHaveClass(...SHOWCASE_ACTION_CLASS_NAME.split(/\s+/));
-    expect(screen.getAllByRole('link', { name: '이거 쓸래요' })).toHaveLength(
+    expect(screen.getAllByRole('link', { name: '이 디자인으로 만들기' })).toHaveLength(
       1
     );
-    expect(screen.queryByRole('button', { name: '이거 쓸래요' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '이 디자인으로 만들기' })).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(dock).toHaveAttribute('data-showcase-action-dock', '');
     expect(dock.style.getPropertyValue('--showcase-dock-background')).toBe(
@@ -178,7 +178,7 @@ describe('디자인마다 바로 읽을 수 있는 초대장', () => {
     expect(
       screen.queryByRole('region', { name: '템플릿 제작' })
     ).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: '이거 쓸래요' })).toBeNull();
+    expect(screen.queryByRole('link', { name: '이 디자인으로 만들기' })).toBeNull();
     expect(screen.queryByRole('link', { name: '홈' })).toBeNull();
     expect(screen.queryByRole('link', { name: '갤러리' })).toBeNull();
     expect(screen.getByText(/디자인 예시/)).toBeVisible();

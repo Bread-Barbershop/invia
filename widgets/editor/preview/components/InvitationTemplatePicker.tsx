@@ -93,7 +93,7 @@ function TemplateDetails({ template }: { template: InvitationTemplate }) {
       </div>
       <div className="min-w-0">
         <p className="mb-1.5 text-xs font-semibold text-neutral-700">
-          포스터 글꼴
+          표지 글꼴
         </p>
         <p className="line-clamp-2 break-keep text-xs leading-4 text-neutral-500">
           {getFontFamilies(template).join(' · ')}
@@ -147,14 +147,14 @@ function InvitationTemplatePicker({
         <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           <button
             type="button"
-            aria-label="블록 추가로 돌아가기"
+            aria-label="페이지 추가로 돌아가기"
             autoFocus
             onClick={onBack}
             disabled={isApplying}
             className="flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-neutral-600 hover:bg-neutral-100 disabled:opacity-50"
           >
             <ArrowLeft size={16} />
-            <span className="hidden sm:inline">블록 추가</span>
+            <span className="hidden sm:inline">페이지 추가</span>
           </button>
           <button
             type="button"
@@ -255,7 +255,7 @@ function InvitationTemplatePicker({
 
       <footer className="flex shrink-0 flex-col gap-2 sm:flex-row items-center justify-between border-t border-neutral-200 px-4 sm:px-7 py-4">
         <p className="break-keep sm:max-w-[66%] text-sm leading-5 text-neutral-500">
-          적용하면 현재 포스터와 페이지 구성이 선택한 템플릿으로 교체됩니다.
+          적용하면 현재 표지와 페이지 구성이 선택한 템플릿으로 교체됩니다.
         </p>
         <UtilityButton
           variant="primary"

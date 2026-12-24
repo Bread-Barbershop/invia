@@ -161,7 +161,7 @@ export function PhotoCropDialog({
         aria-label="자르기 비율"
       >
         {(posterAspect
-          ? [{ label: '포스터 비율', value: posterAspect }, ...ratios]
+          ? [{ label: '표지 비율', value: posterAspect }, ...ratios]
           : ratios
         ).map(option => (
           <button
@@ -232,7 +232,7 @@ export function PhotoCropDialog({
               width={160}
               height={Math.round(160 / posterAspect)}
               className="w-full"
-              aria-label="포스터에 적용될 배경 영역"
+              aria-label="표지에 적용될 배경 영역"
             />
             <figcaption className="text-center text-xs">
               배경 미리보기

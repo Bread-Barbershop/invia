@@ -6,7 +6,7 @@ import { shouldIgnoreEditorShortcut } from '@/shared/utils/editorShortcutGuard';
 
 const ComponentsPopup = createEditorDynamic(() => import('./ComponentsPopup'), {
   label: '페이지 추가',
-  title: '블록 추가 창을 불러오지 못했어요.',
+  title: '페이지 추가 창을 불러오지 못했어요.',
   presentation: 'modal',
   className: 'w-[335px] max-w-[calc(100vw-32px)]',
   loading: null,
@@ -57,7 +57,7 @@ function AddPageButton() {
       <EditorHelpCallout
         calloutId="add-page-button"
         targetRef={buttonRef}
-        text="페이지 추가를 누르면 블록을 검색할 수 있어요. 입력 중이 아닐 때 / 키를 눌러 바로 열 수 있어요."
+        text="페이지 추가를 누르면 페이지를 검색할 수 있어요. 입력 중이 아닐 때 / 키를 눌러 바로 열 수 있어요."
       />
     </div>
   );

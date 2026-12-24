@@ -135,7 +135,7 @@ export default function ShowcaseDocument({
             href={`/editor?template=${encodeURIComponent(design.id)}`}
             className={SHOWCASE_ACTION_CLASS_NAME}
           >
-            이거 쓸래요
+            이 디자인으로 만들기
           </Link>
         </div>
       )}
