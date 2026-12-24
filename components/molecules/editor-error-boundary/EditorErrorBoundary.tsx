@@ -3,6 +3,7 @@
 import { Component, Fragment, type ErrorInfo, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
+import { CtaButton } from '@/components/atoms/button/CtaButton';
 import { cn } from '@/shared/utils/cn';
 
 export type EditorErrorPresentation = 'inline' | 'modal';
@@ -73,22 +74,23 @@ export function EditorErrorNotice({
       )}
       <div className="flex items-center gap-2">
         {onRetry && (
-          <button
-            type="button"
+          <CtaButton
+            size="sm"
             onClick={onRetry}
-            className="h-9 cursor-pointer rounded-lg bg-black px-4 text-xs font-semibold text-white transition-colors hover:bg-[#202020] active:bg-[#0D0D0D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="h-9 px-4 text-xs"
           >
             다시 시도
-          </button>
+          </CtaButton>
         )}
         {onDismiss && (
-          <button
-            type="button"
+          <CtaButton
+            tone="outline"
+            size="sm"
             onClick={onDismiss}
-            className="h-9 cursor-pointer rounded-lg border border-[#E5E5E8] bg-white px-4 text-xs font-semibold text-[#202020] transition-colors hover:bg-[#F9F9F9] active:bg-[#EFEFEF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="h-9 px-4 text-xs"
           >
             {dismissLabel}
-          </button>
+          </CtaButton>
         )}
       </div>
     </div>

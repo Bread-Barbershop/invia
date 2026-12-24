@@ -7,6 +7,7 @@ import {
   type MutableRefObject,
 } from 'react';
 
+import { CtaButton } from '@/components/atoms/button/CtaButton';
 import { Image } from '@/components/atoms/image';
 import { useResolvedImageSource } from '@/shared/hooks/useResolvedImageSource';
 
@@ -145,13 +146,12 @@ function GuestMainPosterImage({
             <p className="font-pretendard text-[13px] font-medium leading-[140%] text-[#4B5563]">
               대표 이미지를 불러오는 중이에요. 아래 내용은 계속 볼 수 있어요.
             </p>
-            <button
-              type="button"
+            <CtaButton
               onClick={() => window.location.reload()}
-              className="mt-2 rounded-lg bg-black px-4 py-2 font-pretendard text-[13px] font-semibold text-white"
+              className="mt-2 px-4 text-[13px]"
             >
               다시 시도하기
-            </button>
+            </CtaButton>
           </div>
         </div>
       )}
@@ -171,13 +171,12 @@ function PosterFallback({ imageFailed = false }: { imageFailed?: boolean }) {
         이미지 문제와 관계없이 아래 초대장 내용은 계속 볼 수 있어요.
       </p>
       {imageFailed && (
-        <button
-          type="button"
+        <CtaButton
           onClick={() => window.location.reload()}
-          className="mt-4 rounded-lg bg-black px-4 py-2 text-[13px] font-semibold text-white"
+          className="mt-4 px-4 text-[13px]"
         >
           다시 시도하기
-        </button>
+        </CtaButton>
       )}
     </div>
   );

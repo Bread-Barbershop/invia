@@ -2,6 +2,8 @@
 
 import { CloudOff, Loader2 } from 'lucide-react';
 
+import { CtaButton } from '@/components/atoms/button/CtaButton';
+
 import { getDashboardLoadErrorDescription } from '../../dashboardErrorMessages';
 
 import {
@@ -72,18 +74,18 @@ function DashboardErrorCard({
             <p className="mt-2 font-pretendard text-[13px] font-medium leading-[18px] text-text-secondary">
               {getDashboardLoadErrorDescription(message)}
             </p>
-            <button
-              type="button"
+            <CtaButton
+              size="sm"
               onClick={onRetry}
               disabled={retrying}
               aria-busy={retrying}
-              className="mt-5 flex h-8 w-[139px] items-center justify-center gap-1.5 rounded-lg bg-bg-plain font-pretendard text-[14px] font-semibold leading-5 text-white transition-colors hover:bg-[#202020] active:bg-[#0D0D0D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D0D0D] focus-visible:ring-offset-2 disabled:cursor-wait disabled:bg-[#8B8B8B]"
+              className="mt-5 w-[139px] gap-1.5 px-0 text-[14px] leading-5 disabled:cursor-wait"
             >
               {retrying && (
                 <Loader2 aria-hidden="true" className="size-4 animate-spin" />
               )}
               {retrying ? '다시 불러오는 중…' : '다시 시도'}
-            </button>
+            </CtaButton>
           </div>
         </div>
       </div>

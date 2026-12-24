@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 
+import { ctaButtonVariants } from '@/components/atoms/button/ctaButton.style';
 import ShowcasePreviewProvider, {
   useShowcasePreview,
 } from '@/features/showcase/components/ShowcasePreviewProvider';
@@ -278,7 +279,7 @@ function GalleryTemplateCards({
                 href={resetHref}
                 replace
                 scroll={false}
-                className="mt-4 inline-flex min-h-11 items-center rounded-full bg-black px-5 text-sm font-semibold text-white transition-colors hover:bg-[#202020]"
+                className={`${ctaButtonVariants({ shape: 'pill' })} mt-4`}
               >
                 검색 초기화
               </Link>

@@ -1,6 +1,7 @@
 import { Copy, Download, MessageCircle, Share2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { CtaButton } from '@/components/atoms/button/CtaButton';
 import { CollapsiblePanel } from '@/components/atoms/collapsible-panel/CollapsiblePanel';
 import {
   loadShareData,
@@ -79,11 +80,10 @@ export function QrShareActions({
 
   return (
     <div className="mt-3">
-      <button
-        type="button"
+      <CtaButton
         aria-expanded={expanded}
         aria-controls={id}
-        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-black px-3 text-sm font-semibold text-white hover:bg-neutral-800"
+        className="w-full px-3"
         onClick={() => {
           if (expanded) {
             pending.current?.abort();
@@ -98,7 +98,7 @@ export function QrShareActions({
         }}
       >
         <Share2 size={16} aria-hidden="true" /> 공유하기
-      </button>
+      </CtaButton>
       <CollapsiblePanel id={id} open={expanded}>
         <div className="mt-2 rounded-lg border border-gray-200 p-1">
           {shareFolderId && canShareKakao && (
