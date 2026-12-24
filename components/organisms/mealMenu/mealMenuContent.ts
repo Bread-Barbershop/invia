@@ -47,6 +47,48 @@ export const MEAL_MENU_STYLES = [
     description: '대칭 기하학과 이중선이 어우러진 프레임',
     hasArtwork: true,
   },
+  {
+    id: 'notebook',
+    name: '손글씨 노트',
+    description: '모눈종이에 손글씨로 적고 꽃 도장을 찍은 메뉴판',
+    hasArtwork: true,
+  },
+  {
+    id: 'starlight',
+    name: '별자리 정찬',
+    description: '밤하늘에 별자리를 선으로 이은 메뉴판',
+    hasArtwork: true,
+  },
+  {
+    id: 'olive',
+    name: '올리브 가지',
+    description: '올리브 가지를 위아래로 두른 메뉴판',
+    hasArtwork: true,
+  },
+  {
+    id: 'bouquet',
+    name: '들꽃 다발',
+    description: '리본으로 묶은 작은 들꽃 다발을 올린 메뉴판',
+    hasArtwork: true,
+  },
+  {
+    id: 'sunset',
+    name: '노을 식탁',
+    description: '크림색 종이 위쪽에 노을빛이 번지는 메뉴판',
+    hasArtwork: false,
+  },
+  {
+    id: 'hanji',
+    name: '한지 차림표',
+    description: '제목을 세로로 쓰고 도장을 찍은 차림표',
+    hasArtwork: false,
+  },
+  {
+    id: 'picnic',
+    name: '체크 식탁보',
+    description: '체크무늬 천에 이름표를 얹은 메뉴판',
+    hasArtwork: false,
+  },
 ] as const;
 
 export type MealMenuStyle = (typeof MEAL_MENU_STYLES)[number]['id'];
