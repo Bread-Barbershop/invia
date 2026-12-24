@@ -10,13 +10,13 @@ const VISIBLE_ONLY = { ignore: 'script, style, .sr-only' } as const;
 
 // 모달이 안내하는 네 문장 — 강조 구간 경계에서 띄어쓰기가 사라지지 않아야 한다.
 const SENTENCE_PURPOSE =
-  '이 모바일 청첩장 프로젝트는 누구나 쉽게 사용할 수 있도록 무료로 제공되고 있어요.';
+  'Invia는 누구나 쉽게 쓸 수 있도록 무료로 제공되고 있어요.';
 const SENTENCE_CONTACT =
-  '이용자님의 이름, 연락처, 이메일 등의 개인정보를 별도로 수집하거나 저장하지 않아요.';
+  '이름, 연락처, 이메일 등의 개인정보를 별도로 수집하거나 저장하지 않아요.';
 const SENTENCE_DRIVE =
-  '청첩장에 사용되는 사진과 자료는 이용자님의 Google Drive 계정에 직접 업로드되며, 직접 보관하고 관리할 수 있어요.';
+  '사진과 자료는 이용자님의 Google Drive 계정에 직접 업로드되며, 직접 보관하고 관리할 수 있어요.';
 const SENTENCE_FOLDER =
-  '현재 로그인된 Google Drive의 ‘모바일 초대장 invia’ 폴더에 우리 청첩장이 안전하게 저장돼요.';
+  '현재 로그인된 Google Drive의 ‘모바일 초대장 invia’ 폴더에 초대장이 안전하게 저장돼요.';
 
 /** 화면 낭독기가 읽는 텍스트: aria-hidden·hidden 하위는 빼고, 공백은 하나로 접는다. */
 function screenReaderText(element: Element): string {
@@ -80,7 +80,7 @@ describe('PrivacyNoticeModal', () => {
       screen.getByText(/‘모바일 초대장 invia’/i, VISIBLE_ONLY)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/우리 청첩장이 안전하게 저장돼요/i, VISIBLE_ONLY)
+      screen.getByText(/폴더에 초대장이 안전하게 저장돼요/i, VISIBLE_ONLY)
     ).toBeInTheDocument();
 
     // Check external link
@@ -171,7 +171,7 @@ describe('PrivacyNoticeModal', () => {
 
     expect(descriptionId).toBeTruthy();
     expect(document.getElementById(descriptionId!)).toHaveTextContent(
-      '이 모바일 청첩장 프로젝트는 누구나 쉽게 사용할 수 있도록 무료로 제공되고 있어요.'
+      'Invia는 누구나 쉽게 쓸 수 있도록 무료로 제공되고 있어요.'
     );
   });
 
@@ -221,7 +221,10 @@ describe('PrivacyNoticeModal', () => {
     const destination = shiftKey ? last : first;
     const boundary = shiftKey ? first : last;
     const pressTab = () =>
-      fireEvent.keyDown(document.activeElement ?? dialog, { key: 'Tab', shiftKey });
+      fireEvent.keyDown(document.activeElement ?? dialog, {
+        key: 'Tab',
+        shiftKey,
+      });
 
     expect(dialog).toHaveFocus();
     expect(pressTab()).toBe(false);
@@ -276,7 +279,7 @@ describe('PrivacyNoticeModal', () => {
     const folderNotice = third.querySelector('p')!;
 
     expect(screenReaderText(first)).toBe(
-      '초대장을 확인하기 위해 회원가입을 하거나 개인정보를 입력할 필요가 없어요.'
+      '초대장을 보려고 회원가입을 하거나 개인정보를 입력할 필요가 없어요.'
     );
     expect(screenReaderText(second)).toBe(SENTENCE_CONTACT);
     expect(screenReaderText(third)).toContain(SENTENCE_DRIVE);
@@ -285,17 +288,18 @@ describe('PrivacyNoticeModal', () => {
 
     // 강조된 낱말 앞뒤가 붙지 않고, 같은 문장을 두 번 읽지도 않는다.
     const readText = screenReaderText(screen.getByRole('dialog'));
-    [SENTENCE_PURPOSE, SENTENCE_CONTACT, SENTENCE_DRIVE, SENTENCE_FOLDER].forEach(
-      sentence => {
-        expect(readText.split(sentence)).toHaveLength(2);
-      }
-    );
+    [
+      SENTENCE_PURPOSE,
+      SENTENCE_CONTACT,
+      SENTENCE_DRIVE,
+      SENTENCE_FOLDER,
+    ].forEach(sentence => {
+      expect(readText.split(sentence)).toHaveLength(2);
+    });
     expect(readText).toContain('수 있도록 무료로 제공');
     expect(readText).toContain('이메일 등의 개인정보를');
     expect(readText).toContain('이용자님의 Google Drive 계정에');
-    expect(readText).toContain(
-      'Google Drive의 ‘모바일 초대장 invia’ 폴더에'
-    );
+    expect(readText).toContain('Google Drive의 ‘모바일 초대장 invia’ 폴더에');
   });
 
   it('화면에 보이는 문구와 파란 강조·굵은 글씨는 그대로 유지된다', () => {
@@ -316,7 +320,7 @@ describe('PrivacyNoticeModal', () => {
       SENTENCE_PURPOSE
     );
     expect(visibleDescription!.querySelector('span')).toHaveClass(
-      'text-[#1F72EF]'
+      'text-primary'
     );
 
     const [first, second, third] = screen.getAllByRole('listitem');
