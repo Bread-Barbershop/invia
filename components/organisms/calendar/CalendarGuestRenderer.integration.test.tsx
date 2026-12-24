@@ -112,7 +112,7 @@ describe('GuestRenderer 달력 공개 미리보기', () => {
     [true, '오후 12:30'],
     [false, '12:30 PM'],
   ] as const)(
-    '큰 글씨 월력에서 날짜 표시 설정(%s)을 지키고 시간은 날짜 칸 밖에 한 번만 표시한다',
+    '큰 글씨 달력에서 날짜 표시 설정(%s)을 지키고 시간은 날짜 칸 밖에 한 번만 표시한다',
     (showStringDate, time) => {
       const block = calendarBlock('2028-02-29');
       render(
@@ -165,11 +165,11 @@ describe('GuestRenderer 달력 공개 미리보기', () => {
   });
 
   it.each([
-    ['calendarType6', '영문 서명 월력', 'February'],
+    ['calendarType6', '영문 서명 달력', 'February'],
     ['calendarType7', '한지 책력', '이월'],
-    ['calendarType9', '큰글씨 월력', '2월 29일'],
+    ['calendarType9', '큰 글씨 달력', '2월 29일'],
   ])(
-    '%s로 저장한 윤년 월력과 안내 문구를 카운트다운 없이 표시한다',
+    '%s로 저장한 윤년 달력과 안내 문구를 카운트다운 없이 표시한다',
     (template, name, heading) => {
       const block = calendarBlock('2028-02-29');
       render(
@@ -239,10 +239,10 @@ describe('GuestRenderer 달력 공개 미리보기', () => {
   });
 
   it.each([
-    ['calendarType6', '영문 서명 월력'],
+    ['calendarType6', '영문 서명 달력'],
     ['calendarType7', '한지 책력'],
     ['calendarType8', '주간 티켓'],
-    ['calendarType9', '큰글씨 월력'],
+    ['calendarType9', '큰 글씨 달력'],
   ])(
     '%s는 행사 다음 날 오프셋과 전용 장식을 숨기고 달력을 유지한다',
     (template, name) => {
