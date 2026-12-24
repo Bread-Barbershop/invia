@@ -4,6 +4,7 @@ import { Check, Copy, Plus, X } from 'lucide-react';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { ctaButtonVariants } from '@/components/atoms/button/ctaButton.style';
 import { FormSelector } from '@/components/molecules/selector/FormSelector';
 import {
   type AudienceGroup,
@@ -59,8 +60,7 @@ const RESAVE_REQUIRED_ERROR =
 
 const FIELD_CLASS =
   'block h-10 w-full rounded-lg border border-border-neutral bg-bg-base px-3 text-sm text-text-primary placeholder:text-neutral-500 transition-colors focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary aria-invalid:border-status-error aria-invalid:focus-visible:border-status-error aria-invalid:focus-visible:outline-status-error disabled:cursor-not-allowed disabled:bg-bg-sub disabled:text-text-secondary';
-const PRIMARY_BUTTON =
-  'inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-black px-4 text-sm font-semibold text-white transition-colors hover:bg-[#202020] active:bg-[#0D0D0D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-btn-disabled disabled:text-text-secondary';
+const PRIMARY_BUTTON = cn(ctaButtonVariants(), 'min-h-10 shrink-0 px-4');
 const SECONDARY_BUTTON =
   'inline-flex min-h-10 items-center justify-center rounded-lg border border-border-neutral bg-bg-base px-3 text-sm font-semibold text-text-primary transition-colors hover:bg-btn-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-bg-sub disabled:text-text-secondary';
 const DESTRUCTIVE_BUTTON = cn(

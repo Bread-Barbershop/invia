@@ -74,6 +74,10 @@
   --color-btn-hover: #fafafb;
   --color-btn-active: #dbe8fc;
   --color-btn-inactive: #f3f3f3;
+  /* 주요 행동 버튼(CTA). components/atoms/button/ctaButton.style.ts에서 쓴다. */
+  --color-cta: #121212;
+  --color-cta-hover: #202020;
+  --color-cta-pressed: #0d0d0d;
 
   /* --- Animation --- */
   --ease-grow-height: ease-in-out;

@@ -2,6 +2,8 @@
 
 import { Loader2, RefreshCw, X } from 'lucide-react';
 
+import { CtaButton } from '@/components/atoms/button/CtaButton';
+
 type DashboardRefreshErrorNoticeProps = {
   retrying?: boolean;
   onRetry: () => void;
@@ -35,18 +37,18 @@ function DashboardRefreshErrorNotice({
           지금 보이는 초대장은 그대로예요. 잠시 후 다시 시도해 주세요.
         </p>
       </div>
-      <button
-        type="button"
+      <CtaButton
+        size="sm"
         onClick={onRetry}
         disabled={retrying}
         aria-busy={retrying}
-        className="flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-bg-plain px-3 font-pretendard text-[13px] font-semibold leading-4 text-white transition-colors hover:bg-[#202020] active:bg-[#0D0D0D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D0D0D] focus-visible:ring-offset-2 disabled:cursor-wait disabled:bg-[#8B8B8B]"
+        className="shrink-0 gap-1.5 disabled:cursor-wait"
       >
         {retrying && (
           <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
         )}
         {retrying ? '다시 불러오는 중…' : '다시 시도'}
-      </button>
+      </CtaButton>
       <button
         type="button"
         onClick={onDismiss}

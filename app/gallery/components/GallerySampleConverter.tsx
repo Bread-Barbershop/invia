@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 
+import { ctaButtonVariants } from '@/components/atoms/button/ctaButton.style';
 import { FormSelector } from '@/components/molecules/selector/FormSelector';
 import { BGM_LIST } from '@/components/organisms/bgm/data/bgmList';
 import { buildZip, type ZipEntry } from '@/shared/utils/buildZip';
@@ -437,14 +438,14 @@ function GallerySampleConverter() {
               <div className="mt-4 flex flex-wrap gap-3">
                 <button
                   type="button"
-                  className="h-11 rounded-lg bg-black px-5 font-semibold text-white"
+                  className={ctaButtonVariants()}
                   onClick={downloadDataJson}
                 >
                   변환된 data.json 다운로드
                 </button>
                 <button
                   type="button"
-                  className="h-11 rounded-lg bg-black px-5 font-semibold text-white"
+                  className={ctaButtonVariants()}
                   onClick={() => {
                     void downloadSampleZip();
                   }}

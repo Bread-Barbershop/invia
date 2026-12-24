@@ -1,3 +1,4 @@
+import { CtaButton } from '@/components/atoms/button/CtaButton';
 import { useCompactEditor } from '@/features/editor/CompactEditorContext';
 
 /**
@@ -26,17 +27,16 @@ export default function EmptyPosterGuide({
           표지를 고르면 하객이 가장 먼저 보는 초대장 첫 화면이 채워져요.
         </p>
       </div>
-      <button
-        type="button"
+      <CtaButton
         aria-describedby="editor-empty-poster-title"
-        className="pointer-events-auto mt-1 min-h-11 w-full max-w-[220px] cursor-pointer rounded-lg bg-bg-plain px-5 text-sm font-semibold text-white transition-colors hover:bg-[#202020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="pointer-events-auto mt-1 w-full max-w-[220px]"
         onClick={() => {
           onChoosePoster();
           compact?.open('design');
         }}
       >
         표지 고르기
-      </button>
+      </CtaButton>
     </div>
   );
 }

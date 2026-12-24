@@ -9,6 +9,7 @@ import {
   getInvitationCardTitleParts,
   getInvitationLinkPath,
 } from '@/app/dashboard/utils/invitationCardA11y';
+import { CtaButton } from '@/components/atoms/button/CtaButton';
 import { CollapsiblePanel } from '@/components/atoms/collapsible-panel/CollapsiblePanel';
 import KakaoIcon from '@/shared/assets/icons/kakao2.svg';
 import LinkIcon from '@/shared/assets/icons/link.svg';
@@ -263,14 +264,13 @@ function DashboardMobileInvitationItem({
               <KakaoIcon className="size-5" aria-hidden="true" />
               {audienceShare.kakaoLabel}
             </button>
-            <button
-              type="button"
+            <CtaButton
               {...audienceShare.linkButtonProps}
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-bg-plain font-pretendard text-[14px] font-semibold text-white transition-colors hover:bg-[#202020] disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full"
             >
               <LinkIcon className="size-5" aria-hidden="true" />
               {audienceShare.linkLabel}
-            </button>
+            </CtaButton>
             <span aria-live="polite" className="sr-only">
               {audienceShare.statusLabel}
             </span>
