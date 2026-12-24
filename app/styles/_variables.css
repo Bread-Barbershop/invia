@@ -21,6 +21,8 @@
   --shadow-gallery-image:
     0 30px 36px -16px rgb(11 18 32 / 8%), 0 10px -24px -6px rgb(11 18 32 / 8%),
     0 1px 4px 0 rgb(11 18 32 / 5%);
+  /* 따뜻한 바탕 위에 놓이는 안내 카드 */
+  --shadow-warm-card: 0 24px 80px -40px rgb(58 44 32 / 40%);
   /* --- Brand --- */
   --color-primary: #1f72ef;
   --color-primary-hover: rgba(31, 114, 239, 0.08);
@@ -31,6 +33,10 @@
   --color-bg-base: #ffffff;
   --color-bg-sub: #f5f8ff;
   --color-bg-plain: #121212;
+  /* 서비스 화면 공통의 따뜻한 바탕. 홈·갤러리의 크림 톤과 같은 계열이다. */
+  --color-bg-warm: #f5f4f0; /* 미리보기 창, 하객 안내 화면 */
+  --color-bg-warm-soft: #f8f6f2; /* 흰 카드 안의 안내 상자 */
+  --color-bg-workspace: #ebe9e4; /* 편집기 작업대 */
 
   /* --- Text --- */
   --color-text-primary: #000000;
@@ -45,6 +51,10 @@
   --color-text-yearend: #8c3b4a;
   --color-text-exhibition: #1f3a8a;
   --color-text-plain: #121212;
+  /* 따뜻한 바탕과 함께 쓰는 글자색. 흰 바탕에서 모두 4.5:1 이상이다. */
+  --color-text-warm: #2b2622;
+  --color-text-warm-secondary: #6b645e;
+  --color-text-warm-tertiary: #7a726b;
 
   /* --- Status (Feedback) --- */
   --color-status-success: #2db400;

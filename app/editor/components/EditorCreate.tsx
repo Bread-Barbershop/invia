@@ -314,7 +314,7 @@ function SampleEditorCreate({
   // 바뀌는 깜빡임 없이, 선택 후에 한 번만 초기화한다.
   if (pendingDraft) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-[#E7E9EB]">
+      <div className="flex h-full w-full items-center justify-center bg-bg-workspace">
         <EditorDraftRecoveryDialog
           draft={pendingDraft}
           draftKey={draftKey}
@@ -328,7 +328,7 @@ function SampleEditorCreate({
   }
 
   return (
-    <div className="w-full h-full bg-[#E7E9EB] flex flex-col gap-13 justify-center overflow-x-auto overflow-y-hidden">
+    <div className="w-full h-full bg-bg-workspace flex flex-col gap-13 justify-center overflow-x-auto overflow-y-hidden">
       {/* 초안 복원을 기다리거나 불러오기에 실패한 화면, 편집기 청크 로딩 전에는 editor_entry를 기록하지 않는다. */}
       <EditorErrorBoundary
         label="편집기"
@@ -348,7 +348,7 @@ function SampleEditorCreate({
 
 function EditorCreateError() {
   return (
-    <div className="flex h-full w-full items-center justify-center bg-[#E7E9EB]">
+    <div className="flex h-full w-full items-center justify-center bg-bg-workspace">
       <div className="rounded-3xl bg-white px-10 py-8 text-center shadow-edit">
         <h1 className="text-2xl font-bold text-text-plain">
           샘플을 불러오지 못했습니다.

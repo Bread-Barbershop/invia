@@ -220,7 +220,7 @@ export default function TemplateEditorEntry({
 
   if (pendingDraft)
     return (
-      <div className="flex h-full w-full items-center justify-center bg-[#E7E9EB]">
+      <div className="flex h-full w-full items-center justify-center bg-bg-workspace">
         <EditorDraftRecoveryDialog
           draft={pendingDraft}
           draftKey={draftKey}
@@ -234,7 +234,7 @@ export default function TemplateEditorEntry({
 
   if (readyTemplateId === templateId && savedData)
     return (
-      <div className="flex h-full w-full flex-col justify-center overflow-x-auto overflow-y-hidden bg-[#E7E9EB]">
+      <div className="flex h-full w-full flex-col justify-center overflow-x-auto overflow-y-hidden bg-bg-workspace">
         <EditorErrorBoundary
           label="편집기"
           title="편집기를 불러오지 못했어요."

@@ -51,7 +51,7 @@ const CHUNK_LOAD_ERROR_PATTERNS: readonly RegExp[] = [
 
 const OFFLINE_COPY: GuestLoadErrorCopy = {
   mode: 'offline',
-  eyebrow: 'GUEST INVITATION',
+  eyebrow: '초대장 안내',
   title: '인터넷 연결을 확인해 주세요',
   description:
     '지금 오프라인 상태예요. 연결이 돌아오면 초대장을 자동으로 다시 불러올게요.',
@@ -64,7 +64,7 @@ const OFFLINE_COPY: GuestLoadErrorCopy = {
 
 const STALE_AUTO_COPY: GuestLoadErrorCopy = {
   mode: 'stale',
-  eyebrow: 'GUEST INVITATION',
+  eyebrow: '초대장 안내',
   title: '초대장을 새로 불러오는 중이에요',
   description: '잠깐만 기다려 주세요. 화면을 자동으로 다시 열고 있어요.',
   hint: '몇 초 안에 그대로라면 아래 버튼을 눌러 주세요.',
@@ -76,7 +76,7 @@ const STALE_AUTO_COPY: GuestLoadErrorCopy = {
 
 const STALE_RETRY_COPY: GuestLoadErrorCopy = {
   mode: 'stale',
-  eyebrow: 'GUEST INVITATION',
+  eyebrow: '초대장 안내',
   title: '초대장을 새로 고치지 못했어요',
   description: '아래 버튼을 눌러 초대장을 새로 고쳐 주세요.',
   hint: '잠시 후 다시 시도해 주세요. 계속되면 초대장을 보내준 분에게 새 링크를 받아 주세요.',
@@ -88,7 +88,7 @@ const STALE_RETRY_COPY: GuestLoadErrorCopy = {
 
 const GENERIC_COPY: GuestLoadErrorCopy = {
   mode: 'generic',
-  eyebrow: 'GUEST INVITATION',
+  eyebrow: '초대장 안내',
   title: '초대장을 불러오지 못했어요',
   description: '일시적인 문제로 화면을 열지 못했어요. 잠시 후 다시 시도해 주세요.',
   hint: '같은 문제가 계속되면 초대장을 보내준 분에게 새 링크를 받아 주세요.',

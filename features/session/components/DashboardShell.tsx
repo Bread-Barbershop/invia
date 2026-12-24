@@ -35,7 +35,7 @@ export default async function DashboardShell({
     <div
       className={`relative isolate min-h-dvh ${hasResponsiveHeader ? styles.shell : ''} grid grid-rows-[auto_1fr_auto] ${
         minimumWidth ? 'overflow-x-auto' : 'overflow-x-hidden'
-      } ${isEditor ? 'bg-[#E7E9EB]' : 'bg-transparent'}`}
+      } ${isEditor ? 'bg-bg-workspace' : 'bg-transparent'}`}
       style={{
         ...(minimumWidth ? { minWidth: `${minimumWidth}px` } : {}),
       }}

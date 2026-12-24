@@ -28,7 +28,7 @@ describe('GuestAccessNotice', () => {
       />
     );
 
-    expect(screen.getByText('PRIVATE INVITATION')).toBeInTheDocument();
+    expect(screen.getByText('비공개 초대장')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       '비공개 초대장이에요'
     );
@@ -46,7 +46,7 @@ describe('GuestAccessNotice', () => {
       />
     );
 
-    expect(screen.getByText('GUEST INVITATION')).toBeInTheDocument();
+    expect(screen.getByText('초대장 안내')).toBeInTheDocument();
     expect(
       screen.getByText('초대장을 보내준 분에게 링크를 확인해 주세요.')
     ).toBeInTheDocument();
@@ -61,7 +61,7 @@ describe('GuestAccessNotice', () => {
       />
     );
 
-    expect(screen.getByText('GUEST INVITATION')).toBeInTheDocument();
+    expect(screen.getByText('초대장 안내')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       '초대장을 찾을 수 없어요'
     );

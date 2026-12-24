@@ -109,7 +109,7 @@ export default function InvitationPreviewModal({
       className={`${styles.dialog} modal-reveal fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-[#252522] backdrop:bg-black/50 backdrop:backdrop-blur-sm open:flex open:items-center open:justify-center sm:p-6`}
     >
       <section
-        className={`${styles.shell} flex h-full w-full max-w-[1040px] flex-col overflow-hidden bg-[#F5F4F0] sm:max-h-[940px] sm:rounded-[24px] sm:shadow-2xl`}
+        className={`${styles.shell} flex h-full w-full max-w-[1040px] flex-col overflow-hidden bg-bg-warm sm:max-h-[940px] sm:rounded-[24px] sm:shadow-2xl`}
       >
         <header
           className={`${styles.header} flex shrink-0 items-center justify-between gap-3 border-b border-black/8 px-6 py-4`}
