@@ -7,10 +7,16 @@ import {
   INVITATION_TEMPLATES,
 } from '@/shared/data/invitationTemplates';
 import type { PreparedInvitationTemplate } from '@/shared/data/invitationTemplates';
+import {
+  BODY_BULK_DATA,
+  DEFAULT_BACKGROUND_COLOR,
+  TITLE_BULK_DATA,
+} from '@/shared/data/sample/bulkData';
 import { useConfirm } from '@/shared/hooks/useConfirm';
 import { useToast } from '@/shared/hooks/useToast';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import { useConfirmStore } from '@/shared/store/useConfirmStore';
+import type { BulkData } from '@/shared/types/block';
 import { useFabricContext } from '@/widgets/mainPoster/context/FabricContext';
 import {
   preloadFonts,
@@ -126,6 +132,41 @@ const collectBlockImageIds = (
 
 const cloneCanvasJson = (json: Record<string, unknown>) =>
   JSON.parse(JSON.stringify(json)) as Record<string, unknown>;
+
+const usesBaseTextStyle = (data: BulkData, base: BulkData) =>
+  data.color.trim().toLowerCase() === base.color.toLowerCase() &&
+  (data.isDefault ||
+    (data.font === base.font &&
+      data.fontSize === base.fontSize &&
+      data.fontWeight === base.fontWeight));
+
+type CoverStyleState = Pick<
+  ReturnType<typeof useEditorStore.getState>,
+  | 'block'
+  | 'stylePresetId'
+  | 'sectionStyle'
+  | 'backgroundColor'
+  | 'backgroundTexture'
+  | 'titleData'
+  | 'bodyData'
+>;
+
+/**
+ * 표지를 고를 때 본문 기본 스타일(글꼴·글자색·배경·카드)도 표지에 맞출지 정한다.
+ *
+ * 페이지를 아직 하나도 추가하지 않았고 전체 스타일도 처음 그대로일 때만 맞춘다.
+ * 이때는 바뀌는 내용이 없고, 이후에 추가하는 페이지가 표지와 같은 분위기로 시작한다.
+ * 페이지가 있거나 스타일을 직접 고른 초대장은 표지만 바꾼다.
+ */
+export const canMatchBodyStyleToCover = (state: CoverStyleState) =>
+  state.block.length === 0 &&
+  !state.stylePresetId &&
+  !state.sectionStyle &&
+  state.backgroundColor.trim().toLowerCase() ===
+    DEFAULT_BACKGROUND_COLOR.toLowerCase() &&
+  state.backgroundTexture.material === DEFAULT_BACKGROUND_TEXTURE.material &&
+  usesBaseTextStyle(state.titleData, TITLE_BULK_DATA) &&
+  usesBaseTextStyle(state.bodyData, BODY_BULK_DATA);
 
 const waitForFontPreparation = async (
   template: PreparedInvitationTemplate,
@@ -249,8 +290,16 @@ export function useInvitationTemplate({
         ownsPosterPreparation = true;
         useEditorStore.setState({ isApplyingPosterTemplate: true });
 
+        // 아직 페이지가 없는 새 초대장이면 본문 기본 스타일도 표지에 맞춘다.
+        const matchesBodyStyle =
+          options.posterOnly === true &&
+          canMatchBodyStyleToCover(useEditorStore.getState());
+
         const prepared = await createInvitationTemplate(templateId);
-        await waitForFontPreparation(prepared, options.posterOnly);
+        await waitForFontPreparation(
+          prepared,
+          options.posterOnly && !matchesBodyStyle
+        );
         if (!isCurrentRequest()) return false;
         if (!isCanvasUsable()) {
           throw new Error('The poster canvas is no longer available.');
@@ -304,12 +353,22 @@ export function useInvitationTemplate({
         }
 
         if (options.posterOnly) {
+          // 글꼴을 준비하는 사이에 페이지나 스타일이 바뀌었으면 표지만 바꾼다.
+          const appliesBodyStyle =
+            matchesBodyStyle &&
+            canMatchBodyStyleToCover(useEditorStore.getState());
           useEditorStore.setState(state => {
             const configuration = state.invitationEffects?.openingCustomization;
             const resetPhotoCrop =
               configuration?.photoCrop &&
               configuration.photoSource !== 'gallery';
             return {
+              ...(appliesBodyStyle && {
+                backgroundColor: prepared.backgroundColor,
+                sectionStyle: prepared.sectionStyle,
+                titleData: prepared.titleData,
+                bodyData: prepared.bodyData,
+              }),
               ...((state.invitationEffects?.openingStampCrop ||
                 resetPhotoCrop) && {
                 invitationEffects: {
@@ -330,7 +389,11 @@ export function useInvitationTemplate({
               hasUnreplayedChanges: true,
             };
           });
-          success(`${template.name} 표지를 적용했습니다.`);
+          success(
+            appliesBodyStyle
+              ? `${template.name} 표지를 적용하고 본문 글꼴과 색을 표지에 맞췄습니다.`
+              : `${template.name} 표지를 적용했습니다.`
+          );
           onApplied?.();
           return true;
         }
