@@ -96,7 +96,7 @@ function Cta({ initialIsLoggedIn }: CtaProps) {
         "
           >
             <span className="text-[1.5em] leading-[1.333333]">
-              무료로 제작하기
+              무료로 만들기
             </span>
           </Link>
         </div>

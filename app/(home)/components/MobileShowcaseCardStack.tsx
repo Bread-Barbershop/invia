@@ -89,9 +89,9 @@ const FLY_OUT_TRANSITION: Transition = {
 const CARD_STACK_STYLE = {
   // 표지 아래 이름과 만들기 버튼, 둘러보기 링크가 들어갈 공간을 남긴다.
   '--mobile-card-height':
-    'clamp(220px, calc(var(--mobile-home-viewport-height, 100vh) - 353px), 397px)',
+    'clamp(220px, calc(var(--mobile-home-viewport-height, 100vh) - 353px), 470px)',
 } as CSSProperties;
-const CARD_IMAGE_SIZES = '196px';
+const CARD_IMAGE_SIZES = '232px';
 const SPRING_BACK_TRANSITION: Transition = {
   type: 'spring',
   stiffness: 360,
@@ -501,7 +501,7 @@ export function MobileShowcaseCardStack({
 
   return (
     <div
-      className="relative mt-[23px] h-[var(--mobile-card-height)] min-h-44 w-screen touch-none overflow-visible [@media(max-height:740px)]:mt-3"
+      className="relative mt-4 h-[var(--mobile-card-height)] min-h-44 w-screen touch-none overflow-visible [@media(max-height:740px)]:mt-3"
       style={CARD_STACK_STYLE}
       role="group"
       aria-label="대표 초대장 디자인"
@@ -516,7 +516,7 @@ export function MobileShowcaseCardStack({
         moveCard(event.key === 'ArrowLeft' ? -1 : 1);
       }}
     >
-      <div className="absolute left-1/2 top-0 h-full max-w-[196px] -translate-x-1/2 aspect-[196/397]">
+      <div className="absolute left-1/2 top-0 h-full max-w-[232px] -translate-x-1/2 aspect-[196/397]">
         {renderEntries.map(({ entry, isOutgoing, stackPosition, zIndex }) => {
           const card = cards[entry.cardIndex];
           if (!card) return null;

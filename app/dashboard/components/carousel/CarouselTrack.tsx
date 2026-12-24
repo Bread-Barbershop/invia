@@ -36,6 +36,8 @@ type CarouselTrackProps = {
   showSideActions?: boolean;
   showCenterActions?: boolean;
   selectedLift?: string;
+  /** 카드가 스테이지 윗변에서 내려와 시작하는 거리. 기본값은 대시보드와 같다. */
+  baseOffset?: string;
   preloadItemCount?: number;
   showPreviewLabel?: boolean;
   onSelect: (index: number) => void;
@@ -65,6 +67,7 @@ function CarouselTrack({
   showSideActions = false,
   showCenterActions = false,
   selectedLift,
+  baseOffset,
   preloadItemCount = 0,
   showPreviewLabel = false,
   onSelect,
@@ -92,6 +95,7 @@ function CarouselTrack({
       onLoadCapture={showPreviewLabel ? fadeLoadedCover : undefined}
       style={{
         ...dashboardCarouselVars,
+        ...(baseOffset && { '--carousel-base-offset': baseOffset }),
         paddingTop: 'var(--carousel-safe-top)',
         paddingBottom: `calc(var(--carousel-safe-bottom) + ${dashboardCarouselLayout.controllerClearance})`,
       }}

@@ -35,7 +35,7 @@ describe('홈 히어로 CTA', () => {
   it('링크로 렌더링해 주소 복사·새 탭 열기·JS 없는 환경에서도 편집기로 간다', () => {
     render(<Cta />);
 
-    const link = screen.getByRole('link', { name: '무료로 제작하기' });
+    const link = screen.getByRole('link', { name: '무료로 만들기' });
     expect(link).toHaveAttribute('href', '/editor');
   });
 
@@ -52,7 +52,7 @@ describe('홈 히어로 CTA', () => {
   it('클릭하면 로그인 게이트를 거쳐 편집기로 이동한다', () => {
     render(<Cta />);
 
-    fireEvent.click(screen.getByRole('link', { name: '무료로 제작하기' }));
+    fireEvent.click(screen.getByRole('link', { name: '무료로 만들기' }));
 
     expect(mockRunAfterAuth).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith('/editor');
@@ -61,7 +61,7 @@ describe('홈 히어로 CTA', () => {
   it('Ctrl·Cmd 클릭은 브라우저의 새 탭 열기를 막지 않는다', () => {
     render(<Cta />);
 
-    fireEvent.click(screen.getByRole('link', { name: '무료로 제작하기' }), {
+    fireEvent.click(screen.getByRole('link', { name: '무료로 만들기' }), {
       ctrlKey: true,
     });
 
@@ -72,7 +72,7 @@ describe('홈 히어로 CTA', () => {
   it('히어로 패널과 CTA만 포인터 이벤트를 받아 뒤쪽 카드 클릭을 막지 않는다', () => {
     render(<Cta />);
 
-    const link = screen.getByRole('link', { name: '무료로 제작하기' });
+    const link = screen.getByRole('link', { name: '무료로 만들기' });
     const panel = screen.getByText('제작부터 공유까지 무료').parentElement;
 
     expect(link).toHaveClass('pointer-events-auto');
