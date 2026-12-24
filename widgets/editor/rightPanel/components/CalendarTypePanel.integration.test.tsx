@@ -36,15 +36,15 @@ describe('달력 디자인 선택과 표시', () => {
   beforeEach(() => useEditorStore.getState().reset());
 
   it.each<[InvitationType, string, string]>([
-    ['wedding', 'calendarType1', '기본 월력'],
+    ['wedding', 'calendarType1', '기본 달력'],
     ['birthday', 'calendarType2', '한 주 달력'],
-    ['firstBirthday', 'calendarType3', '카드 월력'],
+    ['firstBirthday', 'calendarType3', '카드 달력'],
     ['seminar', 'calendarType4', '손그림 동그라미'],
     ['etc', 'calendarType5', '세로 일정'],
-    ['wedding', 'calendarType6', '영문 서명 월력'],
+    ['wedding', 'calendarType6', '영문 서명 달력'],
     ['birthday', 'calendarType7', '한지 책력'],
     ['seminar', 'calendarType8', '주간 티켓'],
-    ['etc', 'calendarType9', '큰글씨 월력'],
+    ['etc', 'calendarType9', '큰 글씨 달력'],
   ])(
     '%s 초대장에서 %s 선택과 캘린더 체크박스가 미리보기를 함께 갱신한다',
     (type, template, name) => {

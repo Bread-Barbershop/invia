@@ -25,10 +25,10 @@ export const galleryNames = {
 export const galleryTemplate = Object.keys(galleryNames);
 
 export const calendarCardNames = {
-  calendarType6: '영문 서명 월력',
+  calendarType6: '영문 서명 달력',
   calendarType7: '한지 책력',
   calendarType8: '주간 티켓',
-  calendarType9: '큰글씨 월력',
+  calendarType9: '큰 글씨 달력',
 } as const;
 
 export type CalendarCardType = keyof typeof calendarCardNames;
@@ -38,9 +38,9 @@ export function isCalendarCardType(type?: string): type is CalendarCardType {
 }
 
 export const calendarNames = {
-  calendarType1: '기본 월력',
+  calendarType1: '기본 달력',
   calendarType2: '한 주 달력',
-  calendarType3: '카드 월력',
+  calendarType3: '카드 달력',
   calendarType4: '손그림 동그라미',
   calendarType5: '세로 일정',
   ...calendarCardNames,
