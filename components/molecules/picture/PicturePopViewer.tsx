@@ -172,7 +172,7 @@ export const PicturePopViewer = ({
       ref={dialogRef}
       tabIndex={-1}
       className={cn(
-        'inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex justify-center items-center flex-col px-4 select-none',
+        'modal-reveal inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex justify-center items-center flex-col px-4 select-none',
         pathname?.startsWith('/editor') ? 'absolute' : 'fixed'
       )}
       {...backdropDismiss}

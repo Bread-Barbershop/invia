@@ -19,6 +19,7 @@ import {
   type AudienceGroup,
 } from '@/features/invitation/audiences/model';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
+import { useBackdropHandoff } from '@/shared/hooks/useBackdropHandoff';
 
 import type {
   ShareAudienceLink,
@@ -174,6 +175,7 @@ export function useAudienceShare({
     closePicker,
     'outside-dialog'
   );
+  useBackdropHandoff(dialog, channel !== null);
   const loading = enabled && !failure && !options;
 
   function share(option: ShareOption, via: ShareChannel) {
@@ -255,7 +257,7 @@ export function useAudienceShare({
           event.preventDefault();
           closePicker();
         }}
-        className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(400px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white p-6 text-left text-text-plain shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm motion-safe:open:animate-fade-in"
+        className="modal-reveal fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(400px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white p-6 text-left text-text-plain shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
       >
         <h2 id={titleId} className="text-lg font-semibold">
           누구에게 보낼 초대장인가요?

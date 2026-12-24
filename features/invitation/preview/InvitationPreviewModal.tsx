@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 
 import { componentCls } from '@/shared/data/componentsInfo/componentInfo';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
+import { useBackdropHandoff } from '@/shared/hooks/useBackdropHandoff';
 import { getBlockDisplayName } from '@/shared/utils/blockManagement';
 
 import styles from './InvitationPreviewModal.module.css';
@@ -69,6 +70,7 @@ export default function InvitationPreviewModal({
   const titleId = useId();
   const contextId = useId();
   const backdropDismiss = useBackdropDismiss<HTMLDialogElement>(onClose);
+  useBackdropHandoff(dialogRef);
   const [session, setSession] = useState(0);
   const [target, setTarget] = useState<string | null>(null);
   const edit = source === 'draft' ? onEdit : undefined;
@@ -104,7 +106,7 @@ export default function InvitationPreviewModal({
         onClose();
       }}
       {...backdropDismiss}
-      className={`${styles.dialog} fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-[#252522] backdrop:bg-black/50 backdrop:backdrop-blur-sm open:flex open:items-center open:justify-center sm:p-6`}
+      className={`${styles.dialog} modal-reveal fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-[#252522] backdrop:bg-black/50 backdrop:backdrop-blur-sm open:flex open:items-center open:justify-center sm:p-6`}
     >
       <section
         className={`${styles.shell} flex h-full w-full max-w-[1040px] flex-col overflow-hidden bg-[#F5F4F0] sm:max-h-[940px] sm:rounded-[24px] sm:shadow-2xl`}

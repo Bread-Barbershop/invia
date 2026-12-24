@@ -19,6 +19,13 @@ export function getCalendarTodayMessage(type: string) {
     : '기다려온 오늘이 왔어요';
 }
 
+export function getCalendarAfterMessage(type: string) {
+  // 전시는 여러 날 열릴 수 있어 첫날이 지나도 어색하지 않은 문구를 쓴다.
+  return type === 'exhibition'
+    ? '보내 주신 관심에 감사드립니다'
+    : '함께해 주셔서 감사합니다';
+}
+
 export function getCalendarMessageHtml({
   type,
   props,

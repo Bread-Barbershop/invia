@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 
 import type { GroupShareVisibility } from '@/features/invitation/audiences/visibility';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
+import { useBackdropHandoff } from '@/shared/hooks/useBackdropHandoff';
 import {
   disableBodyScroll,
   getHiddenRoot,
@@ -50,6 +51,8 @@ export function LinkShareModal({
 }: LinkShareModalProps) {
   const titleId = useId();
   const backdropDismiss = useBackdropDismiss<HTMLDivElement>(onClose);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  useBackdropHandoff(overlayRef);
   const modalRef = useRef<HTMLDivElement>(null);
   const copying = useRef(false);
   const shareUrl = new URL(url, window.location.origin).href;
@@ -147,7 +150,8 @@ export function LinkShareModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[110] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+      ref={overlayRef}
+      className="modal-reveal fixed inset-0 z-[110] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
       {...backdropDismiss}
     >
       <div

@@ -116,7 +116,6 @@ describe('행사 일시 D-Day 문구', () => {
   it.each([
     { date: '2028-01-31', showDday: false, days: 30, timer: null },
     { date: '2028-01-31', showDday: true, days: 30, timer: 'DAYS' },
-    { date: '2027-12-31', showDday: false, days: 0, timer: null },
   ])(
     '행사일 $date, 카운트다운 $showDday에서도 직접 쓴 문구를 한 번 표시한다',
     async ({ date, showDday, days, timer }) => {
@@ -141,6 +140,44 @@ describe('행사 일시 D-Day 문구', () => {
         expect(screen.queryByText('DAYS')).not.toBeInTheDocument();
         expect(screen.queryByText('종료된 일정이에요')).not.toBeInTheDocument();
       }
+    }
+  );
+
+  it.each([
+    {
+      day: '당일',
+      date: '2028-01-01',
+      showDday: false,
+      message: '오늘, 저희 결혼합니다',
+    },
+    {
+      day: '다음 날',
+      date: '2027-12-31',
+      showDday: false,
+      message: '함께해 주셔서 감사합니다',
+    },
+    {
+      day: '다음 날',
+      date: '2027-12-31',
+      showDday: true,
+      message: '함께해 주셔서 감사합니다',
+    },
+  ])(
+    '행사 $day, 카운트다운 $showDday인 달력은 0일 대신 안내 문구를 보여 준다',
+    async ({ date, showDday, message }) => {
+      useEditorStore
+        .getState()
+        .updateBlock<'calendar'>('test-calendar', { date, showDday });
+      const { editor, unmount } = await openEditor();
+      act(() => {
+        editor.commands.setContent('<p>(D-Day)일 남았습니다.</p>');
+      });
+      unmount();
+      openGuestPreview();
+
+      expect(await screen.findByText(message)).toBeVisible();
+      expect(screen.queryByText(/남았습니다/)).toBeNull();
+      expect(screen.queryByText('DAYS')).toBeNull();
     }
   );
 
@@ -190,6 +227,28 @@ describe('행사 일시 D-Day 문구', () => {
       openGuestPreview();
 
       expect(await screen.findByText(copy)).toBeVisible();
+    }
+  );
+
+  it.each([
+    ['wedding', '함께해 주셔서 감사합니다'],
+    ['exhibition', '보내 주신 관심에 감사드립니다'],
+    ['unknown', '함께해 주셔서 감사합니다'],
+  ])(
+    '%s 카테고리의 행사 다음 날 문구를 하객 달력에 표시한다',
+    async (type, copy) => {
+      useEditorStore.getState().setBlock([
+        {
+          ...savedBlock(),
+          type: type as EditorBlock<'calendar'>['type'],
+          props: { ...savedBlock().props, date: '2027-12-31' },
+        },
+      ]);
+
+      openGuestPreview();
+
+      expect(await screen.findByText(copy)).toBeVisible();
+      expect(screen.queryByText(/남았습니다/)).toBeNull();
     }
   );
 
