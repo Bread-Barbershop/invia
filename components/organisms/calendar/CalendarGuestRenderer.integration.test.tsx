@@ -168,6 +168,10 @@ describe('GuestRenderer 달력 공개 미리보기', () => {
     ['calendarType6', '영문 서명 달력', 'February'],
     ['calendarType7', '한지 책력', '이월'],
     ['calendarType9', '큰 글씨 달력', '2월 29일'],
+    ['calendarType10', '달빛 밤하늘', 'February'],
+    ['calendarType11', '손편지', '2월 29일'],
+    ['calendarType12', '노을 하늘', '2.29'],
+    ['calendarType13', '들꽃 정원', 'February'],
   ])(
     '%s로 저장한 윤년 달력과 안내 문구를 카운트다운 없이 표시한다',
     (template, name, heading) => {
@@ -243,6 +247,10 @@ describe('GuestRenderer 달력 공개 미리보기', () => {
     ['calendarType7', '한지 책력'],
     ['calendarType8', '주간 티켓'],
     ['calendarType9', '큰 글씨 달력'],
+    ['calendarType10', '달빛 밤하늘'],
+    ['calendarType11', '손편지'],
+    ['calendarType12', '노을 하늘'],
+    ['calendarType13', '들꽃 정원'],
   ])(
     '%s는 행사 다음 날 오프셋과 전용 장식을 숨기고 달력을 유지한다',
     (template, name) => {

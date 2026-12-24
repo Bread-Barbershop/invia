@@ -45,6 +45,10 @@ describe('달력 디자인 선택과 표시', () => {
     ['birthday', 'calendarType7', '한지 책력'],
     ['seminar', 'calendarType8', '주간 티켓'],
     ['etc', 'calendarType9', '큰 글씨 달력'],
+    ['wedding', 'calendarType10', '달빛 밤하늘'],
+    ['birthday', 'calendarType11', '손편지'],
+    ['seminar', 'calendarType12', '노을 하늘'],
+    ['wedding', 'calendarType13', '들꽃 정원'],
   ])(
     '%s 초대장에서 %s 선택과 캘린더 체크박스가 미리보기를 함께 갱신한다',
     (type, template, name) => {
