@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion';
 import { Info, X } from 'lucide-react';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -12,6 +11,7 @@ import type {
   PhotoUploadProgress,
   SaveFailureInfo,
 } from '@/features/invitation/save/saveInvitationFlow';
+import GoogleLoginButton from '@/features/session/components/GoogleLoginButton';
 import {
   DASHBOARD_PENDING_INVITATION_KEY,
   type DashboardPendingInvitation,
@@ -308,21 +308,7 @@ const SaveAuthRequiredView = ({
       </p>
     </div>
     <div className="flex w-full flex-col gap-2">
-      <button
-        type="button"
-        onClick={onGoogleLogin}
-        disabled={!onGoogleLogin}
-        className="relative flex h-11 w-full cursor-pointer items-center justify-center rounded-[8px] bg-white px-2 py-1.5 text-[15px] font-medium text-[#111827] ring-1 ring-[#EBEBEB] ring-inset transition-colors enabled:hover:bg-[#FAFAFB] enabled:active:bg-[#F5F8FF] disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        <Image
-          src="/assets/icons/google-icon.svg"
-          alt="Google"
-          width={32}
-          height={32}
-          className="absolute left-2"
-        />
-        Google로 계속하기
-      </button>
+      <GoogleLoginButton onClick={onGoogleLogin} disabled={!onGoogleLogin} />
       <button
         type="button"
         onClick={onClose}

@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import {
   useCallback,
   useEffect,
@@ -11,7 +10,6 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 
-import InviaSimpleLogo3d from '@/shared/assets/logo/invia-simple-logo-3d.png';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
 import {
   trapFocus,
@@ -20,6 +18,9 @@ import {
   removeHiddenRoot,
 } from '@/shared/utils/focusTrap';
 import { REVEAL_DURATION_MS } from '@/shared/utils/motionSettings';
+
+import GoogleLoginButton from './GoogleLoginButton';
+import LoginIntro from './LoginIntro';
 
 interface LoginModalProps {
   open: boolean;
@@ -109,7 +110,7 @@ function LoginModal({
       tabIndex={-1}
     >
       <div
-        className={`relative flex w-[min(392px,calc(100vw-40px))] flex-col items-center gap-6 rounded-[12px] bg-white p-5 ring-1 ring-white/22 ring-inset transition-all duration-(--duration-fade) motion-reduce:transition-none ${
+        className={`relative flex w-[min(392px,calc(100vw-40px))] flex-col items-center gap-6 rounded-[12px] bg-white p-6 ring-1 ring-white/22 ring-inset transition-all duration-(--duration-fade) motion-reduce:transition-none ${
           isClosing
             ? 'scale-[0.98] opacity-0'
             : 'motion-safe:animate-fade-in scale-100 opacity-100'
@@ -124,35 +125,14 @@ function LoginModal({
         >
           ×
         </button>
-        <h2 id={titleId} className="sr-only">
-          Invia 로그인
-        </h2>
-        <Image
-          src={InviaSimpleLogo3d}
-          alt="Invia"
-          width={120}
-          height={120}
-          className="block h-[120px] w-[120px] shrink-0"
-          priority
-        />
+        {/* 로그인 화면(/login)과 같은 로고·제목·안내·버튼을 쓴다. */}
+        <LoginIntro titleId={titleId} />
 
-        <button
+        <GoogleLoginButton
           ref={googleButtonRef}
-          type="button"
           onClick={onGoogleLogin}
-          disabled={isLoading}
-          aria-busy={isLoading}
-          className="relative flex h-11 w-full cursor-pointer items-center justify-center rounded-[8px] bg-white px-2 py-1.5 text-[15px] font-medium text-[#111827] ring-1 ring-[#EBEBEB] ring-inset enabled:hover:bg-[#FAFAFB] enabled:active:bg-[#F5F8FF] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <Image
-            src="/assets/icons/google-icon.svg"
-            alt="Google"
-            width={32}
-            height={32}
-            className="absolute left-2"
-          />
-          <p>{isLoading ? '로그인 중…' : 'Google로 계속하기'}</p>
-        </button>
+          isLoading={isLoading}
+        />
       </div>
     </div>,
     document.body
