@@ -15,6 +15,11 @@ import {
 import { DESKTOP_CONTENT_MIN_WIDTH } from '@/shared/config/layout';
 import { getShowcaseCardLabel } from '@/shared/data/showcaseCardLabel';
 
+import {
+  HOME_CARD_BASE_OFFSET_STYLE,
+  HOME_CARD_HOVER_LIFT_STYLE,
+} from './homeHeroLayout';
+
 import type { showcaseItems } from './showcaseItems';
 
 function isCarouselControl(target: EventTarget | null) {
@@ -98,6 +103,8 @@ export default function HomeShowcaseCarousel({
         items={cards}
         isReady={Boolean(emblaApi)}
         selectedIndex={-1}
+        baseOffset={HOME_CARD_BASE_OFFSET_STYLE}
+        selectedLift={HOME_CARD_HOVER_LIFT_STYLE}
         preloadItemCount={5}
         showPreviewLabel
         onSelect={index => openPreview(items[index].id)}

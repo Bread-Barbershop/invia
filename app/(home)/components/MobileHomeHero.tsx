@@ -143,7 +143,7 @@ function MobileHomeHero() {
         >
           <section
             className="
-              flex w-fit max-w-full shrink-0 items-center justify-center px-8 py-4
+              flex w-fit max-w-full shrink-0 items-center justify-center px-8 py-3
               max-[375px]:px-5 [@media(max-height:740px)]:py-3
               rounded-[32px] border-x border-white/30 bg-white/6
               shadow-2xl backdrop-blur-xs supports-backdrop-filter:bg-white/6
