@@ -27,6 +27,8 @@ describe('GuestInvitationNotFound', () => {
     expect(
       screen.getByText('초대장을 보내준 분에게 새 링크를 받아 주세요.')
     ).toBeInTheDocument();
-    expect(screen.queryByText('PAGE NOT FOUND')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('페이지를 찾을 수 없어요')
+    ).not.toBeInTheDocument();
   });
 });

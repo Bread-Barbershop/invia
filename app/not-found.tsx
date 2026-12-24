@@ -10,26 +10,26 @@ import InviaLogo from '@/shared/assets/logo/invia-logo.svg';
 const QUICK_LINKS = [
   {
     href: '/gallery',
-    label: '초대장 갤러리 둘러보기',
+    label: '디자인 구경하기',
     description: '디자인을 미리 보고 마음에 드는 초대장을 골라보세요.',
     icon: LayoutGrid,
   },
   {
     href: '/editor',
-    label: '데스크톱에서 초대장 만들기',
-    description: '모바일과 PC에서 초대장을 만들 수 있어요.',
+    label: '새 초대장 만들기',
+    description: '휴대폰과 PC 어디서든 바로 시작할 수 있어요.',
     icon: PenLine,
   },
   {
     href: '/faq',
-    label: 'FAQ 살펴보기',
-    description: '자주 묻는 질문에서 답변을 찾아보세요.',
+    label: '자주 묻는 질문 보기',
+    description: '궁금한 점의 답을 바로 찾아볼 수 있어요.',
     icon: Search,
   },
   {
     href: '/',
     label: '홈으로 돌아가기',
-    description: 'Invia 메인 페이지로 이동합니다.',
+    description: 'Invia 첫 화면으로 이동해요.',
     icon: Home,
   },
 ] as const;
@@ -72,24 +72,25 @@ function NotFound() {
 
       <main className="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.72fr)] lg:gap-20 lg:px-12 lg:py-20">
         <section>
-          <p className="text-xs font-bold tracking-[0.24em] text-black/45">
-            PAGE NOT FOUND
+          <p className="text-[13px] font-semibold tracking-[0.02em] text-black/45">
+            페이지를 찾을 수 없어요
           </p>
-          <h1 className="mt-6 max-w-3xl text-[clamp(4rem,9vw,8.8rem)] font-semibold leading-[0.88]">
-            Lost,
+          {/* 한글은 영문보다 글자가 꽉 차 보여, 크기를 줄이고 줄 간격을 넉넉히 둔다. */}
+          <h1 className="mt-5 max-w-3xl break-keep text-[clamp(2.6rem,6.2vw,5.4rem)] font-semibold leading-[1.14] tracking-[-0.045em]">
+            길을 잃었지만,
             <br />
-            not gone.
+            괜찮아요.
           </h1>
-          <p className="mt-8 max-w-lg text-base leading-7 text-black/60 sm:text-lg sm:leading-8">
-            요청하신 페이지를 찾을 수 없습니다. <br />
-            주소가 변경되었거나 삭제된 페이지일 수 있습니다.
+          <p className="mt-7 max-w-lg break-keep text-base leading-7 text-black/60 sm:text-lg sm:leading-8">
+            주소가 바뀌었거나 삭제된 페이지인 것 같아요. <br />
+            아래에서 가고 싶은 곳을 골라 주세요.
           </p>
         </section>
 
         <section className="border-t border-black lg:border-t-0">
           <div className="flex items-end justify-between border-b border-black/15 py-6">
-            <span className="text-xs font-bold tracking-[0.2em] text-black/40">
-              STATUS CODE
+            <span className="text-[13px] font-semibold tracking-[0.02em] text-black/40">
+              오류 코드
             </span>
             <span className="text-[clamp(5.5rem,18vw,11rem)] font-semibold leading-[0.72]">
               404

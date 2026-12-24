@@ -20,8 +20,8 @@ function DashboardTitleActions() {
     <>
       <header className="flex w-full items-center justify-between gap-3 px-5 pt-4 pb-1 min-[1340px]:hidden">
         <div className="min-w-0">
-          <p className="font-pretendard text-[11px] font-semibold uppercase tracking-[0.16em] text-text-secondary">
-            Archive
+          <p className="font-pretendard text-[12px] font-semibold tracking-[0.02em] text-text-secondary">
+            보관함
           </p>
           <h1 className="font-pretendard text-[26px] font-black leading-[1.15] text-text-plain">
             내 초대장

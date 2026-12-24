@@ -102,13 +102,14 @@ function FaqContent() {
         </div>
         <div className="xl:grid xl:grid-cols-[1fr_360px] xl:items-end xl:gap-16 xl:border-b xl:border-black/15 xl:pb-14">
           <div className="hidden xl:block">
-            <p className="mb-5 text-xs font-bold tracking-[0.24em] text-black/45">
-              HELP CENTER
+            <p className="mb-5 text-[13px] font-semibold tracking-[0.02em] text-black/45">
+              도움말
             </p>
-            <h1 className="max-w-3xl text-[clamp(3.4rem,8vw,7rem)] font-semibold leading-[0.9]">
-              Frequently
+            {/* 바로 아래 목록 제목이 '무엇을 도와드릴까요?'라서 여기서는 화면 이름을 쓴다. */}
+            <h1 className="max-w-3xl break-keep text-[clamp(2.4rem,5.6vw,4.6rem)] font-semibold leading-[1.14] tracking-[-0.045em]">
+              자주 묻는
               <br />
-              asked.
+              질문
             </h1>
             <p className="mt-7 text-base leading-7 text-black/60 sm:whitespace-nowrap sm:text-lg sm:leading-8">
               Invia 이용 중 궁금한 점을 빠르게 찾아보세요. 필요한 답변이 없다면
@@ -160,8 +161,8 @@ function FaqContent() {
 
         <div className="grid min-w-0 pb-10 xl:grid-cols-[220px_1fr] xl:gap-16 xl:py-14">
           <aside className="min-w-0">
-            <p className="mb-4 hidden text-[13px] font-bold tracking-[0.18em] text-black/40 xl:block">
-              CATEGORY
+            <p className="mb-4 hidden text-[13px] font-semibold tracking-[0.02em] text-black/40 xl:block">
+              주제
             </p>
             <div
               ref={topics}
@@ -310,8 +311,8 @@ function FaqContent() {
 
         <section className="mt-4 grid gap-7 rounded-[2rem] bg-[#171717] px-7 py-8 text-white sm:px-10 sm:py-10 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
-            <p className="text-xs font-bold tracking-[0.2em] text-white/45">
-              STILL CURIOUS?
+            <p className="text-[13px] font-semibold tracking-[0.02em] text-white/45">
+              1:1 문의
             </p>
             <h2 className="mt-4 text-3xl font-semibold tracking-[-0.06em] sm:text-4xl">
               찾는 답변이 없나요?

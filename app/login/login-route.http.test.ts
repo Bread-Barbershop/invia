@@ -120,7 +120,10 @@ describeHttp('/login 직접 URL HTTP 회귀', () => {
     expect(response.status).toBe(200);
     expect(body).toContain('Invia 로그인');
     expect(body).toContain('Google로 계속하기');
-    expect(body).not.toContain('Lost, not gone.');
+    // 404 화면의 데이터는 모든 응답에 함께 실려 오므로 글자 포함 여부로는
+    // 가릴 수 없다. 실제로 그려진 제목이 로그인인지로 확인한다.
+    expect(body).toMatch(/<h1[^>]*>Invia 로그인<\/h1>/);
+    expect(body).not.toMatch(/<h1[^>]*>길을 잃었지만/);
   });
 
   it('인증된 세션으로 직접 접속하면 /dashboard로 이동한다', async () => {
