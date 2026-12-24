@@ -4,7 +4,9 @@ import userEvent from '@testing-library/user-event';
 import GuestRenderer from '@/app/guest/[id]/components/GuestRenderer';
 import { normalizeGuestBlock } from '@/app/guest/[id]/validation/normalizeGuestBlock';
 import { MealMenuBlock } from '@/components/organisms/mealMenu/MealMenuBlock';
+import { MEAL_MENU_STYLES } from '@/components/organisms/mealMenu/mealMenuContent';
 import { MealMenuPreview } from '@/components/organisms/mealMenu/MealMenuPreview';
+import { InvitationStyleProvider } from '@/shared/hooks/InvitationStyleContext';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 import type { EditorBlock } from '@/shared/types/block';
 import RightPanel from '@/widgets/editor/rightPanel/RightPanel';
@@ -51,7 +53,7 @@ describe('식사 메뉴 블록', () => {
     window.IntersectionObserver = originalObserver;
   });
 
-  it('기타의 식사 메뉴를 누르면 디자인 여덟 가지를 보고 원하는 디자인의 블록을 추가할 수 있다', async () => {
+  it('기타의 식사 메뉴를 누르면 모든 디자인을 보고 원하는 디자인의 블록을 추가할 수 있다', async () => {
     render(
       <>
         <AddPageButton />
@@ -73,7 +75,9 @@ describe('식사 메뉴 블록', () => {
     const picker = within(
       screen.getByRole('dialog', { name: '식사 메뉴 디자인 선택' })
     );
-    expect(picker.getAllByRole('button', { name: / 선택$/ })).toHaveLength(8);
+    expect(picker.getAllByRole('button', { name: / 선택$/ })).toHaveLength(
+      MEAL_MENU_STYLES.length
+    );
     expect(picker.getByRole('button', { name: '클래식 선택' })).toHaveAttribute(
       'aria-pressed',
       'true'
@@ -98,7 +102,7 @@ describe('식사 메뉴 블록', () => {
     expect(
       await right.findByRole('button', { name: '아르데코 선택' })
     ).toHaveAttribute('aria-pressed', 'true');
-    expect(right.getAllByRole('button')).toHaveLength(8);
+    expect(right.getAllByRole('button')).toHaveLength(MEAL_MENU_STYLES.length);
   });
 
   it('요리와 코스를 옮긴 뒤 디자인을 바꿔도 서빙 순서가 저장되어 공유 화면에 표시된다', async () => {
@@ -249,6 +253,10 @@ describe('식사 메뉴 블록', () => {
     ['ivy', '앤틱 아이비'],
     ['ribbon', '리본과 별'],
     ['artDeco', '아르데코'],
+    ['notebook', '손글씨 노트'],
+    ['starlight', '별자리 정찬'],
+    ['olive', '올리브 가지'],
+    ['bouquet', '들꽃 다발'],
   ])(
     '장식이 꺼져 있어도 %s 디자인을 선택하면 테두리 장식이 켜진다',
     (menuStyle, designName) => {
@@ -283,6 +291,33 @@ describe('식사 메뉴 블록', () => {
         screen.queryByRole('checkbox', { name: '테두리 장식' })
       ).not.toBeInTheDocument();
       expect(preview).toHaveAttribute('data-corner-art', 'false');
+    }
+  );
+
+  it.each([
+    ['짧은 제목', '식사 메뉴', false, true],
+    ['긴 제목', '지우와 서윤의 가을 저녁 만찬', false, false],
+    ['큰 글씨', '식사 메뉴', true, false],
+  ])(
+    '한지 차림표는 %s일 때 요리 이름이 좁아지지 않게 제목 방향을 정한다',
+    (_label, title, largeText, vertical) => {
+      useEditorStore
+        .getState()
+        .addBlock('etc', 'mealMenu', 'menu', { menuStyle: 'hanji', title });
+      const { block: blocks, titleData, bodyData } = useEditorStore.getState();
+      const block = blocks[0] as EditorBlock<'mealMenu'>;
+      render(
+        <InvitationStyleProvider
+          titleData={titleData}
+          bodyData={bodyData}
+          largeText={largeText}
+        >
+          <MealMenuPreview blockInfo={block} />
+        </InvitationStyleProvider>
+      );
+      const menu = screen.getByRole('article', { name: title });
+      expect(menu.hasAttribute('data-vertical-title')).toBe(vertical);
+      expect(within(menu).getAllByRole('listitem')).toHaveLength(3);
     }
   );
 });

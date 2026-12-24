@@ -51,7 +51,7 @@ export function MealMenuDesignCards({
                 }}
               />
             </div>
-            <div className="px-1 pb-1">
+            <div className="px-1 pb-1 text-center">
               <p
                 className={cn(
                   'font-semibold text-neutral-900',
