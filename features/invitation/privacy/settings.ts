@@ -39,8 +39,8 @@ export const INVITATION_PRIVACY_FIELDS = [
   },
   {
     key: 'poster',
-    label: '메인 포스터',
-    description: '포스터를 비공개 안내로 대체',
+    label: '표지',
+    description: '표지를 비공개 안내로 대체',
   },
 ] as const;
 

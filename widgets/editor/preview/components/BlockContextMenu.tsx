@@ -129,7 +129,7 @@ export function BlockContextMenu({
     <ul
       ref={menuRef}
       role="menu"
-      aria-label={`${label} 블록 관리`}
+      aria-label={`${label} 페이지 관리`}
       style={{ position: 'absolute', top: y, left: x }}
       onKeyDown={handleKeyDown}
       onContextMenu={event => event.preventDefault()}

@@ -153,7 +153,7 @@ export function StickerPanel() {
 
   return (
     <section
-      aria-label="포스터 스티커"
+      aria-label="표지 스티커"
       data-canvas="true"
       className="mx-5 flex h-[530px] min-w-0 flex-col px-1 pt-3"
       onKeyDown={event => {

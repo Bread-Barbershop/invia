@@ -54,7 +54,7 @@ const SortableItems = React.memo(
     const displayName =
       typeof componentName?.contents === 'string'
         ? componentName.contents
-        : '블록';
+        : '페이지';
 
     const style = {
       transform: CSS.Translate.toString(transform),
@@ -112,7 +112,7 @@ const SortableItems = React.memo(
           {!isDragging && onDeleteRequest && (
             <button
               type="button"
-              aria-label={`${displayName} 블록 삭제하기`}
+              aria-label={`${displayName} 페이지 삭제하기`}
               title="삭제하기"
               onPointerDown={e => {
                 e.stopPropagation();

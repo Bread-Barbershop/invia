@@ -347,7 +347,7 @@ describe('초대장 카드 미리보기', () => {
     await user.click(
       screen.getByRole('button', { name: '민준이의 첫 초대 미리보기' })
     );
-    const action = screen.getByRole('link', { name: '이거 쓸래요' });
+    const action = screen.getByRole('link', { name: '이 디자인으로 만들기' });
     expect(action).toHaveClass(...SHOWCASE_ACTION_CLASS_NAME.split(/\s+/));
     const href = screen
       .getByRole('link', { name: '이 템플릿으로 시작하기' })

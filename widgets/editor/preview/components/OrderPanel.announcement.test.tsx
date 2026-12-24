@@ -95,7 +95,7 @@ describe('순서 패널 스크린리더 안내', () => {
     expect(announcement()).toHaveTextContent('');
     fireEvent.click(screen.getByRole('button', { name: '삭제 확인 모달' }));
 
-    expect(announcement()).toHaveTextContent('교통 / 주차 블록을 삭제했어요.');
+    expect(announcement()).toHaveTextContent('교통 / 주차 페이지를 삭제했어요.');
 
     act(() => jest.advanceTimersByTime(6000));
     expect(announcement()).toHaveTextContent('');
@@ -110,7 +110,7 @@ describe('순서 패널 스크린리더 안내', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: '삭제하기' }));
     fireEvent.click(screen.getByRole('button', { name: '삭제 확인 모달' }));
 
-    expect(announcement()).toHaveTextContent('교통 / 주차 블록을 삭제했어요.');
+    expect(announcement()).toHaveTextContent('교통 / 주차 페이지를 삭제했어요.');
   });
 
   it('6초 안에 같은 종류의 블록을 연달아 삭제해도 라이브 영역이 새로 갱신된다', () => {
@@ -120,7 +120,7 @@ describe('순서 패널 스크린리더 안내', () => {
 
     fireEvent.keyDown(window, { key: 'Delete' });
     fireEvent.click(screen.getByRole('button', { name: '삭제 확인 모달' }));
-    expect(announcement()).toHaveTextContent('갤러리 블록을 삭제했어요.');
+    expect(announcement()).toHaveTextContent('갤러리 페이지를 삭제했어요.');
     const firstAnnouncementNode = announcement().firstChild;
     expect(firstAnnouncementNode).not.toBeNull();
 
@@ -129,11 +129,11 @@ describe('순서 패널 스크린리더 안내', () => {
     fireEvent.keyDown(window, { key: 'Delete' });
     fireEvent.click(screen.getByRole('button', { name: '삭제 확인 모달' }));
 
-    expect(announcement()).toHaveTextContent('갤러리 블록을 삭제했어요.');
+    expect(announcement()).toHaveTextContent('갤러리 페이지를 삭제했어요.');
     expect(announcement().firstChild).not.toBe(firstAnnouncementNode);
 
     act(() => jest.advanceTimersByTime(3000));
-    expect(announcement()).toHaveTextContent('갤러리 블록을 삭제했어요.');
+    expect(announcement()).toHaveTextContent('갤러리 페이지를 삭제했어요.');
 
     act(() => jest.advanceTimersByTime(3000));
     expect(announcement()).toHaveTextContent('');

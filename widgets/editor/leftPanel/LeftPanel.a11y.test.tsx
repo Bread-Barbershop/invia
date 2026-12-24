@@ -60,7 +60,7 @@ describe('LeftPanel 키보드 접근성 및 전환 버튼', () => {
     mockEditorStore({ isEdit: true });
     render(<LeftPanel />);
 
-    const button = screen.getByRole('button', { name: '블록 편집' });
+    const button = screen.getByRole('button', { name: '페이지 편집' });
     expect(button).toHaveClass(
       'bg-bg-sub',
       'text-primary',
@@ -75,7 +75,7 @@ describe('LeftPanel 키보드 접근성 및 전환 버튼', () => {
     render(<LeftPanel />);
 
     expect(
-      screen.getByRole('button', { name: '포스터 편집' })
+      screen.getByRole('button', { name: '표지 편집' })
     ).toBeInTheDocument();
   });
 
@@ -115,7 +115,7 @@ describe('LeftPanel 키보드 접근성 및 전환 버튼', () => {
     });
     render(<LeftPanel />);
 
-    fireEvent.click(screen.getByRole('button', { name: '포스터 편집' }));
+    fireEvent.click(screen.getByRole('button', { name: '표지 편집' }));
 
     expect(setIsEdit).toHaveBeenCalledWith(false);
   });

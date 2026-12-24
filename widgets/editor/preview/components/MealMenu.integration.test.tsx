@@ -62,7 +62,7 @@ describe('식사 메뉴 블록', () => {
     );
     const addPage = screen.getByRole('button', { name: '+페이지 추가' });
     fireEvent.click(addPage);
-    fireEvent.change(await screen.findByPlaceholderText('블록 검색'), {
+    fireEvent.change(await screen.findByPlaceholderText('페이지 검색'), {
       target: { value: '셰프' },
     });
 

@@ -32,7 +32,7 @@ export default function MealMenuTemplatePicker({
             className="mb-3 inline-flex items-center gap-1.5 rounded-md px-1 py-1 text-sm text-neutral-600 hover:text-neutral-950"
           >
             <ArrowLeft size={16} aria-hidden="true" />
-            블록 추가로 돌아가기
+            페이지 추가로 돌아가기
           </button>
           <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
             식사 메뉴 디자인

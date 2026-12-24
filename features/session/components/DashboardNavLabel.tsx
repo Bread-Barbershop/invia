@@ -22,13 +22,16 @@ export default function DashboardNavLabel({
 }) {
   if (!responsive) return children;
   const { icon: Icon, title } = mobileItems[item];
+  // 데스크톱과 모바일이 같은 이름을 쓰고, 모바일 메뉴에서만 아이콘을 붙인다.
   return (
-    <>
-      <span className="hidden lg:inline">{children}</span>
-      <span className="flex items-center gap-3 lg:hidden">
-        <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
-        {title}
-      </span>
-    </>
+    <span className="flex items-center gap-3">
+      <Icon
+        className="lg:hidden"
+        size={18}
+        strokeWidth={1.7}
+        aria-hidden="true"
+      />
+      {title}
+    </span>
   );
 }

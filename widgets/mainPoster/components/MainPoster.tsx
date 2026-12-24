@@ -154,7 +154,7 @@ export const MainPoster = () => {
             }
             direction="right"
           >
-            포스터
+            표지
           </NavigationBar>
         )}
 

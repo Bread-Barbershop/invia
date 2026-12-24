@@ -153,7 +153,7 @@ function HeaderAuthControl({
           className={HEADER_ACTION_CLASS}
         >
           <DashboardNavLabel item="/dashboard" responsive={responsive}>
-            My Page<span className="sr-only"> (마이페이지로 이동)</span>
+            내 초대장
           </DashboardNavLabel>
         </button>
         <button
@@ -163,7 +163,7 @@ function HeaderAuthControl({
           className={HEADER_ACTION_CLASS}
         >
           <DashboardNavLabel item="logout" responsive={responsive}>
-            Logout
+            로그아웃
           </DashboardNavLabel>
         </button>
         {modals}
@@ -183,7 +183,7 @@ function HeaderAuthControl({
         className={HEADER_ACTION_CLASS}
       >
         <DashboardNavLabel item="login" responsive={responsive}>
-          Login
+          로그인
         </DashboardNavLabel>
       </button>
       {modals}

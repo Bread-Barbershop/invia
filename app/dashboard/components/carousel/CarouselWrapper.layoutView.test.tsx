@@ -105,7 +105,7 @@ describe('대시보드 레이아웃 선택', () => {
     render(<CarouselWrapper initialInvites={[]} loadOnMount={false} />);
 
     expect(screen.getByText('아직 만든 초대장이 없어요.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /무료로 제작하기/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /무료로 만들기/ })).toHaveAttribute(
       'href',
       '/editor'
     );

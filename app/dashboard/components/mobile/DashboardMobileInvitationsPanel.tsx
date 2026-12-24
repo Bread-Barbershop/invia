@@ -70,7 +70,7 @@ function DashboardMobileEmptyState() {
         className="mt-5 flex h-11 w-full max-w-[260px] items-center justify-center gap-1.5 rounded-lg bg-bg-plain font-pretendard text-[14px] font-semibold leading-5 text-white transition-colors hover:bg-[#202020] active:bg-[#0D0D0D]"
       >
         <Plus className="size-4" aria-hidden="true" />
-        무료로 제작하기
+        무료로 만들기
       </Link>
     </div>
   );

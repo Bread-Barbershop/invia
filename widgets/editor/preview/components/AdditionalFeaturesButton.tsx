@@ -208,7 +208,7 @@ function InvitationSettingsModal({ onClose }: { onClose: () => void }) {
                   )}
                 </fieldset>
                 <p className="text-xs leading-relaxed text-text-secondary">
-                  사진·영상과 메인 포스터는 선택하면 통째로 숨겨져요. 인사말에
+                  사진·영상과 표지는 선택하면 통째로 숨겨져요. 인사말에
                   직접 적은 연락처는 편집기에서 지워 주세요. 이미 공유한 원본
                   링크는 Google Drive의 공유 설정에서 관리해 주세요.
                 </p>

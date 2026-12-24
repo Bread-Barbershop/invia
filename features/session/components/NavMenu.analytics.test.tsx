@@ -33,7 +33,7 @@ describe('머리글 메뉴 홈→갤러리 계측', () => {
     const user = userEvent.setup();
     render(<NavMenu />);
 
-    await user.click(screen.getByRole('link', { name: 'Gallery' }));
+    await user.click(screen.getByRole('link', { name: '디자인 둘러보기' }));
 
     expect(mockedTrack).toHaveBeenCalledTimes(1);
     expect(mockedTrack).toHaveBeenCalledWith('home_gallery_click', {
@@ -46,7 +46,7 @@ describe('머리글 메뉴 홈→갤러리 계측', () => {
     mockedUsePathname.mockReturnValue('/gallery');
     render(<NavMenu />);
 
-    await user.click(screen.getByRole('link', { name: 'Gallery' }));
+    await user.click(screen.getByRole('link', { name: '디자인 둘러보기' }));
 
     expect(mockedTrack).not.toHaveBeenCalled();
   });
@@ -55,7 +55,7 @@ describe('머리글 메뉴 홈→갤러리 계측', () => {
     const user = userEvent.setup();
     render(<NavMenu />);
 
-    await user.click(screen.getByRole('link', { name: 'FAQ' }));
+    await user.click(screen.getByRole('link', { name: '자주 묻는 질문' }));
 
     expect(mockedTrack).not.toHaveBeenCalled();
   });

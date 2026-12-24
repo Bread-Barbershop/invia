@@ -86,7 +86,7 @@ describe('SortableItems 컴포넌트', () => {
     render(<SortableItems {...defaultProps} />);
 
     expect(
-      screen.getByRole('button', { name: '인사말 1 블록 삭제하기' })
+      screen.getByRole('button', { name: '인사말 1 페이지 삭제하기' })
     ).toBeInTheDocument();
   });
 

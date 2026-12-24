@@ -78,9 +78,9 @@ it('404 헤더 메뉴는 다른 화면과 같은 내비게이션을 보여준다
   render(<NotFound />);
 
   const header = screen.getByRole('banner');
-  expect(header).toHaveTextContent('Create');
-  expect(header).toHaveTextContent('Gallery');
-  expect(header).toHaveTextContent('FAQ');
+  expect(header).toHaveTextContent('초대장 만들기');
+  expect(header).toHaveTextContent('디자인 둘러보기');
+  expect(header).toHaveTextContent('자주 묻는 질문');
 });
 
 it('404 헤더는 Supporters를 표시하지 않고 로그인 상태에 따라 Login을 제공한다', () => {
@@ -89,7 +89,7 @@ it('404 헤더는 Supporters를 표시하지 않고 로그인 상태에 따라 L
   const header = screen.getByRole('banner');
   expect(header).not.toHaveTextContent('Supporters');
   // JSDOM은 반응형 CSS를 적용하지 않아 한 버튼 안의 두 레이블을 모두 읽는다.
-  const login = screen.getByRole('button', { name: /Login/ });
+  const login = screen.getByRole('button', { name: /로그인/ });
   expect(login).toHaveTextContent('로그인');
 });
 
@@ -104,7 +104,7 @@ it('404 헤더는 좁은 화면에서도 메뉴 버튼으로 같은 내비게이
 
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
   const navigation = screen.getByRole('navigation', { name: '주 메뉴' });
-  expect(navigation).toHaveTextContent('Gallery');
+  expect(navigation).toHaveTextContent('디자인 둘러보기');
   expect(navigation).toHaveTextContent('디자인 둘러보기');
   expect(navigation).toHaveTextContent('초대장 만들기');
   expect(navigation).toHaveTextContent('자주 묻는 질문');

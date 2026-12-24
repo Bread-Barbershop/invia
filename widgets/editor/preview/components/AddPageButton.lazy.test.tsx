@@ -12,7 +12,7 @@ jest.mock('./ComponentsPopup', () => ({
     if (mockState.shouldFail) {
       throw new Error('Failed to load components popup chunk');
     }
-    return <div role="dialog" aria-label="블록 추가" data-open={String(open)} />;
+    return <div role="dialog" aria-label="페이지 추가" data-open={String(open)} />;
   },
 }));
 
@@ -48,7 +48,7 @@ describe('AddPageButton 지연 마운트와 오류 격리', () => {
     fireEvent.click(screen.getByRole('button', { name: '+페이지 추가' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      '블록 추가 창을 불러오지 못했어요.'
+      '페이지 추가 창을 불러오지 못했어요.'
     );
     const mountsBeforeRetry = mockPopupMounts.mock.calls.length;
     expect(mountsBeforeRetry).toBeGreaterThan(0);
@@ -60,7 +60,7 @@ describe('AddPageButton 지연 마운트와 오류 격리', () => {
     fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
 
     expect(
-      await screen.findByRole('dialog', { name: '블록 추가' })
+      await screen.findByRole('dialog', { name: '페이지 추가' })
     ).toBeInTheDocument();
     expect(mockPopupMounts.mock.calls.length).toBeGreaterThan(
       mountsBeforeRetry
@@ -74,18 +74,18 @@ describe('AddPageButton 지연 마운트와 오류 격리', () => {
 
     fireEvent.click(button);
     expect(
-      await screen.findByRole('dialog', { name: '블록 추가' })
+      await screen.findByRole('dialog', { name: '페이지 추가' })
     ).toBeInTheDocument();
     expect(mockPopupMounts).toHaveBeenCalledTimes(1);
 
     fireEvent.click(button);
     expect(
-      screen.queryByRole('dialog', { name: '블록 추가' })
+      screen.queryByRole('dialog', { name: '페이지 추가' })
     ).not.toBeInTheDocument();
 
     fireEvent.click(button);
     expect(
-      await screen.findByRole('dialog', { name: '블록 추가' })
+      await screen.findByRole('dialog', { name: '페이지 추가' })
     ).toBeInTheDocument();
     expect(mockPopupMounts).toHaveBeenCalledTimes(2);
   });

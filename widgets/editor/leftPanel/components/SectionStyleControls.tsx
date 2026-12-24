@@ -69,14 +69,14 @@ export function SectionStyleControls({ block }: { block: EditorBlock }) {
   return (
     <div className="grid w-full shrink-0 gap-3 py-2">
       <SectionStyleSelect
-        label="블록 카드 스타일"
+        label="페이지 카드 스타일"
         labelClassName={FIELD_LABEL_CLASS}
         value={resolveSectionStyle(props.sectionStyle)}
         inheritLabel={inheritLabel}
         onChange={sectionStyle => updateAppearance(id, { sectionStyle })}
       />
       <FormSelector
-        label="블록 등장 효과"
+        label="페이지 등장 효과"
         labelClassName={FIELD_LABEL_CLASS}
         className="flex flex-col gap-1.5 text-xs font-medium text-text-secondary"
         options={[
@@ -97,12 +97,12 @@ export function SectionStyleControls({ block }: { block: EditorBlock }) {
       {TITLED_BLOCKS.has(component) && (
         <div className="grid gap-2">
           <div className="flex items-center justify-between text-sm text-text-secondary">
-            <span>블록 제목 색상</span>
+            <span>페이지 제목 색상</span>
             <div className="flex items-center gap-2">
               <button
                 ref={colorButton}
                 type="button"
-                aria-label="블록 제목 색상 선택"
+                aria-label="페이지 제목 색상 선택"
                 aria-expanded={colorPickerOpen}
                 onClick={() => setColorPickerOpen(open => !open)}
                 className="flex items-center gap-2 rounded-md border border-border-divider px-3 py-1.5"
@@ -129,7 +129,7 @@ export function SectionStyleControls({ block }: { block: EditorBlock }) {
           </div>
           {colorPickerOpen && (
             <SmallColorPicker
-              title="블록 제목 색상"
+              title="페이지 제목 색상"
               triggerRef={colorButton}
               value={titleColor ?? defaultTitleColor}
               onChange={({ hex }) => updateAppearance(id, { titleColor: hex })}

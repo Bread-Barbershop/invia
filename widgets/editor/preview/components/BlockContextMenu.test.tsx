@@ -30,7 +30,7 @@ describe('BlockContextMenu', () => {
     renderMenu();
 
     expect(
-      screen.getByRole('menu', { name: '인사말 블록 관리' })
+      screen.getByRole('menu', { name: '인사말 페이지 관리' })
     ).toBeInTheDocument();
   });
 

@@ -550,11 +550,11 @@ describe('하객별 구분', () => {
     );
 
     expect(
-      screen.getByText('저장된 포스터를 불러오는 중...')
+      screen.getByText('저장된 표지를 불러오는 중...')
     ).toBeInTheDocument();
     await waitFor(() =>
       expect(
-        screen.queryByText('저장된 포스터를 불러오는 중...')
+        screen.queryByText('저장된 표지를 불러오는 중...')
       ).not.toBeInTheDocument()
     );
     expect(restoreObjects).toHaveBeenCalledWith(expect.any(Rect));

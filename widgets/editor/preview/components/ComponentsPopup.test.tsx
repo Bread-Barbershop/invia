@@ -37,9 +37,9 @@ describe('ComponentsPopup 닫기', () => {
       <ComponentsPopup anchorRef={createAnchorRef()} onPopClose={onPopClose} />
     );
 
-    const closeButton = screen.getByRole('button', { name: '블록 추가 닫기' });
+    const closeButton = screen.getByRole('button', { name: '페이지 추가 닫기' });
     expect(closeButton).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('블록 검색')).toHaveFocus();
+    expect(screen.getByPlaceholderText('페이지 검색')).toHaveFocus();
     fireEvent.click(closeButton);
 
     expect(onPopClose).toHaveBeenCalledTimes(1);
@@ -62,7 +62,7 @@ describe('ComponentsPopup 닫기', () => {
     render(
       <ComponentsPopup anchorRef={createAnchorRef()} onPopClose={onPopClose} />
     );
-    const backdrop = screen.getByRole('dialog', { name: '블록 추가' })
+    const backdrop = screen.getByRole('dialog', { name: '페이지 추가' })
       .previousElementSibling as HTMLElement;
     fireEvent(
       backdrop,
@@ -82,7 +82,7 @@ describe('ComponentsPopup 닫기', () => {
     );
 
     expect(
-      screen.getByRole('dialog', { name: '블록 추가' })
+      screen.getByRole('dialog', { name: '페이지 추가' })
     ).toBeInTheDocument();
   });
 
@@ -90,7 +90,7 @@ describe('ComponentsPopup 닫기', () => {
     render(
       <ComponentsPopup anchorRef={createAnchorRef()} onPopClose={jest.fn()} />
     );
-    const overlay = screen.getByRole('dialog', { name: '블록 추가' })
+    const overlay = screen.getByRole('dialog', { name: '페이지 추가' })
       .parentElement as HTMLElement;
     expect(overlay).not.toHaveClass('backdrop-blur-sm');
 
@@ -120,7 +120,7 @@ describe('ComponentsPopup 닫기', () => {
     expect(
       screen.queryByRole('heading', { name: '결혼식' })
     ).not.toBeInTheDocument();
-    fireEvent.change(screen.getByPlaceholderText('블록 검색'), {
+    fireEvent.change(screen.getByPlaceholderText('페이지 검색'), {
       target: { value: '결혼식' },
     });
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute(
@@ -129,7 +129,7 @@ describe('ComponentsPopup 닫기', () => {
     );
     expect(screen.getByRole('heading', { name: '결혼식' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '세미나' }));
-    expect(screen.getByPlaceholderText('블록 검색')).toHaveValue('');
+    expect(screen.getByPlaceholderText('페이지 검색')).toHaveValue('');
     expect(
       screen.queryByRole('heading', { name: '결혼식' })
     ).not.toBeInTheDocument();

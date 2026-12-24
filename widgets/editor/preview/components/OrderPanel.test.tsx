@@ -56,7 +56,7 @@ describe('블록 Delete 단축키', () => {
 
     fireEvent.keyDown(window, { key: 'Delete' });
     const dialog = screen.getByRole('dialog', {
-      name: '‘인사말’ 블록을 삭제하시겠습니까?',
+      name: '‘인사말’ 페이지를 삭제하시겠습니까?',
     });
     expect(useEditorStore.getState().block).toHaveLength(1);
     expect(useEditorStore.getState().selectedId).toBe('test-greeting');
@@ -68,7 +68,7 @@ describe('블록 Delete 단축키', () => {
     expect(state.selectedId).toBe('mainPoster');
     expect(state.isEdit).toBe(false);
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: '포스터' })).toHaveFocus()
+      expect(screen.getByRole('button', { name: '표지' })).toHaveFocus()
     );
   });
 
@@ -83,7 +83,7 @@ describe('블록 Delete 단축키', () => {
       row.focus();
       fireEvent.keyDown(row, { key: 'Delete' });
       const dialog = screen.getByRole('dialog', {
-        name: '‘인사말’ 블록을 삭제하시겠습니까?',
+        name: '‘인사말’ 페이지를 삭제하시겠습니까?',
       });
       await waitFor(() => expect(dialog).toHaveFocus());
       expect(root).toHaveAttribute('inert');
@@ -110,10 +110,10 @@ describe('블록 Delete 단축키', () => {
     render(<OrderPanel />);
 
     fireEvent.click(
-      screen.getByRole('button', { name: '인사말 블록 삭제하기' })
+      screen.getByRole('button', { name: '인사말 페이지 삭제하기' })
     );
     const dialog = screen.getByRole('dialog', {
-      name: '‘인사말’ 블록을 삭제하시겠습니까?',
+      name: '‘인사말’ 페이지를 삭제하시겠습니까?',
     });
     expect(useEditorStore.getState().block).toHaveLength(2);
     fireEvent.click(within(dialog).getByRole('button', { name: '예' }));
@@ -131,7 +131,7 @@ describe('블록 Delete 단축키', () => {
     render(<OrderPanel />);
     fireEvent.keyDown(window, { key: 'Delete' });
     const dialog = screen.getByRole('dialog', {
-      name: '‘인사말’ 블록을 삭제하시겠습니까?',
+      name: '‘인사말’ 페이지를 삭제하시겠습니까?',
     });
 
     act(() => useEditorStore.getState().selectedBlock('divider'));
@@ -141,7 +141,7 @@ describe('블록 Delete 단축키', () => {
     const confirm = within(dialog).getByRole('button', { name: '예' });
     fireEvent.click(confirm);
     const announcement = screen.getByTestId('order-announcement').firstChild;
-    expect(announcement).toHaveTextContent('인사말 블록을 삭제했어요.');
+    expect(announcement).toHaveTextContent('인사말 페이지를 삭제했어요.');
     fireEvent.click(confirm);
 
     expect(screen.getByTestId('order-announcement').firstChild).toBe(
@@ -285,7 +285,7 @@ describe('블록 Delete 단축키', () => {
     fireEvent.keyDown(window, { key: 'Delete' });
 
     expect(
-      screen.getByRole('dialog', { name: '‘인사말’ 블록을 삭제하시겠습니까?' })
+      screen.getByRole('dialog', { name: '‘인사말’ 페이지를 삭제하시겠습니까?' })
     ).toBeInTheDocument();
     expect(useEditorStore.getState().block).toHaveLength(1);
   });
@@ -314,7 +314,7 @@ describe('순서 도움말', () => {
     useEditorCalloutStore.getState().showAllCalloutsFor();
     render(<OrderPanel />);
 
-    expect(screen.getByRole('button', { name: '포스터' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '표지' })).toBeVisible();
     expect(screen.queryByTestId('order-callout')).not.toBeInTheDocument();
 
     act(() => {
@@ -323,7 +323,7 @@ describe('순서 도움말', () => {
     });
 
     expect(screen.getByTestId('order-callout')).toHaveTextContent(
-      'Delete 키로 선택한 블록의 삭제를 확인하거나 Ctrl+D(⌘+D)로 복제할 수 있어요.'
+      'Delete 키로 선택한 페이지의 삭제를 확인하거나 Ctrl+D(⌘+D)로 복제할 수 있어요.'
     );
     expect(screen.getByTestId('order-callout')).not.toHaveTextContent(
       '꾹 누른'
@@ -342,7 +342,7 @@ describe('순서 도움말', () => {
     act(() => addBlock('etc', 'divider', 'divider'));
 
     expect(screen.getByTestId('order-callout')).toHaveTextContent(
-      '블록을 꾹 누른 채로 끌거나 Alt+↑/↓ 로 순서를 바꿀 수 있어요.'
+      '페이지를 꾹 누른 채로 끌거나 Alt+↑/↓ 로 순서를 바꿀 수 있어요.'
     );
     expect(useEditorCalloutStore.getState().callouts).toMatchObject({
       'add-page-button': false,

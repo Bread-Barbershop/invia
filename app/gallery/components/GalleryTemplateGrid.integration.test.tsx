@@ -52,7 +52,7 @@ describe('초대장 갤러리', () => {
     renderGallery();
 
     const loading = screen
-      .getAllByAltText(/포스터 미리보기/)
+      .getAllByAltText(/표지 미리보기/)
       .map(poster => poster.getAttribute('loading'));
     expect(loading.slice(0, 4)).toEqual(Array(4).fill('eager'));
     expect(new Set(loading.slice(4))).toEqual(new Set(['lazy']));
@@ -60,7 +60,7 @@ describe('초대장 갤러리', () => {
 
   it('다른 표지를 기다리지 않고 로드된 표지와 오류 시 대체 문구를 각각 표시한다', async () => {
     renderGallery('seminar');
-    const [first, second] = screen.getAllByAltText(/포스터 미리보기/);
+    const [first, second] = screen.getAllByAltText(/표지 미리보기/);
     expect(first.parentElement).toHaveAttribute('data-ready', 'false');
     fireEvent.load(first);
     await waitFor(() =>
@@ -91,7 +91,7 @@ describe('초대장 갤러리', () => {
     expect(within(grid).getAllByRole('button')).toHaveLength(templates.length);
     for (const template of templates) {
       const poster = within(grid).getByAltText(
-        `${template.name} 포스터 미리보기`
+        `${template.name} 표지 미리보기`
       );
       const imagePath = decodeURIComponent(poster.getAttribute('src') ?? '');
       expect(imagePath).toContain(template.posterImage);

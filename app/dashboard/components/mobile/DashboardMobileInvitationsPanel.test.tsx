@@ -153,7 +153,7 @@ describe('모바일 대시보드 목록', () => {
     renderPanel([]);
 
     expect(screen.getByText('아직 만든 초대장이 없어요.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /무료로 제작하기/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /무료로 만들기/ })).toHaveAttribute(
       'href',
       '/editor'
     );

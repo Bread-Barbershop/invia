@@ -22,16 +22,16 @@ describe('TabArea 컴포넌트', () => {
     expect(screen.getByText('결혼식')).toBeInTheDocument();
     expect(screen.getByText('돌잔치')).toBeInTheDocument();
     expect(screen.getByText('레이아웃')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('블록 검색')).toHaveFocus();
+    expect(screen.getByPlaceholderText('페이지 검색')).toHaveFocus();
     expect(
-      screen.queryByRole('button', { name: '블록 추가 닫기' })
+      screen.queryByRole('button', { name: '페이지 추가 닫기' })
     ).not.toBeInTheDocument();
   });
 
   it('검색 인풋에 텍스트 입력 시 onSearchChange가 호출된다', () => {
     render(<TabArea {...defaultProps} />);
 
-    const input = screen.getByPlaceholderText('블록 검색');
+    const input = screen.getByPlaceholderText('페이지 검색');
     fireEvent.change(input, { target: { value: '인사말' } });
 
     expect(defaultProps.onSearchChange).toHaveBeenCalledWith('인사말');
@@ -46,7 +46,7 @@ describe('TabArea 컴포넌트', () => {
       </>
     );
     await user.click(screen.getByRole('button', { name: '닫기' }));
-    const list = screen.getByRole('list', { name: '블록 분류' });
+    const list = screen.getByRole('list', { name: '페이지 분류' });
     const categories = within(list).getAllByRole('button');
     expect(
       within(list).getByRole('button', { name: '결혼식' })
@@ -64,7 +64,7 @@ describe('TabArea 컴포넌트', () => {
       ['seminar'],
     ]);
     await user.tab();
-    expect(screen.getByPlaceholderText('블록 검색')).toHaveFocus();
+    expect(screen.getByPlaceholderText('페이지 검색')).toHaveFocus();
     await user.tab({ shift: true });
     expect(categories[categories.length - 1]).toHaveFocus();
   });

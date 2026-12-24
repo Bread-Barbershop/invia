@@ -106,7 +106,7 @@ describe('전체 스타일 탐색과 우측 상세 설정', () => {
     expect(screen.getByRole('combobox', { name: '제목 글꼴' })).toBeVisible();
     expect(screen.queryByRole('heading', { name: '표지 선택' })).toBeNull();
 
-    await user.click(screen.getByRole('button', { name: '포스터 편집' }));
+    await user.click(screen.getByRole('button', { name: '표지 편집' }));
     expect(
       screen.queryByRole('complementary', { name: '전체 스타일 상세 설정' })
     ).toBeNull();

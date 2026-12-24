@@ -82,7 +82,7 @@ describe('RsvpBlock 입력 접근성', () => {
     renderBlock();
 
     expect(
-      screen.getByText(/저장해도 하객 화면에는 참석 여부 블록이/)
+      screen.getByText(/저장해도 하객 화면에는 참석 여부 페이지가/)
     ).toBeInTheDocument();
     expect(screen.getByLabelText('Google 설문 응답 링크')).toHaveAttribute(
       'aria-describedby',

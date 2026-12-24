@@ -79,7 +79,7 @@ describe('순서 패널 블록 관리', () => {
     fireEvent.click(screen.getByRole('button', { name: 'greeting-1 우클릭' }));
 
     expect(
-      screen.getByRole('menu', { name: '인사말 블록 관리' })
+      screen.getByRole('menu', { name: '인사말 페이지 관리' })
     ).toBeInTheDocument();
   });
 
@@ -94,7 +94,7 @@ describe('순서 패널 블록 관리', () => {
     expect(ids[0]).toBe('greeting-1');
     expect(ids[2]).toBe('transportation-1');
     expect(useEditorStore.getState().selectedId).toBe(ids[1]);
-    expect(useToastStore.getState().message).toBe('블록을 복제했어요');
+    expect(useToastStore.getState().message).toBe('페이지를 복제했어요');
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
@@ -214,7 +214,7 @@ describe('순서 패널 블록 관리', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: '복제하기' }));
 
     expect(screen.getByTestId('order-announcement')).toHaveTextContent(
-      '인사말 블록을 복제했어요.'
+      '인사말 페이지를 복제했어요.'
     );
   });
 
@@ -226,7 +226,7 @@ describe('순서 패널 블록 관리', () => {
     );
     fireEvent.click(screen.getByRole('menuitem', { name: '복제하기' }));
     expect(screen.getByTestId('order-announcement')).toHaveTextContent(
-      '교통 / 주차 블록을 복제했어요.'
+      '교통 / 주차 페이지를 복제했어요.'
     );
 
     act(() => useEditorStore.getState().selectedBlock('transportation-1'));

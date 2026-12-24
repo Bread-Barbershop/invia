@@ -93,8 +93,8 @@ const DeleteModal = forwardRef<HTMLDivElement, DeleteModalProps>(
               className="w-full text-sm font-semibold text-text-primary font-pretendard text-center break-keep"
             >
               {blockName
-                ? `‘${blockName}’ 블록을 삭제하시겠습니까?`
-                : '해당 블록을 삭제하시겠습니까?'}
+                ? `‘${blockName}’ 페이지를 삭제하시겠습니까?`
+                : '이 항목을 삭제하시겠습니까?'}
             </p>
           </div>
           <div className="flex items-center justify-center gap-5 mb-3">

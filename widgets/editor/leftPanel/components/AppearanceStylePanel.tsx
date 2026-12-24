@@ -132,7 +132,7 @@ function CardStyleGrid({ preset }: { preset?: StylePreset }) {
     <>
       <NavigationBar>카드 스타일</NavigationBar>
       <div className="mb-2.5 flex items-center justify-between gap-2 text-xs text-text-secondary">
-        <span>초대장 블록을 감싸는 기본 카드 형태예요.</span>
+        <span>초대장 페이지를 감싸는 기본 카드 형태예요.</span>
         <span
           className="shrink-0 font-semibold text-text-primary"
           aria-live="polite"
