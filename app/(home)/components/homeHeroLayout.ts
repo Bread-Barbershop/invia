@@ -36,6 +36,10 @@ export const HOME_HERO_TOP_GAP_PX = 32;
 export const HOME_HERO_CARD_GAP_PX = 16;
 /** 화면이 높을 때 카드 아래 끝과 컨트롤 바 사이에 남기는 간격 */
 const CARD_CONTROLLER_GAP_PX = 15;
+/** 마우스를 올린 카드가 스테이지 윗변에서 띄워 두는 간격. 이보다 올라가면 위가 잘린다. */
+export const HOME_CARD_HOVER_TOP_GAP_PX = 16;
+/** 카드가 이미 다 보일 때도 반응이 느껴지도록 올리는 최소 거리 */
+export const HOME_CARD_HOVER_MIN_LIFT_PX = 12;
 
 /** 카드 윗변이 가장 높이 올라올 수 있는 위치에서 히어로 높이를 뺀 값 */
 const CARD_TOP_BASE_PX =
@@ -98,3 +102,27 @@ export const HOME_HERO_BOTTOM_STYLE = `calc(100dvh - ${CARD_TOP_CSS} + ${HOME_HE
 export const HOME_CARD_BASE_OFFSET_STYLE = `calc(${CARD_TOP_CSS} - ${STAGE_TOP_BASE_PX}px - ${
   (1 - STAGE_HEIGHT_RATIO) * 100
 }dvh)`;
+
+/**
+ * 마우스를 올리거나 초점이 간 카드가 올라가는 거리.
+ *
+ * 컨트롤 바에 가려진 아래쪽이 드러날 만큼만 올리고, 스테이지 윗변을 넘어
+ * 표지 위쪽이 잘리지 않도록 막는다. 대시보드의 기본값(20rem)은 카드를 깊이
+ * 묻어 두던 예전 배치에 맞춘 값이라 홈에서는 쓰지 않는다.
+ */
+export function getHomeCardHoverLift(
+  viewportHeight: number,
+  viewportWidth: number = HERO_DESIGN_WIDTH_PX
+): number {
+  const cardTop = getMarqueeCardTop(viewportHeight, viewportWidth);
+  const hiddenBelow = cardTop - (viewportHeight - CARD_FULL_VIEW_PX);
+  const roomAbove =
+    cardTop - getHomeStageTop(viewportHeight) - HOME_CARD_HOVER_TOP_GAP_PX;
+  return Math.max(
+    HOME_CARD_HOVER_MIN_LIFT_PX,
+    Math.min(hiddenBelow, roomAbove)
+  );
+}
+
+/** `getHomeCardHoverLift`와 같은 식을 CSS로 옮긴 것이다. */
+export const HOME_CARD_HOVER_LIFT_STYLE = `max(${HOME_CARD_HOVER_MIN_LIFT_PX}px, min(calc(${CARD_TOP_CSS} - (100dvh - ${CARD_FULL_VIEW_PX}px)), calc(${HOME_CARD_BASE_OFFSET_STYLE} - ${HOME_CARD_HOVER_TOP_GAP_PX}px)))`;

@@ -2,10 +2,14 @@ import { dashboardCarouselLayout } from '@/app/dashboard/components/carousel/car
 
 import {
   HOME_CARD_BASE_OFFSET_STYLE,
+  HOME_CARD_HOVER_LIFT_STYLE,
+  HOME_CARD_HOVER_MIN_LIFT_PX,
+  HOME_CARD_HOVER_TOP_GAP_PX,
   HOME_HERO_BOTTOM_STYLE,
   HOME_HERO_CARD_GAP_PX,
   HOME_HERO_DESIGN_HEIGHT_PX,
   HOME_HERO_TOP_GAP_PX,
+  getHomeCardHoverLift,
   getHomeHeroBottom,
   getHomeHeroHeight,
   getHomeStageTop,
@@ -83,6 +87,31 @@ describe('홈 히어로 위치 계산', () => {
     expect(cardBottom).toBeLessThan(height - FOOTER_PX - CONTROLLER_HEIGHT_PX);
   });
 
+  it.each(VIEWPORTS)(
+    '%i×%i 화면에서 마우스를 올린 카드의 위쪽이 스테이지 밖으로 잘리지 않는다',
+    (width, height) => {
+      const lift = getHomeCardHoverLift(height, width);
+      const liftedTop = getMarqueeCardTop(height, width) - lift;
+
+      expect(lift).toBeGreaterThanOrEqual(HOME_CARD_HOVER_MIN_LIFT_PX);
+      expect(liftedTop).toBeGreaterThanOrEqual(
+        getHomeStageTop(height) + HOME_CARD_HOVER_TOP_GAP_PX
+      );
+    }
+  );
+
+  it('1920×1080 화면에서 마우스를 올리면 카드 전체가 컨트롤 바 위로 올라온다', () => {
+    const lift = getHomeCardHoverLift(1080, 1920);
+    const liftedBottom = getMarqueeCardTop(1080, 1920) - lift + CARD_HEIGHT_PX;
+
+    expect(lift).toBe(61);
+    expect(liftedBottom).toBeLessThan(1080 - FOOTER_PX - CONTROLLER_HEIGHT_PX);
+  });
+
+  it('카드가 이미 다 보이는 높은 화면에서는 조금만 올라간다', () => {
+    expect(getHomeCardHoverLift(1440, 2560)).toBe(HOME_CARD_HOVER_MIN_LIFT_PX);
+  });
+
   it('캐러셀 레이아웃 상수를 그대로 따라간다', () => {
     expect(dashboardCarouselLayout.stageHeight).toBe('75%');
     expect(dashboardCarouselLayout.cardHeight).toBe('520px');
@@ -96,5 +125,8 @@ describe('홈 히어로 위치 계산', () => {
 
     expect(HOME_HERO_BOTTOM_STYLE).toBe(`calc(100dvh - ${cardTop} + 16px)`);
     expect(HOME_CARD_BASE_OFFSET_STYLE).toBe(`calc(${cardTop} - 32px - 25dvh)`);
+    expect(HOME_CARD_HOVER_LIFT_STYLE).toBe(
+      `max(12px, min(calc(${cardTop} - (100dvh - 640px)), calc(calc(${cardTop} - 32px - 25dvh) - 16px)))`
+    );
   });
 });
