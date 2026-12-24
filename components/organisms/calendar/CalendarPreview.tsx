@@ -10,6 +10,7 @@ import { isDarkInvitationBackground } from '@/shared/utils/invitationBackgroundC
 import { MiddlePreviewWrapper } from '../wrapper/MiddlePreviewWrapper';
 
 import {
+  getCalendarAfterMessage,
   getCalendarMessageHtml,
   getCalendarTodayMessage,
 } from './calendarMessage';
@@ -177,6 +178,7 @@ export function CalendarPreview({
               isDefaultMessage={!hasSavedMessage}
               messageHtml={getCalendarMessageHtml(blockInfo)}
               todayMessage={getCalendarTodayMessage(blockInfo.type)}
+              afterMessage={getCalendarAfterMessage(blockInfo.type)}
             />
           )}
         </>
