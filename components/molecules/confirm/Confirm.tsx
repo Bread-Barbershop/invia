@@ -49,7 +49,7 @@ const Confirm = forwardRef<HTMLDivElement, ConfirmProps>(
       variant = 'glass',
       xPosition = 'center',
       yPosition = 'top',
-      confirmTone = 'danger',
+      confirmTone = 'neutral',
       actionButtonClassName,
       initialFocus = 'dialog',
       isBusy = false,
@@ -68,8 +68,9 @@ const Confirm = forwardRef<HTMLDivElement, ConfirmProps>(
     const errorId = useId();
     const confirmButtonRef = useRef<HTMLButtonElement>(null);
     const cancelButtonRef = useRef<HTMLButtonElement>(null);
+    // 두 버튼 모두 면을 두어 누를 수 있는 곳이 한눈에 보이게 한다.
     const buttonClassName = cn(
-      'text-[13px] rounded-lg w-[66px] h-8 hover:bg-[#FFE8E8]/32 cursor-pointer aria-disabled:cursor-wait aria-disabled:opacity-60',
+      'h-9 min-w-[72px] cursor-pointer whitespace-nowrap rounded-lg px-3 text-[13px] font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-wait aria-disabled:opacity-60',
       actionButtonClassName
     );
 
@@ -165,7 +166,7 @@ const Confirm = forwardRef<HTMLDivElement, ConfirmProps>(
               {errorMessage}
             </p>
           )}
-          <div className="flex items-center justify-center gap-5">
+          <div className="flex items-center justify-center gap-2">
             <button
               ref={confirmButtonRef}
               type="button"
@@ -173,9 +174,10 @@ const Confirm = forwardRef<HTMLDivElement, ConfirmProps>(
               aria-disabled={isBusy || undefined}
               className={cn(
                 buttonClassName,
+                // 삭제처럼 되돌릴 수 없는 동작만 붉게, 나머지는 서비스 기본 버튼 색으로 둔다.
                 confirmTone === 'danger'
-                  ? 'text-status-error'
-                  : 'text-text-primary'
+                  ? 'bg-status-error-bg text-status-error enabled:hover:bg-[#ffd9d9]'
+                  : 'bg-bg-plain text-white enabled:hover:bg-black'
               )}
               onClick={isBusy ? undefined : onConfirm}
             >
@@ -185,7 +187,10 @@ const Confirm = forwardRef<HTMLDivElement, ConfirmProps>(
               ref={cancelButtonRef}
               type="button"
               aria-disabled={isBusy || undefined}
-              className={cn(buttonClassName, 'text-text-primary')}
+              className={cn(
+                buttonClassName,
+                'border border-border-neutral bg-white text-text-primary hover:bg-btn-hover'
+              )}
               onClick={isBusy ? undefined : onCancel}
             >
               {cancelText}

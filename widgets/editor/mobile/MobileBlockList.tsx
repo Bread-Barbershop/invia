@@ -205,6 +205,7 @@ export default function MobileBlockList({
         message: '‘' + label + '’ 페이지를 삭제할까요?',
         variant: 'white',
         yPosition: 'center',
+        tone: 'danger',
       }))
     )
       return;

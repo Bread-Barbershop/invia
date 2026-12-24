@@ -511,6 +511,7 @@ export const SaveModal = forwardRef<HTMLDivElement, Props>(
           variant: 'white',
           xPosition: 'center',
           yPosition: 'center',
+          tone: 'danger',
         });
         if (!confirmed) return;
       }
