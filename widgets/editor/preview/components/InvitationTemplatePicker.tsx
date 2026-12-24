@@ -134,8 +134,8 @@ function InvitationTemplatePicker({
     >
       <header className="flex shrink-0 items-start justify-between px-4 sm:px-7 pb-2 pt-4 sm:pt-6">
         <div>
-          <p className="hidden sm:block text-[11px] font-semibold tracking-[0.22em] text-neutral-400">
-            INVITATION COLLECTION
+          <p className="hidden sm:block text-[12px] font-semibold tracking-[0.02em] text-neutral-400">
+            디자인 모음
           </p>
           <h2 className="mt-1 text-lg sm:text-[22px] font-semibold tracking-tight text-neutral-900">
             {getCategoryName(type)} 초대장 스타일

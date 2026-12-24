@@ -36,9 +36,9 @@ beforeAll(() => {
 });
 
 const QUICK_LINKS = [
-  { label: '초대장 갤러리 둘러보기', href: '/gallery' },
-  { label: '데스크톱에서 초대장 만들기', href: '/editor' },
-  { label: 'FAQ 살펴보기', href: '/faq' },
+  { label: '디자인 구경하기', href: '/gallery' },
+  { label: '새 초대장 만들기', href: '/editor' },
+  { label: '자주 묻는 질문 보기', href: '/faq' },
   { label: '홈으로 돌아가기', href: '/' },
 ] as const;
 
@@ -60,7 +60,7 @@ it('404 본문 카드의 시각적 설명문은 그대로 보인다', () => {
     screen.getByText('디자인을 미리 보고 마음에 드는 초대장을 골라보세요.')
   ).toBeInTheDocument();
   expect(
-    screen.getByText('Invia 메인 페이지로 이동합니다.')
+    screen.getByText('Invia 첫 화면으로 이동해요.')
   ).toBeInTheDocument();
 });
 
@@ -119,6 +119,6 @@ it('404 헤더는 좁은 화면에서도 메뉴 버튼으로 같은 내비게이
 it('줄바꿈으로 나뉜 안내 문장을 복사해도 문장 사이가 붙지 않는다', () => {
   render(<NotFound />);
 
-  const description = screen.getByText(/주소가 변경되었거나/);
-  expect(description.textContent).toContain('찾을 수 없습니다. 주소가');
+  const description = screen.getByText(/주소가 바뀌었거나/);
+  expect(description.textContent).toContain('것 같아요. 아래에서');
 });

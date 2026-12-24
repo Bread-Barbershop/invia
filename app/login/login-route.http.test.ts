@@ -120,7 +120,7 @@ describeHttp('/login 직접 URL HTTP 회귀', () => {
     expect(response.status).toBe(200);
     expect(body).toContain('Invia 로그인');
     expect(body).toContain('Google로 계속하기');
-    expect(body).not.toContain('Lost, not gone.');
+    expect(body).not.toContain('길을 잃었지만');
   });
 
   it('인증된 세션으로 직접 접속하면 /dashboard로 이동한다', async () => {

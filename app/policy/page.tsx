@@ -368,23 +368,22 @@ export default function Policy() {
         <div className="mx-auto max-w-6xl">
           <section className="grid gap-8 border-b border-black/15 pb-10 lg:grid-cols-[1fr_360px] lg:items-end lg:gap-16 lg:pb-14">
             <div>
-              <p className="mb-5 text-xs font-bold tracking-[0.24em] text-black/45">
-                PRIVACY & DATA
+              <p className="mb-5 text-[13px] font-semibold tracking-[0.02em] text-black/45">
+                개인정보와 데이터
               </p>
-              <h1 className="max-w-3xl text-[clamp(3.4rem,8vw,7rem)] font-semibold leading-[0.9]">
-                Privacy,
-                <br />
-                clearly.
-              </h1>
-              <p className="mt-7 text-base font-semibold leading-7 tracking-[-0.03em] sm:text-lg sm:leading-8">
+              {/* 화면의 제목이 곧 문서 이름이 되도록 한다. */}
+              <h1 className="max-w-3xl break-keep text-[clamp(2.4rem,5.6vw,4.6rem)] font-semibold leading-[1.14] tracking-[-0.045em]">
                 {policyInfo.title}
+              </h1>
+              <p className="mt-6 break-keep text-base leading-7 tracking-[-0.02em] text-black/60 sm:text-lg sm:leading-8">
+                내 정보가 어디에 저장되고 어떻게 쓰이는지 분명하게 알려드려요.
               </p>
             </div>
 
             <div className="border-t border-black pt-5">
-              <div className="flex items-center gap-2 text-xs font-bold tracking-[0.16em] text-black/45">
+              <div className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.02em] text-black/45">
                 <ShieldCheck className="h-4 w-4" />
-                EFFECTIVE DATE
+                시행일
               </div>
               <p className="mt-4 text-lg font-semibold tracking-[-0.03em]">
                 {policyInfo.effectiveDate}
@@ -397,8 +396,8 @@ export default function Policy() {
 
           <section className="grid gap-10 py-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-20 lg:py-14">
             <aside className="lg:sticky lg:top-8 lg:self-start">
-              <p className="text-xs font-bold tracking-[0.2em] text-black/40">
-                OVERVIEW
+              <p className="text-[13px] font-semibold tracking-[0.02em] text-black/40">
+                한눈에 보기
               </p>
               <div className="mt-5 flex flex-col gap-2 text-sm leading-7 text-black/60">
                 {policyInfo.descriptions.map(description => (
@@ -407,8 +406,8 @@ export default function Policy() {
               </div>
 
               <nav className="mt-9 hidden border-t border-black/15 pt-5 lg:block">
-                <p className="text-[13px] font-bold tracking-[0.2em] text-black/40">
-                  CONTENTS
+                <p className="text-[13px] font-semibold tracking-[0.02em] text-black/40">
+                  목차
                 </p>
                 <ol className="mt-4 flex flex-col gap-2.5">
                   {policySections.map((section, index) => (
@@ -441,8 +440,8 @@ export default function Policy() {
 
           <section className="grid gap-5 border-t border-black py-9 sm:grid-cols-[1fr_auto] sm:items-center">
             <div>
-              <p className="text-xs font-bold tracking-[0.2em] text-black/40">
-                CONTACT
+              <p className="text-[13px] font-semibold tracking-[0.02em] text-black/40">
+                문의
               </p>
               <p className="mt-3 max-w-2xl text-sm leading-7 text-black/60 sm:text-base sm:leading-8">
                 개인정보 처리와 관련해 궁금한 점이 있으면 문의해 주세요.
