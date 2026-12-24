@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import React from 'react';
+import React, { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 
 import { ScrollFadeIn } from './ScrollFadeIn';
@@ -185,6 +185,79 @@ describe('ScrollFadeIn 컴포넌트', () => {
       expect(unobserveMock).not.toHaveBeenCalled();
     }
   );
+
+  it('잠시 멈춘 동안 모두 보여 주고, 끝난 뒤 이미 나온 내용은 다시 재생하지 않는다', () => {
+    const block = (paused: boolean) => (
+      <ScrollFadeIn
+        data-testid="block"
+        animationType="fade-up"
+        triggerMode="both"
+        paused={paused}
+      >
+        초대합니다
+      </ScrollFadeIn>
+    );
+    const { rerender } = render(block(false));
+    act(() => triggerIntersect());
+    rerender(block(true));
+    act(() => triggerIntersect(false));
+    rerender(block(false));
+    act(() => triggerIntersect());
+
+    expect(screen.getByTestId('block')).toHaveClass('opacity-100');
+    expect(screen.getByTestId('block')).toHaveStyle({
+      transitionDuration: '0ms',
+    });
+    expect(observeMock).toHaveBeenCalledTimes(1);
+
+    act(() => triggerIntersect(false));
+    expect(screen.getByTestId('block')).toHaveClass('opacity-0');
+  });
+
+  it('잠시 멈춘 동안 화면에 들어오지 않은 내용은 나중에 스크롤할 때 등장한다', () => {
+    const block = (paused: boolean) => (
+      <ScrollFadeIn data-testid="block" animationType="fade" paused={paused}>
+        초대합니다
+      </ScrollFadeIn>
+    );
+    const { rerender } = render(block(false));
+    act(() => triggerIntersect(false));
+    rerender(block(true));
+    expect(screen.getByTestId('block')).toHaveClass('opacity-100');
+    rerender(block(false));
+    expect(screen.getByTestId('block')).toHaveClass('opacity-0');
+    act(() => triggerIntersect());
+    expect(screen.getByTestId('block')).toHaveStyle({
+      transitionDuration: '1200ms',
+    });
+  });
+
+  it('순서가 바뀌어도 이미 나온 내용을 도로 숨기지 않는다', () => {
+    const list = (ids: string[]) => (
+      <StrictMode>
+        {ids.map(id => (
+          <ScrollFadeIn key={id} data-testid={id} animationType="fade">
+            {id}
+          </ScrollFadeIn>
+        ))}
+      </StrictMode>
+    );
+    window.IntersectionObserver = jest.fn().mockImplementation(callback => ({
+      observe: (target: Element) =>
+        callback([{ target, isIntersecting: !target.nextElementSibling }]),
+      unobserve: jest.fn(),
+      disconnect: jest.fn(),
+    }));
+    const { rerender } = render(list(['first']));
+    fireEvent.transitionEnd(screen.getByTestId('first'));
+    rerender(list(['first', 'second']));
+    rerender(list(['second', 'first']));
+
+    expect(screen.getByTestId('first')).toHaveClass('opacity-100');
+    expect(screen.getByTestId('first')).toHaveStyle({
+      transitionDuration: '0ms',
+    });
+  });
 
   it('IntersectionObserver가 없는 환경에서는 즉시 가시화된다', () => {
     // @ts-expect-error Mocking window without IntersectionObserver

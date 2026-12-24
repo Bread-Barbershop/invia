@@ -46,6 +46,11 @@ export interface ScrollFadeInProps extends HTMLAttributes<HTMLDivElement> {
   triggerMode?: ScrollTriggerMode;
   animationDurationMs?: number;
   animationEasing?: MotionEasing;
+  /**
+   * 블록을 끌어 옮기는 동안처럼 잠시 효과 없이 모두 보여 준다.
+   * 끝난 뒤 이미 나온 내용은 다시 등장하지 않고, 아직 안 본 내용만 스크롤할 때 등장한다.
+   */
+  paused?: boolean;
 }
 
 const emptySubscribe = () => () => {};
@@ -68,6 +73,7 @@ export function ScrollFadeIn({
   triggerMode = 'down-only',
   animationDurationMs = DEFAULT_SCROLL_ANIMATION.animationDurationMs,
   animationEasing = 'natural',
+  paused = false,
   style,
   ...rest
 }: ScrollFadeInProps) {
@@ -79,6 +85,8 @@ export function ScrollFadeIn({
     'visible'
   );
   const [isArmed, setIsArmed] = useState(false);
+  const armedRef = useRef(false);
+  const pausedRef = useRef(paused);
 
   const isObserverSupported = useSyncExternalStore(
     emptySubscribe,
@@ -91,11 +99,23 @@ export function ScrollFadeIn({
     !isObserverSupported || prefersReducedMotion || animationType === 'none';
 
   useIsomorphicLayoutEffect(() => {
-    if (shouldBypassAnimation) return;
+    if (shouldBypassAnimation) {
+      armedRef.current = false;
+      return;
+    }
+    // 순서가 바뀌며 이 효과가 다시 실행돼도 이미 나온 내용을 도로 숨기지 않는다.
+    if (armedRef.current) return;
 
+    armedRef.current = true;
     setIsArmed(true);
     setPhase('hidden');
   }, [shouldBypassAnimation]);
+
+  useIsomorphicLayoutEffect(() => {
+    pausedRef.current = paused;
+    // 멈춘 동안에는 전환이 끝났다는 신호가 오지 않아, 등장하던 내용을 바로 마친다.
+    if (paused) setPhase(now => (now === 'entering' ? 'visible' : now));
+  }, [paused]);
 
   useEffect(() => {
     if (shouldBypassAnimation) return;
@@ -129,14 +149,16 @@ export function ScrollFadeIn({
       entries => {
         for (const entry of entries) {
           if (!entry.isIntersecting) {
-            setPhase('hidden');
+            // 끌어 옮기느라 잠깐 밀려난 내용은 놓은 뒤 다시 등장시키지 않는다.
+            if (!pausedRef.current) setPhase('hidden');
             continue;
           }
           if (movingUp && triggerMode !== 'both') {
             setPhase('visible');
             continue;
           }
-          setPhase('entering');
+          const nextPhase = pausedRef.current ? 'visible' : 'entering';
+          setPhase(now => (now === 'hidden' ? nextPhase : now));
           if (triggerMode === 'down-only') {
             observer.unobserve(element);
             scrollTarget.removeEventListener('scroll', trackDirection);
@@ -159,8 +181,9 @@ export function ScrollFadeIn({
     };
   }, [shouldBypassAnimation, threshold, rootMargin, triggerMode]);
 
-  const isVisible = shouldBypassAnimation || !isArmed || phase !== 'hidden';
-  const isEntering = !shouldBypassAnimation && phase === 'entering';
+  const showsInstantly = shouldBypassAnimation || paused;
+  const isVisible = showsInstantly || !isArmed || phase !== 'hidden';
+  const isEntering = !showsInstantly && phase === 'entering';
   const duration = isEntering
     ? `${boundedMotionNumber(
         animationDurationMs,
@@ -182,7 +205,7 @@ export function ScrollFadeIn({
       className={cn(
         'w-full',
         horizontal &&
-          !shouldBypassAnimation &&
+          !showsInstantly &&
           phase !== 'visible' &&
           'overflow-x-clip'
       )}
@@ -204,7 +227,7 @@ export function ScrollFadeIn({
         className={cn(
           'scroll-fade-in-item w-full transition-all ease-out',
           phase !== 'visible' &&
-            !shouldBypassAnimation &&
+            !showsInstantly &&
             'will-change-[opacity,transform]',
           isVisible
             ? 'opacity-100'
