@@ -156,13 +156,13 @@ export default function EditorDraftRecoveryDialog({
       data-editor-popup="draft-recovery"
     >
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        className="modal-reveal absolute inset-0 bg-black/40 backdrop-blur-sm"
         aria-hidden="true"
       />
 
       <div
         ref={dialogRef}
-        className="relative flex w-[min(420px,calc(100vw-40px))] flex-col gap-5 rounded-3xl bg-white p-7 shadow-edit"
+        className="modal-reveal relative flex w-[min(420px,calc(100vw-40px))] flex-col gap-5 rounded-3xl bg-white p-7 shadow-edit"
       >
         <div className="flex flex-col gap-2">
           <p className="text-xs font-semibold text-text-secondary">

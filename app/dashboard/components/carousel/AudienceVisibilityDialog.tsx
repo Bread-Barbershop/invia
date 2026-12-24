@@ -5,6 +5,7 @@ import type { InviteListItem } from '@/app/dashboard/types';
 import { TOGGLE_TRACK } from '@/components/atoms/toggle-track/ToggleTrack.style';
 import type { AudienceVisibilityOptions } from '@/features/invitation/audiences/visibility';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
+import { useBackdropHandoff } from '@/shared/hooks/useBackdropHandoff';
 
 type Props = {
   invite: InviteListItem;
@@ -104,6 +105,7 @@ export default function AudienceVisibilityDialog({
     dismiss,
     'outside-dialog'
   );
+  useBackdropHandoff(dialog);
   useEffect(() => {
     const element = dialog.current;
     const trigger = document.activeElement;
@@ -186,7 +188,7 @@ export default function AudienceVisibilityDialog({
         dismiss();
       }}
       {...backdrop}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(420px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white p-6 text-text-plain shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm motion-safe:open:animate-fade-in"
+      className="modal-reveal fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(420px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white p-6 text-text-plain shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
     >
       <h2 id={titleId} className="text-lg font-semibold">
         공개 범위 설정

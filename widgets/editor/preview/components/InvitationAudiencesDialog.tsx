@@ -486,7 +486,7 @@ export default function InvitationAudiencesDialog({
       }}
       {...backdropDismiss}
       className={cn(
-        'fixed inset-0 m-auto max-h-[calc(100dvh-32px)] overflow-y-auto rounded-2xl border border-border-neutral bg-bg-base p-0 font-pretendard text-text-primary shadow-edit backdrop:bg-black/40 backdrop:backdrop-blur-sm',
+        'modal-reveal fixed inset-0 m-auto max-h-[calc(100dvh-32px)] overflow-y-auto rounded-2xl border border-border-neutral bg-bg-base p-0 font-pretendard text-text-primary shadow-edit backdrop:bg-black/40 backdrop:backdrop-blur-sm',
         folderId
           ? 'w-[min(560px,calc(100vw-32px))]'
           : 'w-[min(420px,calc(100vw-32px))]'
