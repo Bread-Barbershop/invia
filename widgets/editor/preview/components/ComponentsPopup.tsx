@@ -196,7 +196,7 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className={`fixed inset-0 z-[30000] pointer-events-none ${isPickerOpen ? 'bg-black/40 backdrop-blur-sm' : 'max-[1340px]:bg-black/20'}`}
+          className={`fixed inset-0 z-[30000] pointer-events-none transition-[background-color,backdrop-filter] duration-(--duration-fade) ease-out motion-reduce:transition-none ${isPickerOpen ? 'bg-black/40 backdrop-blur-sm' : 'max-[1340px]:bg-black/20'}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -212,7 +212,7 @@ function ComponentsPopup({ open = true, anchorRef, onPopClose }: Props) {
             aria-label={dialogLabel}
             ref={dialogRef}
             style={compact || isPickerOpen ? undefined : menuPosition}
-            className={`absolute flex flex-col gap-3 overflow-hidden bg-white shadow-edit pointer-events-auto ${compact ? 'bottom-0 left-1/2 -translate-x-1/2 h-[90dvh] w-full rounded-t-3xl pb-[env(safe-area-inset-bottom)] min-[680px]:bottom-1/2 min-[680px]:translate-y-1/2 min-[680px]:w-[min(780px,calc(100vw-44px))] min-[680px]:max-h-[780px] min-[680px]:rounded-3xl' : isPickerOpen ? 'left-1/2 top-1/2 h-[min(820px,calc(100dvh-64px))] min-h-[min(580px,calc(100dvh-64px))] w-[min(1040px,calc(100vw-48px))] -translate-x-1/2 -translate-y-1/2 rounded-2xl' : 'max-h-[min(398px,calc(100dvh-24px))] w-164 rounded-md'}`}
+            className={`absolute flex flex-col gap-3 overflow-hidden bg-white shadow-edit pointer-events-auto ${compact ? 'bottom-0 left-1/2 -translate-x-1/2 h-[90dvh] w-full rounded-t-3xl pb-[env(safe-area-inset-bottom)] min-[680px]:bottom-1/2 min-[680px]:translate-y-1/2 min-[680px]:w-[min(780px,calc(100vw-44px))] min-[680px]:max-h-[780px] min-[680px]:rounded-3xl' : isPickerOpen ? 'motion-safe:animate-fade-in left-1/2 top-1/2 h-[min(820px,calc(100dvh-64px))] min-h-[min(580px,calc(100dvh-64px))] w-[min(1040px,calc(100vw-48px))] -translate-x-1/2 -translate-y-1/2 rounded-2xl' : 'max-h-[min(398px,calc(100dvh-24px))] w-164 rounded-md'}`}
           >
             {mealMenuPickerType ? (
               <MealMenuTemplatePicker

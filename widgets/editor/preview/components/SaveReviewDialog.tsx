@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
+import { useBackdropHandoff } from '@/shared/hooks/useBackdropHandoff';
 import { cn } from '@/shared/utils/cn';
 
 import type { SaveReview } from './saveReview';
@@ -36,6 +37,7 @@ export function SaveReviewDialog({
     onCancel,
     'outside-dialog'
   );
+  useBackdropHandoff(dialogRef);
   const canApply = changes.length > 0;
   useEffect(() => {
     const dialog = dialogRef.current!;
@@ -56,7 +58,7 @@ export function SaveReviewDialog({
         onCancel();
       }}
       {...backdrop}
-      className="fixed inset-0 m-auto w-[min(520px,calc(100vw-32px))] max-w-none overflow-hidden rounded-2xl border border-border-neutral bg-bg-base p-0 font-pretendard text-text-primary shadow-edit backdrop:bg-black/40 backdrop:backdrop-blur-sm"
+      className="modal-reveal fixed inset-0 m-auto w-[min(520px,calc(100vw-32px))] max-w-none overflow-hidden rounded-2xl border border-border-neutral bg-bg-base p-0 font-pretendard text-text-primary shadow-edit backdrop:bg-black/40 backdrop:backdrop-blur-sm"
     >
       <div className="flex max-h-[min(720px,calc(100dvh-36px))] flex-col">
         <header className="flex shrink-0 items-start justify-between gap-2 px-5 pt-5 pb-4 sm:px-6">

@@ -9,6 +9,7 @@ import type {
 import type { AudienceGroup } from '@/features/invitation/audiences/model';
 import EditIcon from '@/shared/assets/icons/edit.svg';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
+import { useBackdropHandoff } from '@/shared/hooks/useBackdropHandoff';
 import { useToast } from '@/shared/hooks/useToast';
 
 import DashboardActionButton from './DashboardActionButton';
@@ -207,6 +208,7 @@ function AudiencePicker({
     onClose,
     'outside-dialog'
   );
+  useBackdropHandoff(dialogRef);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -230,7 +232,7 @@ function AudiencePicker({
         onClose();
       }}
       {...backdropDismiss}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(420px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white p-0 text-text-plain shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm motion-safe:animate-fade-in"
+      className="modal-reveal fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(420px,calc(100vw-32px))] overflow-y-auto rounded-2xl bg-white p-0 text-text-plain shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
     >
       <section className="p-6" onClick={event => event.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">

@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { Info, X } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import React, { forwardRef, useEffect, useState } from 'react';
+import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { createEditorDynamic } from '@/components/molecules/editor-error-boundary/createEditorDynamic';
@@ -17,11 +17,27 @@ import {
   type DashboardPendingInvitation,
 } from '@/shared/constants/dashboardPendingInvitation';
 import { useBackdropDismiss } from '@/shared/hooks/useBackdropDismiss';
+import { useBackdropHandoff } from '@/shared/hooks/useBackdropHandoff';
 import { useConfirm } from '@/shared/hooks/useConfirm';
 import { useEditorStore } from '@/shared/store/editorStore/useEditorStore';
 
 import { SaveEnvelope } from './SaveEnvelope';
 import styles from './SaveEnvelope.module.css';
+
+// 공유 창을 받는 동안 저장 창이 덮던 배경을 이어서 보여 준다.
+function LinkShareBackdrop() {
+  const overlayRef = useRef<HTMLDivElement>(null);
+  useBackdropHandoff(overlayRef);
+
+  return createPortal(
+    <div
+      ref={overlayRef}
+      aria-hidden="true"
+      className="modal-reveal fixed inset-0 z-[110] bg-black/40 backdrop-blur-sm"
+    />,
+    document.body
+  );
+}
 
 const LinkShareModal = createEditorDynamic(
   () =>
@@ -33,7 +49,7 @@ const LinkShareModal = createEditorDynamic(
     title: '공유 창을 불러오지 못했어요.',
     presentation: 'modal',
     className: 'w-[335px] max-w-[calc(100vw-32px)]',
-    loading: null,
+    loading: <LinkShareBackdrop />,
   }
 );
 
@@ -179,6 +195,8 @@ const ModalFrame = forwardRef<
   const backdropDismiss = useBackdropDismiss<HTMLDivElement>(
     isLoading ? undefined : onClose
   );
+  const overlayRef = useRef<HTMLDivElement>(null);
+  useBackdropHandoff(overlayRef);
 
   // 저장 중에는 닫지 않고, ESC로도 언제든 빠져나올 수 있게 한다.
   useEffect(() => {
@@ -196,9 +214,10 @@ const ModalFrame = forwardRef<
   return (
     <>
       <div
+        ref={overlayRef}
         data-editor-save-overlay="true"
         aria-hidden="true"
-        className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm"
+        className="modal-reveal fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm"
         {...backdropDismiss}
       />
       <div
@@ -208,7 +227,7 @@ const ModalFrame = forwardRef<
         aria-label={isLoading ? '초대장 저장' : undefined}
         aria-labelledby={isLoading ? undefined : 'save-modal-title'}
         tabIndex={-1}
-        className={`fixed top-1/2 left-1/2 z-[101] flex min-h-[249px] max-h-[calc(100dvh-32px)] w-[335px] max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-6 overflow-y-auto rounded-xl bg-white p-5 shadow-[0_24px_60px_-20px_rgb(0_0_0_/_12%),0_8px_24px_-8px_rgb(0_0_0_/_18%)] ${isLoading ? 'justify-center' : ''}`}
+        className={`modal-reveal fixed top-1/2 left-1/2 z-[101] flex min-h-[249px] max-h-[calc(100dvh-32px)] w-[335px] max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-6 overflow-y-auto rounded-xl bg-white p-5 shadow-[0_24px_60px_-20px_rgb(0_0_0_/_12%),0_8px_24px_-8px_rgb(0_0_0_/_18%)] ${isLoading ? 'justify-center' : ''}`}
       >
         {!isLoading && (
           <button
